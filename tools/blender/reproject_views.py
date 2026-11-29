@@ -14,6 +14,7 @@ the model by their outlines, like the Pixal3D input.
 
 --box x0,x1,y0,y1,z0,z1 in shares of the model's box: x from its right (-X) to its left (+X), y from
 its front (the nose, -Y) to its back, z from the bottom to the top. The edge blends over --feather.
+--mode erase-hue paints texels of --hue over the same way (red teeth tips, a yellow knob).
 --mode erase-dark | erase-light paints dark dots (an extra pair of eyes) or white specks (teeth outside the
 mouth) inside the box over with the box's usual colour; --mode recolor turns --hue texels into --color
 (a pink nose brown).
@@ -47,13 +48,18 @@ ap.add_argument("--lift", type=float, default=1.0)
 ap.add_argument("--sat", type=float, default=1.0)
 ap.add_argument("--keep-tone", action="store_true",
                 help="project: match the patch's brightness and colour strength to the texture it covers")
-ap.add_argument("--mode", default="project", choices=["project", "erase-dark", "erase-light", "recolor", "shrink"],
+ap.add_argument("--mode", default="project", choices=["project", "erase-dark", "erase-light", "erase-hue", "recolor", "shrink"],
                 help="project: paint from the drawings; erase-dark / erase-light: paint dark dots or light "
                      "teeth inside the box over with the box's usual colour; recolor: --hue texels to --color")
 ap.add_argument("--dark", type=float, default=0.6, help="erase-dark: texels below this share of the usual brightness")
 ap.add_argument("--smooth", type=int, default=0,
                 help="also smooth the shape inside the box this many rounds (a raised extra nose or eye)")
 ap.add_argument("--scale", type=float, default=0.85, help="shrink: size of the part inside the box")
+ap.add_argument("--pivot", default="back", choices=["back", "bottom"],
+                help="shrink toward the box's back face (a head on its neck) or its bottom (a knob)")
+ap.add_argument("--light", type=float, default=0.2, help="erase-light: texels this much above the usual brightness")
+ap.add_argument("--usual-hue", default="", help="erase modes: take the fill colour only from texels of this hue "
+                                               "range (h0,h1), e.g. the belly's lime on a dino's throat")
 ap.add_argument("--hue", default="340,28", help="recolor: hue range in degrees (wraps), saturation over 0.12")
 ap.add_argument("--color", default="4a2c1c", help="recolor: the new colour (hex), shading kept")
 args = ap.parse_args(argv)
@@ -227,7 +233,13 @@ if args.box:
             new = np.clip(target[None, :] * shade[:, None], 0, 1)
         else:
             med_v = np.median(val)
-            hit = (val < args.dark * med_v) if args.mode == "erase-dark" else ((val > med_v + 0.2) & (sat < 0.3))
+            if args.mode == "erase-hue":
+                h0, h1 = (float(x) for x in args.hue.split(","))
+                hit = (((h >= h0) | (h <= h1)) if h0 > h1 else ((h >= h0) & (h <= h1))) & (sat > 0.2)
+            elif args.mode == "erase-dark":
+                hit = val < args.dark * med_v
+            else:
+                hit = (val > med_v + args.light) & (sat < 0.35)
             # Grow the specks a little: their soft rims are part of them.
             grid = np.zeros((H_, W_), bool)
             grid[iy[hit], ix[hit]] = True
@@ -236,7 +248,11 @@ if args.box:
                 for dx in (-2, -1, 0, 1, 2):
                     grown |= np.roll(np.roll(grid, dy, 0), dx, 1)
             hit = grown[iy, ix]
-            usual = np.median(rgb[~hit], 0) if (~hit).any() else rgb.mean(0)
+            pool = ~hit
+            if args.usual_hue:
+                u0, u1 = (float(x) for x in args.usual_hue.split(","))
+                pool &= (((h >= u0) | (h <= u1)) if u0 > u1 else ((h >= u0) & (h <= u1))) & (sat > 0.2)
+            usual = np.median(rgb[pool], 0) if pool.any() else rgb.mean(0)
             # Keep the fabric's light and shade: the usual colour at the texel's own brightness nearby.
             new = np.repeat(usual[None, :], hit.sum(), 0)
         mm = m[hit][:, None]
@@ -288,6 +304,8 @@ def fill_gutters(rounds=6):
 if args.box and args.mode == "shrink":
     near = verts[(np.abs(verts[:, 1] - bmax[1]) < 0.03 * span[1]) & (verts[:, 2] >= bmin[2]) & (verts[:, 2] <= bmax[2])]
     pivot = np.array([(bmin[0] + bmax[0]) / 2, bmax[1], near[:, 2].mean() if len(near) else (bmin[2] + bmax[2]) / 2])
+    if args.pivot == "bottom":
+        pivot = np.array([(bmin[0] + bmax[0]) / 2, (bmin[1] + bmax[1]) / 2, bmin[2]])
     inv = mw.inverted()
     for v in me.vertices:
         p = np.array(tuple(mw @ v.co))

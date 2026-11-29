@@ -38,6 +38,11 @@ with paws or flippers at steering height and read clearly from the chase camera.
 - **Portraits:** no smiles, tiny closed mouths (`PLUSH` prompt in `make_portraits.py`), the
   Springlöwe's black triangle drawn as a nose. T-Rex keeps its open mouth. Variants (3 each) in
   `art/toys/portraits/variants/` (not in git) if you want another.
+- **Second look:** the T-Rex still had a red mouth with teeth on its throat (now lime like its belly,
+  as in the drawing), Schnecki a single horn on its forehead (the shell's knob grown onto the head:
+  sunk in and painted over), the elk a faint ridge with two nostrils on top of its muzzle (flattened,
+  plain fur). New tool modes: `erase-hue`, `--usual-hue` (fill colour from one hue, the belly's
+  lime), `--pivot bottom` (shrink a knob into its base).
 - Still: the Springlöwe's mane is spiky shards rather than soft fur, and Schnecki's shell has two
   small light patches where the drawings show the neck and the tail in front of it.
 - New dev helper: `menu.tscn -- --page=players --driver=N --shot=<png>` shows driver N in the

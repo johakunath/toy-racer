@@ -39,6 +39,9 @@ STEPS = {
         ["--mode", "erase-dark", "--dark", "0.93", "--box", "0.585,0.645,0,0.7,0.625,0.662", "--feather", "0.15"],
         ["--mode", "erase-dark", "--dark", "0.85", "--smooth", "3", "--box", "0,1,0.20,0.318,0.645,0.695",
          "--feather", "0.1"],
+        # Second look: the old nose still showed as a ridge with two faint nostrils on top of the muzzle.
+        ["--mode", "erase-dark", "--dark", "0.9", "--smooth", "10", "--box", "0.38,0.62,0,0.5,0.62,0.73",
+         "--feather", "0.2"],
     ],
     "schnecke": [
         # The front drawing's eyes landed on the muzzle tip: wipe them, flatten their bumps,
@@ -47,10 +50,24 @@ STEPS = {
         ["--mode", "shrink", "--scale", "0.85", "--box", "0,1,0,0.30,0.38,1", "--feather", "0.3"],
         # Shell, cap and knob from all four drawings: Pixal3D made the knitted green shell grey.
         ["--use", "left,right,back", "--box", "0,1,0.38,0.9,0.22,1", "--feather", "0.06"],
+        # Second look: a single horn in the middle of the forehead (the shell's knob, seen from the
+        # front, grown onto the head). Sink it into the head, smooth, paint it body colour.
+        ["--mode", "shrink", "--pivot", "bottom", "--scale", "0", "--box", "0.42,0.60,0.07,0.22,0.81,0.98",
+         "--feather", "0.05"],
+        ["--mode", "erase-hue", "--hue", "40,120", "--smooth", "14", "--box", "0.40,0.62,0.05,0.24,0.74,0.98",
+         "--feather", "0.15"],
     ],
     "dino": [
         # Head from the front and side drawings: teeth along the jaws, none under the chin.
         ["--use", "front,left,right", "--box", "0,1,0,0.5,0.62,1", "--feather", "0.1", "--keep-tone"],
+        # Second look: a red mouth with teeth on the throat under the jaw. The belly's lime goes up
+        # to the jaw in the drawing: fill red, white and dark specks there with it.
+        ["--mode", "erase-hue", "--hue", "330,25", "--usual-hue", "50,90", "--box", "0.25,0.75,0.13,0.34,0.57,0.70",
+         "--feather", "0.08"],
+        ["--mode", "erase-light", "--light", "0.08", "--usual-hue", "50,90", "--box",
+         "0.25,0.75,0.13,0.34,0.57,0.70", "--feather", "0.08"],
+        ["--mode", "erase-dark", "--dark", "0.75", "--usual-hue", "50,90", "--box", "0.33,0.67,0.13,0.34,0.57,0.69",
+         "--feather", "0.08"],
     ],
     "loewenjunges": [
         # Simba's nose dark brown instead of pink.
