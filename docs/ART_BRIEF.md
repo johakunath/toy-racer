@@ -12,7 +12,7 @@ toy. Nothing in the game code needs to change.
 | id (file name) | Name in the game | What it is | Shown as | Reference photos |
 | --- | --- | --- | --- | --- |
 | `junge` | Duplo-Mädchen | Duplo girl figure | Driver, sits in a kart | see `photos/toys/pairs.json` |
-| `katze` | Fuchs | Toy fox | Driver | " |
+| `katze` | Fuchsi | Toy fox | Driver | " |
 | `loewe` | Koba | Toy lion called Koba | Driver | " |
 | `baer` | Bobo | Bobo, a character from a picture book (photo of a book page) | Driver | " |
 | `polizei` | Polizei | Toy police car | The vehicle itself | " |

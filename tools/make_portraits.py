@@ -52,7 +52,7 @@ REFS = {
     "paper_dino": "art/toys/turnaround/dino-front.png",
     "paper_elch": "art/toys/turnaround/elch-front.png",
     "paper_hase": "art/toys/turnaround/hase-front.png",
-    "paper_loewenjunges": "art/toys/turnaround/loewenjunges-front.png",
+    "paper_loewenjunges": "art/toys/portraits/refs/loewenjunges-front.png",  # nose made dark brown
 }
 # Driver id -> game model: a three-quarter render of it is the reference (wins over REFS).
 MODEL_REFS = {
@@ -75,13 +75,16 @@ HINTS = {
     "paper_duploflieger": "a toy airplane built from colourful Duplo bricks, with two long flat brick "
                           "wings spreading wide to the left and to the right, an orange tail fin and "
                           "small wheels; both wings fully visible",
-    "paper_schnecke": "a soft plush toy snail with a knitted green striped shell and a pale taupe body",
-    "paper_maehnenloewe": "a soft plush toy lion with a big shaggy dark brown mane",
+    "paper_schnecke": "a soft plush toy snail with a small head, a knitted green striped shell and a pale "
+                      "taupe body",
+    "paper_maehnenloewe": "a soft round plush toy lion with a big shaggy dark brown mane; the black "
+                          "triangle at the bottom of his muzzle is his NOSE, not a mouth",
     "paper_robbe": "a soft ivory white plush toy seal pup",
     "paper_dino": "a soft green plush toy T. rex with an open red mouth and a lime green belly",
     "paper_elch": "a soft brown plush toy moose with short dark brown antlers and a big muzzle",
     "paper_hase": "a soft brown plush toy rabbit with long upright ears",
-    "paper_loewenjunges": "a soft golden plush toy lion cub with big brown eyes and round ears",
+    "paper_loewenjunges": "a soft golden plush toy lion cub with big brown eyes, round ears and a dark "
+                          "brown nose",
 }
 # Strong toy-brick colours, one per driver, so neighbours in the menu look different.
 BACKGROUNDS = ["bright red", "bright blue", "sunny yellow", "bright green", "orange", "purple",
@@ -91,6 +94,14 @@ PERSON = ("A square portrait icon of the character in image 1: head and shoulder
           "the viewer, big happy smile, exactly the same design and colours as in image 1, clean "
           "illustrated toy style with bold strong saturated colours and soft shading, on a plain "
           "solid %s background. No text.")
+# Plush animals keep their toy faces (owner, 29 Nov 2026): no smile, a tiny closed mouth.
+PLUSH = ("A square portrait icon of the plush toy in image 1: head and shoulders, centered, facing the "
+         "viewer, calm sweet toy face, NOT smiling: the mouth is closed, tiny and hardly visible, exactly "
+         "the same design and colours as in image 1, clean illustrated toy style with bold strong "
+         "saturated colours and soft shading, on a plain solid %s background. No text.")
+# The dino keeps its open roaring mouth: only the other plush animals lose their smile.
+PLUSH_IDS = {"paper_schnecke", "paper_maehnenloewe", "paper_robbe", "paper_elch", "paper_hase",
+             "paper_loewenjunges"}
 VEHICLE = ("A square icon of the toy in image 1: the whole toy, centered, seen from the front and "
            "slightly from the side, exactly the same design and colours as in image 1, clean "
            "illustrated toy style with bold strong saturated colours and soft shading, on a plain "
@@ -145,7 +156,8 @@ def generate(ids, count, refs_dir):
             else:
                 src = os.path.join(ROOT, REFS[i]) if i in REFS else os.path.join(refs_dir, i + ".png")
             ref = api.upload(on_white(src, os.path.join(work, i + "_ref.png")))
-            prompt = (VEHICLE if vehicle[i] else PERSON) % BACKGROUNDS[all_ids.index(i) % len(BACKGROUNDS)]
+            template = VEHICLE if vehicle[i] else (PLUSH if i in PLUSH_IDS else PERSON)
+            prompt = template % BACKGROUNDS[all_ids.index(i) % len(BACKGROUNDS)]
             if i in HINTS:
                 prompt = prompt.replace("in image 1", "in image 1 (%s)" % HINTS[i], 1)
             for k in range(count):

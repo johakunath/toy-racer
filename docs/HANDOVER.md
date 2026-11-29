@@ -1,6 +1,6 @@
 # Handover
 
-Updated 29 Nov 2026, twenty-fifth round: seven new plush drivers in 3D. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 29 Nov 2026, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
 
 ## Where it stands
 
@@ -16,19 +16,32 @@ The couch test below is the gate for milestone 1.
 
 ![The seven new plush drivers in their karts, with menu portraits](img/plush-drivers-2026-11-29.jpg)
 
-Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges are now 3D drivers (menu places
-22 to 28, after the Jumbo). Each model was made locally by Pixal3D from the four upright
-driving-pose drawings (4 to 8 minutes per toy; the lion's shaggy mane took 25), then cleaned in
-Blender to 12k triangles, matte, colours matched to the drawing, 0.62 m tall (the snail 0.76 m
-long). They sit with paws or flippers at steering height and read clearly from the chase camera.
-Menu portraits are FLUX pictures from the same drawings (two variants each, the stronger-coloured
-one picked; the rest in `art/toys/portraits/variants/`, not in git).
+Schnecki, Springlöwe, Robbie, T-Rex, Elch, Hasi and Simba are now 3D drivers (menu places
+22 to 28, after the Jumbo; ids `paper_schnecke`, `_maehnenloewe`, `_robbe`, `_dino`, `_elch`,
+`_hase`, `_loewenjunges`). The fox is now called **Fuchsi**. Each model was made locally by
+Pixal3D from the four upright driving-pose drawings (4 to 8 minutes per toy; the lion's mane took
+25), cleaned in Blender to 12k triangles, matte, 0.62 m tall (Schnecki 0.76 m long). They sit
+with paws or flippers at steering height and read clearly from the chase camera.
 
-- Known: the Mähnenlöwe's mane is spiky shards rather than soft fur (Pixal3D's take on long
-  plush hair). Fine at race distance; a closer look could smooth it in Blender.
+**Your first look, same evening, and what changed:**
+- **Doubled faces:** Pixal3D had painted features twice (Robbie and the elk two noses, the elk
+  extra eyes, Schnecki eyes on its muzzle tip, T-Rex teeth under the chin). New tool
+  `tools/blender/reproject_views.py` repaints a box of the texture from the drawing that looks at
+  it most squarely (with a hidden-surface test), wipes dark dots, smooths raised bumps, recolours
+  or shrinks a part. All steps per toy are in `tools/fix_plush_drivers.py` (reruns from
+  `art/models/<id>_prepared.glb`).
+
+  ![Faces after the fix](img/plush-faces-fixed-2026-11-29.jpg)
+- **Simba's nose** is dark brown (model and portrait), **Schnecki's head** 15 % smaller and its
+  shell knitted green from the drawings (was grey).
+- **Too dark:** every texture lifted (value ** 0.72, saturation x1.12; T-Rex less).
+- **Portraits:** no smiles, tiny closed mouths (`PLUSH` prompt in `make_portraits.py`), the
+  Springlöwe's black triangle drawn as a nose. T-Rex keeps its open mouth. Variants (3 each) in
+  `art/toys/portraits/variants/` (not in git) if you want another.
+- Still: the Springlöwe's mane is spiky shards rather than soft fur, and Schnecki's shell has two
+  small light patches where the drawings show the neck and the tail in front of it.
 - New dev helper: `menu.tscn -- --page=players --driver=N --shot=<png>` shows driver N in the
   left player's kart preview.
-- Sheets of the models: `art/models/<id>_sheet.png`; edit files `art/models/<id>_edit.blend`.
 
 ## Twenty-fourth round (29 Nov 2026): seven toy turnaround sets
 
