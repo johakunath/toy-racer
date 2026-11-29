@@ -1,6 +1,6 @@
 # Handover
 
-Updated 29 Nov 2026, twenty-fourth round: seven new toy turnaround sets. Previous round, 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 29 Nov 2026, twenty-fifth round: seven new plush drivers in 3D. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
 
 ## Where it stands
 
@@ -11,6 +11,24 @@ The couch test below is the gate for milestone 1.
 
 ![Kurvenkurs, split screen](img/race-split-screen.jpg)
 ![Waldkurs in evening light](img/race-waldkurs-evening.jpg)
+
+## Twenty-fifth round (29 Nov 2026): seven plush drivers in 3D
+
+![The seven new plush drivers in their karts, with menu portraits](img/plush-drivers-2026-11-29.jpg)
+
+Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges are now 3D drivers (menu places
+22 to 28, after the Jumbo). Each model was made locally by Pixal3D from the four upright
+driving-pose drawings (4 to 8 minutes per toy; the lion's shaggy mane took 25), then cleaned in
+Blender to 12k triangles, matte, colours matched to the drawing, 0.62 m tall (the snail 0.76 m
+long). They sit with paws or flippers at steering height and read clearly from the chase camera.
+Menu portraits are FLUX pictures from the same drawings (two variants each, the stronger-coloured
+one picked; the rest in `art/toys/portraits/variants/`, not in git).
+
+- Known: the Mähnenlöwe's mane is spiky shards rather than soft fur (Pixal3D's take on long
+  plush hair). Fine at race distance; a closer look could smooth it in Blender.
+- New dev helper: `menu.tscn -- --page=players --driver=N --shot=<png>` shows driver N in the
+  left player's kart preview.
+- Sheets of the models: `art/models/<id>_sheet.png`; edit files `art/models/<id>_edit.blend`.
 
 ## Twenty-fourth round (29 Nov 2026): seven toy turnaround sets
 

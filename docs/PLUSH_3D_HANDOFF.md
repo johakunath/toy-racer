@@ -1,5 +1,8 @@
 # Plush toy 3D handoff
 
+**Done 29 Nov 2026:** all seven toys are 3D drivers in the game (see `docs/HANDOVER.md`,
+twenty-fifth round). This file stays as the record of how they were made.
+
 ## Goal
 
 Create seven recognizable 3D toy drivers for Toy Racer from the finished turnaround

@@ -618,6 +618,9 @@ func _dev_shot() -> void:
 		if pads:
 			_slots[0].control_mode = Game.ControlMode.FULL
 		_slots[1].handle({"accept": true})
+		# "--driver=N": the left player shows driver N (menu order), to look at a new toy in its kart.
+		if Game.smoke_args.has("driver"):
+			_slots[0].driver_index = posmod(int(Game.smoke_args["driver"]), Game.drivers.size())
 		_slots[0].handle({"down": true})
 		if Game.smoke_args.get("swap", "0") == "1":
 			_swap_sides()

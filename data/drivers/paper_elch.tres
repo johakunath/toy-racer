@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DriverDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/driver_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/toys/elch.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/portraits/paper_elch.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+model_scene = ExtResource("2")
+animation = ""
+model_scale = 1.0
+id = "paper_elch"
+display_name = "Elch"
+type = 0
+sort_order = 26
+ai_lane = 1
+ai_wobble = 0.2
+ai_horn = 0.5
+ai_show_off = 0.3
+ai_friendly = 0.8
+ai_brave = 0.5
+portrait = ExtResource("3")

@@ -46,6 +46,13 @@ REFS = {
     "paper_bauarbeiterin": "assets/paper/bauarbeiterin_front.png",
     "paper_traktor": "art/toys/photo_views/traktor-right.png",
     "paper_jumbo": "assets/paper/jumbo_front.png",
+    "paper_schnecke": "art/toys/turnaround/schnecke-front.png",
+    "paper_maehnenloewe": "art/toys/turnaround/maehnenloewe-front.png",
+    "paper_robbe": "art/toys/turnaround/robbe-front.png",
+    "paper_dino": "art/toys/turnaround/dino-front.png",
+    "paper_elch": "art/toys/turnaround/elch-front.png",
+    "paper_hase": "art/toys/turnaround/hase-front.png",
+    "paper_loewenjunges": "art/toys/turnaround/loewenjunges-front.png",
 }
 # Driver id -> game model: a three-quarter render of it is the reference (wins over REFS).
 MODEL_REFS = {
@@ -68,6 +75,13 @@ HINTS = {
     "paper_duploflieger": "a toy airplane built from colourful Duplo bricks, with two long flat brick "
                           "wings spreading wide to the left and to the right, an orange tail fin and "
                           "small wheels; both wings fully visible",
+    "paper_schnecke": "a soft plush toy snail with a knitted green striped shell and a pale taupe body",
+    "paper_maehnenloewe": "a soft plush toy lion with a big shaggy dark brown mane",
+    "paper_robbe": "a soft ivory white plush toy seal pup",
+    "paper_dino": "a soft green plush toy T. rex with an open red mouth and a lime green belly",
+    "paper_elch": "a soft brown plush toy moose with short dark brown antlers and a big muzzle",
+    "paper_hase": "a soft brown plush toy rabbit with long upright ears",
+    "paper_loewenjunges": "a soft golden plush toy lion cub with big brown eyes and round ears",
 }
 # Strong toy-brick colours, one per driver, so neighbours in the menu look different.
 BACKGROUNDS = ["bright red", "bright blue", "sunny yellow", "bright green", "orange", "purple",
