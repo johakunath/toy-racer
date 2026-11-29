@@ -5,13 +5,15 @@
 Pixal3D painted some faces twice (the nose from the front drawing and again from the side drawing):
 Robbie and the elk had two noses, Schnecki eyes on its muzzle tip, the T-Rex teeth under its chin.
 Each step below is one tools/blender/reproject_views.py run. They start from the model as
-make_3d_toy.py made it, kept as art/models/<id>_prepared.glb (saved there on the first run), and
-write assets/models/toys/<id>.glb, so running this again gives the same result.
+make_3d_toy.py made it, art/models/<id>_prepared.glb, and write assets/models/toys/<id>.glb, so
+running this again gives the same result. The steps are not idempotent (a head shrinks again, the
+texture is lifted again), so they never start from the installed model: a missing baseline is
+rebuilt from the raw Pixal3D model art/models/<id>_pixal3d.glb (make_3d_toy.py --skip-generate,
+same size), or the run stops. art/models/ is not in git: on a new checkout, run make_3d_toy.py first.
 Box shares: x right->left of the toy, y nose->back, z bottom->top (see reproject_views.py).
 """
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 
@@ -93,6 +95,27 @@ def run(src, dst, toy, step):
             print("  " + l)
 
 
+# The size make_3d_toy.py gave each toy (the baseline must match the one the steps were made on).
+SIZES = {"schnecke": ["--length", "0.76"]}
+
+
+def make_baseline(toy, prepared):
+    """Rebuild the unmodified game model from the raw Pixal3D model; never use the fixed one."""
+    raw = os.path.join(ROOT, "art", "models", "%s_pixal3d.glb" % toy)
+    if not os.path.exists(raw):
+        print("FIX PLUSH: FAIL %s has no unmodified baseline (%s) and no raw model (%s). Run "
+              "tools\\make_3d_toy.py --id %s first." % (toy, os.path.relpath(prepared, ROOT),
+                                                       os.path.relpath(raw, ROOT), toy))
+        sys.exit(1)
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "make_3d_toy.py"), "--id", toy, "--skip-generate",
+           "--model-out", prepared] + SIZES.get(toy, ["--height", "0.62"])
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0 or not os.path.exists(prepared):
+        print("FIX PLUSH: FAIL rebuilding the baseline of %s\n%s" % (toy, (res.stdout + res.stderr)[-800:]))
+        sys.exit(1)
+    print("  baseline rebuilt from %s" % os.path.relpath(raw, ROOT))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default=",".join(STEPS))
@@ -101,7 +124,7 @@ def main():
         prepared = os.path.join(ROOT, "art", "models", "%s_prepared.glb" % toy)
         out = os.path.join(ROOT, "assets", "models", "toys", "%s.glb" % toy)
         if not os.path.exists(prepared):
-            shutil.copy(out, prepared)
+            make_baseline(toy, prepared)
         src = prepared
         for step in STEPS[toy]:
             run(src, out, toy, step)
