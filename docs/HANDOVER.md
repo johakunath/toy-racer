@@ -1,6 +1,6 @@
 # Handover
 
-Updated 28 Nov 2026, twenty-third round: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 29 Nov 2026, twenty-fourth round: seven new toy turnaround sets. Previous round, 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
 
 ## Where it stands
 
@@ -11,6 +11,20 @@ The couch test below is the gate for milestone 1.
 
 ![Kurvenkurs, split screen](img/race-split-screen.jpg)
 ![Waldkurs in evening light](img/race-waldkurs-evening.jpg)
+
+## Twenty-fourth round (29 Nov 2026): seven toy turnaround sets
+
+![Seven new toy turnaround sets](img/plush-turnarounds-2026-11-29.jpg)
+
+Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges each have four
+transparent 1024px views in `art/toys/turnaround/`. They follow the real photos'
+shapes, colors and poses, using Koba's existing drawings as the rendering reference.
+The current deliverable is the artwork for review. The owner asked to defer 3D
+generation and driver integration.
+
+Photo mapping and validation are in `photos/toys/INVENTORY-2026-11-29.md`.
+The prompt record is `art/toys/turnaround/plush-2026-11-29-prompts.json`.
+All 28 views passed transparency, framing, height and ground-line checks.
 
 ## Twenty-third round (28 Nov 2026): item hint, horn tricks, room colours
 
