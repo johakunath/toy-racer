@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DriverDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/driver_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/toys/robbe.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/portraits/paper_robbe.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+model_scene = ExtResource("2")
+animation = ""
+model_scale = 1.0
+id = "paper_robbe"
+display_name = "Robbie"
+type = 0
+sort_order = 24
+ai_lane = 0
+ai_wobble = 0.5
+ai_horn = 0.4
+ai_show_off = 0.4
+ai_friendly = 0.9
+ai_brave = 0.4
+portrait = ExtResource("3")

@@ -1,6 +1,6 @@
 # Handover
 
-Updated 28 Nov 2026, twenty-third round: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 29 Nov 2026, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
 
 ## Where it stands
 
@@ -11,6 +11,59 @@ The couch test below is the gate for milestone 1.
 
 ![Kurvenkurs, split screen](img/race-split-screen.jpg)
 ![Waldkurs in evening light](img/race-waldkurs-evening.jpg)
+
+## Twenty-fifth round (29 Nov 2026): seven plush drivers in 3D
+
+![The seven new plush drivers in their karts, with menu portraits](img/plush-drivers-2026-11-29.jpg)
+
+Schnecki, Springlöwe, Robbie, T-Rex, Elch, Hasi and Simba are now 3D drivers (menu places
+22 to 28, after the Jumbo; ids `paper_schnecke`, `_maehnenloewe`, `_robbe`, `_dino`, `_elch`,
+`_hase`, `_loewenjunges`). The fox is now called **Fuchsi**. Each model was made locally by
+Pixal3D from the four upright driving-pose drawings (4 to 8 minutes per toy; the lion's mane took
+25), cleaned in Blender to 12k triangles, matte, 0.62 m tall (Schnecki 0.76 m long). They sit
+with paws or flippers at steering height and read clearly from the chase camera.
+
+**Your first look, same evening, and what changed:**
+- **Doubled faces:** Pixal3D had painted features twice (Robbie and the elk two noses, the elk
+  extra eyes, Schnecki eyes on its muzzle tip, T-Rex teeth under the chin). New tool
+  `tools/blender/reproject_views.py` repaints a box of the texture from the drawing that looks at
+  it most squarely (with a hidden-surface test), wipes dark dots, smooths raised bumps, recolours
+  or shrinks a part. All steps per toy are in `tools/fix_plush_drivers.py` (reruns from
+  `art/models/<id>_prepared.glb`).
+
+  ![Faces after the fix](img/plush-faces-fixed-2026-11-29.jpg)
+- **Simba's nose** is dark brown (model and portrait), **Schnecki's head** 15 % smaller and its
+  shell knitted green from the drawings (was grey).
+- **Too dark:** every texture lifted (value ** 0.72, saturation x1.12; T-Rex less).
+- **Portraits:** no smiles, tiny closed mouths (`PLUSH` prompt in `make_portraits.py`), the
+  Springlöwe's black triangle drawn as a nose. T-Rex keeps its open mouth. Variants (3 each) in
+  `art/toys/portraits/variants/` (not in git) if you want another.
+- **Second look:** the T-Rex still had a red mouth with teeth on its throat (now lime like its belly,
+  as in the drawing), Schnecki a single horn on its forehead (the shell's knob grown onto the head:
+  sunk in and painted over), the elk a faint ridge with two nostrils on top of its muzzle (flattened,
+  plain fur). New tool modes: `erase-hue`, `--usual-hue` (fill colour from one hue, the belly's
+  lime), `--pivot bottom` (shrink a knob into its base).
+- Still: the Springlöwe's mane is spiky shards rather than soft fur, and Schnecki's shell has two
+  small light patches where the drawings show the neck and the tail in front of it.
+- New dev helper: `menu.tscn -- --page=players --driver=N --shot=<png>` shows driver N in the
+  left player's kart preview.
+
+## Twenty-fourth round (29 Nov 2026): seven toy turnaround sets
+
+![Seven new toy turnaround sets](img/plush-turnarounds-2026-11-29.jpg)
+
+Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges each have four
+transparent 1024px views in `art/toys/turnaround/`. Their identities and colors
+follow the real photos, using Koba's existing drawings as the rendering reference.
+The latest revision puts the lion, seal, moose, rabbit and cub into upright seated
+driving poses with raised forepaws or flippers. The snail's head is lifted and its
+rounded muzzle projects forward, following the owner's marked reference. The dino
+already has an upright pose. The next local session can create the 3D models and
+integrate them using [the modeling handoff](PLUSH_3D_HANDOFF.md).
+
+Photo mapping and validation are in `photos/toys/INVENTORY-2026-11-29.md`.
+The prompt record is `art/toys/turnaround/plush-2026-11-29-prompts.json`.
+All 28 views passed transparency, framing, height and ground-line checks.
 
 ## Twenty-third round (28 Nov 2026): item hint, horn tricks, room colours
 

@@ -8,7 +8,12 @@ The 23 Nov toys are all 3D, built in Blender: Duplo-Junge and Bauarbeiterin (dri
 Jumbo (toy vehicles, `build_toy_vehicle.py`). Close-ups in the game: `docs/img/new-toys-2026-11-23.png`.
 24 Nov: Sanitäter, Polizei and Koba come from Codex views + Pixal3D, the Traktor from local
 FLUX views of the photos + Pixal3D; Krankenwagen (with an animated roof), Zug, Duplo-Mädchen and
-Bauarbeiterin stay Blender builds. Which and why: "Local views from real photos" below.
+Bauarbeiterin stay Blender builds.
+29 Nov: seven plush drivers (Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase, Löwenjunges) from
+Codex driving-pose drawings + Pixal3D, `make_3d_toy.py --height 0.62` (the snail `--length 0.76`).
+Faces painted twice by Pixal3D (two noses, extra eyes) are fixed with `tools/blender/reproject_views.py`:
+repaint a box from the best-facing drawing, wipe dark dots, smooth bumps, recolour, shrink a part;
+per-toy steps in `tools/fix_plush_drivers.py`. Find the box with a front/side render and a share grid. Which and why: "Local views from real photos" below.
 
 Everything runs on this PC; nothing is uploaded and no account is needed. Johannes does nothing
 in a terminal: Claude runs every step.

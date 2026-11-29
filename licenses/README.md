@@ -14,6 +14,7 @@
 | Lullaby | `assets/music/lullaby.wav` | Synthesised by `tools/make_music.py`; melody: "Guten Abend, gut' Nacht" (Johannes Brahms, 1868) | Composition in the public domain | this file |
 | Driver portraits (selection menu) | `assets/portraits/`, `art/toys/portraits/` | Made locally with FLUX.2 [klein] 4B (Black Forest Labs) from the toy drawings and renders of the Kenney characters (`tools/make_portraits.py`) | Model: Apache 2.0; Kenney references CC0 | this file |
 | Koba 3D model | `assets/models/toys/loewe.glb` | Made locally with Pixal3D (TencentARC, MIT) from Codex turnaround drawings (24 Nov; before that from a Tripo AI preview) | Pixal3D: MIT; drawings made for this project | this file |
+| Plush driver 3D models (Schnecki, Springlöwe, Robbie, T-Rex, Elch, Hasi, Simba) | `assets/models/toys/{schnecke,maehnenloewe,robbe,dino,elch,hase,loewenjunges}.glb`, portraits in `assets/portraits/` | Made locally with Pixal3D (TencentARC, MIT) from Codex turnaround drawings of our own toys (29 Nov 2026); portraits by FLUX.2 [klein] 4B from the same drawings | Pixal3D: MIT; FLUX.2 klein 4B: Apache 2.0; drawings made for this project | this file |
 | Godot Engine 4.7.2 | the exported game | godotengine.org | MIT | godotengine.org/license |
 
 The Kenney colour palettes (`Textures/colormap.png` in the four Kenney folders) are made more
