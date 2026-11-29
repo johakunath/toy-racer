@@ -1,7 +1,7 @@
 # Plush drivers photographed on 29 November 2026
 
 The 44 new photos are seven toys. Their neutral selection names are Schnecke,
-MÃ¤hnenlÃ¶we, Robbe, Dino, Elch, Hase and LÃ¶wenjunges. Both lions are separate from Koba.
+Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges. Both lions are separate from Koba.
 The drawings are saved as four transparent 1024px PNGs per toy in
 `art/toys/turnaround/<id>-front|left|back|right.png`. Built-in image generation used
 the actual photos for identity and the existing Koba drawings for rendering style.
@@ -26,3 +26,8 @@ The seven sets passed checks for PNG format, real alpha, canvas size, margins,
 matching toy heights and baselines. The lion's back-view tail was corrected to
 rest at paw level. Built-in output sheets were split into separate views, cleaned
 of almost transparent extraction specks and aligned to the common square canvas.
+
+Owner review approved the seven designs, with a longer, rounder snail snout
+requested and then corrected in the front and both profile views. The four
+snail files were aligned again after the correction. Modeling handoff is
+`docs/PLUSH_3D_HANDOFF.md`.

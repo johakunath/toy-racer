@@ -19,8 +19,9 @@ The couch test below is the gate for milestone 1.
 Schnecke, Mähnenlöwe, Robbe, Dino, Elch, Hase and Löwenjunges each have four
 transparent 1024px views in `art/toys/turnaround/`. They follow the real photos'
 shapes, colors and poses, using Koba's existing drawings as the rendering reference.
-The current deliverable is the artwork for review. The owner asked to defer 3D
-generation and driver integration.
+The owner approved the artwork and requested a longer, rounder snail snout,
+which is now corrected. The next local session can create the 3D models and
+integrate them using [the modeling handoff](PLUSH_3D_HANDOFF.md).
 
 Photo mapping and validation are in `photos/toys/INVENTORY-2026-11-29.md`.
 The prompt record is `art/toys/turnaround/plush-2026-11-29-prompts.json`.
