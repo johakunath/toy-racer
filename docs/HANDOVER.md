@@ -1,6 +1,6 @@
 # Handover
 
-Updated 29 Nov 2026, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 30 Nov 2026: plush photos in git (six with people kept local), fresh exe. 29 Nov, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
 
 ## Where it stands
 
@@ -11,6 +11,16 @@ The couch test below is the gate for milestone 1.
 
 ![Kurvenkurs, split screen](img/race-split-screen.jpg)
 ![Waldkurs in evening light](img/race-waldkurs-evening.jpg)
+
+## 30 Nov 2026: plush photos, privacy, fresh exe
+
+- `builds/ToyRacer.exe` rebuilt from the final plush models (the 29 Nov export was one minute
+  older than the last face fix). All checks and exe start tests passed.
+- The 44 plush photos of 29 Nov (`photos/toys/1795959643*.jpg`, mapped in
+  `INVENTORY-2026-11-29.md`) are in git, except six with people in them: those stay on this PC,
+  listed in `.gitignore`. Rule: check every photo for people before committing; the repo is public.
+- Model sheets of the seven plush drivers next to their photos: `builds/plush_model_sheets.jpg`
+  (not in git).
 
 ## Twenty-fifth round (29 Nov 2026): seven plush drivers in 3D
 
