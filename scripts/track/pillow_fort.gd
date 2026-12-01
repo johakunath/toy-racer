@@ -52,15 +52,19 @@ func _ready() -> void:
 	feather_mesh.height = 1.0
 	feather_mesh.radial_segments = 8
 	feather_mesh.rings = 4
+	var feather_mats := {}  # Color -> StandardMaterial3D
 	for k in FEATHERS:
 		var feather := MeshInstance3D.new()
 		feather.mesh = feather_mesh
 		var color := FEATHER_COLORS[k % FEATHER_COLORS.size()]
-		var mat := ToyParts.material(color, 0.9).duplicate() as StandardMaterial3D
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = 0.25
-		feather.material_override = mat
+		# One material per colour, shared by all feathers of that colour.
+		if not feather_mats.has(color):
+			var mat := ToyParts.material(color, 0.9).duplicate() as StandardMaterial3D
+			mat.emission_enabled = true
+			mat.emission = color
+			mat.emission_energy_multiplier = 0.25
+			feather_mats[color] = mat
+		feather.material_override = feather_mats[color]
 		feather.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		feather.top_level = true
 		feather.visible = false

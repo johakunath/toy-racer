@@ -16,8 +16,18 @@ const BEAD_COLORS: Array[Color] = [
 
 var _core := MeshInstance3D.new()
 var _halo := MeshInstance3D.new()
-var _core_mesh := ImmediateMesh.new()
-var _halo_mesh := ImmediateMesh.new()
+var _core_mesh := ArrayMesh.new()
+var _halo_mesh := ArrayMesh.new()
+# Both tubes are rebuilt every frame the rope shows: one ring of points per segment, written
+# into arrays that are kept (drawing vertex by vertex cost 2.2 ms a frame, measured 1 Dec 2026).
+var _ring_cos := PackedFloat32Array()
+var _ring_sin := PackedFloat32Array()
+var _indices := PackedInt32Array()
+var _core_points := PackedVector3Array()
+var _halo_points := PackedVector3Array()
+var _normals := PackedVector3Array()
+var _uvs := PackedVector2Array()
+var _uv2s := PackedVector2Array()
 var _core_mat := ShaderMaterial.new()
 var _halo_mat := ShaderMaterial.new()
 var _beads: Array[MeshInstance3D] = []
@@ -53,6 +63,21 @@ func _init() -> void:
 		bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(bead)
 		_beads.append(bead)
+	for j in SIDES + 1:
+		_ring_cos.append(cos(TAU * float(j) / SIDES))
+		_ring_sin.append(sin(TAU * float(j) / SIDES))
+	var ring := SIDES + 1
+	for k in SEGMENTS:
+		for j in SIDES:
+			var a := k * ring + j
+			var b := (k + 1) * ring + j
+			_indices.append_array(PackedInt32Array([a, b, b + 1, a, b + 1, a + 1]))
+	var count := (SEGMENTS + 1) * ring
+	_core_points.resize(count)
+	_halo_points.resize(count)
+	_normals.resize(count)
+	_uvs.resize(count)
+	_uv2s.resize(count)
 	visible = false
 
 ## Draws the rope from `from` (dad's tail) toward `to` (the kid's nose). strength 0..1:
@@ -68,8 +93,7 @@ func draw_rope(from: Vector3, to: Vector3, strength: float, delta: float) -> voi
 	_core_mat.set_shader_parameter("fade", fade)
 	_halo_mat.set_shader_parameter("fade", fade)
 	var length := from.distance_to(to)
-	_build_tube(_core_mesh, from, to, reach, CORE_RADIUS * thick, length)
-	_build_tube(_halo_mesh, from, to, reach, HALO_RADIUS * thick, length)
+	_build_tubes(from, to, reach, thick, length)
 	for i in _beads.size():
 		var bead := _beads[i]
 		var t := fposmod(float(i) / BEADS + _time * 0.5, 1.0)
@@ -99,11 +123,9 @@ func _side(from: Vector3, to: Vector3) -> Vector3:
 		return Vector3.RIGHT
 	return Vector3.UP.cross(d.normalized())
 
-func _build_tube(mesh: ImmediateMesh, from: Vector3, to: Vector3, reach: float, radius: float, length: float) -> void:
-	mesh.clear_surfaces()
-	var rings: Array[PackedVector3Array] = []
-	var normals: Array[PackedVector3Array] = []
-	var ts: Array[float] = []
+## The core and its halo: the same rings of points, two radii.
+func _build_tubes(from: Vector3, to: Vector3, reach: float, thick: float, length: float) -> void:
+	var i := 0
 	for k in SEGMENTS + 1:
 		var t := reach * float(k) / SEGMENTS
 		var p := _point(from, to, t)
@@ -116,29 +138,26 @@ func _build_tube(mesh: ImmediateMesh, from: Vector3, to: Vector3, reach: float, 
 		right = right.normalized()
 		var up := right.cross(tangent).normalized()
 		# Thinner at both ends, so the rope looks tied on instead of cut off.
-		var taper := clampf(minf(t, reach - t) * length / 0.6, 0.35, 1.0)
-		var ring := PackedVector3Array()
-		var ring_n := PackedVector3Array()
+		var taper := clampf(minf(t, reach - t) * length / 0.6, 0.35, 1.0) * thick
+		# UV2.x fades the free end while the rope is still shooting out.
+		var end_fade := 1.0 if reach >= 1.0 else clampf((reach - t) * 6.0, 0.0, 1.0)
 		for j in SIDES + 1:
-			var a := TAU * float(j) / SIDES
-			var n := right * cos(a) + up * sin(a)
-			ring.append(p + n * radius * taper)
-			ring_n.append(n)
-		rings.append(ring)
-		normals.append(ring_n)
-		ts.append(t)
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in SEGMENTS:
-		for j in SIDES:
-			var quad := [[k, j], [k + 1, j], [k + 1, j + 1], [k, j], [k + 1, j + 1], [k, j + 1]]
-			for corner: Array in quad:
-				var ki: int = corner[0]
-				var ji: int = corner[1]
-				var t: float = ts[ki]
-				# UV2.x fades the free end while the rope is still shooting out.
-				var end_fade := 1.0 if reach >= 1.0 else clampf((reach - t) * 6.0, 0.0, 1.0)
-				mesh.surface_set_normal(normals[ki][ji])
-				mesh.surface_set_uv(Vector2(t * length, float(ji) / SIDES))
-				mesh.surface_set_uv2(Vector2(end_fade, 0.0))
-				mesh.surface_add_vertex(rings[ki][ji])
-	mesh.surface_end()
+			var n := right * _ring_cos[j] + up * _ring_sin[j]
+			_normals[i] = n
+			_core_points[i] = p + n * (CORE_RADIUS * taper)
+			_halo_points[i] = p + n * (HALO_RADIUS * taper)
+			_uvs[i] = Vector2(t * length, float(j) / SIDES)
+			_uv2s[i] = Vector2(end_fade, 0.0)
+			i += 1
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_NORMAL] = _normals
+	arrays[Mesh.ARRAY_TEX_UV] = _uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = _uv2s
+	arrays[Mesh.ARRAY_INDEX] = _indices
+	arrays[Mesh.ARRAY_VERTEX] = _core_points
+	_core_mesh.clear_surfaces()
+	_core_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	arrays[Mesh.ARRAY_VERTEX] = _halo_points
+	_halo_mesh.clear_surfaces()
+	_halo_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
