@@ -12,6 +12,12 @@ const SPRING_DAMPING := 0.75     ## below 1: a small overshoot when the kart bra
 const SPEED_PULL_BACK := 0.9     ## metres further back at top speed
 const DRIFT_SWING := 0.22        ## radians the camera swings out in a drift
 const HEIGHT_FOLLOW := 7.0       ## how fast the camera follows the kart up and down (1/s)
+## Under a bridge (a road deck above the kart) the camera ducks: it stays this far under the deck's
+## road surface (the deck itself is about 0.55 m thick under it).
+const CEILING_GAP := 1.0
+const CEILING_DUCK := 9.0        ## how fast it ducks and comes back up (1/s)
+## Group of bodies the camera ducks under (the round tracks' road floor).
+const CEILING_GROUP := &"camera_ceiling"
 
 var target: Kart
 var calm := false
@@ -30,6 +36,7 @@ var _dist := 0.0
 var _dist_vel := 0.0
 var _swing := 0.0
 var _focus_y := 0.0
+var _duck := 0.0                 ## metres the camera is pulled down under a deck right now
 
 func _ready() -> void:
 	# The camera moves every rendered frame, following the kart's interpolated position.
@@ -88,6 +95,9 @@ func _process(delta: float) -> void:
 	var back := Vector3(sin(yaw), 0.0, cos(yaw))
 	var focus := Vector3(xform.origin.x, _focus_y, xform.origin.z) + Vector3(0, focus_height, 0)
 	var eye := focus - back * _dist + Vector3(0, height - focus_height, 0)
+	var duck := _ceiling_duck(focus, eye)
+	_duck = lerpf(_duck, duck, 1.0 - exp(-CEILING_DUCK * delta)) if duck < _duck else duck
+	eye.y -= _duck
 	if _shake > 0.001:
 		eye += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake
 		_shake = lerpf(_shake, 0.0, 1.0 - exp(-8.0 * delta))
@@ -98,3 +108,29 @@ func _process(delta: float) -> void:
 	var rate := 6.0 if _fov_kick < hold else 2.5
 	_fov_kick = lerpf(_fov_kick, hold, 1.0 - exp(-rate * delta)) if absf(_fov_kick - hold) > 0.01 else hold
 	fov = base_fov + _fov_kick
+
+## How far the eye must come down to stay under a road deck between the kart and the camera
+## (0 when nothing is above). Only bodies in CEILING_GROUP count, so walls and furniture never
+## pull the camera in.
+func _ceiling_duck(focus: Vector3, eye: Vector3) -> float:
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null:
+		return 0.0
+	var duck := 0.0
+	# Straight up over the kart, and up over the camera itself.
+	for probe: Vector3 in [Vector3(focus.x, eye.y, focus.z), eye]:
+		var from := Vector3(probe.x, focus.y, probe.z)
+		var query := PhysicsRayQueryParameters3D.create(from, probe + Vector3(0, CEILING_GAP, 0))
+		query.hit_back_faces = true
+		var exclude: Array[RID] = []
+		for k in 3:
+			query.exclude = exclude
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+			var body := hit["collider"] as Node
+			if body and body.is_in_group(CEILING_GROUP):
+				duck = maxf(duck, eye.y + CEILING_GAP - float((hit["position"] as Vector3).y))
+				break
+			exclude.append(hit["rid"])
+	return clampf(duck, 0.0, maxf(eye.y - focus.y - 0.2, 0.0))

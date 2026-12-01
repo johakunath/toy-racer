@@ -24,6 +24,7 @@ var _ground_y := 0.0  # height of the lawn
 var _grid := {}       # Vector2i cell -> PackedInt32Array of slices
 var _near_d2 := 0.0
 var _ponds: Array[Vector3] = []  # x, z, radius
+var _deck := PackedByteArray()   # 1 = the road is a deck on legs here (no embankment)
 var _pond_seeds := PackedInt32Array()
 var _spots := PackedVector4Array()
 var _kinds := PackedByteArray()
@@ -46,6 +47,7 @@ func _setup(builder: Object, cfg: Dictionary) -> void:
 	_pos = builder.get("_pos")
 	_right = builder.get("_right")
 	_count = builder.get("_count")
+	_deck = builder.get("_deck")
 	var consts := (builder.get_script() as Script).get_script_constant_map()
 	var barrier: Array = consts["BARRIER"]
 	_edge = float(consts["HALF_WIDTH"]) + (barrier[barrier.size() - 1] as Vector2).x
@@ -97,6 +99,9 @@ func _ground(x: float, z: float) -> float:
 	if not fork.is_empty() and side == float(_b.get("_fork_side")):
 		if ad < float(_b.call("_lane_outer", k)) + (_edge - float(_b.get_script().get_script_constant_map()["HALF_WIDTH"])) + 0.12:
 			return BLOCKED
+	# A wooden deck on legs (a bench, a bridge) has no embankment: lawn under it.
+	if _deck.size() > k and _deck[k] == 1:
+		return _ground_y
 	# Same embankment as build_round_track.gd _add_skirts.
 	var top: Vector3 = _b.call("_at", k, side * _edge, -0.1)
 	var rise := top.y - _ground_y
@@ -168,7 +173,7 @@ func _add_plants(root: Node3D) -> void:
 		var forward := Vector3(-_right[i].z, 0.0, _right[i].x)
 		for side: float in [-1.0, 1.0]:
 			var top: Vector3 = _b.call("_at", i, side * _edge, -0.1)
-			var slope_width := maxf(top.y - _ground_y, 0.0) * _slope
+			var slope_width := 0.0 if _deck.size() > i and _deck[i] == 1 else maxf(top.y - _ground_y, 0.0) * _slope
 			var on_slope := int(round(EDGE_PER_SLICE * slope_width / EDGE_BAND))
 			for n in EDGE_PER_SLICE + on_slope:
 				var u := rng.randf()

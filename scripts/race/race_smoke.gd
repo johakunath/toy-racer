@@ -20,6 +20,13 @@ var _time := 0.0
 var _shot_wait := 0.0
 var _perf_frames: Array[float] = []
 var _sight_ready := false
+## Level check: a kart on the ground must sit on the bit of road its progress says, also where
+## the road crosses itself (a full search of the line, with height, must agree).
+const LEVEL_EVERY := 6            ## physics ticks between two level checks
+const LEVEL_GAP := 12             ## samples the full search may differ from the progress (6 m)
+const LEVEL_HEIGHT := 1.6         ## metres between the kart and its line point, at most
+var _level_checks := 0
+var _level_faults := 0
 
 func _init(p_race: Race) -> void:
 	race = p_race
@@ -118,6 +125,8 @@ func _physics_process(delta: float) -> void:
 		if _time >= from and _time < from + 6.0:
 			var r := humans[0]
 			print("TRACE t=%.1f s=%.0f lat=%+.2f head=%+.2f v=%.1f steer=%+.2f y=%.2f ground=%s" % [_time, r.progress.s(), r.progress.lateral, r.progress.heading_error, r.kart.speed(), r.kart.intent.steer, r.kart.sphere.global_position.y, r.kart.colliding])
+	if race.state == Race.State.RACING and Engine.get_physics_frames() % LEVEL_EVERY == 0:
+		_check_levels()
 	var done := race.state == Race.State.FINISHED and not args.has("shot")
 	if Game.mode == Game.Mode.FREE_DRIVE:
 		done = _time >= minf(limit, 25.0)
@@ -155,6 +164,8 @@ func _report() -> void:
 		print("SMOKE   a kart needed a reset at Kid speed")
 		ok = false
 	ok = _track_features() and ok
+	print("SMOKE   level checks=%d faults=%d" % [_level_checks, _level_faults])
+	ok = ok and _level_faults == 0
 	if race.coop:
 		ok = race.coop.smoke_report() and ok
 	print_perf(_perf_frames, get_window().size, race.humans.size())
@@ -174,6 +185,24 @@ func _report() -> void:
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()
 	Game.quit_clean(0 if ok else 1)
+
+func _check_levels() -> void:
+	var track := race.track
+	for racer in race.racers:
+		var kart := racer.kart
+		if racer.finished or kart.frozen or not kart.colliding:
+			continue
+		_level_checks += 1
+		var at := kart.ground_position()
+		var full := track.closest_index(at)
+		var gap := absi(full - racer.progress.index) % track.count
+		gap = mini(gap, track.count - gap)
+		var dy := absf(at.y - track.pos_at(racer.progress.s()).y)
+		if gap > LEVEL_GAP or dy > LEVEL_HEIGHT:
+			_level_faults += 1
+			if _level_faults <= 3:
+				print("SMOKE   %s on the wrong level: s=%.1f, full search s=%.1f, %.1f m off its line point" % [
+					racer.display_name, racer.progress.s(), track.s_at(full), dy])
 
 ## Turbo arrows boost, every kart gets items (also at the back), jumps fly about a second.
 func _track_features() -> bool:

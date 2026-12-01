@@ -20,6 +20,10 @@ const ISLAND_GAP := 0.4
 const LIP_CLIMB := 0.1           ## slope before the crest (rise per metre)
 const LIP_KINK := 0.18           ## slope before minus slope after
 const LIP_SPAN := 3.0            ## metres the slopes are measured over (the line is smoothed)
+## Height counts this many times more than flat distance when finding the closest bit of line.
+## Where the road crosses itself (a bridge over the road, a spiral) both parts are close on the
+## map; the height tells them apart, so a kart under the bridge is never put on it.
+const HEIGHT_WEIGHT := 2.0
 
 var length := 0.0
 var count := 0
@@ -156,20 +160,21 @@ func corridor(s: float, lateral: float) -> Vector2:
 # --- Projection ----------------------------------------------------------------------------
 
 ## Index of the closest sample to pos. With hint >= 0 only a window around the hint is searched,
-## so a kart can never "jump" to another part of the track that happens to be close.
+## so a kart can never "jump" to another part of the track that happens to be close. Height
+## counts too (HEIGHT_WEIGHT), so a full search under a bridge finds the road below.
 func closest_index(pos: Vector3, hint := -1, back := 12, ahead := 40) -> int:
 	var best := 0
 	var best_d := INF
 	if hint < 0:
 		for i in count:
-			var d := _flat_dist2(pos, _pos[i])
+			var d := _dist2(pos, _pos[i])
 			if d < best_d:
 				best_d = d
 				best = i
 		return best
 	for k in range(-back, ahead + 1):
 		var i := posmod(hint + k, count)
-		var d := _flat_dist2(pos, _pos[i])
+		var d := _dist2(pos, _pos[i])
 		if d < best_d:
 			best_d = d
 			best = i
@@ -188,7 +193,9 @@ func sample_tangent(index: int) -> Vector3:
 func sample_right(index: int) -> Vector3:
 	return _right[posmod(index, count)]
 
-static func _flat_dist2(a: Vector3, b: Vector3) -> float:
+## Flat distance squared plus the weighted height difference squared.
+static func _dist2(a: Vector3, b: Vector3) -> float:
 	var dx := a.x - b.x
 	var dz := a.z - b.z
-	return dx * dx + dz * dz
+	var dy := (a.y - b.y) * HEIGHT_WEIGHT
+	return dx * dx + dz * dz + dy * dy

@@ -13,7 +13,12 @@ extends SceneTree
 ## Each track: points of the road's centre in metres (x to the east, y to the south), in
 ## driving order. The first point is the start/finish line; the line runs smoothly through all.
 ## Stars and turbo arrows: [metres after the start line, [sideways offsets in metres]].
-## Hills: [metres where the hill starts, where it ends, height in metres] (smooth, at most ~8 %).
+## Hills: [metres where the hill starts, where it ends, height in metres] (smooth, at most ~8 %);
+## with a fourth number [start, end, height, ramp] the hill has a flat top and climbs over `ramp`
+## metres at each end (a bench, a bridge).
+## Bridges: the road may cross itself where one part is at least BRIDGE_CLEARANCE higher than the
+## other. The raised part becomes a wooden deck on legs (no embankment), the walls under it stay
+## low, and the legs keep off the road below. Zones with "deck": true are decks wherever raised.
 ## Jump: metres after the start line where the ramp's lip is (a striped ramp, then a long
 ## downhill landing that catches every kart at every speed). Corners bank by themselves.
 const TRACKS := [
@@ -80,6 +85,63 @@ const TRACKS := [
 		"fork": {"from": 204.0, "to": 292.0, "side": -1.0, "offset": 10.0, "lane": 2.6, "ease": 22.0},
 		"moment": {"kind": "pillows", "at": 36.0, "teddy": [8.0, 10.0]},
 	},
+	{
+		# Outside in our garden: a figure 8. The road climbs onto the garden bench and crosses
+		# the other half of the 8 on it; that half passes under the bench. Watering-can jump,
+		# puddle, hose and molehill bumps, sprinkler, tulip tunnel, garden gnomes.
+		# Two 24 m loops, straights crossing at the middle (s 16 below, s 186 on the bench).
+		"id": "gartenrunde", "name": "Gartenrunde", "sort": 40, "laps": 3, "look": Atmosphere.Look.SUNNY_DAY,
+		"points": [
+			Vector2(-12.8, -9.6), Vector2(0, 0), Vector2(12.8, 9.6), Vector2(25.6, 19.2), Vector2(34.3, 23.3),
+			Vector2(43.9, 23.7), Vector2(52.8, 20.3), Vector2(59.8, 13.6), Vector2(63.5, 4.8), Vector2(63.5, -4.8),
+			Vector2(59.8, -13.6), Vector2(52.8, -20.3), Vector2(43.9, -23.7), Vector2(34.3, -23.3), Vector2(25.6, -19.2),
+			Vector2(12.8, -9.6), Vector2(0, 0), Vector2(-12.8, 9.6), Vector2(-25.6, 19.2), Vector2(-34.3, 23.3),
+			Vector2(-43.9, 23.7), Vector2(-52.8, 20.3), Vector2(-59.8, 13.6), Vector2(-63.5, 4.8), Vector2(-63.5, -4.8),
+			Vector2(-59.8, -13.6), Vector2(-52.8, -20.3), Vector2(-43.9, -23.7), Vector2(-34.3, -23.3), Vector2(-25.6, -19.2),
+		],
+		"stars": [[72.0, [-1.8, 0.0, 1.8]], [128.0, [-1.4]], [186.0, [-1.8, 0.0, 1.8]], [262.0, [1.4]], [300.0, [-1.6]]],
+		"pads": [[6.0, [-1.4, 1.4]], [96.0, [0.0]], [176.0, [0.0]], [280.0, [-1.2]]],
+		# The bench: up at the end of the right loop, 3 m high over the crossing, down into the left loop.
+		"hills": [[136.0, 238.0, 3.0, 36.0], [114.0, 126.0, 0.4], [101.5, 106.5, 0.25]],
+		"jump": 40.0, "jump_height": 1.6,
+		"zones": [[0.0, "rennbahn"], [24.0, "kanne"], [41.0, "rennbahn"], [134.0, "bank"], [240.0, "rennbahn"]],
+		"grass": true,
+		# Fruit trees round the lawn, none on the terrace, in the hedge or by the sprinkler.
+		"trees": {"max": 70, "z": [-38.0, 36.0], "pines": false, "clear": [[Vector2(40, 0), 9.0], [Vector2(-40, 0), 6.0]]},
+		"garden": {
+			"can": 40.0, "hose": 104.0, "molehill": 120.0, "tulips": [244.0, 270.0], "puddle": [64.0, 0.6],
+			"sprinkler": Vector2(40, 0), "bench": -1.0,
+			"gnomes": [[290.0, 1.0, 2.5], [300.0, 1.0, 5.0], [312.0, -1.0, 3.0], [8.0, -1.0, 3.5], [88.0, 1.0, 3.0],
+				[150.0, -1.0, 4.0]],
+			"terrace": [-44.0, -90.0, 90.0], "hedge": [44.0, -90.0, 90.0],
+		},
+	},
+	{
+		# Christmas in the living room: a present canyon on the start straight, the road spirals
+		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
+		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
+		# the room and over the toy train's level crossing.
+		"id": "weihnachtsrunde", "name": "Weihnachtsrunde", "sort": 50, "laps": 2, "look": Atmosphere.Look.LIVING_ROOM,
+		"world": "xmas", "print_points": true,
+		"points": [
+			Vector2(-20, 6), Vector2(-2, 6), Vector2(16, 6), Vector2(30, 6), Vector2(45, 6), Vector2(52, 4.1),
+			Vector2(57.1, -1), Vector2(59, -8), Vector2(57.1, -15), Vector2(52, -20.1), Vector2(45, -22), Vector2(38, -20.1),
+			Vector2(32.9, -15), Vector2(31, -8), Vector2(32.9, -1), Vector2(38, 4.1), Vector2(45, 6), Vector2(52, 4.1),
+			Vector2(57.1, -1), Vector2(59, -8), Vector2(59, -22), Vector2(59, -34), Vector2(59, -46), Vector2(59, -56),
+			Vector2(56, -68), Vector2(47, -77), Vector2(34, -81), Vector2(14, -81), Vector2(-8, -81), Vector2(-26, -78),
+			Vector2(-37, -68), Vector2(-40, -52), Vector2(-40, -34), Vector2(-40, -18), Vector2(-37, -6), Vector2(-30, 2.5),
+		],
+		"point_heights": [0, 0, 0, 0, 0, 0.28, 0.57, 0.85, 1.13, 1.42, 1.7, 1.98, 2.27, 2.55, 2.83, 3.12, 3.4, 3.68,
+			3.97, 4.25, 4.6, 3.9, 2.6, 2.4, 1.4, 0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		"stars": [[30.0, [-1.8, 0.0, 1.8]], [120.0, [-1.2]], [250.0, [1.4]], [300.0, [-1.8, 0.0, 1.8]], [360.0, [1.2]]],
+		"pads": [[8.0, [-1.4, 1.4]], [92.0, [0.0]], [280.0, [0.0]], [340.0, [-1.2, 1.2]]],
+		"jump": 176.0, "jump_height": 1.4,
+		"zones": [[0.0, "holz"], [52.0, "tanne"], [178.0, "sofa"], [222.0, "teppich"], [330.0, "holz"]],
+		"xmas": {
+			"tree": Vector2(45, -8), "presents": [6.0, 40.0], "sofa": 1.0, "crossing": 345.0,
+			"cookies": Vector2(10, -45), "cat": Vector2(-8, -52),
+		},
+	},
 ]
 
 ## Looks of the road per zone ("zones": [[metres from the start, style], ...]; default "rennbahn").
@@ -95,6 +157,18 @@ const STYLES := {
 	# ... and an orange toy track in the play corner.
 	"spielecke": {"road": Color("ff7412"), "line": Color("fff3c4"), "kerb_a": Color("8e44d8"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2fb84a"), "skirt": Color("3b8beb")},
+	# Garden: the wooden garden bench (slats along the road, a deck on legs wherever raised) ...
+	"bank": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("8a5a2e"), "kerb_b": Color("e7b86a"),
+		"barrier": Color("2f9e4a"), "skirt": Color("3fb44a"), "deck": true, "slats": Color("8a5a2e")},
+	# Christmas: a green garland road spiralling up the tree, on toy-track legs ...
+	"tanne": {"road": Color("1f8a3e"), "line": Color("ffd23a"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("ffd23a"), "skirt": Color("1f8a3e"), "deck": true, "lights": true, "flat": true},
+	# ... and the sofa under a red blanket: a solid block down to the floor.
+	"sofa": {"road": Color("c8102e"), "line": Color("f3f4f8"), "kerb_a": Color("f3f4f8"), "kerb_b": Color("c8102e"),
+		"barrier": Color("505256"), "skirt": Color("505256"), "block": true},
+	# ... and the blue watering can's ramp.
+	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a")},
 }
 const C_CUSHION := Color("e0245e")
 const C_PIPING := Color("ffd2e2")
@@ -113,6 +187,12 @@ const JUMP_HEIGHT := 1.3         # metres
 const JUMP_FALL := 18.0          # metres of downhill landing after the lip
 const SKIRT_SLOPE := 1.5         # embankment: metres outward per metre of height
 const CHEVRON_CURVATURE := 1.0 / 24.0  # corners tighter than this get arrow boards
+const BRIDGE_CLEARANCE := 2.6    # where the road crosses itself, one part must be this much higher
+const FAR_ALONG := 30.0          # metres along the line: closer slices are the same bit of road
+const DECK_THICK := 0.4          # a deck's underside this far below its road surface
+const DECK_LEG := 0.45           # legs: square, this thick
+const C_DECK := Color("9a6532")
+const C_LEG := Color("6b4423")
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -145,6 +225,9 @@ var _fork_side := 0.0
 var _lane_w := 0.0
 var _fork_c := PackedFloat32Array()  # lane centre offset from the line per slice (0 = no lane)
 var _barrier_normals: Array[Vector2] = []
+var _deck := PackedByteArray()        # 1 = a wooden deck on legs here (raised, no embankment)
+var _base := PackedFloat32Array()     # height of the line from "point_heights" (0 without)
+var _far := 40                        # slices: FAR_ALONG
 ## Layout faults found while building (also counted by TrackNature): the build then fails.
 var _problems := 0
 
@@ -173,19 +256,38 @@ func _build(cfg: Dictionary) -> Error:
 	var curve := Curve3D.new()
 	curve.bake_interval = 0.2
 	var n := _points.size()
+	# "point_heights": one height per point (a spiral, a sofa); the road climbs smoothly between them.
+	var ph: Array = cfg.get("point_heights", [])
+	if not ph.is_empty() and ph.size() != n:
+		push_error("point_heights needs one height per point (%d, not %d)." % [n, ph.size()])
+		return ERR_INVALID_DATA
+	var lift := func(k: int) -> float: return 0.0 if ph.is_empty() else float(ph[posmod(k, n)])
 	for i in n + 1:
 		var p: Vector2 = _points[i % n]
 		var prev: Vector2 = _points[(i - 1 + n) % n]
 		var next: Vector2 = _points[(i + 1) % n]
 		var handle := (next - prev) / 6.0
-		curve.add_point(Vector3(p.x, 0, p.y), Vector3(-handle.x, 0, -handle.y), Vector3(handle.x, 0, handle.y))
+		var hy: float = (float(lift.call(i + 1)) - float(lift.call(i - 1))) / 6.0
+		curve.add_point(Vector3(p.x, lift.call(i), p.y), Vector3(-handle.x, -hy, -handle.y), Vector3(handle.x, hy, handle.y))
 	var length := curve.get_baked_length()
+	if cfg.get("print_points", false):
+		# Metres along the lap of every point, to place stars, zones and things by point.
+		var where := PackedStringArray()
+		for k in n:
+			var p: Vector2 = _points[k]
+			where.append("%d:%.0f" % [k, curve.get_closest_offset(Vector3(p.x, lift.call(k), p.y))])
+		print("%s points at s: %s" % [cfg["id"], " ".join(where)])
 	_count = int(round(length / STEP))
 	_pos.resize(_count)
 	_right.resize(_count)
+	_base = PackedFloat32Array()
+	_base.resize(_count)
 	for i in _count:
 		_pos[i] = curve.sample_baked(length * i / _count, true)
+		_base[i] = _pos[i].y
+		_pos[i].y = 0.0
 	var min_radius := INF
+	var tight_at := 0.0
 	for i in _count:
 		var a := _pos[(i - 1 + _count) % _count]
 		var b := _pos[(i + 1) % _count]
@@ -195,26 +297,21 @@ func _build(cfg: Dictionary) -> Error:
 		var d0 := (_pos[i] - _pos[(i - 3 + _count) % _count]).normalized()
 		var d1 := (_pos[(i + 3) % _count] - _pos[i]).normalized()
 		var turn := absf(d0.signed_angle_to(d1, Vector3.UP))
-		if turn > 0.0001:
-			min_radius = minf(min_radius, 3.0 * STEP / turn)
-	var min_gap := INF
-	var far := int(30.0 / STEP)
-	for i in _count:
-		for j in range(i + far, _count):
-			if _count - (j - i) < far:
-				continue
-			min_gap = minf(min_gap, _pos[i].distance_to(_pos[j]))
-	print("%s line: length=%.1f m  slices=%d  tightest radius=%.1f m  closest pass=%.1f m" % [_id, length, _count, min_radius, min_gap])
-	if min_gap < 2.0 * (HALF_WIDTH + 0.6) + 3.0:
-		push_error("Two parts of the track are too close together.")
-		return ERR_INVALID_DATA
+		if turn > 0.0001 and 3.0 * STEP / turn < min_radius:
+			min_radius = 3.0 * STEP / turn
+			tight_at = i * STEP
 	if min_radius < HALF_WIDTH + 1.5:
 		push_error("A corner is tighter than the road is wide.")
 		return ERR_INVALID_DATA
+	print("%s line: length=%.1f m  slices=%d  tightest radius=%.1f m (at s %.0f)" % [_id, length, _count, min_radius, tight_at])
 
 	_zones(cfg, length)
 	_setup_fork(cfg, length)
 	_profile(cfg, length)
+	_far = int(FAR_ALONG / STEP)
+	if not _check_gaps():
+		return ERR_INVALID_DATA
+	_find_decks()
 
 	var root := Track.new()
 	root.name = "Track"
@@ -237,10 +334,14 @@ func _build(cfg: Dictionary) -> Error:
 	if cfg.get("world", "") == "living_room":
 		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear)
 		_add_world_marks(root, cfg, length)
+	elif cfg.get("world", "") == "xmas":
+		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear, LivingRoom.SHELL)
+		TrackXmas.add(root, self, cfg)
 	else:
 		_add_grass(root, center, size)
 		TrackNature.add(root, self, cfg)
-		_add_trees(root, lo, hi)
+		TrackGarden.add(root, self, cfg)
+		_add_trees(root, lo, hi, cfg.get("trees", {}))
 		_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
 		_add_life(root, center, size)
 	_add_gate(root)
@@ -308,12 +409,19 @@ func _profile(cfg: Dictionary, length: float) -> void:
 	_land_to = -1
 	for i in _count:
 		var s := length * i / _count
-		var h := 0.0
+		var h := _base[i]
 		for hill: Array in cfg.get("hills", []):
 			var s0: float = hill[0]
 			var s1: float = hill[1]
 			if s >= s0 and s <= s1:
-				h += float(hill[2]) * 0.5 * (1.0 - cos(TAU * (s - s0) / (s1 - s0)))
+				if hill.size() > 3:
+					# A flat top, climbing over `ramp` metres at each end.
+					var ramp: float = hill[3]
+					var up := clampf((s - s0) / ramp, 0.0, 1.0)
+					var down := clampf((s1 - s) / ramp, 0.0, 1.0)
+					h += float(hill[2]) * 0.5 * (1.0 - cos(PI * minf(up, down)))
+				else:
+					h += float(hill[2]) * 0.5 * (1.0 - cos(TAU * (s - s0) / (s1 - s0)))
 		if s >= lip - JUMP_RISE and s <= lip:
 			var u := (s - (lip - JUMP_RISE)) / JUMP_RISE
 			h += jump_h * u * u
@@ -331,6 +439,8 @@ func _profile(cfg: Dictionary, length: float) -> void:
 		var calm := s < 12.0 or s > length - 32.0 or (s > lip - JUMP_RISE - 8.0 and s < lip + jump_fall + 4.0)
 		if not _fork.is_empty() and s > float(_fork["from"]) - 12.0 and s < float(_fork["to"]) + 12.0:
 			calm = true
+		if _st(i).get("flat", false):
+			calm = true  # a spiral: every turn exactly one rise higher than the one below
 		var angle := 0.0 if calm else clampf(_curv[i] * BANK_PER_CURVATURE, -MAX_BANK, MAX_BANK)
 		_bank[i] = tan(angle)
 		_h[i] = h
@@ -597,7 +707,12 @@ func _add_road(root: Node3D) -> void:
 			_barrier(st, side, func(_i: int) -> float: return HALF_WIDTH, _barrier_color)
 	if not _fork.is_empty():
 		_add_lane(st)
+	# A bench's slats: dark gaps along the road.
+	for d: float in [-2.25, -0.75, 0.75, 2.25]:
+		_ribbon(st, d - 0.05, 0.008, up, d + 0.05, 0.008, up,
+			func(i: int) -> Color: return _st(i).get("slats", Color.TRANSPARENT))
 	_add_skirts(st)
+	_add_decks(st)
 	_add_chevrons(st)
 	st.index()
 	var material := StandardMaterial3D.new()
@@ -650,8 +765,18 @@ func _add_skirts(st: SurfaceTool) -> void:
 	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
 	for side: float in [-1.0, 1.0]:
 		for i in _count:
+			if _deck[i] or _deck[(i + 1) % _count]:
+				continue  # a deck on legs instead (see _add_decks)
 			var a := _at(i, side * edge, -0.1)
 			var b := _at(i + 1, side * edge, -0.1)
+			if _st(i).get("block", false):
+				# A solid block (the sofa): straight sides down to the floor.
+				if a.y - (ROAD_Y - 0.03) < 0.05 and b.y - (ROAD_Y - 0.03) < 0.05:
+					continue
+				var side_n := _right[posmod(i, _count)] * side
+				_quad(st, [a, Vector3(a.x, ROAD_Y - 0.03, a.z), Vector3(b.x, ROAD_Y - 0.03, b.z), b],
+					[side_n, side_n, side_n, side_n], _st(i)["skirt"])
+				continue
 			var rise_a := a.y - (ROAD_Y - 0.03)
 			var rise_b := b.y - (ROAD_Y - 0.03)
 			if rise_a < 0.05 and rise_b < 0.05:
@@ -670,7 +795,7 @@ func _add_chevrons(st: SurfaceTool) -> void:
 	var last := -100
 	var boards := 0
 	for i in _count:
-		if absf(_curv[i]) < CHEVRON_CURVATURE or i - last < 8:
+		if absf(_curv[i]) < CHEVRON_CURVATURE or i - last < 8 or _deck[i]:
 			continue
 		if _fork_open(i) and -signf(_curv[i]) == _fork_side:
 			continue
@@ -715,6 +840,7 @@ func _add_floor(root: Node3D) -> void:
 	shape.set_faces(faces)
 	var body := StaticBody3D.new()
 	body.name = "RoadFloor"
+	body.add_to_group(&"camera_ceiling", true)  # the chase camera ducks under a deck (ChaseCamera)
 	var collision := CollisionShape3D.new()
 	collision.name = "Shape"
 	collision.shape = shape
@@ -725,9 +851,9 @@ func _add_floor(root: Node3D) -> void:
 
 func _wall_quad(faces: PackedVector3Array, i: int, da: float, db: float) -> void:
 	var a_low := _at(i, da, -0.4)
-	var a_high := _at(i, da, 3.2)
+	var a_high := _at(i, da, _wall_top(i, da))
 	var b_low := _at(i + 1, db, -0.4)
-	var b_high := _at(i + 1, db, 3.2)
+	var b_high := _at(i + 1, db, _wall_top(i + 1, db))
 	faces.append_array([a_low, a_high, b_high, a_low, b_high, b_low])
 
 ## Invisible walls the karts bounce off, at the wall face on both sides.
@@ -769,6 +895,120 @@ func _add_walls(root: Node3D) -> void:
 	root.add_child(body)
 	body.owner = root
 	collision.owner = root
+
+# --- Bridges -------------------------------------------------------------------------------
+
+## Slices this far apart along the line (either way round) are different bits of road.
+func _apart(i: int, j: int) -> bool:
+	var g := absi(i - j) % _count
+	return mini(g, _count - g) >= _far
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+## Two bits of road must keep apart, except where one crosses over the other high enough.
+func _check_gaps() -> bool:
+	var min_gap := INF
+	var crossings := 0
+	var where := Vector2i.ZERO
+	for i in _count:
+		for j in range(i + _far, _count):
+			if not _apart(i, j):
+				continue
+			var flat := _flat(_pos[i], _pos[j])
+			if absf(_h[i] - _h[j]) >= BRIDGE_CLEARANCE:
+				if flat < 1.0:
+					crossings += 1
+				continue
+			if flat < min_gap:
+				min_gap = flat
+				where = Vector2i(i, j)
+	print("%s: closest pass %.1f m (s %.0f at %.1f m high and s %.0f at %.1f m), bridges %d" % [
+		_id, min_gap, where.x * STEP, _h[where.x], where.y * STEP, _h[where.y], crossings])
+	if min_gap < 2.0 * (HALF_WIDTH + 0.6) + 3.0:
+		push_error("Two parts of the track are too close together (raise one at least %.1f m higher to make a bridge)." % BRIDGE_CLEARANCE)
+		return false
+	return true
+
+## Which raised slices are decks: in a "deck" zone, or with road passing underneath near enough
+## that an embankment would bury it.
+func _find_decks() -> void:
+	_deck.resize(_count)
+	_deck.fill(0)
+	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
+	for i in _count:
+		var rise := _h[i]
+		if rise < 0.25:
+			continue
+		if _st(i).get("deck", false):
+			_deck[i] = 1
+			continue
+		var reach := edge + rise * SKIRT_SLOPE + HALF_WIDTH + 1.0
+		for j in _count:
+			if _apart(i, j) and _h[j] < _h[i] - 1.0 and _flat(_pos[i], _pos[j]) < reach:
+				_deck[i] = 1
+				break
+
+## Height of the lowest road passing over the point p (slice i's road, d sideways), or INF.
+func _road_over(i: int, p: Vector3, reach: float) -> float:
+	var k := posmod(i, _count)
+	var best := INF
+	for j in _count:
+		if _apart(k, j) and _h[j] > _h[k] + 1.5 and _flat(p, _pos[j]) < reach:
+			best = minf(best, _h[j])
+	return best
+
+## Is the road (another bit of it, lower) close under point p?
+func _road_under(i: int, p: Vector3, reach: float) -> bool:
+	var k := posmod(i, _count)
+	for j in _count:
+		if _apart(k, j) and _h[j] < _h[k] - 1.0 and _flat(p, _pos[j]) < reach:
+			return true
+	return false
+
+## Top of the invisible wall at slice i, d sideways (metres above the road): low under a bridge,
+## so it never reaches the karts driving over it.
+func _wall_top(i: int, d: float) -> float:
+	var k := posmod(i, _count)
+	var over := _road_over(k, _at(k, d, 0.0), HALF_WIDTH + 1.6)
+	if over == INF:
+		return 3.2
+	return minf(3.2, over - _h[k] - DECK_THICK - 0.4)
+
+## Wooden decks: an underside, the edge boards and legs down to the lawn that keep off the road below.
+func _add_decks(st: SurfaceTool) -> void:
+	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
+	var down := Vector2(0, -1)
+	var deck := func(i: int) -> bool: return _deck[posmod(i, _count)] == 1 and _deck[posmod(i + 1, _count)] == 1
+	_ribbon(st, -edge, -DECK_THICK, down, edge, -DECK_THICK, down,
+		func(i: int) -> Color: return C_DECK if deck.call(i) else Color.TRANSPARENT)
+	for side: float in [-1.0, 1.0]:
+		_ribbon(st, side * edge, -0.1, Vector2(side, 0), side * edge, -DECK_THICK, Vector2(side, 0),
+			func(i: int) -> Color: return C_DECK.lightened(0.12) if deck.call(i) else Color.TRANSPARENT)
+	var legs := 0
+	for i in range(0, _count, 4):
+		if not deck.call(i):
+			continue
+		for side: float in [-1.0, 1.0]:
+			var top := _at(i, side * (HALF_WIDTH - 0.2), -DECK_THICK)
+			var foot := Vector3(top.x, ROAD_Y - 0.03, top.z)
+			if top.y - foot.y < 0.3 or _road_under(i, top, HALF_WIDTH + 1.4):
+				continue
+			_leg(st, foot, top, i)
+			legs += 1
+	print("decks: %d slices, %d legs" % [_deck.count(1), legs])
+
+func _leg(st: SurfaceTool, foot: Vector3, top: Vector3, i: int) -> void:
+	var k := posmod(i, _count)
+	var across := _right[k] * (DECK_LEG * 0.5)
+	var along := _right[k].cross(Vector3.UP).normalized() * (DECK_LEG * 0.5)
+	var corners: Array[Vector3] = [across + along, -across + along, -across - along, across - along]
+	for c in 4:
+		var a := corners[c]
+		var b := corners[(c + 1) % 4]
+		var n := (a + b).normalized()
+		var normals: Array[Vector3] = [n, n, n, n]
+		_quad(st, [foot + a, foot + b, top + b, top + a], normals, C_LEG)
 
 # --- Scenery -------------------------------------------------------------------------------
 
@@ -828,7 +1068,9 @@ func _add_grass(root: Node3D, center: Vector3, size: Vector3) -> void:
 	root.add_child(patches)
 	patches.owner = root
 
-func _add_trees(root: Node3D, lo: Vector3, hi: Vector3) -> void:
+## `opts` (a track's "trees"): "max" trees at most, only between "z" = [north, south], none
+## within "clear" = [[Vector2(x, z), radius], ...], "pines": false for leafy trees only.
+func _add_trees(root: Node3D, lo: Vector3, hi: Vector3, opts: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261122
 	var noise := FastNoiseLite.new()
@@ -839,6 +1081,15 @@ func _add_trees(root: Node3D, lo: Vector3, hi: Vector3) -> void:
 		var p := Vector3(rng.randf_range(lo.x - 55.0, hi.x + 55.0), 0, rng.randf_range(lo.z - 55.0, hi.z + 55.0))
 		var dist := _distance_to_line(p)
 		if dist < TREE_CLEARANCE:
+			continue
+		if opts.has("z") and (p.z < float(opts["z"][0]) or p.z > float(opts["z"][1])):
+			continue
+		var blocked := false
+		for spot: Array in opts.get("clear", []):
+			var c: Vector2 = spot[0]
+			if Vector2(p.x - c.x, p.z - c.y).length() < float(spot[1]):
+				blocked = true
+		if blocked:
 			continue
 		# Woods in clumps, with clearings in between; thicker far from the road.
 		var wooded := noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5
@@ -852,7 +1103,7 @@ func _add_trees(root: Node3D, lo: Vector3, hi: Vector3) -> void:
 		if crowded:
 			continue
 		spots.append(p)
-		if spots.size() >= clampi(int(_count * STEP * 1.05), 300, 650):
+		if spots.size() >= int(opts.get("max", clampi(int(_count * STEP * 1.05), 300, 650))):
 			break
 	var kinds := [
 		{"name": "Trees", "path": "res://assets/kenney_toy_car_kit/tree.glb", "min": 5.0, "max": 7.5},
@@ -862,7 +1113,8 @@ func _add_trees(root: Node3D, lo: Vector3, hi: Vector3) -> void:
 		var kind: Dictionary = kinds[k]
 		var mine: Array[Transform3D] = []
 		for i in spots.size():
-			if (noise.get_noise_2d(spots[i].z * 2.0, spots[i].x * 2.0) > 0.0) == (k == 0):
+			var leafy: bool = noise.get_noise_2d(spots[i].z * 2.0, spots[i].x * 2.0) > 0.0 or not opts.get("pines", true)
+			if leafy == (k == 0):
 				var s := rng.randf_range(kind["min"], kind["max"])
 				mine.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.15), s)),
 					Vector3(spots[i].x, ROAD_Y - 0.02, spots[i].z)))

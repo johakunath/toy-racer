@@ -318,7 +318,43 @@ def sleepy():
     save("sleepy.wav", buf, 0.6)
 
 
+def splash():
+    """Gartenrunde: a kart drives through the puddle. A wet "plitsch": a noisy burst with a
+    falling bubbly blip and a few droplets after."""
+    r = np.random.default_rng(11)
+    buf = np.zeros(int(SR * 0.9))
+    n = t(0.35)
+    noise = r.standard_normal(len(n))
+    noise = noise - np.convolve(noise, np.ones(8) / 8, mode="same")  # bright, wet hiss
+    mix_at(buf, noise * np.exp(-11 * n) * env(len(n), 0.003, 0.08), 0.0, 0.7)
+    n = t(0.18)
+    f = 900 * np.exp(-9 * n) + 220
+    blip = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-14 * n) * env(len(n), 0.002, 0.04)
+    mix_at(buf, blip, 0.01, 0.8)
+    for k, (at, f0) in enumerate([(0.16, 1500), (0.27, 1900), (0.38, 1300), (0.5, 2100)]):
+        n = t(0.07)
+        f = f0 * (1.0 + 2.5 * n / 0.07)
+        drop = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-40 * n) * env(len(n), 0.001, 0.02)
+        mix_at(buf, drop, at, 0.35 - k * 0.05)
+    save("splash.wav", buf, 0.7)
+
+
+def crossing_bell():
+    """Weihnachtsrunde: the level crossing's bell while the train crosses. Two bright
+    bell strokes, ding-ding, a seamless 0.9 s loop."""
+    buf = np.zeros(int(SR * 0.9))
+    for at in (0.0, 0.45):
+        for f, g, d in ((1480, 0.8, 7), (2960, 0.25, 12), (3810, 0.15, 16), (740, 0.2, 5)):
+            mix_at(buf, tone(f, 0.44, "sine", decay=d), at, g)
+    save("crossing_bell.wav", buf, 0.6)
+
+
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 2 and sys.argv[1] == "--only":
+        os.makedirs(SFX, exist_ok=True)
+        globals()[sys.argv[2]]()  # one sound only: make_sfx.py --only splash
+        raise SystemExit(0)
     os.makedirs(SFX, exist_ok=True)
     os.makedirs(FX, exist_ok=True)
     horn()
@@ -338,6 +374,8 @@ if __name__ == "__main__":
     leaf_png()
     magic_rope()
     gift()
+    splash()
+    crossing_bell()
     found()
     friend_happy()
     sleepy()

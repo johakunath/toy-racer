@@ -1,0 +1,372 @@
+class_name TrackXmas extends RefCounted
+## The Christmas things of Weihnachtsrunde, called by tools/build_round_track.gd for a track entry
+## with "xmas": {...}: the big tree the road spirals round, the present canyon, the sofa's back and
+## cushions, the toy train's level crossing, the cookie plate and the sleeping cat. Built from toy
+## shapes (ToyParts) into scenes/tracks/<id>_xmas.res; lights glow (own surface). The train and
+## the crossing's barriers move at runtime (scripts/track/level_crossing.gd). Nothing here has
+## collision: the invisible walls keep every kart on the road.
+##
+##   "xmas": {
+##       "tree": Vector2(x, z),   middle of the tree (the spiral's centre)
+##       "presents": [s0, s1],    stacks of presents on both sides of the road
+##       "sofa": side,            the sofa's back on this side of the "sofa" zone (1 right, -1 left)
+##       "crossing": s,           the level crossing: rail across the road at s
+##       "cookies": Vector2, "cat": Vector2   cookie plate and sleeping cat on the floor
+##   }
+
+const TREE_HEIGHT := 24.0
+const TREE_RADIUS := 8.4        ## at the bottom tier; the spiral's inner barrier is at 9.8 m
+const TIERS := 6
+const PORTAL := 15.0            ## level crossing: metres from the road centre to each tunnel box
+const C_NEEDLES := Color("16793a")
+const C_NEEDLES_LIGHT := Color("23a04c")
+const C_TRUNK := Color("7a4a26")
+const C_POT := Color("c8102e")
+const C_GOLD := Color("ffc81e")
+const C_WHITE := Color("f4f6fb")
+const C_RED := Color("e3241b")
+const C_BLACK := Color("1c1d24")
+const C_RAIL := Color("c9ced8")
+const C_SLEEPER := Color("8b5a2b")
+const C_SOFA := Color("505256")
+const C_CAT := Color("ff8a2a")
+const C_CAT_LIGHT := Color("ffd29a")
+const BAUBLES: Array[Color] = [Color("e3241b"), Color("ffc81e"), Color("2f7fe8"), Color("f4f6fb"), Color("b04de0")]
+const PAPER: Array[Color] = [Color("e3241b"), Color("2f7fe8"), Color("3fb44a"), Color("ffc81e"), Color("b04de0"), Color("ff7a12"), Color("f4f6fb")]
+const RIBBON: Array[Color] = [Color("ffc81e"), Color("f4f6fb"), Color("e3241b"), Color("3fb44a")]
+const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), Color("7dff5a"), Color("ff8a1e")]
+
+var _b: Object
+var _pos := PackedVector3Array()
+var _right := PackedVector3Array()
+var _bank := PackedFloat32Array()
+var _count := 0
+var _step := 0.75
+var _road_y := -0.15
+var _floor := -0.18
+var _half := 3.6
+var _edge := 4.16
+var _parts: ToyParts
+var _glow: Array[SurfaceTool] = []
+var _seed := 1
+
+static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
+	if not cfg.has("xmas"):
+		return
+	var xmas := TrackXmas.new()
+	xmas._setup(builder)
+	xmas._build(root, cfg)
+
+func _setup(builder: Object) -> void:
+	_b = builder
+	_pos = builder.get("_pos")
+	_right = builder.get("_right")
+	_bank = builder.get("_bank")
+	_count = builder.get("_count")
+	var consts := (builder.get_script() as Script).get_script_constant_map()
+	_step = consts["STEP"]
+	_road_y = consts["ROAD_Y"]
+	_floor = _road_y - 0.03
+	_half = consts["HALF_WIDTH"]
+	var barrier: Array = consts["BARRIER"]
+	_edge = _half + (barrier[barrier.size() - 1] as Vector2).x
+
+func _build(root: Node3D, cfg: Dictionary) -> void:
+	var x: Dictionary = cfg["xmas"]
+	_parts = ToyParts.new(0.5, 0.35)
+	_glow.clear()
+	for c in BULBS:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_glow.append(st)
+	if x.has("tree"):
+		var t: Vector2 = x["tree"]
+		_tree(Vector3(t.x, _floor, t.y))
+	_garland_lights()
+	if x.has("presents"):
+		_presents(float(x["presents"][0]), float(x["presents"][1]))
+	if x.has("sofa"):
+		_sofa_back(float(x["sofa"]))
+	if x.has("crossing"):
+		_crossing(root, float(x["crossing"]))
+	if x.has("cookies"):
+		var c: Vector2 = x["cookies"]
+		_cookies(Vector3(c.x, _floor, c.y))
+	if x.has("cat"):
+		var c: Vector2 = x["cat"]
+		_cat(Vector3(c.x, _floor, c.y))
+	var mesh := _parts.build().mesh as ArrayMesh
+	for k in _glow.size():
+		var arrays := _glow[k].commit_to_arrays()
+		if (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			continue
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = BULBS[k]
+		glow.emission_enabled = true
+		glow.emission = BULBS[k]
+		glow.emission_energy_multiplier = 2.6
+		mesh.surface_set_material(mesh.get_surface_count() - 1, glow)
+	var path := "res://scenes/tracks/%s_xmas.res" % cfg["id"]
+	ResourceSaver.save(mesh, path)
+	var body := MeshInstance3D.new()
+	body.name = "ChristmasThings"
+	body.mesh = load(path)
+	root.add_child(body)
+	body.owner = root
+
+# --- Helpers -------------------------------------------------------------------------------
+
+func _slice(s: float) -> int:
+	return posmod(int(round(s / _step)), _count)
+
+func _at(i: int, d: float, h: float) -> Vector3:
+	var k := posmod(i, _count)
+	return _pos[k] + _right[k] * d + Vector3(0, _road_y + h - d * _bank[k], 0)
+
+func _forward(i: int) -> Vector3:
+	var d := _pos[posmod(i + 1, _count)] - _pos[posmod(i - 1, _count)]
+	d.y = 0.0
+	return d.normalized()
+
+## A deterministic random number in [a, b] (the builder must write the same file every time).
+func _rand(a: float, b: float) -> float:
+	_seed = (_seed * 1103515245 + 12345) & 0x7fffffff
+	return lerpf(a, b, float(_seed % 10000) / 10000.0)
+
+func _box(center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	_parts.add(box.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), center), color)
+
+## A glowing bulb (own surface per colour, emissive).
+func _bulb(at: Vector3, r: float, k: int) -> void:
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	var arrays := sphere.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var st := _glow[k % _glow.size()]
+	for idx: int in arrays[Mesh.ARRAY_INDEX]:
+		st.set_normal(normals[idx])
+		st.add_vertex(at + verts[idx] * r)
+
+static func _along(dir: Vector3) -> Basis:
+	var y := dir.normalized()
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	return Basis(x, y, x.cross(y).normalized())
+
+# --- The tree ------------------------------------------------------------------------------
+
+func _tree(foot: Vector3) -> void:
+	_parts.cylinder(foot + Vector3(0, 1.4, 0), 3.6, 3.0, 2.8, C_POT, Basis.IDENTITY, 24)
+	_parts.cylinder(foot + Vector3(0, 2.9, 0), 3.8, 3.8, 0.3, C_GOLD, Basis.IDENTITY, 24)
+	_parts.cylinder(foot + Vector3(0, 3.6, 0), 0.9, 1.0, 2.0, C_TRUNK)
+	var bottom := 3.2
+	var span := TREE_HEIGHT - bottom - 1.0
+	for k in TIERS:
+		var y0 := bottom + span * k / TIERS
+		var r := TREE_RADIUS * (1.0 - float(k) / (TIERS + 0.6))
+		var h := span / TIERS * 1.7
+		_parts.cylinder(foot + Vector3(0, y0 + h * 0.5, 0), 0.0, r, h, C_NEEDLES if k % 2 == 0 else C_NEEDLES_LIGHT, Basis.IDENTITY, 20)
+		# Baubles round the tier's lower rim.
+		var n := 4 + (TIERS - k) * 2
+		for b in n:
+			var a := TAU * (b + 0.5 * k) / n
+			var p := foot + Vector3(cos(a) * r * 0.86, y0 + 0.35, sin(a) * r * 0.86)
+			_parts.ball(p, Vector3.ONE * (0.55 - k * 0.04), BAUBLES[(b + k) % BAUBLES.size()])
+			_parts.cylinder(p + Vector3(0, 0.6 - k * 0.04, 0), 0.16, 0.16, 0.22, C_GOLD)
+	# Fairy lights winding up the tree.
+	var turns := 4.5
+	var steps := 90
+	for k in steps:
+		var u := float(k) / steps
+		var y := bottom + 0.6 + u * (span - 1.5)
+		var r := TREE_RADIUS * (1.0 - (y - bottom) / span) * 0.98 + 0.2
+		var a := TAU * turns * u
+		_bulb(foot + Vector3(cos(a) * r, y, sin(a) * r), 0.22, k)
+	# The star on top: five golden points round a ball.
+	var top := foot + Vector3(0, TREE_HEIGHT + 0.6, 0)
+	_parts.ball(top, Vector3.ONE * 1.0, C_GOLD)
+	for k in 5:
+		var a := TAU * k / 5.0 + PI * 0.5
+		var dir := Vector3(cos(a), sin(a), 0.0)
+		_parts.cylinder(top + dir * 1.2, 0.0, 0.55, 1.6, C_GOLD, _along(dir), 8)
+
+## Glowing bulbs on top of both barriers wherever the road is a green garland (the spiral).
+func _garland_lights() -> void:
+	var styles: Array = _b.get("_styles")
+	var style_of: PackedInt32Array = _b.get("_style_of")
+	var n := 0
+	for i in range(0, _count, 3):
+		var st: Dictionary = styles[style_of[i]]
+		if not st.get("lights", false):
+			continue
+		for side: float in [-1.0, 1.0]:
+			_bulb(_at(i, side * (_half + 0.28), 0.62), 0.16, n)
+			n += 1
+
+# --- Presents ------------------------------------------------------------------------------
+
+## Stacks of wrapped presents on both sides: a canyon the start straight runs through.
+func _presents(s0: float, s1: float) -> void:
+	var i := _slice(s0)
+	var i1 := _slice(s1)
+	var k := 0
+	while i < i1:
+		var size := _rand(3.0, 5.5)
+		for side: float in [-1.0, 1.0]:
+			var d := side * (_edge + 0.5 + size * 0.5 + _rand(0.0, 1.0))
+			var base := _at(i, d, 0.0)
+			base.y = _floor
+			if not _b.call("_is_clear", base, size * 0.7):
+				continue
+			var yaw := atan2(_forward(i).x, _forward(i).z) + _rand(-0.25, 0.25)
+			var y := base.y
+			var s := size
+			for layer in int(_rand(1.0, 3.99)):
+				_present(Vector3(base.x, y, base.z), Vector3(s, s * _rand(0.7, 1.0), s), yaw, k)
+				y += s * 0.85
+				s *= 0.72
+				yaw += _rand(-0.5, 0.5)
+				k += 1
+		i += int(round((size + 1.2) / _step))
+
+func _present(bottom: Vector3, size: Vector3, yaw: float, k: int) -> void:
+	var paper := PAPER[k % PAPER.size()]
+	var ribbon := RIBBON[(k + 1) % RIBBON.size()]
+	if ribbon == paper:
+		ribbon = C_WHITE
+	var c := bottom + Vector3(0, size.y * 0.5, 0)
+	_box(c, size, paper, yaw)
+	_box(c, Vector3(size.x * 0.18, size.y + 0.04, size.z + 0.04), ribbon, yaw)
+	_box(c, Vector3(size.x + 0.04, size.y + 0.04, size.z * 0.18), ribbon, yaw)
+	var top := bottom + Vector3(0, size.y + 0.25, 0)
+	var across := Basis(Vector3.UP, yaw) * Vector3.RIGHT
+	for e: float in [-1.0, 1.0]:
+		_parts.ball(top + across * e * size.x * 0.13, Vector3(size.x * 0.13, 0.28, size.x * 0.08), ribbon, Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, e * 0.4))
+
+# --- The sofa ------------------------------------------------------------------------------
+
+## The sofa's back and two fat cushions along the raised "block" part of the road.
+func _sofa_back(side: float) -> void:
+	var styles: Array = _b.get("_styles")
+	var style_of: PackedInt32Array = _b.get("_style_of")
+	var h: PackedFloat32Array = _b.get("_h")
+	var seat := PackedInt32Array()
+	for i in _count:
+		var st: Dictionary = styles[style_of[i]]
+		if st.get("block", false) and h[i] > 1.8:
+			seat.append(i)
+	if seat.is_empty():
+		return
+	var depth := 4.0
+	var height := 7.0
+	for n in range(0, seat.size() - 1, 2):
+		var i := seat[n]
+		var a := _at(i, side * (_edge + depth * 0.5), 0.0)
+		var b := _at(i + 2, side * (_edge + depth * 0.5), 0.0)
+		var yaw := atan2(b.x - a.x, b.z - a.z)
+		var length := Vector2(b.x - a.x, b.z - a.z).length() + 0.05
+		var floor_y := _floor
+		var top := a.y + height
+		_box(Vector3((a.x + b.x) * 0.5, (floor_y + top) * 0.5, (a.z + b.z) * 0.5), Vector3(depth, top - floor_y, length), C_SOFA, yaw)
+		_box(Vector3((a.x + b.x) * 0.5, top + 0.4, (a.z + b.z) * 0.5), Vector3(depth * 0.8, 0.8, length), C_SOFA.lightened(0.08), yaw)
+	# Two throw pillows leaning on the back, a red one and a white one with a star.
+	for k in 2:
+		var i := seat[int(seat.size() * (0.3 + 0.4 * k))]
+		var p := _at(i, side * (_edge + 0.6), 2.4)
+		var fwd := _forward(i)
+		var basis := Basis(fwd, -side * 0.35) * Basis(Vector3.UP, atan2(fwd.x, fwd.z))
+		_parts.ball(p, Vector3(0.9, 2.2, 2.4), C_RED if k == 0 else C_WHITE, basis)
+		if k == 1:
+			_parts.ball(p - _right[i] * side * 0.85, Vector3(0.12, 0.7, 0.7), C_GOLD, basis)
+
+# --- Level crossing ------------------------------------------------------------------------
+
+## A toy rail straight across the road at s, a present-box tunnel at each end, posts with lamps.
+## The train and the barrier arms are made at runtime by LevelCrossing.
+func _crossing(root: Node3D, s: float) -> void:
+	var i := _slice(s)
+	var centre := _at(i, 0.0, 0.0)
+	var along := _right[i]  # the rail runs across the road
+	var fwd := _forward(i)
+	var rail_y := centre.y + 0.05
+	var yaw := atan2(along.x, along.z)
+	for side: float in [-1.0, 1.0]:
+		_box(centre + along * 0.0 + fwd * side * 0.55 + Vector3(0, 0.05, 0), Vector3(0.18, 0.12, PORTAL * 2.0), C_RAIL, yaw)
+	var sleepers := int(PORTAL * 2.0 / 1.2)
+	for k in sleepers + 1:
+		var u := -PORTAL + k * 1.2
+		if absf(u) < _edge:
+			continue  # on the road the rails lie in the asphalt
+		_box(centre + along * u + Vector3(0, -0.02, 0), Vector3(1.9, 0.1, 0.5), C_SLEEPER, yaw)
+	# Present-box tunnels: the train waits inside.
+	for side: float in [-1.0, 1.0]:
+		var c := centre + along * side * (PORTAL + 3.0)
+		c.y = _floor
+		_present(c, Vector3(6.5, 5.0, 6.5), yaw, 3 if side > 0.0 else 5)
+		var mouth := c + along * -side * 3.27 + Vector3(0, 1.6, 0)
+		_box(mouth, Vector3(2.6, 3.2, 0.1), C_BLACK, yaw + PI * 0.5)
+	# Posts with red-white stripes and a lamp, one on each side before the rail.
+	for side: float in [-1.0, 1.0]:
+		var foot := centre + along * side * (_edge + 0.5) - fwd * side * 2.0
+		foot.y = _floor
+		for k in 6:
+			_parts.cylinder(foot + Vector3(0, 0.25 + k * 0.5, 0), 0.16, 0.16, 0.5, C_RED if k % 2 == 0 else C_WHITE)
+		_parts.ball(foot + Vector3(0, 3.2, 0), Vector3.ONE * 0.3, C_RED)
+		_parts.cylinder(foot + Vector3(0, 3.0, 0) - along * side * 0.0 + fwd * 0.0, 0.5, 0.5, 0.08, C_BLACK, Basis(along.cross(Vector3.UP).normalized(), PI * 0.5))
+	var crossing := LevelCrossing.new()
+	crossing.name = "LevelCrossing"
+	crossing.rail_origin = Vector3(centre.x, rail_y + 0.12, centre.z)
+	crossing.rail_dir = along
+	crossing.portal_a = -PORTAL
+	crossing.portal_b = PORTAL
+	crossing.road_point = centre
+	crossing.road_forward = fwd
+	crossing.post_spots = [centre + along * (_edge + 0.5) - fwd * 2.0, centre - along * (_edge + 0.5) + fwd * 2.0]
+	crossing.arm_length = _edge + 0.3
+	root.add_child(crossing)
+	crossing.owner = root
+
+# --- Floor things --------------------------------------------------------------------------
+
+func _cookies(c: Vector3) -> void:
+	if not _b.call("_is_clear", c, 7.0):
+		push_error("Weihnachtsrunde: the cookie plate is on the road; move it.")
+		return
+	_parts.cylinder(c + Vector3(0, 0.2, 0), 6.0, 5.2, 0.4, C_WHITE, Basis.IDENTITY, 32)
+	_parts.cylinder(c + Vector3(0, 0.42, 0), 5.0, 5.0, 0.05, Color("e8eef8"), Basis.IDENTITY, 32)
+	for k in 7:
+		var a := TAU * k / 7.0
+		var p := c + Vector3(cos(a) * 3.0, 0.7 + (k % 2) * 0.35, sin(a) * 3.0)
+		_parts.cylinder(p, 1.3, 1.3, 0.35, Color("c98a4b") if k % 3 else Color("8a4a26"), Basis(Vector3(sin(a), 0, -cos(a)), 0.15), 16)
+		_parts.ball(p + Vector3(0, 0.2, 0), Vector3(0.25, 0.08, 0.25), BAUBLES[k % BAUBLES.size()])
+	# A glass of milk beside the plate.
+	_parts.cylinder(c + Vector3(7.5, 2.5, 1.5), 1.5, 1.3, 5.0, Color("fbfbff"), Basis.IDENTITY, 20)
+
+func _cat(c: Vector3) -> void:
+	if not _b.call("_is_clear", c, 7.0):
+		push_error("Weihnachtsrunde: the cat lies on the road; move it.")
+		return
+	var k := 2.6
+	_parts.ball(c + Vector3(0, 1.0, 0) * k, Vector3(2.2, 1.1, 1.5) * k, C_CAT)
+	_parts.ball(c + Vector3(0.6, 1.3, 0.2) * k, Vector3(1.4, 0.8, 1.1) * k, C_CAT_LIGHT)
+	var head := c + Vector3(-1.9, 1.15, 0.4) * k
+	_parts.ball(head, Vector3(0.95, 0.85, 0.9) * k, C_CAT)
+	_parts.ball(head + Vector3(-0.55, -0.2, 0.0) * k, Vector3(0.45, 0.35, 0.5) * k, C_CAT_LIGHT)
+	for e: float in [-1.0, 1.0]:
+		_parts.cylinder(head + Vector3(0.1, 0.8, e * 0.5) * k, 0.0, 0.32 * k, 0.6 * k, C_CAT, Basis(Vector3.FORWARD, 0.15))
+		# Closed eyes: little dark lines.
+		_parts.ball(head + Vector3(-0.78, 0.12, e * 0.32) * k, Vector3(0.04, 0.03, 0.16) * k, C_BLACK)
+	_parts.ball(head + Vector3(-0.95, -0.1, 0) * k, Vector3.ONE * 0.08 * k, Color("ff8fb0"))
+	# The tail curled round the front.
+	var prev := c + Vector3(2.0, 0.5, 0.0) * k
+	for t in range(1, 9):
+		var a := PI * t / 8.0
+		var p := c + Vector3(2.0 * cos(a), 0.45, 1.6 * sin(a) + 0.3) * k
+		_parts.cylinder((prev + p) * 0.5, 0.3 * k, 0.3 * k, prev.distance_to(p), C_CAT if t < 7 else C_WHITE, _along(p - prev), 10)
+		prev = p

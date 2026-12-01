@@ -31,7 +31,12 @@ static var _meshes := {}
 
 ## Builds the room around the road. `floor_y` is the height of the floor (just under the road);
 ## `clear` (p: Vector3, radius: float) -> bool says if a spot keeps off the road.
-static func build(root: Node3D, floor_y: float, clear: Callable) -> void:
+## Only the room itself (floor, walls, windows, drawings): for other tracks in the living room
+## (Weihnachtsrunde), which bring their own furniture.
+const SHELL := ["floor", "walls", "windows", "drawings"]
+
+## `parts`: build only these (names as in SHELL); empty = the whole Wohnzimmer room.
+static func build(root: Node3D, floor_y: float, clear: Callable, parts: Array = []) -> void:
 	_root = root
 	_clear = clear
 	_materials.clear()
@@ -41,6 +46,8 @@ static func build(root: Node3D, floor_y: float, clear: Callable) -> void:
 	_walls(room)
 	_windows(room)
 	_drawings(room)
+	if not parts.is_empty():
+		return
 	_sofa(room)
 	_coffee_table(room)
 	_rug(room)
