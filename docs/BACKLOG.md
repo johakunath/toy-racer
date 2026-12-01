@@ -23,12 +23,51 @@ He had fun and likes it. Being fixed now unless marked "waits".
 | Track | New photos: blue police station and the Duplo shop become props beside the track, not vehicles | Done: photo cards beside the start straight (`scripts/track/roadside.gd`, `tools/make_props.py`, `docs/img/roadside-2026-11-23.png`). Then 3D models built in Blender (`tools/blender/build_duplo_buildings.py`); the tower card was the station's end view and is gone; trees in front are cleared |
 | Track | Toys that are not racing stand at the roadside and watch | Done: two rows beside the start grid, no colliders; they sway, hop when a human kart passes and cheer at a human finish |
 
+## New tracks, 1 Dec 2026 (Johannes, mock-ups: https://claude.ai/artifact/QtrLRp8XgXAyNapTeUycvj)
+
+Johannes wants height on every new map: ups and downs, big jumps, loopings that ride by
+themselves (nobody can fall out). Which ones get built first is not decided yet.
+
+| Track | Kind | Idea | Status |
+| --- | --- | --- | --- |
+| Gartenrunde | Lap course, outside | A figure 8 in our garden: up onto the garden bench and over it, next lap under it. Watering-can jump, hose and molehill bumps, tulip tunnel, puddle splash, sprinkler over the road, garden gnomes watching | Wanted |
+| Spielplatz-Runde | Lap course, outside | Up the climbing net to a 5 m tower; at the top a choice: open slide (fast) or tube slide with an auto looping. Seesaw jump, swings above the road, wobbly rope bridge, hairpin round a tree | Wanted |
+| Weihnachtsrunde | Lap course, indoor | Road spirals 1¼ times up the Christmas tree like a garland, jump from the branches onto the sofa, canyon of presents, candy-cane looping, toy train with a level crossing, cookie plate and cat watching | Wanted; a first version without looping might make it before Christmas |
+| Sandburg-Strand | Lap course, outside | Dunes, up onto the sandcastle wall and along its top, jump over the moat, back in through the gate under the wall road, waves along the start straight, a crab | Wanted |
+| Spielzeugstadt | Free roaming | The "kids' GTA" town, not a square grid: curvy streets, a river with a wooden and a stone bridge, roundabout with fountain, castle hill with hairpins and a tunnel. Drive into buildings: car-park spiral to the roof, fire station hall, Duplo shop, car wash. Paint shop, picture jobs, toy train. First version: river, bridges, 4 drive-in buildings | Wanted, largest |
+| Garten entdecken | Free roaming | Entdecken in the garden (8 lost things, hedgehog, snail, sunset); reuses the Gartenrunde props | Waits |
+| Bergab-Abenteuer | A to B | One long downhill run from the tree house to a splash finish in the pond; needs races without laps | Idea, not decided |
+| Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | Idea, not decided |
+
+Building blocks these need (build once, reuse):
+
+| Block | For | Notes |
+| --- | --- | --- |
+| Roads that cross themselves | Garten 8, Weihnacht spiral, Strand gate | Racing-line lookups (progress, places, reset) must also use height; the round-track builder learns bridges |
+| Auto looping | Spielplatz, Weihnacht | A ride: the kart locks onto a rail, loops by itself, drops off with a boost. Like the scripted jump flight |
+| Steeper slopes | Spielplatz slide, Weihnacht spiral | Roads stay under ~10 % today; a "slide" piece may be steeper. Kid races must stay at zero resets |
+| Bigger jumps, more jump styles | All four lap courses | Jump exists (stripes, cushion); add watering can, seesaw, branch, castle wall |
+| Open world with height | Spielzeugstadt | `OpenMap` is a flat floor grid today; bridges, ramps and building floors need ground with height. `explore.gd` loads only the living room; needs a world parameter |
+
+Local jobs on Johannes' PC (Blender, ComfyUI; Claude prepares scripts and lists):
+- 3D props per track: garden (bench, watering can, hose, flowers, gnomes, sprinkler), playground
+  (tower, slides, tube, swings, seesaw, rope bridge), Christmas (tree, presents, candy cane, sofa
+  details, cookie plate), beach (sandcastle, umbrella, crab, shells), town (buildings, bridges, castle).
+- Textures: grass, sand, wood floor, wrapping paper, cobblestones.
+- Sand buggies as new karts (big soft tyres, roll cage), for the beach and beyond.
+- Check whether Kenney's free Nature, Holiday and City kits fit our look before modelling by hand.
+
+Vehicles and drivers: Johannes wants some of the default (Kenney) drivers and karts removed; our
+own toys stay. Candidates: drivers Alien, Bauarbeiter, Ben, Lena, Mia, Ritter, Robo, Tom; vehicles
+Kart Gelb, Kart Grün, Kart Lila, Kart Rosa, Kart Sand, Rennwagen, Oldtimer, Motorrad. Waiting for
+his list (removing = deleting the `.tres`, so it needs his OK per item).
+
 ## Ideas, 23 Nov 2026 (Johannes, not refined)
 
 | Idea | Notes |
 | --- | --- |
 | Our living room as a free-drive world | Rebuild the real living room at toy scale: drive under the sofa and the bed, around the room; a race track through it too. Builds on the Wohnzimmer track. Also a gameplay-design playground for Johannes |
-| Little toy city, "kids' GTA" | A small town to drive around freely: little missions, a paint shop for new kart colours, collectibles. Gentle, nothing violent |
+| Little toy city, "kids' GTA" | A small town to drive around freely: little missions, a paint shop for new kart colours, collectibles. Gentle, nothing violent. Now "Spielzeugstadt" above (1 Dec 2026) |
 | Collectibles | Things to find in free drive (pairs with stickers/presents) |
 
 ## From the review, 27 Nov 2026
