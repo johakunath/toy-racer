@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path . --script res://tools/track_overview.gd -- --track=wohnzimmer --shot=C:/tmp/top.png
 ##
 ## Optional: --size=<metres shown>, --center=x,z, --tilt (a slanted bird's-eye view instead).
+## An open world instead of a track: --scene=res://scenes/worlds/spielzeugstadt.tscn
 
 var _frames := 0
 var _shot := ""
@@ -13,7 +14,10 @@ func _initialize() -> void:
 	var size := 0.0
 	var center := Vector2.INF
 	var tilt := false
+	var scene_path := ""
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--scene="):
+			scene_path = arg.substr(8)
 		if arg.begins_with("--track="):
 			id = arg.substr(8)
 		elif arg.begins_with("--shot="):
@@ -26,14 +30,20 @@ func _initialize() -> void:
 		elif arg == "--tilt":
 			tilt = true
 	root.size = Vector2i(1600, 1200)
-	var track := (load("res://scenes/tracks/%s.tscn" % id) as PackedScene).instantiate() as Node3D
+	if scene_path.is_empty():
+		scene_path = "res://scenes/tracks/%s.tscn" % id
+	var track := (load(scene_path) as PackedScene).instantiate() as Node3D
 	root.add_child(track)
-	var path := track.get_node("RacingLine") as Path3D
+	var path := track.get_node_or_null("RacingLine") as Path3D
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	for p in path.curve.get_baked_points():
-		lo = lo.min(Vector2(p.x, p.z))
-		hi = hi.max(Vector2(p.x, p.z))
+	if path:
+		for p in path.curve.get_baked_points():
+			lo = lo.min(Vector2(p.x, p.z))
+			hi = hi.max(Vector2(p.x, p.z))
+	else:
+		lo = track.get_meta("room_lo", Vector2(-50, -50))
+		hi = track.get_meta("room_hi", Vector2(50, 50))
 	if center == Vector2.INF:
 		center = (lo + hi) * 0.5
 	if size <= 0.0:

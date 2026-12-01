@@ -26,6 +26,8 @@ var _mode_buttons := {}  ## Game.Mode -> its card
 var _team_button: Button
 var _cup_button: Button
 var _track_block: Control
+var _world_block: Control
+var _world_buttons: Array[Button] = []
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
@@ -199,6 +201,16 @@ func _build_options_page() -> void:
 		button.pressed.connect(func() -> void: Game.track = def)
 		track_row.add_child(button)
 		_track_buttons.append(button)
+
+	# Welt (Entdecken only): the living room or the toy town, a picture and the name.
+	var world_group := ButtonGroup.new()
+	var world_row := _option_row(column, "Welt")
+	_world_block = world_row.get_parent() as Control
+	for def in Game.worlds:
+		var button := _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
+		button.pressed.connect(func() -> void: Game.world = def)
+		world_row.add_child(button)
+		_world_buttons.append(button)
 
 	# Tempo: one, two or three arrows.
 	var speed_group := ButtonGroup.new()
@@ -574,8 +586,13 @@ func _show(page: Page) -> void:
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
 			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search"][Game.mode])
-			# A cup always drives its three tracks; Entdecken is always the open living room.
+			# A cup always drives its three tracks; Entdecken has no track (it picks a world below).
 			_track_block.visible = not Game.cup and Game.mode != Game.Mode.EXPLORE
+			# Entdecken picks a world instead (when there is more than one).
+			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
+			var world_index := Game.worlds.find(Game.world)
+			if world_index >= 0:
+				_world_buttons[world_index].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE
 			_speed_buttons[Game.speed_class].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)

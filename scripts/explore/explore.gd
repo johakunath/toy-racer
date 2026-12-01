@@ -4,13 +4,14 @@ class_name Explore extends Node
 ## things with picture bubbles; carry those to them. When all 8 are in the Fundkiste the room
 ## gets dark, the toys fall asleep, the karts park in a row, "Gute Nacht", back to the menu.
 ##
-## The world is scenes/worlds/wohnzimmer_offen.tscn (tools/build_open_room.gd). The input
+## The world is the one picked in the menu (Game.world, data/worlds): the open living room
+## (tools/build_open_room.gd) or the toy town (tools/build_town.gd). The input
 ## chain is the same as in a race: InputSource -> Intent -> OpenAssist -> Kart.
 ## The headless checks live in ExploreSmoke, what a race shares in SplitScreen.
 
 enum State { PLAYING, ENDING, NIGHT }
 
-const WORLD := "res://scenes/worlds/wohnzimmer_offen.tscn"
+const WORLD := "res://scenes/worlds/wohnzimmer_offen.tscn"  ## without a picked world
 const KART_SCENE := preload("res://scenes/kart.tscn")
 const PICK_RADIUS := 3.4         ## metres from a thing (flat) to pick it up
 const GIVE_RADIUS := 5.0         ## metres from a friend's edge to hand over its thing
@@ -41,7 +42,7 @@ func _ready() -> void:
 	Game.mode = Game.Mode.EXPLORE
 	if Game.players.is_empty():
 		_use_default_setup()
-	world = (load(WORLD) as PackedScene).instantiate() as Node3D
+	world = (load(Game.world.scene_path if Game.world else WORLD) as PackedScene).instantiate() as Node3D
 	add_child(world)
 	_spawn_things()
 	_spawn_explorers()

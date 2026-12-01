@@ -124,6 +124,13 @@ func _report() -> void:
 	if Game.smoke_args.get("finish", "0") == "1" and explore.state != Explore.State.NIGHT:
 		print("SMOKE   not everything was found")
 		ok = false
+	# Every lost thing, and how far it is on the floor map from the first start (-1: no way there).
+	var start := explore.world.get_node_or_null("Spots/Start0") as Node3D
+	for thing in explore.things:
+		var field := map.field_to(thing.global_position) if map.is_ready() else PackedInt32Array()
+		var steps := map.steps(field, start.global_position) if start and not field.is_empty() else -1
+		print("SMOKE   thing %-7s found=%s carried=%s steps_from_start=%s" % [thing.id, thing.found, thing.carrier != null,
+			str(steps) if steps < 100000 else "no way"])
 	if map.free_count() < 1000:
 		print("SMOKE   the floor map is too small")
 		ok = false

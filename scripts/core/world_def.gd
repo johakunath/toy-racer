@@ -1,0 +1,10 @@
+class_name WorldDef extends Resource
+## One open world for the "Entdecken" mode (free driving, lost things, friends, bedtime).
+## Add a world by adding one .tres file in data/worlds/; its scene is written by a builder in tools/.
+
+@export var id := ""
+@export var display_name := ""
+@export var sort_order := 100
+@export_file("*.tscn") var scene_path := ""
+## Icon name in assets/icons/ for the menu button.
+@export var icon := "home"

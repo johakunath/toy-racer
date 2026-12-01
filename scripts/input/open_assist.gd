@@ -141,6 +141,8 @@ func _feel(kart: Kart) -> Array[float]:
 		var length := reach * (1.0 if absf(a) < 0.5 else 0.7)
 		var query := PhysicsRayQueryParameters3D.create(from, from + dir * length, 1, _exclude)
 		var hit := space.intersect_ray(query)
+		if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.6:
+			hit = {}  # a ramp or a bridge to drive up, not a wall
 		var free := 1.0
 		if not hit.is_empty():
 			free = from.distance_to(hit["position"]) / length

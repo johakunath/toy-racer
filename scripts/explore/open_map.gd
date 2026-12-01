@@ -3,15 +3,24 @@ class_name OpenMap extends RefCounted
 ## and "which way to" fields toward a spot (breadth-first, round furniture). The explore mode
 ## uses them for the kid's gentle pull toward the next lost thing, for the test bot, and to
 ## put a stuck kart back on free floor.
+## The ground may have height (bridges, ramps, a roof to drive on): bodies in the group DRIVE
+## are ground; each cell keeps the height of the highest of them, and two cells only join when
+## the step between them is small. Bodies in the group NO_DRIVE (a river) block their cells.
+## A world without DRIVE bodies (the living room) is flat: height 0, as before.
 
 const CELL := 2.0
 const PROBE_RADIUS := 1.3   ## a cell is free if a ball this big fits at kart height
 const PROBE_HEIGHT := 1.5
+const TOP := 60.0           ## the ground is searched from this high down
+const MAX_STEP := 0.8       ## metres of height between two neighbouring cells that still join
+const DRIVE := &"drive"
+const NO_DRIVE := &"no_drive"
 
 var origin := Vector2.ZERO   ## x, z of the corner of cell 0
 var nx := 0
 var nz := 0
 var blocked := PackedByteArray()
+var height := PackedFloat32Array()   ## ground height per cell
 
 ## Probes every cell against layer 1 (furniture, walls). Call from _physics_process.
 func build(space: PhysicsDirectSpaceState3D, lo: Vector2, hi: Vector2) -> void:
@@ -19,14 +28,40 @@ func build(space: PhysicsDirectSpaceState3D, lo: Vector2, hi: Vector2) -> void:
 	nx = ceili((hi.x - lo.x) / CELL)
 	nz = ceili((hi.y - lo.y) / CELL)
 	blocked.resize(nx * nz)
+	height.resize(nx * nz)
+	height.fill(0.0)
 	var shape := SphereShape3D.new()
 	shape.radius = PROBE_RADIUS
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.collision_mask = 1
 	for i in nx * nz:
-		query.transform = Transform3D(Basis.IDENTITY, center(i) + Vector3(0, PROBE_HEIGHT, 0))
+		var flat := center(i)
+		var ground := _ground(space, Vector3(flat.x, TOP, flat.z))
+		if ground.has("blocked"):
+			blocked[i] = 1
+			continue
+		height[i] = float((ground["position"] as Vector3).y) if ground.has("position") else 0.0
+		query.transform = Transform3D(Basis.IDENTITY, Vector3(flat.x, height[i] + PROBE_HEIGHT, flat.z))
 		blocked[i] = 1 if not space.intersect_shape(query, 1).is_empty() else 0
+
+## Straight down from `from`: the first DRIVE body (a floor, a deck, a roof to drive on), or
+## {"blocked": true} when a NO_DRIVE body (water) comes first, or {} when there is no DRIVE body.
+static func _ground(space: PhysicsDirectSpaceState3D, from: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * (TOP + 20.0), 1)
+	var exclude: Array[RID] = []
+	for k in 10:
+		query.exclude = exclude
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return {}
+		var body := hit["collider"] as Node
+		if body and body.is_in_group(NO_DRIVE):
+			return {"blocked": true}
+		if body and body.is_in_group(DRIVE):
+			return hit
+		exclude.append(hit["rid"])  # a roof, furniture, a wall: look past it
+	return {}
 
 func is_ready() -> bool:
 	return nx > 0
@@ -44,11 +79,16 @@ func cell_at(p: Vector3) -> int:
 		return -1
 	return cz * nx + cx
 
+## The middle of cell i, on its ground (height 0 until the map is built).
 func center(i: int) -> Vector3:
 	@warning_ignore("integer_division")
 	var cz := i / nx
 	var cx := i % nx
-	return Vector3(origin.x + (cx + 0.5) * CELL, 0.0, origin.y + (cz + 0.5) * CELL)
+	var y := height[i] if i >= 0 and i < height.size() else 0.0
+	return Vector3(origin.x + (cx + 0.5) * CELL, y, origin.y + (cz + 0.5) * CELL)
+
+static func _flat_d2(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length_squared()
 
 func is_free(i: int) -> bool:
 	return i >= 0 and i < blocked.size() and blocked[i] == 0
@@ -89,6 +129,8 @@ func _neighbours(i: int) -> Array[int]:
 				continue
 			if dx != 0 and dz != 0 and (blocked[cz * nx + x] == 1 or blocked[z * nx + cx] == 1):
 				continue
+			if absf(height[z * nx + x] - height[i]) > MAX_STEP:
+				continue  # a step up or down (the edge of a bridge, a roof): no way across here
 			out.append(z * nx + x)
 	return out
 
@@ -141,7 +183,7 @@ func nearest_free_cell(p: Vector3, radius: int, field := PackedInt32Array()) -> 
 			var i := z * nx + x
 			if blocked[i] == 1 or (not field.is_empty() and field[i] < 0):
 				continue
-			var d := center(i).distance_squared_to(Vector3(p.x, 0, p.z))
+			var d := _flat_d2(center(i), p)
 			if d < best_d:
 				best_d = d
 				best = i
@@ -163,10 +205,10 @@ func open_spot(p: Vector3) -> Vector3:
 				var i := z * nx + x
 				if blocked[i] == 1 or _neighbours(i).size() < 8:
 					continue
-				var d := center(i).distance_squared_to(Vector3(p.x, 0, p.z))
+				var d := _flat_d2(center(i), p)
 				if d < best_d:
 					best_d = d
 					best = i
 		if best >= 0:
 			return center(best)
-	return Vector3(p.x, 0, p.z)
+	return Vector3(p.x, p.y, p.z)

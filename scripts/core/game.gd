@@ -49,6 +49,9 @@ var cup_ai_karts: Array[KartDef] = []
 var drivers: Array[DriverDef] = []
 var karts: Array[KartDef] = []
 var tracks: Array[TrackDef] = []
+## Open worlds for Entdecken (data/worlds) and the one picked.
+var worlds: Array[WorldDef] = []
+var world: WorldDef
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
 var smoke := false
@@ -89,6 +92,8 @@ func _ready() -> void:
 	rumble_on = _settings.get_value("options", "rumble", true)
 	_load_catalog()
 	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
+	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
+	world = world_by_id(smoke_args.get("world", "" if smoke else _settings.get_value("options", "world", "")))
 	if not OS.has_feature("editor") and not smoke and not OS.get_cmdline_user_args().has("--windowed"):
 		# Exclusive fullscreen: lowest input lag and smooth 144 Hz on the monitor.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
@@ -126,6 +131,11 @@ func _load_catalog() -> void:
 		if res is TrackDef:
 			tracks.append(res)
 	tracks.sort_custom(func(a: TrackDef, b: TrackDef) -> bool: return a.sort_order < b.sort_order)
+	worlds.clear()
+	for res in _load_dir("res://data/worlds"):
+		if res is WorldDef and ResourceLoader.exists((res as WorldDef).scene_path):
+			worlds.append(res)
+	worlds.sort_custom(func(a: WorldDef, b: WorldDef) -> bool: return a.sort_order < b.sort_order)
 	for res in _load_dir("res://data/drivers"):
 		if res is DriverDef:
 			drivers.append(res)
@@ -162,6 +172,13 @@ func track_by_id(id: String) -> TrackDef:
 			return t
 	return tracks[0] if not tracks.is_empty() else null
 
+## Unknown or empty id gives the first world (the living room).
+func world_by_id(id: String) -> WorldDef:
+	for w in worlds:
+		if w.id == id:
+			return w
+	return worlds[0] if not worlds.is_empty() else null
+
 func kart_by_id(id: String) -> KartDef:
 	for k in karts:
 		if k.id == id:
@@ -186,6 +203,7 @@ func save_options() -> void:
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
 	_settings.set_value("options", "track", track.id if track else "")
+	_settings.set_value("options", "world", world.id if world else "")
 	_save()
 
 ## Per-device memory: colour, driver, kart, control mode. Returns {} for a device never seen before.

@@ -83,6 +83,9 @@ if (-not $Quick) {
         @{ Name = 'Gartenrunde: 2 kids holding right (bench, jump, bumps), Kid speed'; Args = @('--track=gartenrunde', '--input=right', '--speed=0') },
         @{ Name = 'Gartenrunde: 2 kids mashing buttons, Kid speed';     Args = @('--track=gartenrunde', '--input=random', '--speed=0') },
         @{ Name = 'Gartenrunde: kid + full-mode driver, Fast speed';    Args = @('--track=gartenrunde', '--control=mixed', '--input=left', '--speed=2') },
+        @{ Name = 'Weihnachtsrunde: 2 kids (hands off) + 3 AI up the spiral and over the sofa, Kid speed'; Args = @('--track=weihnachtsrunde', '--input=none', '--speed=0') },
+        @{ Name = 'Weihnachtsrunde: 2 kids holding left (spiral turns left), Kid speed'; Args = @('--track=weihnachtsrunde', '--input=left', '--speed=0') },
+        @{ Name = 'Weihnachtsrunde: kid + full-mode driver, Fast speed'; Args = @('--track=weihnachtsrunde', '--control=mixed', '--input=right', '--speed=2') },
         @{ Name = 'Pokal: three races in a row, kid + full-mode driver, Kid speed'; Args = @('--cup=1', '--control=mixed', '--input=none', '--speed=0') },
         @{ Name = 'Wohnzimmer: free drive, kid steering well (gets rings)'; Args = @('--track=wohnzimmer', '--players=1', '--mode=free', '--input=skilled') },
         @{ Name = 'Riesenrunde: free drive, kid + Papa (rings, catch Papa)'; Args = @('--track=riesenrunde', '--mode=free', '--control=mixed', '--input=none') },
@@ -90,7 +93,11 @@ if (-not $Quick) {
         @{ Name = 'Entdecken: 2 kids holding left, Kid speed';           Args = @('--mode=explore', '--input=left', '--speed=0') },
         @{ Name = 'Entdecken: 2 kids mashing buttons for 150 s, Kid speed'; Args = @('--mode=explore', '--input=random', '--speed=0', '--seconds=150') },
         @{ Name = 'Entdecken: 1 kid steering well finds all 8, Gute Nacht'; Args = @('--mode=explore', '--players=1', '--input=skilled', '--finish=1', '--seconds=300') },
-        @{ Name = 'Entdecken: kid + Papa find all 8 (friends get their things)'; Args = @('--mode=explore', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') }
+        @{ Name = 'Entdecken: kid + Papa find all 8 (friends get their things)'; Args = @('--mode=explore', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') },
+        @{ Name = 'Spielzeugstadt: 2 kids (hands off), Kid speed, no helicopter'; Args = @('--mode=explore', '--world=spielzeugstadt', '--input=none', '--speed=0') },
+        @{ Name = 'Spielzeugstadt: 2 kids mashing buttons for 150 s, Kid speed'; Args = @('--mode=explore', '--world=spielzeugstadt', '--input=random', '--speed=0', '--seconds=150') },
+        @{ Name = 'Spielzeugstadt: 1 kid steering well finds all 8 (roof, bridge, shop, car wash), Gute Nacht'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=skilled', '--finish=1', '--seconds=300') },
+        @{ Name = 'Spielzeugstadt: kid + Papa find all 8'; Args = @('--mode=explore', '--world=spielzeugstadt', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.
     Get-ChildItem -Path (Join-Path $ProjectRoot 'data\tracks') -Filter *.tres | ForEach-Object {
