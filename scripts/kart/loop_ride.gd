@@ -5,20 +5,20 @@ class_name LoopRide extends RefCounted
 ## can get stuck. The track describes its loops (Track.loops); the racer starts the ride
 ## (Racer.tick) and the kart plays it (Kart.start_ride).
 
-const SECONDS := 2.3          ## one ride, whatever the speed: a kid kart and a fast one alike
 const LOCK := 0.15            ## share of the ride in which the kart slides onto the middle of the rail
 const EXIT_SPEED := 12.0      ## m/s when it drops off (the turbo comes on top)
 const ROAD_DROP := 0.15       ## the kart model sits this far below the racing line (Kenney karts)
-const WIDTH := 0.78           ## the loop's width as a share of its height: a teardrop, not a circle
+const WIDTH := 1.0            ## the loop's width as a share of its height (1: a circle from the side)
 
 var start: Transform3D        ## the entry on the road's centre line: +z along the road, +y up
-var radius := 4.5             ## half the loop's height; it is narrower (WIDTH) like a real coaster loop
-var shift := 5.0              ## metres the exit is ahead of the entry (the loop leans forward)
+var radius := 4.5             ## half the loop's height
+var shift := 0.0              ## metres the exit is ahead of the entry (0: a round circle from the side)
 ## The rail comes in on the right half of the road and leaves on the left, so the loop passes
 ## beside itself (a corkscrew), never through itself: metres right of the middle at the entry.
 var side_offset := 2.1
 var lateral := 0.0            ## where the kart was across the road when it clicked on
 var view_side := 1.0          ## the side (+1 = to the right of the road) the cameras watch from
+var seconds := 2.3            ## one ride, whatever the speed: a kid kart and a fast one alike
 var time := 0.0
 
 static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> LoopRide:
@@ -28,9 +28,10 @@ static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> L
 	var fwd := track.tangent_at(s)
 	ride.start = Transform3D(Basis(-right, Vector3.UP, fwd), track.pos_at(s) + Vector3.DOWN * ROAD_DROP)
 	ride.radius = loop.get("radius", 4.5)
-	ride.shift = loop.get("shift", 5.0)
+	ride.shift = loop.get("shift", 0.0)
 	ride.view_side = loop.get("view_side", 1.0)
 	ride.side_offset = loop.get("side_offset", 2.1)
+	ride.seconds = loop.get("seconds", 2.3)
 	ride.lateral = kart_lateral
 	return ride
 
@@ -62,7 +63,7 @@ func pose(u: float) -> Transform3D:
 ## The point the cameras look at and the place they watch from, beside the loop.
 func view(u: float) -> Array[Vector3]:
 	var center := start.origin + start.basis.z * (shift * u) + start.basis.y * radius
-	var eye := center + (-start.basis.x) * view_side * (radius * 2.6) + start.basis.y * 1.2 - start.basis.z * radius * 0.6
+	var eye := center + (-start.basis.x) * view_side * maxf(radius * 2.6, shift * 0.9) + start.basis.y * 1.2 - start.basis.z * radius * 0.6
 	return [eye, center.lerp(pose(u).origin, 0.35)]
 
 func exit_transform() -> Transform3D:

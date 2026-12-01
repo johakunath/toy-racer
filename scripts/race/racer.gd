@@ -51,8 +51,9 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 			var ahead := fposmod(s - at + 0.5, track.length)
 			var before := fposmod(_last_s - at + 0.5, track.length)
 			if ahead < 4.0 and before > track.length - 4.0 and not kart.riding() and _loop_wait <= 0.0:
-				_loop_wait = LoopRide.SECONDS + 1.5
-				kart.start_ride(LoopRide.from_track(track, loop, clampf(progress.lateral, -track.half_width, track.half_width)))
+				var ride := LoopRide.from_track(track, loop, clampf(progress.lateral, -track.half_width, track.half_width))
+				_loop_wait = ride.seconds + 1.5
+				kart.start_ride(ride)
 		if kart.in_ramp_air():
 			# Fly along the road, drifting back toward it when near a wall.
 			var safe := track.half_width - 1.8

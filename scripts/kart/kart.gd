@@ -483,7 +483,7 @@ func riding() -> bool:
 ## One tick on the rail: the kart follows the loop, the driver cheers at the top, and at the
 ## end it drops off forward with a turbo.
 func _ride_step(delta: float) -> void:
-	ride.time += delta / LoopRide.SECONDS
+	ride.time += delta / ride.seconds
 	var u := minf(ride.time, 1.0)
 	var xform := ride.pose(u)
 	container.global_transform = xform
@@ -491,7 +491,7 @@ func _ride_step(delta: float) -> void:
 	raycast.position = sphere.position
 	linear_velocity = (container.position - _prev_position) / delta
 	_prev_position = container.position
-	if visual.driver and u > 0.4 and u - delta / LoopRide.SECONDS <= 0.4:
+	if visual.driver and u > 0.4 and u - delta / ride.seconds <= 0.4:
 		visual.driver.hop(1.2)  # upside down at the top: hooray
 	_effect_engine(delta)
 	_effect_wheels(delta)

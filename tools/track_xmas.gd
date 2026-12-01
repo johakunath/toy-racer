@@ -344,12 +344,12 @@ func _looping(loop: Dictionary) -> void:
 	var ride := LoopRide.new()
 	ride.start = Transform3D(Basis(-_right[i], Vector3.UP, _forward(i)), _pos[i] + Vector3.DOWN * LoopRide.ROAD_DROP)
 	ride.radius = loop.get("radius", 4.5)
-	ride.shift = loop.get("shift", 5.0)
+	ride.shift = loop.get("shift", 0.0)
 	ride.side_offset = loop.get("side_offset", 2.1)
 	ride.lateral = ride.side_offset  # the rail starts on the right lane
 	var half := 1.9
 	var guard := 0.9                 # guardrail height
-	var n := 120
+	var n := 200
 	var st := SurfaceTool.new()
 	var prev := ride.pose(0.0)
 	for k in range(1, n + 1):
@@ -371,27 +371,43 @@ func _looping(loop: Dictionary) -> void:
 			var p1 := w1 + xf.basis.y * guard
 			_parts.cylinder((p0 + p1) * 0.5, 0.2, 0.2, p0.distance_to(p1) + 0.05, C_WHITE if (k / 3) % 2 == 0 else C_RED, _along(p1 - p0), 10)
 		prev = xf
-	# Two big candy canes on the far side (the cameras watch from the other), one before and one
-	# after the loop, hooks turned toward it.
-	var mid := ride.start.origin + ride.start.basis.z * (ride.shift * 0.5)
+	# What holds it up, on the far side (the cameras watch from the other): two candy-cane
+	# towers beside the top of the loop, with beams across to the rail, and two big candy canes
+	# with hooks, one before and one after the loop.
 	var right := -ride.start.basis.x
+	var fwd := ride.start.basis.z
 	var far := -float(loop.get("view_side", 1.0))
+	for u: float in [0.36, 0.5, 0.64]:
+		var on_rail := ride.pose(u)
+		# The beam meets the rail on its outside (the side away from the loop's middle).
+		var joint := on_rail.origin - on_rail.basis.y * 0.35
+		var lateral := right.dot(joint - ride.start.origin)
+		var foot := Vector3(joint.x, _floor, joint.z) + right * (far * (_edge + 2.4) - lateral)
+		_striped_pole(foot, joint.y - _floor + 0.6, 0.38)
+		var top := Vector3(foot.x, joint.y, foot.z)
+		_parts.cylinder((top + joint) * 0.5, 0.22, 0.22, top.distance_to(joint), C_WHITE, _along(joint - top), 10)
+		_parts.ball(top + Vector3(0, 0.6, 0), Vector3.ONE * 0.5, C_GOLD)
 	var height := ride.radius * 2.0 + 1.6
+	var mid := ride.start.origin + fwd * (ride.shift * 0.5)
 	for side: float in [-1.0, 1.0]:
-		var foot := mid + ride.start.basis.z * side * (ride.radius + 2.0) + right * far * (_edge + 1.6)
+		var foot := mid + fwd * side * (maxf(ride.shift * 0.5, ride.radius) + 3.5) + right * far * (_edge + 1.6)
 		foot.y = _floor
-		var segments := 10
-		for k in segments:
-			var y0 := height * k / segments
-			_parts.cylinder(foot + Vector3(0, y0 + height / segments * 0.5, 0), 0.45, 0.45, height / segments + 0.02, C_RED if k % 2 == 0 else C_WHITE)
+		_striped_pole(foot, height, 0.45)
 		var top := foot + Vector3(0, height, 0)
 		var prev_p := top
 		for k in range(1, 9):
 			var a := PI * k / 8.0
-			var p := top - ride.start.basis.z * side * (1.3 - cos(a) * 1.3) + Vector3(0, sin(a) * 1.3, 0)
+			var p := top - fwd * side * (1.3 - cos(a) * 1.3) + Vector3(0, sin(a) * 1.3, 0)
 			_parts.cylinder((prev_p + p) * 0.5, 0.45, 0.45, prev_p.distance_to(p) + 0.05, C_WHITE if k % 2 == 0 else C_RED, _along(p - prev_p), 12)
 			_parts.ball(p, Vector3.ONE * 0.45, C_WHITE if k % 2 == 0 else C_RED)
 			prev_p = p
+
+## A red and white pole straight up from `foot`, stripes about 1.5 m apart.
+func _striped_pole(foot: Vector3, height: float, radius: float) -> void:
+	var segments := maxi(int(height / 1.5), 2)
+	for k in segments:
+		var y0 := height * k / segments
+		_parts.cylinder(foot + Vector3(0, y0 + height / segments * 0.5, 0), radius, radius, height / segments + 0.02, C_RED if k % 2 == 0 else C_WHITE)
 
 func _quad_both(a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3, n0: Vector3, n1: Vector3, color: Color) -> void:
 	var box := BoxMesh.new()
