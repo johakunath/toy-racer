@@ -7,7 +7,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 ## Stack
 - Godot 4.7.2 stable, standard build, GDScript 2.0, no C#. Forward+, Jolt physics, physics interpolation on.
 - Godot exe: `%LOCALAPPDATA%\Programs\Godot\Godot_v4.7.2-stable_win64_console.exe` (export templates installed).
-- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney: Mini Characters (drivers),
+- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney: Mini Characters (watching fans; no longer drivers),
   Car Kit (go-karts), Toy Car Kit (trees, gate). Licences in `licenses/`.
 - Repo: github.com/johakunath/toy-racer (public). No GitHub Actions; all checks run locally.
 - `tools/.venv` (Python 3.12: rembg, Pillow) only for photo cut-outs and sound generation.
@@ -29,7 +29,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 | `photos/toys/` | toy photos + `pairs.json` (which photo is front/back). Not imported by Godot |
 | `art/toys/` | drawn toy pictures (Codex); win over the photos. Brief: `docs/ART_BRIEF.md`. Not imported |
 | `tools/` | check, export, track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_overview.gd` top view), cut-out and sound generators |
-| `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER |
+| `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER; `mockups/` (track sketches, 1 Dec 2026) |
 | `builds/` | exported game (not in git) |
 
 ## The one architecture rule

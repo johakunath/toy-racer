@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toy Racer New Tracks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap">
+<style>
+/* Layout: a toy-box catalogue. One card per track: top view + height profile, facts beside it. */
+:root{
+  --bg:#f3f6fb; --panel:#ffffff; --fg:#1d2433; --muted:#5b6578; --line:#d9e0ec;
+  --blue:#2a6fdb; --ok:#2f9e5a; --warn:#b97510; --big:#c2410c;
+  --chip-round:#2a6fdb; --chip-free:#0f9488; --chip-park:#7a8496;
+  --m-grass:#9fd27a; --m-grass2:#86c262; --m-road:#5d6472; --m-edge:#f4f4f4; --m-water:#7cc4ef;
+  --m-sand:#f1d58a; --m-wood:#d8a86a; --m-wood2:#a8733a; --m-ink:#22303f; --m-red:#e5482f;
+  --m-yellow:#ffd23f; --m-pink:#f59ac3; --m-hedge:#4f9a3c; --m-tree:#2f7d3a; --m-tube:#4fa3e0;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a24; --panel:#1d2532; --fg:#e8edf5; --muted:#9aa6bb; --line:#2f3a4c;
+  --blue:#6aa2ff; --ok:#5fcf8a; --warn:#f0b04a; --big:#ff8a5c;
+  --chip-round:#4d8cf0; --chip-free:#22b3a5; --chip-park:#6b7587; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a24; --panel:#1d2532; --fg:#e8edf5; --muted:#9aa6bb; --line:#2f3a4c;
+  --blue:#6aa2ff; --ok:#5fcf8a; --warn:#f0b04a; --big:#ff8a5c;
+  --chip-round:#4d8cf0; --chip-free:#22b3a5; --chip-park:#6b7587; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.15} h2{font-size:1.35rem} h3{font-size:1.05rem}
+.lede{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;align-items:center;font-size:.85rem;color:var(--muted)}
+.legend svg{vertical-align:middle;margin-right:4px}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:2px 9px;border-radius:999px}
+.c-round{background:var(--chip-round)} .c-free{background:var(--chip-free)} .c-park{background:var(--chip-park)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media (max-width:780px){.card{grid-template-columns:minmax(0,1fr)}}
+.map{width:100%;height:auto;border-radius:10px;display:block}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.sub{color:var(--muted);font-size:.9rem}
+.info{min-width:0;display:grid;gap:10px;align-content:start}
+.info ul{margin:0;padding-left:18px;display:grid;gap:3px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:.9rem}
+dt{color:var(--muted);font-weight:700} dd{margin:0}
+.eff{font-weight:700} .eff.s{color:var(--ok)} .eff.m{color:var(--warn)} .eff.l{color:var(--big)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.box.key{border:2px solid var(--blue)}
+.box table{border-collapse:collapse;width:100%;font-size:.9rem}
+.box th,.box td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+.box th{color:var(--muted);font-weight:700;border-top:none}
+.tbl{overflow-x:auto}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.face{display:grid;gap:4px;justify-items:center;font-weight:700;font-size:.9rem}
+.face img{width:100%;max-width:120px;border-radius:10px}
+.parked{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.parked div{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.note{font-size:.9rem;color:var(--muted)}
+svg text{font-family:var(--f-body);font-weight:700;fill:var(--m-ink)}
+svg .lbl{font-size:11px} svg .sm{font-size:9.5px} svg .ttl{font-size:10px;fill:#5b6578}
+</style>
+</head><body>
+
+<div class="wrap">
+<header>
+  <h1>Toy Racer: new tracks, round two</h1>
+  <p class="lede">Five tracks with height. Each map is a top view with the height along one lap underneath. Rough sketches, not to scale. Pick the ones to build first; the rest stays in the backlog.</p>
+  <div class="legend">
+    <span><svg width="26" height="14"><rect x="1" y="3" width="24" height="8" fill="#5d6472"/><rect x="1" y="1" width="24" height="2" fill="#a8733a"/><rect x="1" y="11" width="24" height="2" fill="#a8733a"/></svg>bridge / road above</span>
+    <span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#e5482f" stroke-width="3" stroke-dasharray="3 2"/></svg>looping (rides by itself)</span>
+    <span><svg width="26" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 3"/></svg>jump through the air</span>
+    <span><svg width="26" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#5d6472" stroke-width="5" stroke-dasharray="5 3"/></svg>side lane / choice</span>
+  </div>
+</header>
+
+<!-- ============ GARTEN 8 ============ -->
+<article class="card" id="garten">
+<svg class="map" viewBox="0 0 400 340" role="img" aria-label="Gartenrunde figure eight with height profile">
+  <rect width="400" height="270" fill="var(--m-grass)"/>
+  <rect x="0" y="0" width="400" height="16" fill="var(--m-wood)"/><text class="sm" x="160" y="12">Terrasse</text>
+  <rect x="0" y="256" width="400" height="14" fill="var(--m-hedge)"/>
+  <!-- road (figure 8) -->
+  <path d="M200 130 C240 80 300 46 345 76 C385 104 385 172 345 196 C300 222 240 185 200 130 C160 75 100 44 58 74 C18 104 18 168 58 194 C100 220 160 185 200 130 Z" fill="none" stroke="var(--m-road)" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M200 130 C240 80 300 46 345 76 C385 104 385 172 345 196 C300 222 240 185 200 130 C160 75 100 44 58 74 C18 104 18 168 58 194 C100 220 160 185 200 130 Z" fill="none" stroke="var(--m-edge)" stroke-width="1.2" stroke-dasharray="6 7"/>
+  <!-- bench at crossing: road goes over it -->
+  <g transform="rotate(-53.6 200 130)">
+    <rect x="140" y="112" width="120" height="36" fill="var(--m-wood2)"/>
+    <rect x="140" y="112" width="120" height="5" fill="#7a5226"/><rect x="140" y="143" width="120" height="5" fill="#7a5226"/>
+    <rect x="148" y="120" width="104" height="20" fill="var(--m-road)"/>
+  </g>
+  <!-- tulip tunnel (bottom left lobe) -->
+  <g><circle cx="80" cy="222" r="7" fill="var(--m-pink)"/><circle cx="100" cy="220" r="7" fill="var(--m-yellow)"/><circle cx="120" cy="214" r="7" fill="var(--m-red)"/><circle cx="64" cy="176" r="6" fill="var(--m-pink)"/><circle cx="86" cy="186" r="6" fill="var(--m-yellow)"/><circle cx="108" cy="186" r="6" fill="var(--m-red)"/></g>
+  <!-- watering-can jump (top left lobe) -->
+  <rect x="62" y="38" width="30" height="20" fill="#3d7fd0" rx="3"/><path d="M92 46 L118 36" stroke="#3d7fd0" stroke-width="5"/>
+  <line x1="96" y1="58" x2="140" y2="62" stroke="var(--m-yellow)" stroke-width="3" stroke-dasharray="4 3"/>
+  <!-- hose bumps -->
+  <path d="M400 118 C388 128 378 112 368 124 C358 136 350 120 342 132" fill="none" stroke="#3aa34a" stroke-width="4"/>
+  <!-- molehill -->
+  <ellipse cx="300" cy="64" rx="18" ry="9" fill="#7a5a3a"/>
+  <!-- puddle -->
+  <ellipse cx="300" cy="206" rx="24" ry="9" fill="var(--m-water)" opacity=".95"/>
+  <!-- sprinkler -->
+  <circle cx="290" cy="130" r="5" fill="#666"/>
+  <path d="M290 130 m-34 -10 a36 36 0 0 1 68 0" fill="none" stroke="var(--m-water)" stroke-width="2" stroke-dasharray="3 4"/>
+  <!-- garden gnome watchers -->
+  <polygon points="110,120 118,104 126,120" fill="var(--m-red)"/><rect x="112" y="120" width="12" height="12" fill="#2a6fdb"/>
+  <!-- start -->
+  <g transform="translate(18,128)"><rect width="22" height="6" fill="#fff"/><rect width="5.5" height="3" fill="#222"/><rect x="11" width="5.5" height="3" fill="#222"/><rect x="5.5" y="3" width="5.5" height="3" fill="#222"/><rect x="16.5" y="3" width="5.5" height="3" fill="#222"/></g>
+  <text class="lbl" x="60" y="152">über die Gartenbank</text><text class="sm" x="60" y="164">(und unten drunter durch)</text>
+  <text class="lbl" x="56" y="30">Gießkannen-Schanze</text>
+  <text class="lbl" x="330" y="108">Schlauch</text>
+  <text class="lbl" x="272" y="44">Maulwurfshügel</text>
+  <text class="lbl" x="276" y="234">Pfütze</text>
+  <text class="lbl" x="60" y="248">Tulpentunnel</text>
+  <text class="lbl" x="258" y="156">Rasensprenger</text>
+  <text class="sm" x="44" y="126">Start</text>
+  <!-- profile -->
+  <rect x="0" y="270" width="400" height="70" fill="#f7f9fc"/>
+  <text class="ttl" x="8" y="284">Höhe über eine Runde</text>
+  <line x1="10" y1="330" x2="390" y2="330" stroke="#c8d0dc"/>
+  <path d="M10 328 L60 328 C80 328 90 300 110 300 L150 300 C160 300 160 326 175 326 L200 326 C215 326 215 316 225 316 C235 316 235 326 245 326 L270 326 C285 326 290 322 300 323 L320 326 C330 326 330 322 340 322 C350 322 350 328 360 328 L390 328" fill="none" stroke="var(--m-ink)" stroke-width="2"/>
+  <text class="sm" x="84" y="296">Bank 3 m</text><text class="sm" x="150" y="312">runter</text><text class="sm" x="204" y="310">Schanze</text><text class="sm" x="300" y="316">Hubbel</text>
+</svg>
+<div class="info">
+  <div class="head"><h2>Gartenrunde</h2><span class="chip c-round">Runde</span><span class="sub">A figure 8 in our garden</span></div>
+  <ul>
+    <li><strong>Figure 8:</strong> once you climb up onto the garden bench and cross it, next time you drive underneath it, under your own road.</li>
+    <li>A big jump off the watering can's spout; small bumps over the hose and the molehill.</li>
+    <li>Tulip tunnel, a puddle that splashes, a sprinkler sweeping over the road, garden gnomes watching.</li>
+  </ul>
+  <dl>
+    <dt>Height</dt><dd>Up to 3 m on the bench, one big jump, small bumps</dd>
+    <dt>Catch</dt><dd>A road that crosses itself: laps, places and resets look up "where am I" on the racing line. At the crossing that has two answers, so the lookup must also use height. Needed once, then every track can cross itself</dd>
+    <dt>Assets</dt><dd>Bench, watering can, hose, flowers, gnomes, sprinkler (Blender, on your PC)</dd>
+    <dt>Effort</dt><dd><span class="eff m">Medium</span></dd>
+  </dl>
+</div>
+</article>
+
+<!-- ============ SPIELPLATZ ============ -->
+<article class="card" id="spielplatz">
+<svg class="map" viewBox="0 0 400 340" role="img" aria-label="Spielplatz-Runde with height profile">
+  <rect width="400" height="270" fill="var(--m-grass2)"/>
+  <rect x="0" y="0" width="400" height="270" fill="var(--m-sand)" opacity=".45"/>
+  <!-- sandbox -->
+  <rect x="180" y="88" width="96" height="44" fill="var(--m-sand)" stroke="var(--m-wood2)" stroke-width="4"/>
+  <circle cx="206" cy="110" r="8" fill="var(--m-red)"/><rect x="236" y="104" width="16" height="10" fill="var(--blue)" rx="2"/>
+  <!-- tower -->
+  <rect x="318" y="44" width="58" height="58" fill="#e27a3f" stroke="#8a4a22" stroke-width="3"/>
+  <!-- main road -->
+  <path d="M70 250 L250 250 C310 250 352 232 354 182 L344 100 C338 78 322 66 300 66 L150 66 C100 66 60 72 48 104 C40 134 70 150 110 150 L240 150 C282 150 292 180 262 192 C230 204 150 205 90 206 C50 207 30 230 70 250 Z" fill="none" stroke="var(--m-road)" stroke-width="18" stroke-linejoin="round"/>
+  <!-- climbing net ramp -->
+  <path d="M352 205 L346 105" stroke="#8a4a22" stroke-width="18" stroke-dasharray="2 4" opacity=".55"/>
+  <!-- open slide -->
+  <path d="M300 66 L152 66" stroke="var(--m-yellow)" stroke-width="18"/>
+  <path d="M300 66 L152 66" stroke="#e8b400" stroke-width="18" stroke-dasharray="10 10" opacity=".6"/>
+  <!-- tube slide with looping -->
+  <path d="M312 52 C300 22 262 18 236 20 L190 22 C160 24 150 40 152 60" fill="none" stroke="var(--m-tube)" stroke-width="12" stroke-dasharray="7 3" opacity=".9"/>
+  <circle cx="220" cy="22" r="14" fill="none" stroke="var(--m-red)" stroke-width="4" stroke-dasharray="4 3"/>
+  <!-- seesaw -->
+  <g transform="rotate(-12 150 150)"><rect x="130" y="146" width="44" height="8" fill="var(--m-wood2)"/><polygon points="148,158 152,150 156,158" fill="#555"/></g>
+  <line x1="176" y1="140" x2="206" y2="134" stroke="var(--m-yellow)" stroke-width="3" stroke-dasharray="4 3"/>
+  <!-- swings over the road -->
+  <g stroke="#555" stroke-width="3"><line x1="210" y1="134" x2="210" y2="166"/><line x1="250" y1="134" x2="250" y2="166"/><line x1="208" y1="136" x2="252" y2="136"/></g>
+  <rect x="220" y="148" width="8" height="4" fill="var(--m-red)"/><rect x="234" y="148" width="8" height="4" fill="var(--blue)"/>
+  <!-- wobbly bridge -->
+  <g stroke="var(--m-wood2)" stroke-width="2"><line x1="130" y1="196" x2="130" y2="216"/><line x1="140" y1="196" x2="140" y2="216"/><line x1="150" y1="196" x2="150" y2="216"/><line x1="160" y1="196" x2="160" y2="216"/><line x1="170" y1="196" x2="170" y2="216"/><line x1="180" y1="196" x2="180" y2="216"/><line x1="190" y1="196" x2="190" y2="216"/></g>
+  <!-- start -->
+  <g transform="translate(110,240)"><rect width="6" height="20" fill="#fff"/><rect width="3" height="5" fill="#222"/><rect x="3" y="5" width="3" height="5" fill="#222"/><rect y="10" width="3" height="5" fill="#222"/><rect x="3" y="15" width="3" height="5" fill="#222"/></g>
+  <text class="lbl" x="316" y="118">Turm 5 m</text>
+  <text class="lbl" x="356" y="168">Netz</text>
+  <text class="lbl" x="250" y="14">Röhre mit Looping</text>
+  <text class="lbl" x="188" y="84">offene Rutsche</text>
+  <text class="lbl" x="104" y="134">Wippe</text>
+  <text class="lbl" x="208" y="180">Schaukeln</text>
+  <text class="lbl" x="118" y="228">Wackelbrücke</text>
+  <text class="lbl" x="214" y="128">Sandkasten</text>
+  <text class="sm" x="94" y="266">Start</text>
+  <!-- profile -->
+  <rect x="0" y="270" width="400" height="70" fill="#f7f9fc"/>
+  <text class="ttl" x="8" y="284">Höhe über eine Runde</text>
+  <line x1="10" y1="330" x2="390" y2="330" stroke="#c8d0dc"/>
+  <path d="M10 328 L80 328 C110 328 120 292 150 292 L160 292 C175 292 185 328 205 328 L240 328 C250 328 252 312 260 312 C266 312 268 328 275 328 L310 328 C320 328 325 322 335 322 C345 322 350 328 360 328 L390 328" fill="none" stroke="var(--m-ink)" stroke-width="2"/>
+  <circle cx="190" cy="308" r="7" fill="none" stroke="var(--m-red)" stroke-width="2" stroke-dasharray="3 2"/>
+  <text class="sm" x="88" y="300">Netz hoch</text><text class="sm" x="146" y="288">Turm</text><text class="sm" x="200" y="304">Rutsche</text><text class="sm" x="254" y="306">Wippe</text><text class="sm" x="318" y="316">Brücke</text>
+</svg>
+<div class="info">
+  <div class="head"><h2>Spielplatz-Runde</h2><span class="chip c-round">Runde</span><span class="sub">Outside, a playground with ups and downs</span></div>
+  <ul>
+    <li>Up the climbing net to the top of the tower, 5 m high.</li>
+    <li><strong>A choice at the top:</strong> the open slide (fast, straight) or the tube slide with a <strong>looping</strong> that rides by itself.</li>
+    <li>Hairpin round the tree, the seesaw tips and throws you, swings swing above the road, a wobbly rope bridge home.</li>
+    <li>Sand moulds and a bucket in the sandbox, toys watching from the bench.</li>
+  </ul>
+  <dl>
+    <dt>Height</dt><dd>One big climb and drop, a looping, a jump, a wobble</dd>
+    <dt>Catch</dt><dd>The looping is a ride: the kart clicks onto a rail, goes round on its own and drops off at full speed; no falling possible. New code, like the jump flight. The slide must be steeper than the builder allows today (~10 %)</dd>
+    <dt>Assets</dt><dd>Tower, slides, tube, swings, seesaw, rope bridge (Blender, on your PC)</dd>
+    <dt>Effort</dt><dd><span class="eff m">Medium to large</span> (the looping is the big part)</dd>
+  </dl>
+</div>
+</article>
+
+<!-- ============ WEIHNACHTEN ============ -->
+<article class="card" id="weihnachten">
+<svg class="map" viewBox="0 0 400 340" role="img" aria-label="Weihnachtsrunde with height profile">
+  <rect width="400" height="270" fill="var(--m-wood)"/>
+  <g stroke="var(--m-wood2)" stroke-width="1" opacity=".35"><line x1="0" y1="45" x2="400" y2="45"/><line x1="0" y1="90" x2="400" y2="90"/><line x1="0" y1="135" x2="400" y2="135"/><line x1="0" y1="180" x2="400" y2="180"/><line x1="0" y1="225" x2="400" y2="225"/></g>
+  <!-- sofa -->
+  <rect x="300" y="20" width="96" height="96" fill="#b8423a" rx="8"/><rect x="306" y="26" width="84" height="22" fill="#a2352e" rx="5"/>
+  <!-- train track across left -->
+  <path d="M0 150 C40 140 60 110 70 60 C76 30 90 10 120 0" fill="none" stroke="#6b4a2a" stroke-width="7"/>
+  <path d="M0 150 C40 140 60 110 70 60 C76 30 90 10 120 0" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="2 4"/>
+  <rect x="52" y="96" width="14" height="22" fill="var(--m-red)" rx="2" transform="rotate(18 59 107)"/>
+  <!-- tree -->
+  <circle cx="200" cy="135" r="44" fill="var(--m-tree)"/><circle cx="200" cy="135" r="26" fill="#3e9a4a"/>
+  <polygon points="200,121 204,132 215,132 206,139 210,150 200,143 190,150 194,139 185,132 196,132" fill="var(--m-yellow)"/>
+  <!-- road -->
+  <path d="M250 250 L100 250 C55 250 32 222 36 188 C40 152 76 136 138 135" fill="none" stroke="var(--m-road)" stroke-width="18"/>
+  <circle cx="200" cy="135" r="62" fill="none" stroke="var(--m-road)" stroke-width="18"/>
+  <circle cx="200" cy="135" r="62" fill="none" stroke="#c0c4cc" stroke-width="2" stroke-dasharray="2 6"/>
+  <path d="M244 91 C262 72 282 62 300 60" fill="none" stroke="var(--m-road)" stroke-width="18"/>
+  <line x1="300" y1="60" x2="326" y2="60" stroke="var(--m-yellow)" stroke-width="3" stroke-dasharray="4 3"/>
+  <path d="M326 62 L360 62 C384 64 386 96 370 116 L350 170 C340 196 330 210 318 222 C300 242 280 250 250 250" fill="none" stroke="var(--m-road)" stroke-width="18"/>
+  <!-- presents canyon -->
+  <rect x="368" y="138" width="28" height="26" fill="var(--blue)"/><rect x="380" y="138" width="4" height="26" fill="var(--m-yellow)"/>
+  <rect x="308" y="140" width="24" height="24" fill="#9b4dca"/><rect x="308" y="150" width="24" height="4" fill="#fff"/>
+  <rect x="366" y="176" width="22" height="22" fill="var(--m-red)"/><rect x="375" y="176" width="4" height="22" fill="#fff"/>
+  <!-- candy cane looping -->
+  <circle cx="318" cy="222" r="15" fill="none" stroke="var(--m-red)" stroke-width="4" stroke-dasharray="4 3"/>
+  <!-- garland lights on spiral -->
+  <g fill="var(--m-yellow)"><circle cx="150" cy="92" r="2.5"/><circle cx="200" cy="73" r="2.5"/><circle cx="252" cy="100" r="2.5"/><circle cx="260" cy="160" r="2.5"/><circle cx="210" cy="197" r="2.5"/><circle cx="150" cy="175" r="2.5"/></g>
+  <!-- cookies -->
+  <circle cx="170" cy="230" r="14" fill="#fff"/><circle cx="165" cy="227" r="4" fill="#c8894a"/><circle cx="175" cy="234" r="4" fill="#c8894a"/>
+  <!-- start -->
+  <g transform="translate(220,240)"><rect width="6" height="20" fill="#fff"/><rect width="3" height="5" fill="#222"/><rect x="3" y="5" width="3" height="5" fill="#222"/><rect y="10" width="3" height="5" fill="#222"/><rect x="3" y="15" width="3" height="5" fill="#222"/></g>
+  <text class="lbl" x="128" y="214">Lametta-Spirale</text><text class="sm" x="122" y="226">1¼ mal ums Bäumchen hoch</text>
+  <text class="lbl" x="256" y="96">Sprung</text>
+  <text class="lbl" x="318" y="14">aufs Sofa</text>
+  <text class="lbl" x="296" y="132">Geschenke</text>
+  <text class="lbl" x="226" y="214">Zuckerstange</text>
+  <text class="lbl" x="6" y="176">Bahnübergang</text>
+  <text class="sm" x="226" y="236">Start</text>
+  <!-- profile -->
+  <rect x="0" y="270" width="400" height="70" fill="#f7f9fc"/>
+  <text class="ttl" x="8" y="284">Höhe über eine Runde</text>
+  <line x1="10" y1="330" x2="390" y2="330" stroke="#c8d0dc"/>
+  <path d="M10 328 L110 328 L190 290 L200 290 C210 290 214 306 226 306 L270 306 C285 306 290 328 300 328 L320 328 C328 328 330 300 340 300 C350 300 352 328 360 328 L390 328" fill="none" stroke="var(--m-ink)" stroke-width="2"/>
+  <circle cx="340" cy="308" r="7" fill="none" stroke="var(--m-red)" stroke-width="2" stroke-dasharray="3 2"/>
+  <text class="sm" x="40" y="322">Zug</text><text class="sm" x="128" y="300">Spirale hoch</text><text class="sm" x="230" y="300">Sofa</text><text class="sm" x="300" y="296">Looping</text>
+</svg>
+<div class="info">
+  <div class="head"><h2>Weihnachtsrunde</h2><span class="chip c-round">Runde</span><span class="sub">Indoor, our Christmas tree</span></div>
+  <ul>
+    <li><strong>Spiral up the tree:</strong> the road winds round the tree like a garland, 1¼ times, up into the branches.</li>
+    <li>Jump from the branches onto the sofa, ride along the cushions, down the armrest.</li>
+    <li>Through a canyon of presents, then a candy-cane <strong>looping</strong>.</li>
+    <li>A toy train crosses the road (barrier and bell); cookie plate and a sleepy cat watch.</li>
+  </ul>
+  <dl>
+    <dt>Height</dt><dd>Spiral to about 4 m, a jump down to the sofa, a looping</dd>
+    <dt>Catch</dt><dd>The spiral runs above itself, so it needs the same height-aware lookup as the figure 8. Looping as on the playground. Timing: December is now; full version is unlikely before Christmas, a first version without looping might be</dd>
+    <dt>Reuses</dt><dd>Living-room floor and rug, <code>ToyTrain</code>, evening light</dd>
+    <dt>Effort</dt><dd><span class="eff m">Medium</span> once the 8 and the looping exist</dd>
+  </dl>
+</div>
+</article>
+
+<!-- ============ STRAND ============ -->
+<article class="card" id="strand">
+<svg class="map" viewBox="0 0 400 340" role="img" aria-label="Sandburg-Strand with height profile">
+  <rect width="400" height="270" fill="var(--m-sand)"/>
+  <path d="M0 270 L0 236 C60 226 110 244 170 236 C230 228 280 246 340 234 C370 228 390 232 400 230 L400 270 Z" fill="var(--m-water)"/>
+  <path d="M0 236 C60 226 110 244 170 236 C230 228 280 246 340 234 C370 228 390 232 400 230" fill="none" stroke="#fff" stroke-width="4" opacity=".85"/>
+  <!-- moat + castle -->
+  <rect x="150" y="26" width="160" height="112" fill="none" stroke="var(--m-water)" stroke-width="9" rx="6"/>
+  <rect x="166" y="38" width="128" height="88" fill="#e2bd6c" stroke="#b18b3c" stroke-width="2"/>
+  <rect x="180" y="58" width="100" height="52" fill="#d4ac58"/>
+  <rect x="158" y="30" width="18" height="18" fill="#e2bd6c" stroke="#b18b3c"/><rect x="284" y="30" width="18" height="18" fill="#e2bd6c" stroke="#b18b3c"/>
+  <rect x="158" y="116" width="18" height="18" fill="#e2bd6c" stroke="#b18b3c"/><rect x="284" y="116" width="18" height="18" fill="#e2bd6c" stroke="#b18b3c"/>
+  <!-- road -->
+  <path d="M80 212 L250 212 C320 212 360 196 362 150 C364 110 350 80 330 60 L300 46 L182 46" fill="none" stroke="#b99350" stroke-width="16" stroke-linejoin="round"/>
+  <line x1="182" y1="46" x2="132" y2="54" stroke="var(--m-yellow)" stroke-width="3" stroke-dasharray="4 3"/>
+  <path d="M130 56 C90 60 50 76 48 100 C46 124 90 96 140 94 L240 94 C256 96 258 110 250 126 C236 156 160 176 90 176 C40 176 30 206 80 212" fill="none" stroke="#b99350" stroke-width="16" stroke-linejoin="round"/>
+  <!-- wall-top road highlight -->
+  <path d="M300 46 L182 46" stroke="#8f6c30" stroke-width="16" opacity=".55"/>
+  <!-- gates -->
+  <rect x="160" y="86" width="14" height="16" fill="#6b4a2a"/><rect x="240" y="120" width="16" height="10" fill="#6b4a2a"/>
+  <!-- dunes -->
+  <g fill="#e6c472"><ellipse cx="362" cy="174" rx="20" ry="7"/><ellipse cx="364" cy="146" rx="20" ry="7"/><ellipse cx="360" cy="118" rx="20" ry="7"/></g>
+  <!-- umbrella, crab -->
+  <circle cx="44" cy="134" r="16" fill="var(--m-red)"/><path d="M44 118 L44 150 M28 134 L60 134" stroke="#fff" stroke-width="2.5"/>
+  <ellipse cx="300" cy="196" rx="8" ry="5" fill="#e5482f"/>
+  <!-- buggy -->
+  <rect x="118" y="204" width="18" height="12" fill="var(--m-yellow)" stroke="var(--m-ink)" stroke-width="1.5" rx="2"/><circle cx="121" cy="218" r="3.5" fill="#222"/><circle cx="133" cy="218" r="3.5" fill="#222"/>
+  <!-- start -->
+  <g transform="translate(170,202)"><rect width="6" height="20" fill="#fff"/><rect width="3" height="5" fill="#222"/><rect x="3" y="5" width="3" height="5" fill="#222"/><rect y="10" width="3" height="5" fill="#222"/><rect x="3" y="15" width="3" height="5" fill="#222"/></g>
+  <text class="lbl" x="196" y="22">auf der Burgmauer</text>
+  <text class="lbl" x="96" y="40">Sprung über den Graben</text>
+  <text class="lbl" x="186" y="86">Burghof</text>
+  <text class="lbl" x="152" y="162">durchs Tor</text>
+  <text class="lbl" x="336" y="104">Dünen</text>
+  <text class="lbl" x="150" y="256">Wellen am Ufer</text>
+  <text class="sm" x="96" y="232">Sandbuggy</text>
+  <text class="sm" x="180" y="232">Start</text>
+  <!-- profile -->
+  <rect x="0" y="270" width="400" height="70" fill="#f7f9fc"/>
+  <text class="ttl" x="8" y="284">Höhe über eine Runde</text>
+  <line x1="10" y1="330" x2="390" y2="330" stroke="#c8d0dc"/>
+  <path d="M10 328 L80 328 C88 328 90 318 98 318 C106 318 108 328 116 328 C124 328 126 318 134 318 C142 318 144 328 152 328 C162 328 170 300 185 300 L240 300 C248 300 254 322 262 326 L300 328 L390 328" fill="none" stroke="var(--m-ink)" stroke-width="2"/>
+  <text class="sm" x="92" y="312">Dünen</text><text class="sm" x="186" y="296">Mauer 3 m</text><text class="sm" x="246" y="316">Sprung</text><text class="sm" x="300" y="322">Tor, Ufer</text>
+</svg>
+<div class="info">
+  <div class="head"><h2>Sandburg-Strand</h2><span class="chip c-round">Runde</span><span class="sub">Outside, a beach at toy scale</span></div>
+  <ul>
+    <li>Over the rolling dunes, then up a ramp onto the castle wall and along its top.</li>
+    <li>Jump off the wall over the moat, swing round the beach umbrella, back <strong>through the gate</strong> into the courtyard, under the wall you just drove on.</li>
+    <li>Waves wash up beside the start straight; a crab waves its claws.</li>
+    <li><strong>Sand buggies</strong> as new karts: big soft tyres, a roll cage, sand flying up.</li>
+  </ul>
+  <dl>
+    <dt>Height</dt><dd>Dune bumps, 3 m wall, a jump over water</dd>
+    <dt>Catch</dt><dd>The gate passes under the wall road: same height-aware lookup as the 8</dd>
+    <dt>Assets</dt><dd>Sandcastle, umbrella, crab, shells; buggies as 3D models (Blender, on your PC)</dd>
+    <dt>Effort</dt><dd><span class="eff m">Medium</span>, buggies extra</dd>
+  </dl>
+</div>
+</article>
+
+<!-- ============ STADT ============ -->
+<article class="card" id="stadt">
+<svg class="map" viewBox="0 0 400 340" role="img" aria-label="Spielzeugstadt organic town map">
+  <rect width="400" height="340" fill="var(--m-grass)"/>
+  <!-- hill -->
+  <ellipse cx="330" cy="62" rx="76" ry="52" fill="#77b356"/><ellipse cx="330" cy="58" rx="52" ry="34" fill="#6aa64b"/><ellipse cx="330" cy="54" rx="26" ry="16" fill="#5d9a40"/>
+  <!-- river -->
+  <path d="M0 70 C80 88 110 150 175 160 C250 172 270 250 330 280 C360 296 380 300 400 300" fill="none" stroke="var(--m-water)" stroke-width="24"/>
+  <!-- railway -->
+  <path d="M0 22 C90 30 170 10 240 26 C270 32 290 40 300 48" fill="none" stroke="#6b4a2a" stroke-width="5"/>
+  <path d="M0 22 C90 30 170 10 240 26 C270 32 290 40 300 48" fill="none" stroke="#bbb" stroke-width="1.5" stroke-dasharray="2 4"/>
+  <!-- roads -->
+  <g fill="none" stroke="var(--m-road)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 300 C70 250 110 228 160 222 C220 214 250 210 282 196 C320 180 350 160 395 150"/>
+    <path d="M118 0 C126 50 102 96 136 136 C166 172 150 210 160 222 C172 250 160 290 176 340"/>
+    <path d="M160 222 C120 190 60 180 30 140 C14 118 22 96 40 84"/>
+    <path d="M282 196 C290 160 300 130 288 110 C276 92 300 86 316 92 C334 98 346 84 330 74 C316 64 326 50 332 44"/>
+    <path d="M136 136 C180 110 220 100 262 104"/>
+    <path d="M220 214 C232 250 250 280 236 330"/>
+  </g>
+  <!-- tunnel through the hill -->
+  <path d="M262 104 C300 112 340 120 395 104" fill="none" stroke="var(--m-road)" stroke-width="13" stroke-dasharray="8 5" opacity=".7"/>
+  <!-- bridges -->
+  <g transform="rotate(62 134 134)"><rect x="112" y="124" width="44" height="20" fill="var(--m-wood2)"/><rect x="116" y="128" width="36" height="12" fill="var(--m-road)"/></g>
+  <g transform="rotate(-28 284 196)"><rect x="262" y="186" width="44" height="20" fill="#9aa3ad"/><rect x="266" y="190" width="36" height="12" fill="var(--m-road)"/></g>
+  <!-- roundabout -->
+  <circle cx="160" cy="222" r="16" fill="var(--m-road)"/><circle cx="160" cy="222" r="7" fill="var(--m-grass2)"/><circle cx="160" cy="222" r="3" fill="var(--m-water)"/>
+  <!-- buildings -->
+  <rect x="44" y="196" width="42" height="30" fill="#7a8796" rx="3" transform="rotate(14 65 211)"/>
+  <circle cx="65" cy="211" r="9" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 2"/>
+  <rect x="186" y="232" width="30" height="24" fill="var(--m-red)" rx="3" transform="rotate(-8 200 244)"/>
+  <rect x="96" y="236" width="40" height="26" fill="#f5a623" rx="3" transform="rotate(-18 116 249)"/>
+  <rect x="226" y="164" width="30" height="24" fill="var(--blue)" rx="3" transform="rotate(-12 240 176)"/>
+  <rect x="330" y="164" width="34" height="18" fill="var(--m-water)" stroke="#fff" stroke-width="2" rx="3" transform="rotate(-18 347 173)"/>
+  <rect x="64" y="96" width="34" height="26" fill="#d8a86a" rx="3" transform="rotate(10 81 109)"/>
+  <rect x="150" y="10" width="44" height="16" fill="#9b4dca" rx="3"/>
+  <rect x="184" y="112" width="36" height="22" fill="#e86fa6" rx="3" transform="rotate(-8 202 123)"/>
+  <rect x="322" y="34" width="20" height="20" fill="#b9a27a" stroke="#6b4a2a" stroke-width="1.5"/>
+  <!-- park -->
+  <ellipse cx="350" cy="250" rx="34" ry="20" fill="var(--m-hedge)" opacity=".7"/><ellipse cx="356" cy="250" rx="12" ry="7" fill="var(--m-water)"/>
+  <g fill="var(--m-tree)"><circle cx="20" cy="40" r="9"/><circle cx="40" cy="54" r="7"/><circle cx="380" cy="200" r="8"/><circle cx="110" cy="300" r="8"/><circle cx="280" cy="310" r="8"/></g>
+  <!-- labels -->
+  <text class="sm" x="30" y="242">Parkhaus</text>
+  <text class="sm" x="186" y="270">Feuerwehr: rein und durch</text>
+  <text class="sm" x="80" y="278">Duplo-Laden: reinfahren</text>
+  <text class="sm" x="260" y="178">Polizei</text>
+  <text class="sm" x="314" y="196">Waschanlage</text>
+  <text class="sm" x="58" y="92">Bäckerei</text>
+  <text class="sm" x="150" y="40">Bahnhof</text>
+  <text class="sm" x="222" y="144">Farbwerkstatt</text>
+  <text class="sm" x="342" y="30">Burg</text>
+  <text class="sm" x="296" y="78">Serpentinen</text>
+  <text class="sm" x="352" y="122">Tunnel</text>
+  <text class="sm" x="96" y="160">Holzbrücke</text>
+  <text class="sm" x="290" y="226">Steinbrücke</text>
+  <text class="sm" x="176" y="206">Kreisel</text>
+  <text class="sm" x="330" y="280">Park mit Teich</text>
+  <text class="sm" x="10" y="16">Zug</text>
+</svg>
+<div class="info">
+  <div class="head"><h2>Spielzeugstadt</h2><span class="chip c-free">Frei fahren</span><span class="sub">The "kids' GTA" idea, grown like a real town</span></div>
+  <ul>
+    <li>Curvy streets, a river with a wooden and a stone bridge, a roundabout with a fountain.</li>
+    <li>A hill with hairpin bends up to a castle, and a tunnel through it.</li>
+    <li><strong>Drive into buildings:</strong> spiral up the car park to the roof, through the fire station hall, into the Duplo shop, through the car wash (bubbles, kart shines).</li>
+    <li>Paint shop for new kart colours; small picture jobs (bread from the bakery to the police); a toy train with a level crossing.</li>
+  </ul>
+  <dl>
+    <dt>Height</dt><dd>Car-park roof about 6 m, castle hill about 8 m, bridges, tunnel</dd>
+    <dt>Reuses</dt><dd>The Entdecken engine (free driving, friends, finds, bedtime)</dd>
+    <dt>Catch</dt><dd>The open world today is a flat floor (<code>OpenMap</code> grid). Hills, bridges and indoor floors need ground with height. Biggest of the five</dd>
+    <dt>Effort</dt><dd><span class="eff l">Large</span>. First version: river, two bridges, 4 drive-in buildings; hill and jobs later</dd>
+  </dl>
+</div>
+</article>
+
+<!-- ============ TECH ============ -->
+<section class="box key">
+  <h2>What the height ideas need first</h2>
+  <div class="tbl"><table>
+    <tr><th>Building block</th><th>Used by</th><th>What it is</th><th>Size</th></tr>
+    <tr><td>Roads that cross themselves</td><td>Garten (8), Weihnacht (spiral), Strand (gate)</td><td>"Where am I on the track" also checks height, so a kart under the bench is never counted on the bench. Track builder learns bridges</td><td><span class="eff m">Medium</span>, once</td></tr>
+    <tr><td>Auto looping</td><td>Spielplatz, Weihnacht</td><td>A ride: the kart is locked to a rail, loops by itself, drops off with a boost. Nobody can fall out, kid mode included</td><td><span class="eff m">Medium</span>, once</td></tr>
+    <tr><td>Steeper slopes</td><td>Spielplatz slide, Weihnacht spiral</td><td>Today roads stay under ~10 %. A "slide" piece that may be steeper without the kid ever getting stuck</td><td><span class="eff s">Small</span></td></tr>
+    <tr><td>Big jump</td><td>All four tracks</td><td>Exists already (Kurvenkurs, Riesenrunde); needs a bigger version and more jump styles</td><td><span class="eff s">Small</span></td></tr>
+    <tr><td>Open world with height</td><td>Spielzeugstadt</td><td>Bridges, ramps and building floors in free roaming</td><td><span class="eff l">Large</span></td></tr>
+  </table></div>
+  <p class="note">Suggested order: Gartenrunde first (builds "crossing"), then Spielplatz (builds "looping"); Weihnacht and Strand then mostly reuse both. 3D props and textures are made on your PC (Blender, ComfyUI); I prepare the scripts and the list so you only start them.</p>
+</section>
+
+<!-- ============ PARKED ============ -->
+<section class="box">
+  <h2>Parked in the backlog</h2>
+  <div class="parked">
+    <div><strong>Garten entdecken</strong><br>Entdecken in the garden; reuses the Gartenrunde props. Waits</div>
+    <div><strong>Bergab-Abenteuer</strong><br>One long downhill run, tree house to pond. Idea, not decided</div>
+    <div><strong>Sandkasten-Arena</strong><br>Collect bricks into the family jar. Idea, not decided</div>
+  </div>
+</section>
+</div>
+
+</body></html>

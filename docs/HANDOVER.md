@@ -1,6 +1,28 @@
 # Handover
 
-Updated 30 Nov 2026: plush photos in git (six with people kept local), fresh exe. 29 Nov, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+Updated 1 Dec 2026 (cloud session, no Godot): three new tracks chosen, the Kenney drivers removed. Before that, 30 Nov 2026: plush photos in git (six with people kept local), fresh exe. 29 Nov, twenty-fifth round: seven new plush drivers in 3D, faces fixed after the first look. Before that (24th): their turnaround drawings. 28 Nov 2026: item hint on each screen, horn tricks for our vehicles, real room colours. Before that: a full review (22nd), Entdecken assets (21st), the mode "Entdecken" (20th), toy models fixed (19th), welcome screen and console-style menu (18th).
+
+## Twenty-sixth round (1 Dec 2026): new tracks planned, Kenney drivers gone
+
+Planned in a cloud session without Windows or Godot, so **`tools\check.ps1` has not run on
+these changes. Run it first.**
+
+- **Next to build (owner, 1 Dec 2026), in this order:** Gartenrunde (figure 8 over and under the
+  garden bench), Weihnachtsrunde (spiral up the Christmas tree, jump onto the sofa, presents,
+  candy-cane looping; a first version without looping is fine before Christmas), Spielzeugstadt
+  (free roaming in a curvy town with river, bridges, castle hill, drive-in buildings).
+  Mock-ups with height profiles: [docs/mockups/tracks-2026-12-01.html](mockups/tracks-2026-12-01.html)
+  and one PNG per track in `docs/mockups/`. Spielplatz-Runde and Sandburg-Strand are wanted later;
+  everything is in BACKLOG.md ("New tracks, 1 Dec 2026"), including the building blocks
+  (self-crossing roads, auto looping, steeper slopes, open world with height) and the Blender jobs.
+- **Kenney drivers removed:** the 8 Mini Characters (Alien, Bauarbeiter, Ben, Lena, Mia, Ritter,
+  Robo, Tom) are no longer drivers: their `.tres` in `data/drivers/` and portraits are deleted. The
+  models stay in `assets/characters/kenney_mini/` because the tracks use them as fans. The AI pool
+  (`race.gd` `_ai_driver_pool`) already took every 3D driver the humans did not pick; now only our
+  toys are left in it (all 19 have a model), so toy vehicles (Polizei, Flieger, Traktor, Jumbo ...)
+  show up as AI more often. 19 drivers remain; `menu_check.gd` needs at least 8. Saved per-device
+  driver ids that pointed at a removed driver fall back to the first driver (`Game.driver_by_id`).
+- **Vehicles:** the owner decides which default karts go next (list in BACKLOG.md).
 
 ## Where it stands
 
