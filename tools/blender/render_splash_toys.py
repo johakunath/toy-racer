@@ -1,4 +1,4 @@
-"""Render all toys in one group picture on a transparent background (with contact shadows).
+"""Render all toys in one group picture (all 21 toys since 1 Dec 2026) on a transparent background (with contact shadows).
 blender -b --python tools/blender/render_splash_toys.py -- assets/models/toys <toys.png> 1920 1080 160
 Then: tools/make_splash.py <toys.png> assets/ui/logo.png assets/ui/splash.png 1320
 """
@@ -21,13 +21,21 @@ LAYOUT = [
     ("traktor",       0.0, 1.9, 0.0,   0, 1.2, 0, 0),
     ("krankenwagen",  1.25, 1.75, 0.0, 14, 1.2, 0, 0),
     ("zug",           2.5, 1.5, 0.0,  22, 1.25, 0, 0),
+    # animals, middle row (in the gaps of the front row)
+    ("elch",         -3.9, 0.35, 0.0, -24, 1.35, 0, 0),
+    ("maehnenloewe", -1.65, 0.45, 0.0, -11, 1.35, 0, 0),
+    ("dino",         -0.55, 0.4, 0.0,  -4, 1.35, 0, 0),
+    ("robbe",         0.55, 0.4, 0.0,   4, 1.35, 0, 0),
+    ("hase",          1.65, 0.45, 0.0, 11, 1.35, 0, 0),
+    ("schnecke",      4.0, -0.25, 0.0, 30, 2.0, 0, 0),
     # figures, front row
-    ("baer",         -3.1, -0.3, 0.0, -20, 1.6, 0, 0),
-    ("loewe",        -1.86, -0.6, 0.0, -12, 1.6, 0, 0),
-    ("katze",        -0.62, -0.75, 0.0, -4, 1.6, 0, 0),
-    ("junge",         0.62, -0.75, 0.0,  4, 1.6, 0, 0),
-    ("duplojunge",    1.86, -0.6, 0.0, 12, 1.6, 0, 0),
-    ("bauarbeiterin", 3.1, -0.3, 0.0, 20, 1.6, 0, 0),
+    ("baer",         -3.3, -0.55, 0.0, -20, 1.5, 0, 0),
+    ("loewe",        -2.2, -0.8, 0.0, -14, 1.5, 0, 0),
+    ("loewenjunges", -1.1, -0.95, 0.0, -7, 1.5, 0, 0),
+    ("katze",         0.0, -1.0, 0.0,   0, 1.5, 0, 0),
+    ("junge",         1.1, -0.95, 0.0,  7, 1.5, 0, 0),
+    ("duplojunge",    2.2, -0.8, 0.0,  14, 1.5, 0, 0),
+    ("bauarbeiterin", 3.3, -0.55, 0.0, 20, 1.5, 0, 0),
 ]
 only = os.environ.get("ONLY")
 

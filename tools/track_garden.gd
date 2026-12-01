@@ -215,8 +215,10 @@ func _watering_can(lip_s: float) -> void:
 		if k > 0:
 			_tube(_parts, prev, p, 0.18, C_CAN_DARK)
 		prev = p
-	# Spout: from the body's low front side up and over the ramp, with the rose at its end.
-	var tip := _at(lip - 2, -_half * 0.2, 4.0)
+	# Spout: from the body's low front side up to the road's edge, with the rose at its end, high
+	# above the ramp: the chase camera flies up to ~5 m over the road at the lip, so the spout
+	# ends 7.5 m up (at 4 m the camera went right through it).
+	var tip := _at(lip - 2, -_half - 0.5, 7.5)
 	var root_pt := body + Vector3(0, h * 0.35, 0) + (tip - body).normalized() * r * 0.9
 	root_pt.y = body.y + h * 0.35
 	var mid := (root_pt + tip) * 0.5 + Vector3(0, 0.6, 0)

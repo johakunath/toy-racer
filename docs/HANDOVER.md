@@ -1,6 +1,57 @@
 # Handover
 
-Updated 1 Dec 2026, twenty-seventh round: code audit and small fixes. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 1 Dec 2026, twenty-eighth round: one Kart in the player's colour, three new maps. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## Twenty-eighth round (1 Dec 2026): vehicles, Gartenrunde, Weihnachtsrunde, Spielzeugstadt
+
+Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
+
+- **Checks first:** `check.ps1` on main (PR #4) failed once: the co-op rope check needed 40 % rope
+  time, and in one seed the test dad sat behind the kid most of the race. It now judges the rope
+  only while dad is really in reach (`coop_help.gd`, rope tied 100 % of that time in every seed).
+- **One Kart** (`data/karts/kart.tres`) replaces Kart Lila/Rosa/Gelb/Grün/Sand (the other four
+  files are deleted, owner OK). Its body takes the player's colour in the selection screen, the
+  race, the finish screen and Entdecken; AI karts get the colours nobody picked. `KartPaint`
+  repaints only the body's own palette colour on a copy of the colormap, on the body mesh only,
+  so frame, exhausts and wheels keep theirs. Saved picks of the old karts become the Kart.
+  DECISIONS "Vehicles" updated. ![](img/shots-2026-12-01/kart-colours.jpg)
+- **Rennwagen without helmet:** `tools/blender/remove_helmet.py` cuts the helmet out of Kenney's
+  body mesh and closes the fin; the game uses `race-open.glb`. `tools/vehicle_sheet.tscn` shows
+  every vehicle with a toy driver: no Kenney figure anywhere.
+- **Roads that cross themselves** (the building block): the racing-line search weighs height
+  (`Track.HEIGHT_WEIGHT`), so a kart under a bridge is never placed on it; every race smoke now
+  checks this (`level checks ... faults=0`; with the weighting off Gartenrunde fails with 110
+  faults). The round-track builder allows a crossing where one road is 2.6 m higher, builds the
+  raised part as a deck on legs that keep off the road below, keeps walls under it low, and knows
+  plateau hills, per-point heights and a printout of each point's distance. The chase camera
+  ducks under a deck.
+- **Gartenrunde** (340 m, 3 laps): a figure 8 that starts under the garden bench and later runs
+  over it, watering-can jump, puddle that splashes, hose and molehill bumps, sprinkler, tulip
+  tunnel, gnomes, terrace, hedge. ![](img/shots-2026-12-01/garten-on-bench.jpg)
+- **Weihnachtsrunde** (422 m, 2 laps, evening light): present canyon, the road spirals 1 1/4
+  times up round the Christmas tree (green garland with lights, 3.4 m per turn), jump onto the
+  sofa, down the armrest, past the cat and the cookie plate, over the toy train's level crossing
+  (`LevelCrossing`: bell and barriers; the train only crosses when no kart is coming, so nobody
+  waits). **Not yet: the candy-cane looping** (next, BACKLOG). ![](img/shots-2026-12-01/xmas-presents.jpg)
+- **Spielzeugstadt** (Entdecken, first version, `tools/build_town.gd`): curvy streets, a river
+  with a wooden and a stone bridge (bridges come by themselves where a street crosses the river),
+  roundabout with fountain, fire station (in and through), Duplo shop (in, turn, out), car wash
+  (brushes, bubbles, a sparkle), car park with a ramp onto the roof, landmark houses, park with
+  pond, 8 lost things and 3 friends. Pick it on the Entdecken options page under "Welt"
+  (`data/worlds/`). `OpenMap` keeps a ground height per cell now. Later: castle hill, paint shop,
+  train, the car park as a spiral. ![](img/shots-2026-12-01/town-wooden-bridge.jpg)
+- **Checks:** 4 Gartenrunde, 3 Weihnachtsrunde and 4 Spielzeugstadt scenarios in `check.ps1`; all
+  kid runs at zero resets. The bot finds all 8 things in town in about 2 minutes.
+- **Loading screen** (`assets/ui/splash.png`): rendered again with all 21 toys as they are now
+  (Koba's current model, the seven newer animals); layout in `tools/blender/render_splash_toys.py`.
+- **Item key:** the box next to a held item already shows the player's fire key (E, Enter or the
+  pad's X); pictures from test runs lacked it because the test input has no keys
+  (`--input=keyboard` shows it). The watering can's spout was moved up: the camera flew through it.
+- **Local jobs** (nicer models and textures for the three maps, Blender and ComfyUI on his PC,
+  with where each one plugs in): [LOCAL_JOBS_2026-12.md](LOCAL_JOBS_2026-12.md).
+- **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
+  under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park ramp, and whether he
+  ever sees the Christmas train cross.
 
 ## Twenty-seventh round (1 Dec 2026): code audit and small fixes
 
