@@ -109,6 +109,11 @@ func _spawn_things() -> void:
 		friend.transform = m.transform
 		holder.add_child(friend)
 		friends[String(m.name)] = friend
+	for thing in things:
+		if thing.for_friend != "" and not friends.has(thing.for_friend):
+			# Nobody to bring it to: it counts as found on pickup, or bedtime would never come.
+			push_warning("Entdecken: %s is for %s, who is not in the room." % [thing.id, thing.for_friend])
+			thing.for_friend = ""
 
 func _spawn_explorers() -> void:
 	var karts := Node3D.new()

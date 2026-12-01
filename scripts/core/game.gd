@@ -16,7 +16,6 @@ const PLAYER_COLORS: Array[Color] = [
 	Color("e8483f"), Color("3b8beb"), Color("3fbf5f"), Color("f2b90f"),
 	Color("a55de0"), Color("f08a24"),
 ]
-const COLOR_NAMES: Array[String] = ["Rot", "Blau", "Grün", "Gelb", "Lila", "Orange"]
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const RACE_SCENE := "res://scenes/race.tscn"
@@ -64,6 +63,9 @@ var mouse_active := false
 ## The menu's mode page opens on the Pokal card after a cup.
 var came_from_cup := false
 
+## Seed of a "--smoke" run ("--seed=N" sets it; printed at the start of the run).
+var smoke_seed := 0
+
 var _settings := ConfigFile.new()
 var _track_before_cup: TrackDef
 
@@ -74,6 +76,11 @@ func _ready() -> void:
 	_parse_cmdline()
 	if smoke or not smoke_args.is_empty():
 		save_enabled = false  # test and screenshot runs
+	if smoke:
+		# Every random choice of a test run hangs on one number, so a failed run can be replayed.
+		smoke_seed = int(smoke_args["seed"]) if smoke_args.has("seed") else int(randi() % 1000000)
+		seed(smoke_seed)
+		print("SMOKE seed=%d (replay with --seed=%d)" % [smoke_seed, smoke_seed])
 	if smoke_args.has("stickers"):
 		_stickers_in_memory = clampi(int(smoke_args["stickers"]), 0, STICKERS.size())  # screenshots
 	speed_class = clampi(_settings.get_value("options", "speed_class", SpeedClass.KID), 0, 2) as SpeedClass
@@ -147,12 +154,6 @@ func _load_dir(dir_path: String) -> Array[Resource]:
 		if res:
 			out.append(res)
 	return out
-
-func driver_by_id(id: String) -> DriverDef:
-	for d in drivers:
-		if d.id == id:
-			return d
-	return drivers[0] if not drivers.is_empty() else null
 
 ## Unknown or empty id gives the first track.
 func track_by_id(id: String) -> TrackDef:

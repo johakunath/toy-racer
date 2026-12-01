@@ -88,6 +88,14 @@ if (-not $Quick) {
         @{ Name = 'Entdecken: 1 kid steering well finds all 8, Gute Nacht'; Args = @('--mode=explore', '--players=1', '--input=skilled', '--finish=1', '--seconds=300') },
         @{ Name = 'Entdecken: kid + Papa find all 8 (friends get their things)'; Args = @('--mode=explore', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') }
     )
+    # Every track in data\tracks gets at least the hands-off kid race, also one added later.
+    Get-ChildItem -Path (Join-Path $ProjectRoot 'data\tracks') -Filter *.tres | ForEach-Object {
+        $id = $_.BaseName
+        $covered = @($scenarios | Where-Object { $_.Args -contains "--track=$id" -and $_.Args -contains '--input=none' -and $_.Args -contains '--speed=0' })
+        if ($covered.Count -eq 0) {
+            $scenarios += @{ Name = "${id}: 2 kids (hands off) + 3 AI, Kid speed (track without its own scenario)"; Args = @("--track=$id", '--input=none', '--speed=0') }
+        }
+    }
 }
 foreach ($s in $scenarios) {
     $r = Invoke-Godot (@('--headless', '--fixed-fps', '60', 'res://scenes/race.tscn', '--', '--smoke') + $s.Args)

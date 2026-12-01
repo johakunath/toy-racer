@@ -28,7 +28,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 | `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `kenney_racing/`, `kenney_car_kit/`, `kenney_toy_car_kit/`, `characters/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/` |
 | `photos/toys/` | toy photos + `pairs.json` (which photo is front/back). Not imported by Godot |
 | `art/toys/` | drawn toy pictures (Codex); win over the photos. Brief: `docs/ART_BRIEF.md`. Not imported |
-| `tools/` | check, export, track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_overview.gd` top view), cut-out and sound generators |
+| `tools/` | check, export, `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_overview.gd` top view), cut-out and sound generators |
 | `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER; `mockups/` (track sketches, 1 Dec 2026) |
 | `builds/` | exported game (not in git) |
 
@@ -46,8 +46,9 @@ powershell -ExecutionPolicy Bypass -File tools\export.ps1       # builds\ToyRace
 ```
 - Headless race by hand: `godot --headless --path . --fixed-fps 60 res://scenes/race.tscn -- --smoke`
   Options after `--smoke`: `--players=1|2 --control=kid|full|mixed --input=none|left|right|random|gas|skilled
-  --mode=race|free|trial --speed=0|1|2 --ai=0..3 --track=kurvenkurs|waldkurs|riesenrunde --seconds=N --trace=T --driver=N --coop=1` (dad tows and gifts).
-  Prints `SMOKE RESULT: PASS|FAIL`.
+  --mode=race|free|trial|explore --speed=0|1|2 --ai=0..3 --track=<id in data/tracks> --seconds=N --trace=T --driver=N
+  --team=1 --cup=1 --coop=1 (dad tows and gifts) --finish=1 (Entdecken to the end) --seed=N`.
+  Prints `SMOKE seed=N` (same seed = same run, to replay a failure) and `SMOKE RESULT: PASS|FAIL`.
 - Look at the game: same command without `--headless`, plus `--windowed --shot=<png> --shot_at=<s|finish>`
   (race) or `res://scenes/menu.tscn -- --windowed --shot=<png> --page=mode|options|players` (menu).
   Read only the saved PNG, never asset files.

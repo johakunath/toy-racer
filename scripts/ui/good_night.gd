@@ -51,9 +51,6 @@ func open() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, 2.0)
 
-func is_open() -> bool:
-	return _time >= 0.0
-
 func _process(delta: float) -> void:
 	if _time < 0.0:
 		return

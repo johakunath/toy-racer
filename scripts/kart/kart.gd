@@ -562,9 +562,6 @@ func drop_in(height := 2.5, seconds := 0.5) -> void:
 	_pop_sound.play()
 	rumble_requested.emit(0.3, 0.4, 0.15)
 
-func is_protected() -> bool:
-	return _star_left > 0.0 or _shield_left > 0.0
-
 ## A see-through bubble around the kart (shield) and a warm light (superstar).
 func _build_shield() -> void:
 	_shield = MeshInstance3D.new()

@@ -98,8 +98,11 @@ func _build_bubble() -> void:
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bubble.add_child(back)
 	var picture := Sprite3D.new()
-	picture.texture = load(LostThing.icon_path(wants)) as Texture2D
-	picture.pixel_size = 3.6 / float(picture.texture.get_width())
+	# A friend who wants nothing (or a thing without a picture) shows an empty bubble.
+	if wants != "" and ResourceLoader.exists(LostThing.icon_path(wants)):
+		picture.texture = load(LostThing.icon_path(wants)) as Texture2D
+	if picture.texture:
+		picture.pixel_size = 3.6 / float(picture.texture.get_width())
 	picture.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	picture.shaded = false
 	picture.render_priority = 1

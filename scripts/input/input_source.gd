@@ -5,9 +5,6 @@ class_name InputSource extends RefCounted
 var id := ""     ## stable id, used to remember colour and picks per device
 var label := ""  ## short German label for the UI
 var icon := "gamepad"
-var accept_hint := "A"  ## name of this device's "yes" button, for the UI
-var back_hint := "B"
-var move_hint := "Stick"  ## what moves through menus (up/down picks a row, left/right changes it)
 ## The "give my item to the kid" button, for the HUD hint: an icon name, or a short key name.
 var gift_icon := ""
 var gift_key := ""
@@ -58,11 +55,6 @@ func menu_poll() -> Dictionary:
 		_menu_prev[key] = now
 	return out
 
-## True while any button of this device is held (used for "press a button to join").
-func any_button() -> bool:
-	var raw := _read_menu_raw()
-	return raw.get("accept", false)
-
 ## Forget held buttons, so a button held while switching screens does not fire again.
 func swallow_held() -> void:
 	var raw := _read_menu_raw()
@@ -71,7 +63,3 @@ func swallow_held() -> void:
 	_prev_use = true
 	_prev_horn = true
 	_prev_gift = true
-
-## Short key help for driving, shown in the player panel and at the start of a race.
-func drive_help(_control_mode: int) -> String:
-	return ""

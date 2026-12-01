@@ -61,6 +61,8 @@ var _bubbles: Array[Dictionary] = []  ## tickle bubbles in flight
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	if Game.smoke:
+		_rng.seed = Game.smoke_seed  # a test run can be replayed ("--seed=N")
 	if Game.players.is_empty():
 		_use_default_setup()
 	if Game.mode == Game.Mode.EXPLORE:
@@ -592,6 +594,7 @@ func _finish_racer(racer: Racer) -> void:
 		racer.source = auto
 		racer.assist.kid = false
 		racer.assist.is_ai = true
+		racer.kart.boost_cap = 0.0  # the kid assist set it; nothing else would clear it
 		racer.kart.auto_trick = true
 		racer.kart.catchup = 0.0
 		if racer.kart.visual.driver:
@@ -901,7 +904,7 @@ func _smoke_tick(delta: float) -> void:
 		set_physics_process(false)
 		Game.quit_clean(0)
 		return
-	if Game.smoke_args.has("trace") and int(_smoke_time * 60.0) % 6 == 0:
+	if Game.smoke_args.has("trace") and Engine.get_physics_frames() % maxi(1, int(Engine.physics_ticks_per_second * 0.1)) == 0:
 		# Dev helper: ten lines per second about the first player, to judge steering smoothness.
 		var from := float(Game.smoke_args["trace"])
 		if _smoke_time >= from and _smoke_time < from + 6.0:

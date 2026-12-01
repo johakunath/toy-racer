@@ -114,11 +114,8 @@ const JUMP_FALL := 18.0          # metres of downhill landing after the lip
 const SKIRT_SLOPE := 1.5         # embankment: metres outward per metre of height
 const CHEVRON_CURVATURE := 1.0 / 24.0  # corners tighter than this get arrow boards
 
-const C_ASPHALT := Color("4a4c5a")
-const C_LINE := Color("e9ecf5")
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
-const C_BARRIER := Color("2f7fe8")
 const C_GRASS := Color("3fb44a")
 const C_BLACK := Color("2a2b33")
 const C_RAMP := Color("ffc81e")
@@ -148,6 +145,8 @@ var _fork_side := 0.0
 var _lane_w := 0.0
 var _fork_c := PackedFloat32Array()  # lane centre offset from the line per slice (0 = no lane)
 var _barrier_normals: Array[Vector2] = []
+## Layout faults found while building (also counted by TrackNature): the build then fails.
+var _problems := 0
 
 func _process(_delta: float) -> bool:
 	# "-- --track=<id>" builds one track; without it, all of them.
@@ -166,6 +165,7 @@ func _process(_delta: float) -> bool:
 
 func _build(cfg: Dictionary) -> Error:
 	_id = cfg["id"]
+	_problems = 0
 	_points = cfg["points"]
 	_pos = PackedVector3Array()
 	_right = PackedVector3Array()
@@ -274,6 +274,9 @@ func _build(cfg: Dictionary) -> Error:
 		err = TrackBuildCommon.write_track_def(_id, cfg["name"], cfg["sort"], curve, cfg["laps"])
 	print("track written: res://scenes/tracks/%s.tscn  stars=%d  pads=%d  err=%d" % [_id, star_count, pad_count, err])
 	root.free()
+	if err == OK and _problems > 0:
+		print("%s: %d layout fault(s), see the errors above." % [_id, _problems])
+		err = ERR_INVALID_DATA
 	return err
 
 # --- Height, banking ------------------------------------------------------------------------
@@ -323,6 +326,7 @@ func _profile(cfg: Dictionary, length: float) -> void:
 			_land_to = i
 		if h > 0.0 and _fork_c.size() > 0 and _fork_c[i] > 0.0:
 			push_error("A hill or jump runs into the side lane (keep the fork on flat road).")
+			_problems += 1
 		# No banking on the start straight (grid, gate), on the jump and around a fork.
 		var calm := s < 12.0 or s > length - 32.0 or (s > lip - JUMP_RISE - 8.0 and s < lip + jump_fall + 4.0)
 		if not _fork.is_empty() and s > float(_fork["from"]) - 12.0 and s < float(_fork["to"]) + 12.0:
@@ -403,6 +407,7 @@ func _setup_fork(cfg: Dictionary, length: float) -> void:
 	print("%s side lane: %.0f-%.0f m, %.1f m out, tightest radius %.1f m" % [_id, _fork["from"], _fork["to"], _fork["offset"], tightest])
 	if tightest < _lane_w + 1.5:
 		push_error("The side lane bends tighter than it is wide.")
+		_problems += 1
 
 func _lane_c(i: int) -> float:
 	return _fork_c[posmod(i, _count)] if not _fork_c.is_empty() else 0.0

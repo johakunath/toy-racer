@@ -25,7 +25,6 @@ const DRAWINGS_TEXTURE := "res://assets/textures/room/photo_wall.png"
 
 const C_WALL_OPEN := Color("e3e3e0")
 const C_OAK := Color("cfa56e")
-const C_OAK_DARK := Color("b08550")
 const C_PLANK: Array[Color] = [Color("8d4a28"), Color("7f4224"), Color("98532f"), Color("884626")]  ## reddish-brown laminate (photos/room)
 const C_SOFA_GREY := Color("505256")
 const C_SOFA_DARK := Color("3c3e42")
