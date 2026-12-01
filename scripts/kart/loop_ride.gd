@@ -1,0 +1,59 @@
+class_name LoopRide extends RefCounted
+## An auto looping as a ride (Weihnachtsrunde's candy cane, later the playground): at the entry
+## the kart clicks onto a rail and goes round the loop by itself, always at the same speed, then
+## drops off with a turbo. No steering, no physics while riding: nobody can fall out, nobody
+## can get stuck. The track describes its loops (Track.loops); the racer starts the ride
+## (Racer.tick) and the kart plays it (Kart.start_ride).
+
+const SECONDS := 2.3          ## one ride, whatever the speed: a kid kart and a fast one alike
+const LOCK := 0.15            ## share of the ride in which the kart slides onto the middle of the rail
+const EXIT_SPEED := 12.0      ## m/s when it drops off (the turbo comes on top)
+const ROAD_DROP := 0.15       ## the kart model sits this far below the racing line (Kenney karts)
+
+var start: Transform3D        ## the entry on the road's centre line: +z along the road, +y up
+var radius := 4.5
+var shift := 5.0              ## metres the exit is ahead of the entry (the loop leans forward)
+var lateral := 0.0            ## where the kart was across the road when it clicked on
+var view_side := 1.0          ## the side (+1 = to the right of the road) the cameras watch from
+var time := 0.0
+
+static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> LoopRide:
+	var ride := LoopRide.new()
+	var s: float = loop["at"]
+	var right := track.right_at(s)
+	var fwd := track.tangent_at(s)
+	ride.start = Transform3D(Basis(-right, Vector3.UP, fwd), track.pos_at(s) + Vector3.DOWN * ROAD_DROP)
+	ride.radius = loop.get("radius", 4.5)
+	ride.shift = loop.get("shift", 5.0)
+	ride.view_side = loop.get("view_side", 1.0)
+	ride.lateral = kart_lateral
+	return ride
+
+## The rail at u = 0..1 round the loop: road point and the kart's basis (+y toward the loop's
+## middle, so the kart is upside down at the top).
+func pose(u: float) -> Transform3D:
+	var fwd := start.basis.z
+	var up := start.basis.y
+	var right := -start.basis.x
+	# Slow in, fast at the top, slow out: an ease that still always moves forward.
+	var e := u - sin(TAU * u) / TAU * 0.35
+	var a := TAU * e
+	var side := lateral * (1.0 - smoothstep(0.0, LOCK, u))
+	var p := start.origin + fwd * (radius * sin(a) + shift * e) + up * (radius * (1.0 - cos(a))) + right * side
+	var center := start.origin + fwd * (shift * e) + up * radius + right * side
+	var tangent := (fwd * (radius * cos(a) + shift / TAU) + up * (radius * sin(a))).normalized()
+	var y := (center - p).normalized()
+	if u <= 0.0 or u >= 1.0:
+		y = up
+		tangent = fwd
+	var x := y.cross(tangent).normalized()
+	return Transform3D(Basis(x, tangent.cross(x).normalized(), tangent), p)
+
+## The point the cameras look at and the place they watch from, beside the loop.
+func view(u: float) -> Array[Vector3]:
+	var center := start.origin + start.basis.z * (shift * u) + start.basis.y * radius
+	var eye := center + (-start.basis.x) * view_side * (radius * 2.6) + start.basis.y * 1.2 - start.basis.z * radius * 0.6
+	return [eye, center.lerp(pose(u).origin, 0.35)]
+
+func exit_transform() -> Transform3D:
+	return Transform3D(start.basis, start.origin + start.basis.z * shift)

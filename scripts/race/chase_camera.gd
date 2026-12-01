@@ -37,6 +37,9 @@ var _dist_vel := 0.0
 var _swing := 0.0
 var _focus_y := 0.0
 var _duck := 0.0                 ## metres the camera is pulled down under a deck right now
+var _side := 0.0                 ## 0 = behind the kart, 1 = beside a looping, watching (LoopRide)
+var _side_eye := Vector3.ZERO
+var _side_look := Vector3.ZERO
 
 func _ready() -> void:
 	# The camera moves every rendered frame, following the kart's interpolated position.
@@ -75,7 +78,8 @@ func _process(delta: float) -> void:
 		_focus_y = xform.origin.y
 		_started = true
 	var follow := 3.0 if calm else 5.0
-	_yaw = lerp_angle(_yaw, target_yaw, 1.0 - exp(-follow * delta))
+	if not target.riding():  # upside down on a looping the nose points back: keep the old way
+		_yaw = lerp_angle(_yaw, target_yaw, 1.0 - exp(-follow * delta))
 
 	# Swing out in a drift: the camera moves toward the outside, showing the kart's side.
 	var swing_target := 0.0
@@ -102,7 +106,19 @@ func _process(delta: float) -> void:
 		eye += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake
 		_shake = lerpf(_shake, 0.0, 1.0 - exp(-8.0 * delta))
 	var ahead := Vector3(sin(_yaw), 0.0, cos(_yaw))
-	look_at_from_position(eye, focus + ahead * look_ahead, Vector3.UP)
+	var look := focus + ahead * look_ahead
+	# On a looping: glide to the side of the loop and watch the kart go round, then glide back.
+	var riding: bool = target.riding()
+	if riding:
+		var view := target.ride.view(minf(target.ride.time, 1.0))
+		_side_eye = view[0]
+		_side_look = view[1]
+	_side = move_toward(_side, 1.0 if riding else 0.0, delta * (4.0 if riding else 2.0))
+	if _side > 0.0:
+		var k := smoothstep(0.0, 1.0, _side)
+		eye = eye.lerp(_side_eye, k)
+		look = look.lerp(_side_look, k)
+	look_at_from_position(eye, look, Vector3.UP)
 	# While boosting the view stays wide (the world rushes past), then eases back.
 	var hold := (9.0 if calm else 12.0) if target.is_boosting() else 0.0
 	var rate := 6.0 if _fov_kick < hold else 2.5

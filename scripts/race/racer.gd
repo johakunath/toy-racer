@@ -31,6 +31,7 @@ var side_lanes := 0
 var _in_side_lane := false
 var _lap_started_at := 0.0
 var _last_s := 0.0
+var _loop_wait := 0.0  ## after a looping: no new ride until this runs out (the top is behind the entry)
 
 ## Reads the driver, applies the assists, hands the result to the kart.
 func tick(track: Track, racing: bool, delta: float) -> void:
@@ -43,6 +44,15 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 			var before := fposmod(_last_s - lip + 0.3, track.length)
 			if ahead < 3.0 and before > track.length - 3.0:
 				kart.ramp_launch()
+		# At a looping's entry: the kart clicks onto the rail and rides it (LoopRide).
+		_loop_wait = maxf(_loop_wait - delta, 0.0)
+		for loop in track.loops:
+			var at: float = loop["at"]
+			var ahead := fposmod(s - at + 0.5, track.length)
+			var before := fposmod(_last_s - at + 0.5, track.length)
+			if ahead < 4.0 and before > track.length - 4.0 and not kart.riding() and _loop_wait <= 0.0:
+				_loop_wait = LoopRide.SECONDS + 1.5
+				kart.start_ride(LoopRide.from_track(track, loop, clampf(progress.lateral, -track.half_width, track.half_width)))
 		if kart.in_ramp_air():
 			# Fly along the road, drifting back toward it when near a wall.
 			var safe := track.half_width - 1.8

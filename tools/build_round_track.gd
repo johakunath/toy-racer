@@ -134,8 +134,10 @@ const TRACKS := [
 		"point_heights": [0, 0, 0, 0, 0, 0.28, 0.57, 0.85, 1.13, 1.42, 1.7, 1.98, 2.27, 2.55, 2.83, 3.12, 3.4, 3.68,
 			3.97, 4.25, 4.6, 3.9, 2.6, 2.4, 1.4, 0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 		"stars": [[30.0, [-1.8, 0.0, 1.8]], [120.0, [-1.2]], [250.0, [1.4]], [300.0, [-1.8, 0.0, 1.8]], [360.0, [1.2]]],
-		"pads": [[8.0, [-1.4, 1.4]], [92.0, [0.0]], [280.0, [0.0]], [340.0, [-1.2, 1.2]]],
+		"pads": [[8.0, [-1.4, 1.4]], [92.0, [0.0]], [292.0, [0.0]], [340.0, [-1.2, 1.2]]],
 		"jump": 186.0, "jump_height": 1.4,
+		# The candy-cane looping on the long straight along the north wall (a ride: LoopRide).
+		"looping": {"at": 276.0, "radius": 4.5, "shift": 5.0, "view_side": -1.0},
 		"zones": [[0.0, "holz"], [52.0, "tanne"], [188.0, "sofa"], [228.0, "teppich"], [330.0, "holz"]],
 		"xmas": {
 			"tree": Vector2(45, -8), "presents": [6.0, 40.0], "sofa": 1.0, "crossing": 345.0,
@@ -318,6 +320,8 @@ func _build(cfg: Dictionary) -> Error:
 	root.half_width = HALF_WIDTH
 	if not _fork.is_empty():
 		root.forks = [_fork]
+	if cfg.has("looping"):
+		root.loops = [cfg["looping"]]
 
 	var lo := Vector3(INF, 0, INF)
 	var hi := Vector3(-INF, 0, -INF)

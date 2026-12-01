@@ -12,6 +12,9 @@ class_name Track extends Node3D
 ## Each: {"from": s, "to": s, "side": -1 (left) or 1 (right), "offset": lane centre in metres
 ## from the line, "lane": lane half width, "ease": metres to swing out and back in}.
 @export var forks: Array[Dictionary] = []
+## Auto loopings (rides, LoopRide): {"at": s of the entry, "radius": m, "shift": metres the
+## exit is ahead of the entry, "view_side": 1 (cameras watch from the right) or -1}.
+@export var loops: Array[Dictionary] = []
 
 ## Gap between the main road's wall and the lane's wall before the island counts as one.
 const ISLAND_GAP := 0.4

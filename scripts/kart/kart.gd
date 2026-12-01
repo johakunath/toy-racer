@@ -106,6 +106,8 @@ var free_start_boost := false
 var auto_trick := false
 var tricks := 0                  ## landed tricks (the checks report them)
 var ramp_jumps := 0              ## launches off a jump ramp (the checks report them)
+var loops_ridden := 0            ## auto loopings ridden (the checks report them)
+var ride: LoopRide               ## riding a looping right now (no physics, no steering)
 var best_air := 0.0              ## longest time in the air, seconds (the checks report it)
 var items_got := 0               ## items picked up from stars (the checks report them)
 var pad_boosts := 0              ## turbo arrows driven over (the checks report them)
@@ -232,6 +234,9 @@ func set_marker_color(color: Color) -> void:
 
 ## Put the kart on the ground at a transform (+Z = forward) and stop it.
 func place(xform: Transform3D) -> void:
+	if ride:
+		ride = null
+		sphere.freeze = false
 	global_transform = Transform3D.IDENTITY
 	sphere.linear_velocity = Vector3.ZERO
 	sphere.angular_velocity = Vector3.ZERO
@@ -455,6 +460,60 @@ func pad_boost(duration: float, strength: float) -> void:
 	pad_boosts += 1
 	boost(duration, strength)
 
+## Clicks onto a looping's rail (the racer calls this at the entry). See LoopRide.
+func start_ride(p_ride: LoopRide) -> void:
+	if ride or frozen:
+		return
+	ride = p_ride
+	ride.time = 0.0
+	sphere.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	sphere.freeze = true
+	_ramp_air = false
+	sphere.gravity_scale = _ground_gravity
+	drifting = false
+	_drift_time = 0.0
+	_set_spark_tier(0)
+	loops_ridden += 1
+	rumble_requested.emit(0.2, 0.4, 0.15)
+	UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
+
+func riding() -> bool:
+	return ride != null
+
+## One tick on the rail: the kart follows the loop, the driver cheers at the top, and at the
+## end it drops off forward with a turbo.
+func _ride_step(delta: float) -> void:
+	ride.time += delta / LoopRide.SECONDS
+	var u := minf(ride.time, 1.0)
+	var xform := ride.pose(u)
+	container.global_transform = xform
+	sphere.global_position = xform.origin + xform.basis.y * SPHERE_OFFSET
+	raycast.position = sphere.position
+	linear_velocity = (container.position - _prev_position) / delta
+	_prev_position = container.position
+	if visual.driver and u > 0.4 and u - delta / LoopRide.SECONDS <= 0.4:
+		visual.driver.hop(1.2)  # upside down at the top: hooray
+	_effect_engine(delta)
+	_effect_wheels(delta)
+	_effect_marker(delta)
+	if u < 1.0:
+		return
+	var out := ride.exit_transform()
+	ride = null
+	sphere.freeze = false
+	container.global_basis = out.basis
+	sphere.global_position = out.origin + Vector3(0, SPHERE_OFFSET, 0)
+	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	raycast.position = sphere.position
+	_prev_position = container.position
+	sphere.linear_velocity = out.basis.z * LoopRide.EXIT_SPEED
+	sphere.angular_velocity = Vector3.ZERO
+	linear_speed = 1.0
+	colliding = true
+	_air_time = 0.0
+	boost(1.2, 0.45)
+	reset_physics_interpolation()
+
 ## Thrown up at a jump ramp's lip (the racer calls this as the kart crosses it).
 func ramp_launch() -> void:
 	if frozen or not colliding or _ramp_air:
@@ -616,6 +675,9 @@ func nudge(accel: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _placed:
+		return
+	if ride:
+		_ride_step(delta)
 		return
 	_handle_intent(delta)
 

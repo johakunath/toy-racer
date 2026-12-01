@@ -92,6 +92,8 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	if x.has("cookies"):
 		var c: Vector2 = x["cookies"]
 		_cookies(Vector3(c.x, _floor, c.y))
+	if cfg.has("looping"):
+		_looping(cfg["looping"])
 	if x.has("cat"):
 		var c: Vector2 = x["cat"]
 		_cat(Vector3(c.x, _floor, c.y))
@@ -332,6 +334,76 @@ func _crossing(root: Node3D, s: float) -> void:
 	crossing.arm_length = _edge + 0.3
 	root.add_child(crossing)
 	crossing.owner = root
+
+# --- Candy-cane looping --------------------------------------------------------------------
+
+## The looping's rail along the very path the karts ride (LoopRide.pose), in red and white
+## stripes like a candy cane, with tubes along its edges and two candy-cane posts with hooks.
+func _looping(loop: Dictionary) -> void:
+	var i := _slice(float(loop["at"]))
+	var ride := LoopRide.new()
+	ride.start = Transform3D(Basis(-_right[i], Vector3.UP, _forward(i)), _pos[i] + Vector3.DOWN * LoopRide.ROAD_DROP)
+	ride.radius = loop.get("radius", 4.5)
+	ride.shift = loop.get("shift", 5.0)
+	var half := 1.9
+	var n := 120
+	var st := SurfaceTool.new()
+	var prev := ride.pose(0.0)
+	for k in range(1, n + 1):
+		var xf := ride.pose(float(k) / n)
+		var color := C_RED if (k / 4) % 2 == 0 else C_WHITE
+		var a0 := prev.origin - prev.basis.x * half
+		var b0 := prev.origin + prev.basis.x * half
+		var a1 := xf.origin - xf.basis.x * half
+		var b1 := xf.origin + xf.basis.x * half
+		# Inside (where the kart rides) and outside, a little apart so both show.
+		_quad_both(a0, b0, b1, a1, prev.basis.y, xf.basis.y, color)
+		for side: float in [-1.0, 1.0]:
+			var p0 := prev.origin + prev.basis.x * side * (half + 0.1) + prev.basis.y * 0.3
+			var p1 := xf.origin + xf.basis.x * side * (half + 0.1) + xf.basis.y * 0.3
+			_parts.cylinder((p0 + p1) * 0.5, 0.22, 0.22, p0.distance_to(p1) + 0.05, C_WHITE if (k / 3) % 2 == 0 else C_RED, _along(p1 - p0), 10)
+		prev = xf
+	# Two big candy canes on the far side (the cameras watch from the other), one before and one
+	# after the loop, hooks turned toward it.
+	var mid := ride.start.origin + ride.start.basis.z * (ride.shift * 0.5)
+	var right := -ride.start.basis.x
+	var far := -float(loop.get("view_side", 1.0))
+	var height := ride.radius * 2.0 + 1.6
+	for side: float in [-1.0, 1.0]:
+		var foot := mid + ride.start.basis.z * side * (ride.radius + 2.0) + right * far * (_edge + 1.6)
+		foot.y = _floor
+		var segments := 10
+		for k in segments:
+			var y0 := height * k / segments
+			_parts.cylinder(foot + Vector3(0, y0 + height / segments * 0.5, 0), 0.45, 0.45, height / segments + 0.02, C_RED if k % 2 == 0 else C_WHITE)
+		var top := foot + Vector3(0, height, 0)
+		var prev_p := top
+		for k in range(1, 9):
+			var a := PI * k / 8.0
+			var p := top - ride.start.basis.z * side * (1.3 - cos(a) * 1.3) + Vector3(0, sin(a) * 1.3, 0)
+			_parts.cylinder((prev_p + p) * 0.5, 0.45, 0.45, prev_p.distance_to(p) + 0.05, C_WHITE if k % 2 == 0 else C_RED, _along(p - prev_p), 12)
+			_parts.ball(p, Vector3.ONE * 0.45, C_WHITE if k % 2 == 0 else C_RED)
+			prev_p = p
+
+func _quad_both(a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3, n0: Vector3, n1: Vector3, color: Color) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	for face: float in [1.0, -1.0]:
+		var lift := 0.02 * face
+		var v := [a0 + n0 * lift, b0 + n0 * lift, b1 + n1 * lift, a1 + n1 * lift]
+		var normal := (n0 + n1).normalized() * face
+		var tri := PackedVector3Array([v[0], v[1], v[2], v[0], v[2], v[3]])
+		if (v[1] - v[0]).cross(v[2] - v[0]).dot(normal) > 0.0:
+			tri = PackedVector3Array([v[0], v[2], v[1], v[0], v[3], v[2]])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var normals := PackedVector3Array()
+		for k in 6:
+			normals.append(normal)
+		arrays[Mesh.ARRAY_VERTEX] = tri
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 3, 4, 5])
+		_parts.add(arrays, Transform3D.IDENTITY, color)
 
 # --- Floor things --------------------------------------------------------------------------
 

@@ -190,7 +190,7 @@ func _check_levels() -> void:
 	var track := race.track
 	for racer in race.racers:
 		var kart := racer.kart
-		if racer.finished or kart.frozen or not kart.colliding:
+		if racer.finished or kart.frozen or not kart.colliding or kart.riding():
 			continue
 		_level_checks += 1
 		var at := kart.ground_position()
@@ -219,6 +219,12 @@ func _track_features() -> bool:
 		if not track.jump_lips.is_empty() and racer.is_human and (racer.kart.ramp_jumps == 0 or racer.kart.best_air < MIN_AIR):
 			print("SMOKE   %s never flew %.1f s off the jump" % [racer.display_name, MIN_AIR])
 			ok = false
+	for racer in race.racers:
+		if not track.loops.is_empty() and racer.is_human:
+			print("SMOKE   %s rode the looping %d times" % [racer.display_name, racer.kart.loops_ridden])
+			if racer.kart.loops_ridden < racer.laps:
+				print("SMOKE   %s missed the looping" % racer.display_name)
+				ok = false
 	if track.has_node(Race.PADS_NODE) and pads == 0:
 		print("SMOKE   nobody got a boost from the turbo arrows")
 		ok = false

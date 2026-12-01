@@ -304,6 +304,12 @@ point_count = 142
 [node name="Track" type="Node3D" unique_id=2075242921]
 script = ExtResource("1_npi2k")
 half_width = 3.6
+loops = Array[Dictionary]([{
+"at": 276.0,
+"radius": 4.5,
+"shift": 5.0,
+"view_side": -1.0
+}])
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=2086902043]
 script = ExtResource("2_q3ww3")
@@ -911,7 +917,7 @@ transform = Transform3D(-0.93106073, 0.013736823, -0.36460555, 9.3132246e-10, 0.
 script = ExtResource("9_yyjej")
 
 [node name="Pad4" type="Area3D" parent="BoostPads" unique_id=1098161519]
-transform = Transform3D(0.015461278, 0.0055985195, -0.9998648, 0.003510945, 0.9999779, 0.0056534433, 0.99987435, -0.0035978798, 0.015441279, 16.343391, 0.010218124, -81.02282)
+transform = Transform3D(-0.019820705, 0.006324549, -0.9997836, -0.004784259, 0.999968, 0.0064205634, 0.9997921, 0.0049104835, -0.019789813, 4.345072, 0.019427376, -81.160286)
 script = ExtResource("9_yyjej")
 
 [node name="Pad5" type="Area3D" parent="BoostPads" unique_id=1098161521]
