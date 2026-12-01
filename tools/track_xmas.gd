@@ -345,7 +345,10 @@ func _looping(loop: Dictionary) -> void:
 	ride.start = Transform3D(Basis(-_right[i], Vector3.UP, _forward(i)), _pos[i] + Vector3.DOWN * LoopRide.ROAD_DROP)
 	ride.radius = loop.get("radius", 4.5)
 	ride.shift = loop.get("shift", 5.0)
+	ride.side_offset = loop.get("side_offset", 2.1)
+	ride.lateral = ride.side_offset  # the rail starts on the right lane
 	var half := 1.9
+	var guard := 0.9                 # guardrail height
 	var n := 120
 	var st := SurfaceTool.new()
 	var prev := ride.pose(0.0)
@@ -358,10 +361,15 @@ func _looping(loop: Dictionary) -> void:
 		var b1 := xf.origin + xf.basis.x * half
 		# Inside (where the kart rides) and outside, a little apart so both show.
 		_quad_both(a0, b0, b1, a1, prev.basis.y, xf.basis.y, color)
+		# Guardrails on both edges: a striped wall up from the rail with a round tube on top.
 		for side: float in [-1.0, 1.0]:
-			var p0 := prev.origin + prev.basis.x * side * (half + 0.1) + prev.basis.y * 0.3
-			var p1 := xf.origin + xf.basis.x * side * (half + 0.1) + xf.basis.y * 0.3
-			_parts.cylinder((p0 + p1) * 0.5, 0.22, 0.22, p0.distance_to(p1) + 0.05, C_WHITE if (k / 3) % 2 == 0 else C_RED, _along(p1 - p0), 10)
+			var w0 := prev.origin + prev.basis.x * side * half
+			var w1 := xf.origin + xf.basis.x * side * half
+			var wall_color := C_WHITE if (k / 4) % 2 == 0 else C_RED
+			_quad_both(w0, w0 + prev.basis.y * guard, w1 + xf.basis.y * guard, w1, prev.basis.x * -side, xf.basis.x * -side, wall_color)
+			var p0 := w0 + prev.basis.y * guard
+			var p1 := w1 + xf.basis.y * guard
+			_parts.cylinder((p0 + p1) * 0.5, 0.2, 0.2, p0.distance_to(p1) + 0.05, C_WHITE if (k / 3) % 2 == 0 else C_RED, _along(p1 - p0), 10)
 		prev = xf
 	# Two big candy canes on the far side (the cameras watch from the other), one before and one
 	# after the loop, hooks turned toward it.

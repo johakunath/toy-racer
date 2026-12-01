@@ -9,10 +9,14 @@ const SECONDS := 2.3          ## one ride, whatever the speed: a kid kart and a 
 const LOCK := 0.15            ## share of the ride in which the kart slides onto the middle of the rail
 const EXIT_SPEED := 12.0      ## m/s when it drops off (the turbo comes on top)
 const ROAD_DROP := 0.15       ## the kart model sits this far below the racing line (Kenney karts)
+const WIDTH := 0.78           ## the loop's width as a share of its height: a teardrop, not a circle
 
 var start: Transform3D        ## the entry on the road's centre line: +z along the road, +y up
-var radius := 4.5
+var radius := 4.5             ## half the loop's height; it is narrower (WIDTH) like a real coaster loop
 var shift := 5.0              ## metres the exit is ahead of the entry (the loop leans forward)
+## The rail comes in on the right half of the road and leaves on the left, so the loop passes
+## beside itself (a corkscrew), never through itself: metres right of the middle at the entry.
+var side_offset := 2.1
 var lateral := 0.0            ## where the kart was across the road when it clicked on
 var view_side := 1.0          ## the side (+1 = to the right of the road) the cameras watch from
 var time := 0.0
@@ -26,6 +30,7 @@ static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> L
 	ride.radius = loop.get("radius", 4.5)
 	ride.shift = loop.get("shift", 5.0)
 	ride.view_side = loop.get("view_side", 1.0)
+	ride.side_offset = loop.get("side_offset", 2.1)
 	ride.lateral = kart_lateral
 	return ride
 
@@ -38,11 +43,16 @@ func pose(u: float) -> Transform3D:
 	# Slow in, fast at the top, slow out: an ease that still always moves forward.
 	var e := u - sin(TAU * u) / TAU * 0.35
 	var a := TAU * e
-	var side := lateral * (1.0 - smoothstep(0.0, LOCK, u))
-	var p := start.origin + fwd * (radius * sin(a) + shift * e) + up * (radius * (1.0 - cos(a))) + right * side
-	var center := start.origin + fwd * (shift * e) + up * radius + right * side
-	var tangent := (fwd * (radius * cos(a) + shift / TAU) + up * (radius * sin(a))).normalized()
-	var y := (center - p).normalized()
+	# Sideways: from where the kart was onto the rail's right lane, then across to the left one.
+	var rail_side := side_offset * (1.0 - 2.0 * smoothstep(0.1, 0.9, e))
+	var lock := smoothstep(0.0, LOCK, u)
+	var side := lerpf(lateral, rail_side, lock)
+	var rx := radius * WIDTH
+	var p := start.origin + fwd * (rx * sin(a) + shift * e) + up * (radius * (1.0 - cos(a))) + right * side
+	var tangent := (fwd * (rx * cos(a) + shift / TAU) + up * (radius * sin(a))).normalized()
+	# The kart's up is the loop's inward normal (toward the middle of the teardrop).
+	var y := (fwd * (-radius * sin(a)) + up * (rx * cos(a))).normalized()
+	y = (y - tangent * y.dot(tangent)).normalized()
 	if u <= 0.0 or u >= 1.0:
 		y = up
 		tangent = fwd
@@ -56,4 +66,4 @@ func view(u: float) -> Array[Vector3]:
 	return [eye, center.lerp(pose(u).origin, 0.35)]
 
 func exit_transform() -> Transform3D:
-	return Transform3D(start.basis, start.origin + start.basis.z * shift)
+	return Transform3D(start.basis, start.origin + start.basis.z * shift + start.basis.x * side_offset)
