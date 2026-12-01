@@ -97,6 +97,11 @@ builds. What is left:
 | Speed | Some effects build their materials at first use (tickle bubble, present, rings): a hitch is possible, not measured | If a stutter shows |
 | UI | The finish screen's kart cards print "owner inconsistent" warnings (`kart_visual.gd:93`, wheels moved under a new parent); harmless, noisy in logs | Small |
 | Tidy | Music as WAV (25 MB) could be OGG | Small |
+| Playtest | The silent seat (8 s, then a 5 s fade; `SILENT_SEAT` in `menu.gd`): too short for him while he looks at the toys, or fine? Only the automatic checks have tried it | Next play |
+| Playtest | A rescue now ends a running boost: does the kart feel stuck for a moment after the helicopter sets it down? | Next play |
+| Checks | The co-op rope check allows the kid to be up to 10 % slower on the rope (the measurement is that noisy). A steadier measurement (longer windows, or the same seed with and without rope) would let the limit come back to 0 | Small |
+| Checks | Smoke runs use a new seed each time and print it. If a check ever fails, replay it with `--seed=N` before changing anything | Standing note |
+| Tidy | Local branches `plush-drivers` and `room-photo-colours` are fully merged and can go | Johannes says yes |
 
 ## From the review, 27 Nov 2026
 
