@@ -96,7 +96,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	if g.has("tulips"):
 		_tulips(float(g["tulips"][0]), float(g["tulips"][1]))
 	if g.has("puddle"):
-		var spot := _puddle(float(g["puddle"][0]), float(g["puddle"][1]))
+		var spot := _puddle(root, float(g["puddle"][0]), float(g["puddle"][1]))
 		life.puddles.append(spot)
 	if g.has("sprinkler"):
 		var at: Vector2 = g["sprinkler"]
@@ -305,15 +305,45 @@ func _tulips(s0: float, s1: float) -> void:
 
 ## A puddle on the road: flat shiny water with a few lighter ripples. Returns its spot for
 ## GardenLife (x, y of the road surface, z, radius).
-func _puddle(s: float, sideways: float) -> Vector4:
+func _puddle(root: Node3D, s: float, sideways: float) -> Vector4:
 	var i := _slice(s)
 	var c := _at(i, sideways, 0.0)
 	var yaw := atan2(_forward(i).x, _forward(i).z)
 	var basis := Basis(Vector3.UP, yaw)
-	_water.ball(c, Vector3(2.9, 0.035, 4.2), C_WATER, basis)
-	_water.ball(c + basis * Vector3(1.3, 0.0, 2.2), Vector3(1.6, 0.04, 1.4), C_WATER, basis)
-	_water.ball(c + basis * Vector3(-1.2, 0.0, -2.4), Vector3(1.4, 0.04, 1.3), C_WATER, basis)
-	_water.ball(c + basis * Vector3(0.4, 0.01, 0.6), Vector3(0.8, 0.04, 1.1), C_WATER.lightened(0.35), basis)
+	# Toon water (the ponds' shader) in a wobbly oval, with a foam ring at its edge.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segments := 40
+	var rings := 4
+	for k in segments:
+		var a0 := TAU * k / segments
+		var a1 := TAU * (k + 1) / segments
+		var edge := func(a: float) -> Vector3:
+			var wob := 1.0 + 0.12 * sin(3.0 * a + 1.3) + 0.07 * sin(5.0 * a)
+			return basis * Vector3(cos(a) * 3.0 * wob, 0.0, sin(a) * 4.3 * wob)
+		var e0: Vector3 = edge.call(a0)
+		var e1: Vector3 = edge.call(a1)
+		for r in rings:
+			var f0 := float(r) / rings
+			var f1 := float(r + 1) / rings
+			var pts := [e0 * f0, e1 * f0, e1 * f1, e0 * f1]
+			var uvs := [1.0 - f0, 1.0 - f0, 1.0 - f1, 1.0 - f1]
+			for idx: int in [0, 2, 1, 0, 3, 2]:
+				st.set_uv(Vector2(uvs[idx], 0))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(pts[idx])
+	var water := MeshInstance3D.new()
+	water.name = "Puddle"
+	water.mesh = st.commit()
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/toon_water.gdshader")
+	material.set_shader_parameter("ripple_scale", 1.6)
+	material.set_shader_parameter("foam_width", 0.16)
+	water.material_override = material
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.position = c + Vector3(0, 0.025, 0)
+	root.add_child(water)
+	water.owner = root
 	return Vector4(c.x, c.y, c.z, 4.0)
 
 ## How far the sprinkler's water flies: to just past the far side of the nearest road.

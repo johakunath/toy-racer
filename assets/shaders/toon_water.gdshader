@@ -1,7 +1,8 @@
 shader_type spatial;
 // Toy pond water (Pond): bright blue in soft bands, moving ripples with light crests, and a white
 // foam ring at the shore that breathes in and out. Opaque and without the depth texture: the
-// distance to the shore comes from the mesh (UV.x: 0 at the shore, 1 in the middle).
+// distance to the shore comes from the mesh (UV.x: 0 at the shore, 1 in the middle). Used by
+// Pond and by the river of Spielzeugstadt (with `flow`).
 render_mode cull_back;
 
 uniform vec3 shallow_color : source_color = vec3(0.08, 0.72, 1.0);
@@ -9,6 +10,8 @@ uniform vec3 deep_color : source_color = vec3(0.0, 0.3, 0.94);
 uniform vec3 foam_color : source_color = vec3(1.0);
 uniform float foam_width = 0.1;
 uniform float ripple_scale = 0.9;
+// A river drifts its ripples downstream (metres per second along x and z); ponds keep 0.
+uniform vec2 flow = vec2(0.0);
 
 varying vec2 world_xz;
 
@@ -24,7 +27,7 @@ void vertex() {
 
 void fragment() {
 	float t = TIME;
-	vec2 p = world_xz * ripple_scale;
+	vec2 p = (world_xz - flow * t) * ripple_scale;
 	float w = waves(p, t);
 	float wx = waves(p + vec2(0.05, 0.0), t);
 	float wz = waves(p + vec2(0.0, 0.05), t);
