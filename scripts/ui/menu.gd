@@ -15,6 +15,9 @@ const LEFT_GRACE := 4.0
 ## A seat kept from the last race gives way after this long when its device stays silent
 ## while everybody else is ready (dad's keyboard must not block a kid who drives alone).
 const IDLE_SEAT := 5.0
+## A seat somebody joined but then left alone this long (a key pressed by accident, a pad put
+## down) gives way the same way, so it cannot hold up the start for ever.
+const SILENT_SEAT := 8.0
 const QUIT_CONFIRM := 3.0  ## "Ende" needs a second press within this time
 
 var _page := Page.MODE
@@ -157,21 +160,42 @@ func _build_options_page() -> void:
 	var track_group := ButtonGroup.new()
 	var track_row := _option_row(column, "Strecke")
 	_track_block = track_row.get_parent() as Control
-	# Four or more tracks share the row: narrower buttons, smaller outlines.
-	var track_width := minf(500.0, (1820.0 - 24.0 * (Game.tracks.size() - 1)) / maxf(1.0, Game.tracks.size()))
-	var outline_size := 140.0 if track_width >= 480.0 else 104.0
-	for i in Game.tracks.size():
+	# Four or more tracks share the row: narrower buttons, smaller outlines. From five tracks on
+	# the name goes under the outline (a long name next to it would not fit any more).
+	var track_count := Game.tracks.size()
+	var track_width := minf(500.0, (1820.0 - 24.0 * (track_count - 1)) / maxf(1.0, track_count))
+	var stacked := track_count >= 5
+	var outline_size := 140.0 if track_width >= 480.0 else (96.0 if stacked else 104.0)
+	for i in track_count:
 		var def := Game.tracks[i]
 		var button := _option_button([], def.display_name, track_group, Vector2(track_width, 170))
 		var content := button.get_child(0) as BoxContainer
-		if track_width < 480.0:
+		var name_label := content.get_child(0) as Label
+		if stacked:
+			# The button's own row lays out side by side: a column takes its place.
+			var column_box := VBoxContainer.new()
+			column_box.alignment = BoxContainer.ALIGNMENT_CENTER
+			column_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+			column_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			content.remove_child(name_label)
+			button.remove_child(content)
+			content.queue_free()
+			button.add_child(column_box)
+			column_box.add_child(name_label)
+			content = column_box
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_label.add_theme_font_size_override("font_size", 30 if track_count <= 6 else 24)
+			name_label.clip_text = true  # a very long name is cut rather than pushing the row wider
+			name_label.custom_minimum_size.x = track_width - 16.0
+		elif track_width < 480.0:
 			# Long names ("Wohnzimmer", "Riesenrunde") must stay inside the narrower button.
-			(content.get_child(0) as Label).add_theme_font_size_override("font_size", 36)
+			name_label.add_theme_font_size_override("font_size", 36)
 		var icon := TrackIcon.new(def.outline)
 		icon.custom_minimum_size = Vector2(outline_size, outline_size)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		content.add_child(icon)
 		content.move_child(icon, 0)
-		content.add_theme_constant_override("separation", 18)
+		content.add_theme_constant_override("separation", 4 if stacked else 18)
 		button.pressed.connect(func() -> void: Game.track = def)
 		track_row.add_child(button)
 		_track_buttons.append(button)
@@ -452,8 +476,10 @@ func _process(delta: float) -> void:
 	var idle: Array[PlayerSlot] = []
 	for slot in _slots:
 		slot.modulate.a = 1.0
-		if slot.state == PlayerSlot.SlotState.JOINED and slot.kept:
-			idle.append(slot)  # kept from the last race, nothing pressed yet
+		if slot.state == PlayerSlot.SlotState.JOINED:
+			slot.silent_for += delta
+		if slot.state == PlayerSlot.SlotState.JOINED and (slot.kept or slot.silent_for >= SILENT_SEAT):
+			idle.append(slot)  # kept from the last race and nothing pressed yet, or left alone
 		elif slot.state != PlayerSlot.SlotState.EMPTY:
 			joined += 1
 			all_ready = all_ready and slot.state == PlayerSlot.SlotState.READY

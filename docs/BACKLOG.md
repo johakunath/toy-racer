@@ -84,19 +84,19 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 
 ## From the audit, 1 Dec 2026
 
+Done the same day: checks, seeds, dead code, silent seats, rescue ends a boost, test code out of
+`race.gd` / `explore.gd`, `SplitScreen`, track row for five tracks, magic rope, repeatable track
+builds. What is left:
+
 | Area | Item | When |
 | --- | --- | --- |
-| Code | Move the smoke, shot and perf code out of `race.gd` (about 230 of 965 lines), `explore.gd` (145), `coop_help.gd` (75) and `menu.gd` (70) into helper nodes | Before the next track |
-| Code | Race and Entdecken share about 110 near-identical lines (split-screen views, player audio bus, rumble, soft bumps, pause, kid kart setup): one shared place | Before the next track |
+| Code | Test helpers still inside `coop_help.gd` (about 75 lines, tied to the rope) and `menu.gd` (`_dev_shot`, `_dev_perf`, about 70 lines) | When they are touched |
 | Code | `kart.gd` (970 lines): effect builders and engine sound are the cleanest parts to move out | When it is touched |
-| Menu | A seat joined by accident never gets ready and blocks the start until it is left (only seats kept from the last race time out) | Johannes decides |
-| Kart | A rescue (`Kart.place`) keeps a running boost: the kart is pushed off again at once | Johannes decides |
-| Menu | The track row gets too narrow with five tracks (`menu.gd`, Strecke): wrap or scroll | With the fifth track |
-| Checks | `menu_check.gd` does not reach the finish screen, the cup, Entdecken's Gute Nacht or going back from the players page | Next menu change |
-| Builders | Kurvenkurs, Riesenrunde and Wohnzimmer change in git when rebuilt with no edit to the builder (seen 1 Dec 2026, cause not looked at; the rebuilt files were not committed): find out why before the next rebuild is committed | Next rebuild |
+| Checks | `menu_check.gd` does not reach the finish screen, the cup, Entdecken's Gute Nacht, going back from the players page, or the 8 s silent seat | Next menu change |
 | Builders | `living_room.gd` and `open_room.gd`: every furniture position sits inside functions, floor and walls are near copies; furniture on the road only warns | With the next indoor world |
-| Speed | The magic rope rebuilds two tube meshes every frame; 36 materials for 4 feather colours; some effects build their materials at first use. Measure with `--perf=1` first | If the frame rate drops |
-| Tidy | `tools/render_driver_refs.gd` renders nothing (it looks for `model_*.tres` drivers); two old copies in `.claude/worktrees/` (488 MB); music as WAV (25 MB) could be OGG | Johannes says yes |
+| Speed | Some effects build their materials at first use (tickle bubble, present, rings): a hitch is possible, not measured | If a stutter shows |
+| UI | The finish screen's kart cards print "owner inconsistent" warnings (`kart_visual.gd:93`, wheels moved under a new parent); harmless, noisy in logs | Small |
+| Tidy | Music as WAV (25 MB) could be OGG | Small |
 
 ## From the review, 27 Nov 2026
 

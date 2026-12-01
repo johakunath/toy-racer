@@ -72,10 +72,13 @@ func _process(_delta: float) -> bool:
 		pad.owner = root
 
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://scenes/worlds"))
+	TrackBuildCommon.name_unnamed(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:
 		err = ResourceSaver.save(packed, OUT)
+	if err == OK:
+		err = TrackBuildCommon.stable_node_ids(OUT)
 	var solids := root.get_node("Solids").get_child_count()
 	print("open room written: %s  merged=%d  solids=%d  err=%d" % [OUT, merged, solids, err])
 	root.free()

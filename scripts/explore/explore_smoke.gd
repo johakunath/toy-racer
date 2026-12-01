@@ -1,0 +1,142 @@
+class_name ExploreSmoke extends Node
+## The headless checks and dev helpers of Entdecken ("-- --smoke --mode=explore ...",
+## tools/check.ps1). A child of the explore scene, only there in a test run.
+##
+##   --seconds=N   stop after N seconds (default 90)
+##   --finish=1    must find all 8 and reach "Gute Nacht"
+##   --shot=<png> --shot_at=<s|found|carry|dim|night>   save a picture and quit
+##   --top=1, --look=x,y,z,tx,ty,tz   a fixed camera on the first player's screen, for pictures
+##   --found=N     the first N things are found at once (ending pictures)
+##   --perf=1      frame rate report (run with a window and --disable-vsync)
+
+var explore: Explore
+
+var _night_time := 0.0
+var _shot_done := false
+var _perf_frames: Array[float] = []
+var _carry_wait := 0.0
+var _found_wait := 0.0
+var _found_seen := 0
+
+func _init(p_explore: Explore) -> void:
+	explore = p_explore
+	name = "ExploreSmoke"
+
+func _ready() -> void:
+	if Game.smoke_args.get("top", "0") == "1":
+		_top_view()
+	if Game.smoke_args.has("look"):
+		_look_view(str(Game.smoke_args["look"]))
+
+## "--top=1": the first player's screen looks straight down on the whole room (windows on the
+## left, hall door on the right), for checking the layout.
+func _top_view() -> void:
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 96.0
+	camera.far = 1000.0
+	explore.views[0].get_parent().add_child(camera)
+	camera.look_at_from_position(Vector3(0, 300, 0), Vector3.ZERO, Vector3(1, 0, 0))
+	camera.current = true
+
+## "--look=x,y,z,tx,ty,tz": the first player's screen looks from one point at another
+## (pictures of a corner of the room).
+func _look_view(spec: String) -> void:
+	var v := spec.split_floats(",")
+	if v.size() < 6:
+		return
+	var camera := Camera3D.new()
+	camera.fov = 70.0
+	camera.far = 1000.0
+	explore.views[0].get_parent().add_child(camera)
+	camera.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3.UP)
+	camera.current = true
+
+func _process(delta: float) -> void:
+	if Game.smoke_args.has("perf") and explore.state == Explore.State.PLAYING:
+		_perf_frames.append(delta)
+
+## Runs after the scene's own tick (a child node comes after its parent).
+func _physics_process(delta: float) -> void:
+	var args := Game.smoke_args
+	var time := explore.play_time
+	if args.has("found") and time - delta < 0.5 and time >= 0.5:
+		var n := clampi(int(args["found"]), 0, explore.things.size())
+		for k in n:
+			var thing := explore.things[k]
+			if thing.found or thing.carrier != null:
+				continue
+			var friend: ToyFriend = explore.friends.get(thing.for_friend)
+			if friend:
+				# A friend's thing goes to the friend, as if it had been carried there.
+				thing.fly_to(friend.hand_spot())
+				friend.be_happy()
+			else:
+				thing.celebrate()
+			explore.mark_found(thing, explore.explorers[0])
+	if explore.state == Explore.State.NIGHT:
+		_night_time += delta
+	if args.has("shot") and not _shot_done:
+		var at: String = args.get("shot_at", "8")
+		var now := false
+		if at == "night":
+			now = _night_time > 2.6
+		elif at == "dim":
+			now = explore.state != Explore.State.PLAYING and explore.end_time > Explore.PARK_AT + 1.2
+		elif at == "carry":
+			_carry_wait = _carry_wait + delta if explore.explorers.any(func(e: Explorer) -> bool: return e.carrying != null) else 0.0
+			now = _carry_wait > 1.2
+		elif at == "found":
+			now = _found_shot_wait(delta)
+		else:
+			now = time >= float(at)
+		if now:
+			_shot_done = true
+			get_viewport().get_texture().get_image().save_png(args["shot"])
+			_stop()
+			Game.quit_clean(0)
+			return
+	var limit := float(args.get("seconds", "90"))
+	var done := explore.state == Explore.State.NIGHT and _night_time > 1.0 and not args.has("shot")
+	if not done and time < limit:
+		return
+	_report()
+
+func _stop() -> void:
+	set_physics_process(false)
+	explore.set_physics_process(false)
+
+func _report() -> void:
+	var ok := true
+	var map := explore.map
+	print("SMOKE mode=Entdecken speed=%s time=%.1fs found=%d/%d resets=%d state=%s map_free=%d" % [
+		Game.SPEED_NAMES[Game.speed_class], explore.play_time, explore.found, explore.things.size(), explore.resets,
+		Explore.State.keys()[explore.state], map.free_count()])
+	for id: String in explore.friends:
+		print("SMOKE   friend %s radius=%.1fm" % [id, (explore.friends[id] as ToyFriend).radius()])
+	for e in explore.explorers:
+		print("SMOKE   %-12s kid=%s dist=%.0fm found=%d backups=%d escapes=%d wall_hits=%d boosts=%d" % [
+			e.display_name, e.assist.kid, e.distance, e.found, e.assist.backups, e.assist.escapes, e.kart.wall_hits, e.kart.pad_boosts])
+		ok = ok and e.distance > 40.0
+	if Game.speed_class == Game.SpeedClass.KID and explore.resets > 0:
+		print("SMOKE   a kart needed the helicopter at Kid speed")
+		ok = false
+	if Game.smoke_args.get("finish", "0") == "1" and explore.state != Explore.State.NIGHT:
+		print("SMOKE   not everything was found")
+		ok = false
+	if map.free_count() < 1000:
+		print("SMOKE   the floor map is too small")
+		ok = false
+	RaceSmoke.print_perf(_perf_frames, get_window().size, explore.explorers.size())
+	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
+	_stop()
+	Game.quit_clean(0 if ok else 1)
+
+## "--shot_at=found": a moment after the first find (the celebration).
+func _found_shot_wait(delta: float) -> bool:
+	if explore.found > _found_seen:
+		_found_seen = explore.found
+		_found_wait = 0.0
+	if _found_seen > 0:
+		_found_wait += delta
+	return _found_seen > 0 and _found_wait > 0.45
