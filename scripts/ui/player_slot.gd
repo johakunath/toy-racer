@@ -27,6 +27,8 @@ var row := 0
 ## A seat kept from the last race (or from going back a page): it does not hold up the start
 ## for long when its device stays silent. Any input from the device makes it a normal seat.
 var kept := false
+## Seconds since this seat's device last did anything (the menu counts; see Menu.SILENT_SEAT).
+var silent_for := 0.0
 
 ## Set by the menu: returns the colour indices used by the other panels.
 var taken_colors: Callable
@@ -240,6 +242,7 @@ func join(p_source: InputSource, slot_number: int) -> void:
 	if Game.pad_mode_unsure(source.id):
 		control_mode = Game.ControlMode.KID  # two pads of one model: never Profi by mistake
 	kept = false
+	silent_for = 0.0
 	color_index = clampi(prefs.get("color", slot_number), 0, Game.PLAYER_COLORS.size() - 1)
 	if _colors_taken().has(color_index):
 		_step_color(1)
@@ -281,6 +284,7 @@ func save_prefs() -> void:
 func handle(poll: Dictionary) -> void:
 	if poll.values().has(true):
 		kept = false
+		silent_for = 0.0
 	if state == SlotState.JOINED:
 		if poll.get("up", false):
 			_step_row(-1)

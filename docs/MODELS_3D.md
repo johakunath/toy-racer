@@ -106,8 +106,7 @@ and position of the original, then the 3D model was made again.
 All generated pictures also stay in `ComfyUI\output`.
 
 **Driver portraits** (the faces in the selection menu): `tools\.venv\Scripts\python.exe
-tools\make_portraits.py` draws two variants per driver from its drawing, photo cut-out or (Kenney
-characters) a front render made by `tools/render_driver_refs.gd`, each on its own strong
+tools\make_portraits.py` draws two variants per driver from its drawing or photo cut-out, each on its own strong
 background colour, and saves a sheet to choose from (`art/toys/portraits/variants/sheet.png`,
 not in git). `--pick paper_baer=2,...` installs the chosen ones (`assets/portraits/`, 256 px,
 and `portrait` in the driver `.tres`). A new driver without a portrait simply shows no face.

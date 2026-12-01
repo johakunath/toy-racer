@@ -254,6 +254,12 @@ func place(xform: Transform3D) -> void:
 	_spring_trick = false
 	_drift_time = 0.0
 	_set_spark_tier(0)
+	# A rescue ends a running boost: the kart must stand still where it was put.
+	_boost_left = 0.0
+	_fade_left = 0.0
+	_boost_strength = 0.0
+	sparkles.emitting = false
+	_flames.emitting = false
 	_placed = true
 	reset_physics_interpolation()
 

@@ -10,8 +10,8 @@
 The reference picture of each toy is its drawing or photo cut-out (see REFS). Toys built in
 Blender use a three-quarter render of their game model instead (MODEL_REFS,
 tools/blender/render_model_ref.py): a photo of a built Duplo toy from the front made FLUX draw a
-brick pile, the model shows wings, tail and wheels at once. The Kenney characters have no
-drawing: tools/render_driver_refs.gd renders them first (--refs <dir>).
+brick pile, the model shows wings, tail and wheels at once. Any other driver needs its own
+picture <id>.png in --refs <dir>.
 """
 import argparse
 import os
@@ -133,12 +133,9 @@ def generate(ids, count, refs_dir):
     os.makedirs(VARIANTS, exist_ok=True)
     work = os.path.join(VARIANTS, "refs")
     os.makedirs(work, exist_ok=True)
-    if any(i not in REFS and i not in MODEL_REFS for i in ids):
-        if not refs_dir:
-            refs_dir = work
-            subprocess.run([GODOT, "--path", ROOT, "--windowed", "--resolution", "400x300", "--script",
-                            "res://tools/render_driver_refs.gd", "--", "--out=" + refs_dir], check=True,
-                           stdout=subprocess.DEVNULL)
+    for i in ids:
+        if i not in REFS and i not in MODEL_REFS and not (refs_dir and os.path.exists(os.path.join(refs_dir, i + ".png"))):
+            sys.exit("No reference picture for %s: add it to REFS or MODEL_REFS, or put <id>.png in --refs <dir>." % i)
     for i in ids:
         if i in MODEL_REFS:
             subprocess.run([BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender", "render_model_ref.py"),

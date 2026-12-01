@@ -15,6 +15,9 @@ const LEFT_GRACE := 4.0
 ## A seat kept from the last race gives way after this long when its device stays silent
 ## while everybody else is ready (dad's keyboard must not block a kid who drives alone).
 const IDLE_SEAT := 5.0
+## A seat somebody joined but then left alone this long (a key pressed by accident, a pad put
+## down) gives way the same way, so it cannot hold up the start for ever.
+const SILENT_SEAT := 8.0
 const QUIT_CONFIRM := 3.0  ## "Ende" needs a second press within this time
 
 var _page := Page.MODE
@@ -452,8 +455,10 @@ func _process(delta: float) -> void:
 	var idle: Array[PlayerSlot] = []
 	for slot in _slots:
 		slot.modulate.a = 1.0
-		if slot.state == PlayerSlot.SlotState.JOINED and slot.kept:
-			idle.append(slot)  # kept from the last race, nothing pressed yet
+		if slot.state == PlayerSlot.SlotState.JOINED:
+			slot.silent_for += delta
+		if slot.state == PlayerSlot.SlotState.JOINED and (slot.kept or slot.silent_for >= SILENT_SEAT):
+			idle.append(slot)  # kept from the last race and nothing pressed yet, or left alone
 		elif slot.state != PlayerSlot.SlotState.EMPTY:
 			joined += 1
 			all_ready = all_ready and slot.state == PlayerSlot.SlotState.READY
