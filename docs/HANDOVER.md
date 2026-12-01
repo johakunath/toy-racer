@@ -25,10 +25,30 @@ its own noise. Fixed here, with the small things from the audit:
 - **Docs:** this file starts with what is current; the rounds before are in
   [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md). `tools/requirements.txt` lists the Python packages.
 
-Left for a decision or a longer job (all in BACKLOG.md, "From the audit, 1 Dec 2026"): the test
-code inside `race.gd` / `explore.gd`, the code both share, a joined seat that never gets ready
-blocks the start, a rescue keeps a running boost, the track row with five tracks, the unused
-`tools/render_driver_refs.gd`, the two old copies in `.claude/worktrees/`.
+**Second half of the day (owner: "do everything"):**
+
+- **Menu:** a seat that was joined and then left alone for 8 s gives way like a seat kept from
+  the last race (`Menu.SILENT_SEAT`), so a key pressed by accident cannot block the start.
+  From five tracks on, the track name sits under its outline (tried with 5 and 7 tracks).
+- **Kart:** a rescue ends a running boost (`Kart.place`).
+- **Code:** the headless checks moved out of the game scripts into `RaceSmoke` and
+  `ExploreSmoke` (child nodes that only exist in a `--smoke` run). What a race and Entdecken
+  did twice (screen halves, player audio bus, shadows for two views, rumble, soft bumps, pause
+  button, kart dressing) is in `SplitScreen`. `race.gd` 965 -> 659 lines, `explore.gd`
+  577 -> 368. Same seed, same race numbers before and after.
+- **Speed:** the magic rope cost 2.2 ms a frame (measured, windowed co-op race); it now writes
+  its two tubes into kept arrays: 0.25 ms, same picture. Pillow feathers share 4 materials
+  instead of 36.
+- **Track builders write the same file for the same track.** Godot gave every saved node a
+  random id and unnamed nodes a build-wide counter, so each rebuild changed hundreds of lines.
+  `TrackBuildCommon.stable_node_ids` and `name_unnamed` fix both. All five scenes were rebuilt
+  once: only node header lines changed. A rebuild that shows a diff now means a real change.
+- **Removed:** `tools/render_driver_refs.gd` (it only served the Kenney drivers), the two old
+  copies in `.claude/worktrees/` and their branches.
+
+Still open, in BACKLOG.md ("From the audit, 1 Dec 2026"): test helpers inside `coop_help.gd`
+and `menu.gd`, `kart.gd` in smaller parts, more menu checks, the living-room builders, music
+as OGG.
 
 ## Twenty-sixth round (1 Dec 2026): new tracks planned, Kenney drivers gone
 
@@ -178,10 +198,6 @@ Tell Claude the answers by voice; they become the tuning list.
 4. Phase G (ROADMAP.md) or the rest of milestone 2: graphics presets, side lanes on more tracks.
 
 ## Notes for the next Claude session
-
-- Two old helper copies (488 MB) are still in `.claude/worktrees/` (all merged into main). Removing them
-  was blocked by the permission system on 23 Nov 2026; they are safe to delete
-  (`git worktree remove` per copy, then delete their `worktree-agent-*` branches).
 
 - Read CLAUDE.md first. The Godot MCP server is configured in `.mcp.json` and loads at session
   start; this session used the Godot command line instead.
