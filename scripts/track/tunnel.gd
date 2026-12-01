@@ -187,4 +187,4 @@ func _look_at_karts() -> void:
 		if pupil:
 			var to := eye.to_local(best)
 			if to.length() > 0.01:
-				pupil.position = pupil.position.lerp(to.normalized() * EYE_REACH, 0.15)
+				pupil.position = pupil.position.lerp(to.normalized() * EYE_REACH, 1.0 - exp(-get_process_delta_time() * 10.0))

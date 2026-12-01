@@ -79,9 +79,6 @@ func _find_jump_lips(step: float) -> void:
 
 # --- Lookups by sample index ---------------------------------------------------------------
 
-func wrap_index(i: int) -> int:
-	return posmod(i, count)
-
 func index_at(s: float) -> int:
 	return posmod(int(round(s / length * count)), count)
 

@@ -80,7 +80,3 @@ func carrying(thing_id: String, color: Color) -> void:
 	tween.tween_property(_icons[i], "rotation", 0.25, 0.12)
 	tween.tween_property(_icons[i], "rotation", -0.25, 0.12)
 	tween.tween_property(_icons[i], "rotation", 0.0, 0.12)
-
-func is_lit(thing_id: String) -> bool:
-	var i := LostThing.IDS.find(thing_id)
-	return i >= 0 and bool((_icons[i].material as ShaderMaterial).get_shader_parameter("lit"))

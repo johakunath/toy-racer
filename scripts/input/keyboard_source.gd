@@ -10,9 +10,6 @@ func _init(p_layout: int) -> void:
 	id = "kb%d" % (p_layout + 1)
 	label = "Tasten %s" % ("WASD" if p_layout == 0 else "Pfeile")
 	icon = "keyboard"
-	accept_hint = "Leertaste" if p_layout == 0 else "Enter"
-	back_hint = "Q" if p_layout == 0 else "Rücktaste"
-	move_hint = "W A S D" if p_layout == 0 else "Pfeile"
 	gift_key = "R" if p_layout == 0 else "M"
 
 func _k(code: Key) -> bool:
@@ -69,12 +66,3 @@ func _read_menu_raw() -> Dictionary:
 		"left": _k(KEY_LEFT), "right": _k(KEY_RIGHT), "up": _k(KEY_UP), "down": _k(KEY_DOWN),
 		"accept": _k(KEY_ENTER) or _k(KEY_KP_ENTER), "back": _k(KEY_BACKSPACE),
 	}
-
-func drive_help(control_mode: int) -> String:
-	if layout == 0:
-		if control_mode == Game.ControlMode.KID:
-			return "A D lenken   W Turbo   Q Hupe"
-		return "W Gas   S Bremse   A D lenken   Leertaste Drift   E Stern   Q Hupe   R Geschenk"
-	if control_mode == Game.ControlMode.KID:
-		return "Pfeile lenken   Pfeil hoch Turbo   Komma Hupe"
-	return "Hoch Gas   Runter Bremse   Links Rechts lenken   Punkt Drift   Enter Stern   Komma Hupe   M Geschenk"

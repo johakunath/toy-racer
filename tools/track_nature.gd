@@ -139,6 +139,7 @@ func _add_ponds(root: Node3D, water: Array) -> void:
 		if clear < 1.0 or not flat:
 			push_error("%s: the pond at %s is too close to the road (%.1f m of lawn) or on an embankment (%s); left out." % [
 				_id, mid, clear, not flat])
+			_b.set("_problems", int(_b.get("_problems")) + 1)
 			continue
 		var seed_value := _ponds.size() + 1
 		var pond := Pond.new()

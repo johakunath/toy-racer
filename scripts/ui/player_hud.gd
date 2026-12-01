@@ -121,7 +121,6 @@ func setup(p_racer: Racer, mode: int, total_racers: int, all_racers: Array[Racer
 	_item.offset_bottom = -18
 	_item_back.add_child(_item)
 	_charge_row = HBoxContainer.new()
-	_charge_row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_charge_row.add_theme_constant_override("separation", 2)
 	_charge_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_charge_row.alignment = BoxContainer.ALIGNMENT_CENTER

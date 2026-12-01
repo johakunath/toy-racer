@@ -43,13 +43,6 @@ func cylinder(at: Vector3, top: float, bottom: float, height: float, color: Colo
 		_arrays[key] = mesh.get_mesh_arrays()
 	add(_arrays[key], Transform3D(basis * Basis.from_scale(Vector3.ONE * scale), at), color)
 
-func box(at: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> void:
-	if not _arrays.has("box"):
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3.ONE
-		_arrays["box"] = mesh.get_mesh_arrays()
-	add(_arrays["box"], Transform3D(basis * Basis.from_scale(size), at), color)
-
 ## Adds mesh arrays moved by `xform` (no mirroring). Normals use the inverse transpose, so
 ## squashed balls still shade like eggs.
 func add(arrays: Array, xform: Transform3D, color: Color) -> void:

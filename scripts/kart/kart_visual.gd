@@ -37,6 +37,7 @@ func build(p_kart: KartDef, p_driver: DriverDef) -> void:
 		child.queue_free()
 	wheels.clear()
 	front_wheels.clear()
+	model = null
 	body = null
 	roof = null
 	roof_open = false

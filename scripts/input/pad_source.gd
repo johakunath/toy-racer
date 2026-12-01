@@ -37,9 +37,6 @@ func _digital_steer(with_shoulders: bool) -> float:
 		right = right or _b(JOY_BUTTON_RIGHT_SHOULDER)
 	return (1.0 if right else 0.0) - (1.0 if left else 0.0)
 
-func _face_any() -> bool:
-	return _b(JOY_BUTTON_A) or _b(JOY_BUTTON_B) or _b(JOY_BUTTON_X) or _b(JOY_BUTTON_Y)
-
 func _read_raw(control_mode: int) -> Dictionary:
 	var stick := _axis(JOY_AXIS_LEFT_X)
 	if control_mode == Game.ControlMode.KID:
@@ -75,11 +72,3 @@ func _read_menu_raw() -> Dictionary:
 		"accept": _b(JOY_BUTTON_A) or _b(JOY_BUTTON_X) or _b(JOY_BUTTON_Y),
 		"back": _b(JOY_BUTTON_B),
 	}
-
-func any_button() -> bool:
-	return _face_any() or _b(JOY_BUTTON_START)
-
-func drive_help(control_mode: int) -> String:
-	if control_mode == Game.ControlMode.KID:
-		return "Stick lenken   A Turbo   B X Y Hupe"
-	return "Stick lenken   RT Gas   LT Bremse   RB Drift   X Stern   Y Hupe   Kreuz hoch Geschenk"
