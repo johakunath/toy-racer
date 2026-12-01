@@ -124,7 +124,9 @@ func _report() -> void:
 		print("SMOKE   %-12s kid=%s dist=%.0fm found=%d backups=%d escapes=%d wall_hits=%d boosts=%d" % [
 			e.display_name, e.assist.kid, e.distance, e.found, e.assist.backups, e.assist.escapes, e.kart.wall_hits, e.kart.pad_boosts])
 		ok = ok and e.distance > 40.0
-		print("SMOKE     paint=%s" % e.kart.visual.paint_color.to_html(false))
+		print("SMOKE     paint=%s at=%s" % [e.kart.visual.paint_color.to_html(false), str(e.kart.ground_position().snappedf(0.1))])
+		if e.player_index < explore.views.size():
+			print("SMOKE     camera at=%s" % str(explore.views[e.player_index].global_position.snappedf(0.1)))
 	if Game.speed_class == Game.SpeedClass.KID and explore.resets > 0:
 		print("SMOKE   a kart needed the helicopter at Kid speed")
 		ok = false

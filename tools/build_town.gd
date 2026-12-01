@@ -29,6 +29,9 @@ const STREETS := [
 	[Vector2(12, 30), Vector2(17, 60), Vector2(24, 112)],
 	[Vector2(-47, -37), Vector2(0, -42), Vector2(42, -46), Vector2(62, -42)],
 	[Vector2(62, -42), Vector2(58, -12), Vector2(52, 19)],
+	# The tunnel road: from the north street through the castle hill (TUNNEL_Z) to the east street.
+	[Vector2(-54, -104), Vector2(-14, -99), Vector2(24, -95), Vector2(50, -86), Vector2(73, -86), Vector2(103, -86),
+		Vector2(126, -86), Vector2(130, -76), Vector2(130, -50), Vector2(130, -14)],
 ]
 const STREET_HALF := 3.5
 const ROUNDABOUT := Vector2(-26, 34)
@@ -57,20 +60,30 @@ const RAMP_LENGTH := 36.0
 const HOUSES := [
 	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b")],   # bakery
 	[Vector2(74, -18), Vector3(13, 10, 12), -0.2, Color("2f7fe8"), Color("1f3f8a")],  # police
-	[Vector2(-14, -96), Vector3(26, 9, 10), 0.0, Color("9b4de0"), Color("ffc81e")],   # station
+	[Vector2(-14, -84), Vector3(26, 9, 10), 0.0, Color("9b4de0"), Color("ffc81e")],   # station
 	[Vector2(-104, 64), Vector3(11, 8, 11), 0.4, Color("ffc81e"), Color("e3241b")],
 	[Vector2(48, 82), Vector3(12, 9, 10), -0.3, Color("3fb44a"), Color("e3241b")],
 	[Vector2(-40, 95), Vector3(10, 7, 12), 0.2, Color("f4f6fb"), Color("2f7fe8")],
 	[Vector2(96, 32), Vector3(10, 8, 10), 0.5, Color("ff7a12"), Color("1f3f8a")],
-	[Vector2(30, -88), Vector3(12, 8, 10), -0.1, Color("e3241b"), Color("f4f6fb")],
+	[Vector2(30, -74), Vector3(12, 8, 10), -0.1, Color("e3241b"), Color("f4f6fb")],
 	[Vector2(-100, -88), Vector3(12, 9, 12), 0.6, Color("3fb44a"), Color("ffc81e")],
 ]
 const POND := [Vector2(98, 98), 10.0]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).
-const HILL_ROAD := [Vector2(62, -42), Vector2(68, -52), Vector2(84, -52), Vector2(108, -58), Vector2(114, -66),
-	Vector2(98, -68), Vector2(72, -68), Vector2(64, -76), Vector2(72, -86), Vector2(90, -90), Vector2(88, -84)]
+const HILL_ROAD := [Vector2(62, -42), Vector2(70, -50), Vector2(90, -47), Vector2(110, -55), Vector2(112, -62),
+	Vector2(94, -61), Vector2(72, -61), Vector2(66, -67), Vector2(76, -71), Vector2(88, -74)]
+## The tunnel straight through the hill, west to east: between these z (metres), roofed between
+## these x (the portals); outside them a cutting down to the lawn. Road and rail run side by side.
+const TUNNEL_Z := Vector2(-93.0, -81.0)
+const PORTAL_X := Vector2(73.0, 103.0)
+const TUNNEL_HEIGHT := 3.6
+## The toy train's rail: a closed loop round the town and through the tunnel (z = -91 inside).
+const RAIL := [Vector2(52, -91), Vector2(88, -91), Vector2(126, -91), Vector2(133, -82), Vector2(134, -58),
+	Vector2(134, 0), Vector2(134, 60), Vector2(130, 96), Vector2(114, 104), Vector2(40, 104), Vector2(-40, 104),
+	Vector2(-104, 104), Vector2(-121, 96), Vector2(-124, 60), Vector2(-124, 0), Vector2(-124, -60), Vector2(-122, -100),
+	Vector2(-110, -110), Vector2(-60, -110), Vector2(0, -110), Vector2(24, -106), Vector2(42, -96)]
 ## The 8 lost things: [id, where (x, z), height above the ground, friend or ""].
 const FINDS := [
 	["sock", Vector2(-70, 30), CAR_PARK_HEIGHT, ""],  # on the car park roof
@@ -154,6 +167,7 @@ func _process(_delta: float) -> bool:
 	_car_park()
 	_paint_shop()
 	_hill()
+	_rail()
 	for house: Array in HOUSES:
 		_house(house[0], house[1], house[2], house[3], house[4])
 	_pond()
@@ -285,9 +299,7 @@ func _river(line: PackedVector2Array) -> void:
 	_river_lines.append(line)
 	_band(line, -RIVER_HALF - 1.6, -RIVER_HALF, 0.012, func(_k: int) -> Color: return C_BANK)
 	_band(line, RIVER_HALF, RIVER_HALF + 1.6, 0.012, func(_k: int) -> Color: return C_BANK)
-	_band(line, -RIVER_HALF, RIVER_HALF, 0.02, func(_k: int) -> Color: return C_WATER)
-	for d: float in [-3.0, 0.5, 3.5]:
-		_band(line, d - 0.25, d + 0.25, 0.025, func(k: int) -> Color: return C_WATER_LIGHT if (k + int(d)) % 6 < 3 else Color.TRANSPARENT)
+	_river_water(line)
 	# The invisible no-drive block: boxes along the river, a little under the bridges.
 	var block := _body("River")
 	block.add_to_group(&"no_drive", true)
@@ -297,6 +309,42 @@ func _river(line: PackedVector2Array) -> void:
 		var mid := (a + b) * 0.5
 		var yaw := atan2(b.x - a.x, b.y - a.y)
 		_box_shape(block, Vector3(mid.x, BLOCK_TOP * 0.5, mid.y), Vector3(RIVER_HALF * 2.0 - 0.2, BLOCK_TOP, a.distance_to(b) + 0.3), yaw)
+
+## The river's water: toon water (the race tracks' pond shader) with foam along both banks and
+## ripples drifting downstream. UV.x is 0 at the banks and 1 in the middle.
+func _river_water(line: PackedVector2Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 4
+	for k in line.size() - 1:
+		var ra := _dir(line, k).orthogonal()
+		var rb := _dir(line, k + 1).orthogonal()
+		for side: float in [-1.0, 1.0]:
+			for r in rings:
+				var f0 := float(r) / rings
+				var f1 := float(r + 1) / rings
+				var pts := [line[k] + ra * side * RIVER_HALF * f0, line[k] + ra * side * RIVER_HALF * f1,
+					line[k + 1] + rb * side * RIVER_HALF * f1, line[k + 1] + rb * side * RIVER_HALF * f0]
+				var uvs := [Vector2(1.0 - f0, 0), Vector2(1.0 - f1, 0), Vector2(1.0 - f1, 0), Vector2(1.0 - f0, 0)]
+				var order := [0, 2, 1, 0, 3, 2] if side < 0.0 else [0, 1, 2, 0, 2, 3]
+				for idx: int in order:
+					st.set_uv(uvs[idx])
+					st.set_normal(Vector3.UP)
+					st.add_vertex(_v3(pts[idx], 0.03))
+	var mesh := st.commit()
+	ResourceSaver.save(mesh, "res://scenes/worlds/spielzeugstadt_river.res")
+	var water := MeshInstance3D.new()
+	water.name = "RiverWater"
+	water.mesh = load("res://scenes/worlds/spielzeugstadt_river.res")
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/toon_water.gdshader")
+	var downstream := (line[line.size() - 1] - line[0]).normalized()
+	material.set_shader_parameter("flow", downstream * 0.8)
+	material.set_shader_parameter("foam_width", 0.12)
+	water.material_override = material
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(water)
+	water.owner = _root
 
 func _street(line: PackedVector2Array) -> void:
 	_band(line, -STREET_HALF - 0.4, -STREET_HALF, 0.05, func(_k: int) -> Color: return C_CURB)
@@ -389,7 +437,11 @@ func _bridge(b: Dictionary) -> void:
 			if absf(u0) < half - 4.0:
 				var r0: Vector3 = p.call(u0, s * (BRIDGE_HALF - 0.15), h0)
 				var r1: Vector3 = p.call(u1, s * (BRIDGE_HALF - 0.15), h1)
-				rails.append_array([r0, r0 + Vector3.UP * 1.3, r1 + Vector3.UP * 1.3, r0, r1 + Vector3.UP * 1.3, r1])
+				# The railing's wall reaches down to the ground: no kart on the bank can creep under the
+				# deck's edge and wedge there (it did at the stone bridge's foot).
+				var g0 := Vector3(r0.x, 0.0, r0.z)
+				var g1 := Vector3(r1.x, 0.0, r1.z)
+				rails.append_array([g0, r0 + Vector3.UP * 1.3, r1 + Vector3.UP * 1.3, g0, r1 + Vector3.UP * 1.3, g1])
 				if k % 3 == 0:
 					_box(r0 + Vector3.UP * 0.6, Vector3(0.3, 1.2, 0.3), edge)
 				_box((r0 + r1) * 0.5 + Vector3.UP * 1.15, Vector3(0.22, 0.22, BRIDGE_LENGTH / n + 0.05), top.lightened(0.1), atan2(dir.x, dir.y))
@@ -607,25 +659,26 @@ func _house(center: Vector2, size: Vector3, yaw: float, wall: Color, roof: Color
 func _pond() -> void:
 	var c: Vector2 = POND[0]
 	var r: float = POND[1]
-	var n := 32
 	var block := _body("Pond")
 	block.add_to_group(&"no_drive", true)
-	for k in n:
-		var a0 := TAU * k / n
-		var a1 := TAU * (k + 1) / n
-		var p := func(a: float, rr: float, y: float) -> Vector3: return Vector3(c.x + cos(a) * rr, y, c.y + sin(a) * rr * 0.75)
-		_flat_quad([p.call(a0, 0.0, 0.03), p.call(a0, r, 0.03), p.call(a1, r, 0.03), p.call(a0, 0.0, 0.03)], C_WATER)
-		_flat_quad([p.call(a0, r, 0.02), p.call(a0, r + 1.5, 0.02), p.call(a1, r + 1.5, 0.02), p.call(a1, r, 0.02)], C_BANK)
+	# The race tracks' toy pond: toon water, sandy rim, lily pads and ducks (built when it loads).
+	var pond := Pond.new()
+	pond.name = "PondWater"
+	pond.radius = r * 0.92
+	pond.shape_seed = 3
+	pond.ducks = 2
+	pond.lily_pads = 6
+	pond.position = Vector3(c.x, 0.0, c.y)
+	_root.add_child(pond)
+	pond.owner = _root
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = r * 0.85
+	cyl.radius = r * 0.92
 	cyl.height = BLOCK_TOP
 	shape.shape = cyl
 	shape.position = Vector3(c.x, BLOCK_TOP * 0.5, c.y)
 	block.add_child(shape)
 	shape.owner = _root
-	for k in 3:
-		_parts.ball(Vector3(c.x - 3.0 + k * 3.0, 0.25, c.y + (k - 1) * 2.0), Vector3(1.2, 0.12, 1.2), C_GREEN)
 
 ## A hedge round the whole town (solid), so nobody drives off the edge of the world.
 func _border() -> void:
@@ -648,76 +701,131 @@ func _border() -> void:
 
 # --- The castle hill ------------------------------------------------------------------------
 
-## The hill (a height field to drive on), the winding road painted on it, and the castle on top.
+## Tunnel band: road and rail go through here (no hill surface but the roof between the portals).
+static func _in_band(p: Vector2) -> bool:
+	return p.y > TUNNEL_Z.x and p.y < TUNNEL_Z.y
+
+static func _in_tunnel(p: Vector2) -> bool:
+	return _in_band(p) and p.x > PORTAL_X.x and p.x < PORTAL_X.y
+
+## Height of the ground a kart drives on: the hill, but the lawn in the tunnel band.
+static func _ground_h(p: Vector2) -> float:
+	return 0.0 if _in_band(p) else _hill_h(p)
+
+## The hill surface as the mesh has it: two triangles per 1 m cell (diagonal from the cell's
+## lowest x,z corner), so a road laid on it sits exactly on what is drawn and what collides.
+static func _mesh_h(p: Vector2) -> float:
+	var c: Vector2 = HILL[0]
+	var q := p - c
+	var ix := floorf(q.x)
+	var iz := floorf(q.y)
+	var fx := q.x - ix
+	var fz := q.y - iz
+	var o := c + Vector2(ix, iz)
+	var h0 := _hill_h(o)
+	var h1 := _hill_h(o + Vector2(1, 0))
+	var h2 := _hill_h(o + Vector2(1, 1))
+	var h3 := _hill_h(o + Vector2(0, 1))
+	if fx >= fz:
+		return h0 + (h1 - h0) * fx + (h2 - h1) * fz
+	return h0 + (h2 - h3) * fx + (h3 - h0) * fz
+
+## The hill (one triangle mesh: what is drawn is what collides), a cutting and a tunnel for the
+## road and the rail, the winding road painted on it, and the castle on top.
 func _hill() -> void:
 	var c: Vector2 = HILL[0]
 	var radius: float = HILL[1]
-	# Collision: a height field with 1 m cells, in the "drive" group.
-	var n := int(radius) * 2 + 1
-	var heights := PackedFloat32Array()
-	heights.resize(n * n)
-	for z in n:
-		for x in n:
-			heights[z * n + x] = _hill_h(c + Vector2(x - (n - 1) * 0.5, z - (n - 1) * 0.5))
-	var field := HeightMapShape3D.new()
-	field.map_width = n
-	field.map_depth = n
-	field.map_data = heights
+	var n := int(radius)
+	var hill_faces := PackedVector3Array()
+	var roof_faces := PackedVector3Array()
+	var roof := SurfaceTool.new()
+	roof.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var v3 := func(q: Vector2) -> Vector3: return Vector3(q.x, _hill_h(q), q.y)
+	for iz in range(-n, n):
+		for ix in range(-n, n):
+			var o := c + Vector2(ix, iz)
+			var corners: Array[Vector2] = [o, o + Vector2(1, 0), o + Vector2(1, 1), o + Vector2(0, 1)]
+			for tri: Array in [[0, 2, 1], [0, 3, 2]]:
+				var a: Vector2 = corners[tri[0]]
+				var b: Vector2 = corners[tri[1]]
+				var d: Vector2 = corners[tri[2]]
+				var mid := (a + b + d) / 3.0
+				var va: Vector3 = v3.call(a)
+				var vb: Vector3 = v3.call(b)
+				var vd: Vector3 = v3.call(d)
+				if va.y < 0.01 and vb.y < 0.01 and vd.y < 0.01:
+					continue
+				if _in_band(mid) and not _in_tunnel(mid):
+					continue  # the cutting: lawn
+				var normal := (vb - va).cross(vd - va).normalized()
+				if normal.y < 0.0:
+					normal = -normal
+				var k := clampf(mid.distance_to(c) / radius, 0.0, 1.0)
+				var color := Color("7fd65a").lerp(C_GRASS, k)
+				if _in_tunnel(mid):
+					roof_faces.append_array([va, vb, vd])
+				else:
+					hill_faces.append_array([va, vb, vd])
+				# Drawn faces wind the other way round than collision faces (Godot draws the side
+				# where the corners run clockwise; collision faces up along (b - a) x (c - a)).
+				for v: Vector3 in [va, vd, vb]:
+					_ground_st.set_color(color)
+					_ground_st.set_normal(normal)
+					_ground_st.add_vertex(v + Vector3(0, 0.015, 0))
+				if _in_tunnel(mid):
+					# The tunnel's ceiling: the roof seen from below, dark stone.
+					for v: Vector3 in [va, vb, vd]:
+						roof.set_color(C_STONE_DARK.darkened(0.25))
+						roof.set_normal(-normal)
+						roof.add_vertex(v - Vector3(0, 0.05, 0))
 	var body := _body("Hill")
 	body.add_to_group(&"drive", true)
-	var shape := CollisionShape3D.new()
-	shape.shape = field
-	shape.position = Vector3(c.x, 0, c.y)
-	body.add_child(shape)
-	shape.owner = _root
-	# The look: a grid of 2 m quads, greener toward the top.
-	var step := 2.0
-	var cells := int(radius * 2.0 / step)
-	var corner := c - Vector2(radius, radius)
-	var at := func(ix: int, iz: int) -> Vector3:
-		var q := corner + Vector2(ix, iz) * step
-		return Vector3(q.x, _hill_h(q) + 0.015, q.y)
-	var normal_at := func(q: Vector3) -> Vector3:
-		var e := 0.5
-		var hx := _hill_h(Vector2(q.x + e, q.z)) - _hill_h(Vector2(q.x - e, q.z))
-		var hz := _hill_h(Vector2(q.x, q.z + e)) - _hill_h(Vector2(q.x, q.z - e))
-		return Vector3(-hx, 2.0 * e, -hz).normalized()
-	for iz in cells:
-		for ix in cells:
-			var v: Array[Vector3] = [at.call(ix, iz), at.call(ix + 1, iz), at.call(ix + 1, iz + 1), at.call(ix, iz + 1)]
-			if v[0].y < 0.02 and v[1].y < 0.02 and v[2].y < 0.02 and v[3].y < 0.02:
-				continue
-			var k := clampf(((v[0].y + v[2].y) * 0.5) / float(HILL[2]), 0.0, 1.0)
-			var color := C_GRASS.lerp(Color("7fd65a"), k * 0.6)
-			for idx: int in [0, 2, 1, 0, 3, 2]:
-				_ground_st.set_color(color)
-				_ground_st.set_normal(normal_at.call(v[idx]))
-				_ground_st.add_vertex(v[idx])
-	# The winding road, laid on the hill.
+	_faces_shape(body, hill_faces)
+	# The roof over the tunnel: karts drive on it from above, the floor map looks past it (not
+	# "drive", so the tunnel's floor counts), and the chase camera ducks under it.
+	var roof_body := _body("TunnelRoof")
+	roof_body.add_to_group(&"camera_ceiling", true)
+	_faces_shape(roof_body, roof_faces)
+	roof.set_material(_vertex_mat())
+	var ceiling := MeshInstance3D.new()
+	ceiling.name = "TunnelCeiling"
+	ceiling.mesh = roof.commit()
+	_root.add_child(ceiling)
+	ceiling.owner = _root
+	_tunnel_walls(c, n)
+	# The winding road, laid exactly on the hill's triangles, in strips across its width.
 	var road := _smooth(HILL_ROAD, 1.0)
-	for spec: Array in [[-STREET_HALF - 0.4, -STREET_HALF, C_CURB, 0.05], [STREET_HALF, STREET_HALF + 0.4, C_CURB, 0.05],
-			[-STREET_HALF, STREET_HALF, C_STREET, 0.04], [-0.12, 0.12, C_LINE, 0.045]]:
-		for k in road.size() - 1:
-			if spec[2] == C_LINE and k % 4 >= 2:
-				continue
-			var ra := _dir(road, k).orthogonal()
-			var rb := _dir(road, k + 1).orthogonal()
-			var quad: Array[Vector3] = []
-			for q: Vector2 in [road[k] + ra * float(spec[0]), road[k] + ra * float(spec[1]), road[k + 1] + rb * float(spec[1]), road[k + 1] + rb * float(spec[0])]:
-				quad.append(Vector3(q.x, _hill_h(q) + float(spec[3]), q.y))
+	var strips := 6
+	for k in road.size() - 1:
+		var ra := _dir(road, k).orthogonal()
+		var rb := _dir(road, k + 1).orthogonal()
+		var lay := func(q: Vector2, lift: float) -> Vector3: return Vector3(q.x, _mesh_h(q) + lift, q.y)
+		for spec: Array in [[-STREET_HALF - 0.4, -STREET_HALF, C_CURB, 0.06], [STREET_HALF, STREET_HALF + 0.4, C_CURB, 0.06]]:
+			var quad: Array[Vector3] = [lay.call(road[k] + ra * float(spec[0]), spec[3]), lay.call(road[k] + ra * float(spec[1]), spec[3]),
+				lay.call(road[k + 1] + rb * float(spec[1]), spec[3]), lay.call(road[k + 1] + rb * float(spec[0]), spec[3])]
 			_flat_quad(quad, spec[2])
+		for j in strips:
+			var d0 := -STREET_HALF + 2.0 * STREET_HALF * j / strips
+			var d1 := -STREET_HALF + 2.0 * STREET_HALF * (j + 1) / strips
+			var quad: Array[Vector3] = [lay.call(road[k] + ra * d0, 0.05), lay.call(road[k] + ra * d1, 0.05),
+				lay.call(road[k + 1] + rb * d1, 0.05), lay.call(road[k + 1] + rb * d0, 0.05)]
+			_flat_quad(quad, C_STREET)
+		if k % 4 < 2:
+			var quad: Array[Vector3] = [lay.call(road[k] - ra * 0.12, 0.055), lay.call(road[k] + ra * 0.12, 0.055),
+				lay.call(road[k + 1] + rb * 0.12, 0.055), lay.call(road[k + 1] - rb * 0.12, 0.055)]
+			_flat_quad(quad, C_LINE)
 	_castle(Vector3(c.x, float(HILL[2]), c.y))
 	# A few trees on the slopes, standing on the hill.
 	for k in 9:
 		var a := TAU * k / 9.0 + 0.3
 		var q := c + Vector2(cos(a), sin(a)) * radius * 0.72
-		var on_road := false
+		var on_road := _in_band(q) or q.y < TUNNEL_Z.x and q.y > TUNNEL_Z.x - 5.0 or q.y > TUNNEL_Z.y and q.y < TUNNEL_Z.y + 5.0
 		for j in range(0, road.size(), 2):
 			if road[j].distance_to(q) < STREET_HALF + 3.0:
 				on_road = true
 		if on_road:
 			continue
-		var foot := Vector3(q.x, _hill_h(q), q.y)
+		var foot := Vector3(q.x, _mesh_h(q), q.y)
 		_parts.cylinder(foot + Vector3(0, 2.0, 0), 0.4, 0.5, 4.0, C_WOOD_DARK)
 		_parts.ball(foot + Vector3(0, 5.0, 0), Vector3(2.6, 2.4, 2.6), C_HEDGE if k % 2 else C_GREEN)
 		var trunk := CollisionShape3D.new()
@@ -728,6 +836,133 @@ func _hill() -> void:
 		trunk.position = foot + Vector3(0, 2.0, 0)
 		_solids.add_child(trunk)
 		trunk.owner = _root
+
+func _vertex_mat() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.85
+	return mat
+
+## Stone walls along both sides of the cutting and the tunnel (solid), portal fronts with a
+## keystone, and lamps along the tunnel's ceiling.
+func _tunnel_walls(c: Vector2, n: int) -> void:
+	var faces := PackedVector3Array()
+	for z: float in [TUNNEL_Z.x, TUNNEL_Z.y]:
+		var inward := 1.0 if z == TUNNEL_Z.x else -1.0
+		for ix in range(-n, n):
+			var x0 := c.x + ix
+			var x1 := x0 + 1.0
+			var h0 := _hill_h(Vector2(x0, z))
+			var h1 := _hill_h(Vector2(x1, z))
+			if h0 < 0.05 and h1 < 0.05:
+				continue
+			var q: Array[Vector3] = [Vector3(x0, 0, z), Vector3(x1, 0, z), Vector3(x1, h1, z), Vector3(x0, h0, z)]
+			faces.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+			var stone := C_STONE if int(x0) % 3 else C_STONE.darkened(0.1)
+			_flat_quad(q, stone, Vector3(0, 0, inward))
+	_faces_shape(_solids, faces)
+	# A low striped wall between the road and the rail lane, all along the cutting and the tunnel,
+	# so karts keep to their road and the train to its rail.
+	var x0 := 50.0
+	var x1 := 126.0
+	var lane_z := -89.2
+	var pieces := int((x1 - x0) / 2.0)
+	for k in pieces:
+		var xa := lerpf(x0, x1, float(k) / pieces)
+		var xb := lerpf(x0, x1, float(k + 1) / pieces)
+		_solid(Vector3((xa + xb) * 0.5, 0.45, lane_z), Vector3(xb - xa + 0.02, 0.9, 0.5), C_RED if k % 2 == 0 else C_WHITE)
+	# Portal fronts: stone from the top of the opening up to the hill, with a yellow keystone.
+	for x: float in [PORTAL_X.x, PORTAL_X.y]:
+		var out := -1.0 if x == PORTAL_X.x else 1.0
+		var steps := 12
+		for k in steps:
+			var z0 := lerpf(TUNNEL_Z.x, TUNNEL_Z.y, float(k) / steps)
+			var z1 := lerpf(TUNNEL_Z.x, TUNNEL_Z.y, float(k + 1) / steps)
+			var q: Array[Vector3] = [Vector3(x, TUNNEL_HEIGHT, z0), Vector3(x, TUNNEL_HEIGHT, z1),
+				Vector3(x, _hill_h(Vector2(x, z1)) + 0.05, z1), Vector3(x, _hill_h(Vector2(x, z0)) + 0.05, z0)]
+			_flat_quad(q, C_STONE_DARK, Vector3(out, 0, 0))
+		var mid := (TUNNEL_Z.x + TUNNEL_Z.y) * 0.5
+		_box(Vector3(x + out * 0.3, TUNNEL_HEIGHT + 0.4, mid), Vector3(0.6, 1.0, 1.6), C_YELLOW)
+		_box(Vector3(x + out * 0.3, TUNNEL_HEIGHT - 0.15, mid), Vector3(0.5, 0.3, TUNNEL_Z.y - TUNNEL_Z.x), C_STONE)
+	for k in 6:
+		var x := lerpf(PORTAL_X.x + 3.0, PORTAL_X.y - 3.0, k / 5.0)
+		_parts.ball(Vector3(x, TUNNEL_HEIGHT - 0.35, -85.5), Vector3(0.45, 0.25, 0.45), Color("ffe680"))
+		_parts.ball(Vector3(x, TUNNEL_HEIGHT - 0.35, -91.0), Vector3(0.45, 0.25, 0.45), Color("ffe680"))
+
+# --- The toy train's rail -----------------------------------------------------------------
+
+## The rail (two rails on sleepers), wooden trestles where it crosses the river, level
+## crossings with posts where it crosses a street, and the train itself (TownTrain).
+func _rail() -> void:
+	var curve := Curve3D.new()
+	curve.bake_interval = 0.5
+	var m := RAIL.size()
+	for k in m + 1:
+		var p: Vector2 = RAIL[k % m]
+		var handle: Vector2 = (RAIL[(k + 1) % m] - RAIL[(k - 1 + m) % m]) / 6.0
+		curve.add_point(Vector3(p.x, 0.0, p.y), Vector3(-handle.x, 0, -handle.y), Vector3(handle.x, 0, handle.y))
+	var length := curve.get_baked_length()
+	var line := PackedVector2Array()
+	var steps := int(length / 1.2)
+	for k in steps:
+		var a := curve.sample_baked(length * k / steps)
+		line.append(Vector2(a.x, a.z))
+	line.append(line[0])
+	_band(line, -1.1, 1.1, 0.03, func(_k: int) -> Color: return Color("b89a6a"))  # gravel bed
+	for k in line.size() - 1:
+		var d := _dir(line, k)
+		var side := d.orthogonal()
+		_box(_v3(line[k], 0.08), Vector3(2.0, 0.1, 0.45), C_WOOD_DARK, atan2(side.x, side.y) + PI * 0.5)
+	for off: float in [-0.6, 0.6]:
+		_band(line, off - 0.07, off + 0.07, 0.16, func(_k: int) -> Color: return Color("c9ced8"))
+	# Trestles over the river.
+	for river in _river_lines:
+		for k in line.size() - 1:
+			for j in range(0, river.size() - 1):
+				var hit: Variant = Geometry2D.segment_intersects_segment(line[k], line[k + 1], river[j], river[j + 1])
+				if hit == null:
+					continue
+				var at: Vector2 = hit
+				var d := (line[k + 1] - line[k]).normalized()
+				var yaw := atan2(d.x, d.y)
+				_box(_v3(at, 0.12), Vector3(2.6, 0.2, RIVER_HALF * 2.0 + 4.0), C_WOOD, yaw)
+				for u: float in [-4.0, 0.0, 4.0]:
+					for s: float in [-1.0, 1.0]:
+						_box(_v3(at + d * u + d.orthogonal() * s * 1.1, -0.2), Vector3(0.3, 0.8, 0.3), C_WOOD_DARK, yaw)
+	# Level crossings: where the rail crosses a street.
+	var crossings: Array[Dictionary] = []
+	for street: Array in STREETS:
+		var sl := _smooth(street, 1.0)
+		for k in line.size() - 1:
+			for j in range(0, sl.size() - 1):
+				var hit: Variant = Geometry2D.segment_intersects_segment(line[k], line[k + 1], sl[j], sl[j + 1])
+				if hit == null:
+					continue
+				var at: Vector2 = hit
+				var near := false
+				for cr in crossings:
+					if (cr["at2"] as Vector2).distance_to(at) < 8.0:
+						near = true
+				if near:
+					continue
+				var street_dir := _dir(sl, j)
+				crossings.append({"at2": at, "pos": _v3(at, 0.0), "s": curve.get_closest_offset(_v3(at, 0.0)),
+					"street": _v3(street_dir, 0.0)})
+				# Red-white posts on both street edges, one each side of the rail.
+				for e: float in [-1.0, 1.0]:
+					var post := at + street_dir * e * 3.2 + street_dir.orthogonal() * e * (STREET_HALF + 0.6)
+					for q in 6:
+						_parts.cylinder(_v3(post, 0.25 + q * 0.5), 0.15, 0.15, 0.5, C_RED if q % 2 == 0 else C_WHITE)
+					_parts.ball(_v3(post, 3.15), Vector3.ONE * 0.28, C_RED)
+	var train := TownTrain.new()
+	train.name = "TownTrain"
+	train.rail = curve
+	train.crossings = crossings
+	train.street_half = STREET_HALF
+	_root.add_child(train)
+	train.owner = _root
+	print("rail: %.0f m, %d level crossings" % [length, crossings.size()])
 
 ## A toy castle on the hill top: a ring of walls with a gate toward the road, four towers with
 ## red roofs and flags. The courtyard is drivable.
@@ -770,6 +1005,9 @@ func _castle(c: Vector3) -> void:
 func _open(p: Vector2, r: float) -> bool:
 	if _hill_h(p) > 0.05:
 		return false
+	for k in RAIL.size():
+		if Geometry2D.get_closest_point_to_segment(p, RAIL[k], RAIL[(k + 1) % RAIL.size()]).distance_to(p) < r + 3.5:
+			return false
 	for street: Array in STREETS:
 		for k in street.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(p, street[k], street[k + 1]).distance_to(p) < STREET_HALF + r + 2.0:
@@ -858,7 +1096,7 @@ func _find_height(at: Vector2, above: float) -> float:
 	if above >= 0.0:
 		return above
 	if above < -1.5:
-		return _hill_h(at)
+		return _mesh_h(at)
 	for b in _bridges:
 		var rel: Vector2 = at - (b["at"] as Vector2)
 		var u := rel.dot(b["dir"])

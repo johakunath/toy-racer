@@ -91,8 +91,8 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | Vehicles | The Kart's player colour shows on nose, middle and bumper fronts only: the rest of the Kenney body is a pale grey frame in the same palette as the exhausts. A body material of its own (Blender) would let more of it take the colour | If he wants more colour |
 | Weihnachtsrunde | A hands-off kid touches the spiral's soft wall up to 3 times a race (radius 14 m, the race checks allow it); a wider spiral would need a bigger room | If it bothers him |
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
-| Spielzeugstadt | Tunnel through the castle hill, toy train with level crossing (`LevelCrossing` needs a racing line today), picture jobs. Done 1 Dec 2026: paint shop, castle hill with winding road | Version 2 |
-| Spielzeugstadt | Car park as a spiral and roads under roads: `OpenMap` keeps one ground height per cell | With version 2 |
+| Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
+| Spielzeugstadt | Car park as a spiral: `OpenMap` keeps one ground height per cell (the tunnel works because the hill above it is not "drive"; the map does not know the roof as ground) | With version 2 |
 | Spielzeugstadt | World buttons show a small icon (house, town); a picture of each world would read better for him | Small |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |

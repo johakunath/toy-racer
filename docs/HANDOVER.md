@@ -61,6 +61,19 @@ Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
   - Spielzeugstadt: **paint shop** (drive through, the Kart gets the next colour; `KartVisual.repaint`)
     and the **castle hill** (5.5 m, winding road, a castle with a courtyard; the police friend's toy
     car is up there now). Still later: tunnel, town train, car-park spiral (need roads under roads).
+- **Evening round (owner: tunnel, town train, looping, castle road, water):**
+  - Looping: a teardrop that winds sideways past itself (in on the right lane, out on the left)
+    like a real coaster loop, with striped guardrails all round (`LoopRide.WIDTH`, `side_offset`).
+  - Castle road "floating": the hill's triangles were wound the wrong way for drawing, so the hill
+    was invisible from above. The hill is now one triangle mesh (drawn = collides), the road takes
+    its height from the same triangles (`_mesh_h`).
+  - Water: the river and the town pond use the race tracks' toon water (foam at the banks,
+    ripples drifting downstream: `flow` in `toon_water.gdshader`); the garden puddle too.
+  - Tunnel through the castle hill (`TUNNEL_Z`, `PORTAL_X` in `build_town.gd`): a cutting, stone
+    portals, a roof the camera ducks under, lamps; road and rail side by side behind a low wall.
+  - Town train (`TownTrain`, Kurvenkurs' engine and wagons): a 905 m rail round the town and
+    through the tunnel, rail bridges over the river, 4 level crossings that close and ring. No
+    collision; a kart on the rail is pushed gently aside.
 - **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
   under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park ramp, and whether he
   ever sees the Christmas train cross.
