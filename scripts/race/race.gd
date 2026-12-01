@@ -422,7 +422,7 @@ func _wire_personalities() -> void:
 					rivals.append(other.progress)
 		ai.set_personality(racer.driver, kids, rivals, racer.laps)
 
-## AI karts get 3D characters the humans did not pick; the toys stay with the players.
+## AI karts get 3D drivers the humans did not pick (only our own toys since the Kenney figures went, 1 Dec 2026).
 func _ai_driver_pool(configs: Array[PlayerConfig]) -> Array[DriverDef]:
 	var taken := {}
 	for cfg in configs:

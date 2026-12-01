@@ -14,7 +14,7 @@ Claude builds from this file. Change a row only with Johannes' OK, and change it
 | Modes | Free drive, race with 0 to 3 AI karts, time trial | Taking turns first, then racing |
 | Kid mode | Auto-accelerate, steering with a helper near the edge, one gas button for full speed, soft walls, catch-up | The same assists as Mario Kart; changed 21 Nov 2026 at Johannes' request: the first version won by itself |
 | Language | Icons plus short German labels | Readable for adults; the kid always plays with you |
-| Drivers | Ready-made CC0 characters plus toy photo cut-outs; 3D toys in milestone 3 | Fast now, clear upgrade path |
+| Drivers | Only our own toys (3D models, photo cut-outs as fallback). The 8 Kenney Mini Characters were removed as drivers on 1 Dec 2026 (owner: his son has no connection to them); they stay as fans beside the track | Was: ready-made CC0 characters plus toy photo cut-outs (21 Nov 2026) |
 | Toy photos | Front and back per toy in `photos/toys`; left and right for later 3D | Paper drivers now, Pixal3D multiview (front, left, back, right) for 3D |
 | Karts | Open go-karts the drivers sit inside (Kenney Car Kit); the kit's trucks stay selectable | Asked for by Johannes on 21 Nov 2026: Mario Kart-style karts, not pickups with the toy on top |
 | Look | Stronger light and shadow, a sky that lights the shade, haze, clouds, things floating in the air; a different mood per track | Asked for by Johannes on 21 Nov 2026: the first version looked flat |
