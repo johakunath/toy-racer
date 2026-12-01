@@ -904,7 +904,7 @@ func _smoke_tick(delta: float) -> void:
 		set_physics_process(false)
 		Game.quit_clean(0)
 		return
-	if Game.smoke_args.has("trace") and Engine.get_physics_frames() % maxi(1, Engine.physics_ticks_per_second / 10) == 0:
+	if Game.smoke_args.has("trace") and Engine.get_physics_frames() % maxi(1, int(Engine.physics_ticks_per_second * 0.1)) == 0:
 		# Dev helper: ten lines per second about the first player, to judge steering smoothness.
 		var from := float(Game.smoke_args["trace"])
 		if _smoke_time >= from and _smoke_time < from + 6.0:
