@@ -124,7 +124,7 @@ func _spawn_racers() -> void:
 	var slot := 0
 	for i in configs.size():
 		var cfg := configs[i]
-		var racer := _make_racer(cfg.kart, cfg.driver, slot)
+		var racer := _make_racer(cfg.kart, cfg.driver, slot, cfg.color())
 		racer.is_human = true
 		racer.player_index = i
 		racer.source = cfg.source
@@ -163,13 +163,16 @@ func _spawn_racers() -> void:
 		ai_karts = Game.cup_ai_karts
 	var skills := AI_SKILLS.duplicate()
 	skills.shuffle()
+	# AI karts are painted in the colours the players did not take.
+	var ai_paints: Array[Color] = Game.PLAYER_COLORS.filter(
+		func(c: Color) -> bool: return not configs.any(func(cfg: PlayerConfig) -> bool: return cfg.color() == c))
 	for i in ai_count:
 		var driver: DriverDef = ai_drivers[i % ai_drivers.size()] if not ai_drivers.is_empty() else null
 		var kart_def: KartDef = ai_karts[i % ai_karts.size()] if not ai_karts.is_empty() else null
 		var favourite := Game.favourite_kart(driver)
 		if favourite:
 			kart_def = favourite  # the Sanitäter drives his Krankenwagen
-		var racer := _make_racer(kart_def, driver, slot)
+		var racer := _make_racer(kart_def, driver, slot, ai_paints[i % ai_paints.size()] if not ai_paints.is_empty() else Color.WHITE)
 		var ai := AiSource.new()
 		_wire_ai(ai, racer, 1.0 if _kid_context else skills[i % skills.size()])
 		racer.ai_number = i
@@ -184,12 +187,13 @@ func _spawn_racers() -> void:
 		slot += 1
 	_wire_personalities()
 
-func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int) -> Racer:
+func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int, paint: Color) -> Racer:
 	var racer := Racer.new()
 	racer.laps = Game.race_laps()
+	racer.paint = paint
 	var kart := KART_SCENE.instantiate() as Kart
 	_karts.add_child(kart)
-	kart.setup(kart_def, driver)
+	kart.setup(kart_def, driver, paint)
 	kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
 	kart.place(track.grid_transform(slot))
 	racer.kart = kart

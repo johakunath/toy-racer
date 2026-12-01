@@ -8,6 +8,7 @@ var stickers: Array[String] = []
 var spin_speed := 0.7
 var shown_kart: KartDef
 var shown_driver: DriverDef
+var shown_paint := Color(0, 0, 0, 0)
 
 var _viewport: SubViewport
 var _visual: KartVisual
@@ -52,10 +53,12 @@ func set_view_angle(degrees: float, aim_height := 0.72) -> void:
 	_camera.fov = degrees
 	_camera.look_at_from_position(Vector3(0, 1.7, 3.6), Vector3(0, aim_height, 0), Vector3.UP)
 
-func show_kart(kart_def: KartDef, driver_def: DriverDef) -> void:
+## `paint`: the body colour of a paintable kart (KartDef.paint_key); alpha 0 keeps the model's own.
+func show_kart(kart_def: KartDef, driver_def: DriverDef, paint := Color(0, 0, 0, 0)) -> void:
 	shown_kart = kart_def
 	shown_driver = driver_def
-	_visual.build(kart_def, driver_def)
+	shown_paint = paint
+	_visual.build(kart_def, driver_def, paint)
 	_visual.add_stickers(stickers)
 	if _visual.driver:
 		_visual.driver.set_cheering(cheering)

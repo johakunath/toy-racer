@@ -4,6 +4,8 @@ class_name KartVisual extends Node3D
 
 var kart_def: KartDef
 var driver_def: DriverDef
+## The body colour for karts with a paint key (KartDef.paint_key); alpha 0 keeps the model's own.
+var paint_color := Color(0, 0, 0, 0)
 
 var model: Node3D
 var body: Node3D
@@ -29,9 +31,10 @@ const ROOF_TOGGLE_GAP := 0.7
 const ROOF_SPRING := 160.0   ## stiff with little damping: a springy flip in about 0.6 s
 const ROOF_DAMPING := 11.0
 
-func build(p_kart: KartDef, p_driver: DriverDef) -> void:
+func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -> void:
 	kart_def = p_kart
 	driver_def = p_driver
+	paint_color = p_paint
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -105,7 +108,23 @@ func build(p_kart: KartDef, p_driver: DriverDef) -> void:
 	driver.build(driver_def, kart_def.seat_scale)
 	ToyLook.apply(model, ToyLook.Kind.KART)
 	ToyLook.apply(driver, ToyLook.Kind.DRIVER)
+	_paint_body()
 	trick.setup(kart_def.horn_trick, _model_box())
+
+## Paints the body (not the wheels, they are separate meshes) in paint_color.
+func _paint_body() -> void:
+	if paint_color.a <= 0.0 or kart_def == null or kart_def.paint_key.a <= 0.0:
+		return
+	var meshes: Array[Node] = []
+	if body is MeshInstance3D:
+		meshes.append(body)
+	elif model:
+		# Bodies split into several meshes: everything but the wheels.
+		for node in model.find_children("*", "MeshInstance3D", true, false):
+			if not wheels.has(node) and not String(node.name).begins_with("wheel"):
+				meshes.append(node)
+	for mesh in meshes:
+		KartPaint.apply(mesh as MeshInstance3D, kart_def.paint_key, paint_color)
 
 ## A toy vehicle stands in for the whole kart: no kart model, the toy sits on the ground.
 func _build_toy_vehicle() -> void:

@@ -12,6 +12,9 @@ class_name KartDef extends Resource
 @export var hide_nodes: PackedStringArray = []
 ## AI karts only pick vehicles with this ticked.
 @export var ai_can_use := true
+## The body's own colour in the model's palette texture. Set (alpha 1): the body is painted in
+## the player's colour (KartPaint), AI karts get colours of their own. Alpha 0: never painted.
+@export var paint_key := Color(0, 0, 0, 0)
 
 ## Where the driver sits, in the kart model's space (+Z is forward, +Y is up).
 @export var seat_position := Vector3(0, 0.75, -0.1)

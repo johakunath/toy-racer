@@ -116,7 +116,7 @@ func _spawn_explorers() -> void:
 		var e := Explorer.new()
 		var kart := KART_SCENE.instantiate() as Kart
 		karts.add_child(kart)
-		kart.setup(cfg.kart, cfg.driver)
+		kart.setup(cfg.kart, cfg.driver, cfg.color())
 		kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
 		var start := world.get_node_or_null("Spots/Start%d" % i) as Marker3D
 		var xform := start.global_transform if start else Transform3D(Basis(Vector3.UP, PI), Vector3(i * 6.0, 0, 40.0))

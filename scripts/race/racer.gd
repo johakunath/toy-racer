@@ -15,6 +15,8 @@ var color := Color.WHITE
 var display_name := ""
 var driver: DriverDef
 var kart_def: KartDef
+## Body colour of a paintable kart (KartDef.paint_key): the player's colour, or the AI's own.
+var paint := Color(0, 0, 0, 0)
 
 var place := 1
 var finished := false

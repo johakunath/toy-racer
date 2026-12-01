@@ -353,6 +353,8 @@ func _index_of_driver(id: String, fallback: int) -> int:
 	return fallback % maxi(1, Game.drivers.size())
 
 func _index_of_kart(id: String, fallback: int) -> int:
+	if id.begins_with("kart_"):
+		id = "kart"  # the five coloured karts became one Kart in the player's colour (1 Dec 2026)
 	for i in Game.karts.size():
 		if Game.karts[i].id == id:
 			return i
@@ -434,8 +436,8 @@ func _refresh() -> void:
 
 	var driver := Game.drivers[driver_index]
 	var kart := Game.karts[kart_index]
-	if _preview.shown_kart != kart or _preview.shown_driver != driver:
-		_preview.show_kart(kart, driver)
+	if _preview.shown_kart != kart or _preview.shown_driver != driver or _preview.shown_paint != color:
+		_preview.show_kart(kart, driver, color)
 	_row_labels[0].text = driver.display_name
 	var count := Game.drivers.size()
 	for k in _faces.size():

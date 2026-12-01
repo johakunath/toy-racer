@@ -170,7 +170,7 @@ func _make_card(racer: Racer, width: float, picture_height: float, show_place: b
 	if racer.is_human:
 		preview.stickers = Game.sticker_ids()
 	column.add_child(preview)
-	preview.show_kart(racer.kart_def, racer.driver)
+	preview.show_kart(racer.kart_def, racer.driver, racer.paint)
 
 	var name_row := HBoxContainer.new()
 	name_row.alignment = BoxContainer.ALIGNMENT_CENTER

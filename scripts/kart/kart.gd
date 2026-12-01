@@ -205,10 +205,10 @@ func _ready() -> void:
 
 # --- Setup ---------------------------------------------------------------------------------
 
-func setup(p_kart: KartDef, p_driver: DriverDef) -> void:
+func setup(p_kart: KartDef, p_driver: DriverDef, paint := Color(0, 0, 0, 0)) -> void:
 	kart_def = p_kart
 	driver_def = p_driver
-	visual.build(kart_def, driver_def)
+	visual.build(kart_def, driver_def, paint)
 	visual.set_roof_open(0.0)  # a flip-up roof waits shut at the start
 	if kart_def and kart_def.engine_sound:
 		engine_sound.stream = kart_def.engine_sound

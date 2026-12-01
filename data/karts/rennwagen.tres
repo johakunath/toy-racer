@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="KartDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/kart_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/kenney_car_kit/race.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car_kit/race-open.glb" id="2"]
 [ext_resource type="AudioStream" path="res://assets/kenney_racing/audio/engine.ogg" id="3"]
 
 [resource]

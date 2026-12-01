@@ -51,6 +51,8 @@ var _smoke := false
 var _smoke_gift_wait := 6.0
 var _rope_ticks := 0
 var _race_ticks := 0
+var _reach_ticks := 0       ## smoke: ticks with dad clearly inside the rope's reach
+var _reach_rope_ticks := 0  ## ... and of those, ticks with the rope tied on
 var _towed_sum := 0.0
 var _towed_n := 0
 var _free_sum := 0.0
@@ -366,6 +368,10 @@ func _smoke_sample(link: Link) -> void:
 	_race_ticks += 1
 	if link.strength > 0.0:
 		_rope_ticks += 1
+	if _dad_in_reach(link.kid):
+		_reach_ticks += 1
+		if link.connected:
+			_reach_rope_ticks += 1
 	# Skip the start of each window (the kart needs a moment to change speed) and boosts.
 	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or link.kid.kart.is_boosting():
 		return
@@ -377,6 +383,19 @@ func _smoke_sample(link: Link) -> void:
 		_towed_sum += ratio
 		_towed_n += 1
 
+## Smoke: dad drives clearly inside the rope's window ahead of the kid (with a margin, so the
+## edges of the window, where the rope may lag a tick, do not count).
+func _dad_in_reach(kid: Racer) -> bool:
+	if not _on_road(kid):
+		return false
+	for other in _humans:
+		if other == kid or other.assist.kid or not _on_road(other):
+			continue
+		var gap := fposmod(other.progress.distance() - kid.progress.distance() + _track.length * 0.5, _track.length) - _track.length * 0.5
+		if gap > ROPE_MIN_GAP + 0.5 and gap < ROPE_CONNECT - 1.0 and absf(other.progress.lateral - kid.progress.lateral) < ROPE_LATERAL - 1.0:
+			return true
+	return false
+
 ## Prints the co-op line of the smoke test; false when the rope or the gifts did not work.
 func smoke_report() -> bool:
 	if not _smoke:
@@ -384,13 +403,20 @@ func smoke_report() -> bool:
 	var rope_share := float(_rope_ticks) / maxf(_race_ticks, 1.0)
 	var towed := _towed_sum / maxf(_towed_n, 1.0)
 	var free := _free_sum / maxf(_free_n, 1.0)
+	var reach_share := float(_reach_ticks) / maxf(_race_ticks, 1.0)
+	var tied_in_reach := float(_reach_rope_ticks) / maxf(_reach_ticks, 1.0)
+	print("SMOKE COOP dad_in_reach=%.0f%% rope_tied_in_reach=%.0f%%" % [100.0 * reach_share, 100.0 * tied_in_reach])
 	print("SMOKE COOP rope=%.0f%% kid_speed_towed=%.3f kid_speed_without_pull=%.3f gain=%+.1f%% gifts_sent=%d gifts_arrived=%d gifts_back=%d gifts_used=%d" % [
 		100.0 * rope_share, towed, free, 100.0 * (towed / maxf(free, 0.01) - 1.0), _gifts_sent, _gifts_got, _gifts_back, _gifts_used])
 	# The speed gain is printed but not required: the catch-up help already keeps the kid close,
 	# so the measured gain swings between about -5 and +15 % from run to run (1 Dec 2026: six
 	# runs gave -4.7 to +15.4 %). Required: the rope connects, it does not clearly slow him down
 	# (more than 10 % would be outside that noise), and the gifts arrive.
-	var ok := rope_share > 0.4 and _towed_n > 100 and _free_n > 100 and towed > free * 0.9 \
+	# The rope is judged where it should work: whenever the test dad is in reach it must be tied on.
+	# How long the test dad manages to stay in reach depends on the run (items, catch-up), so it
+	# only needs to be long enough to measure (1 Dec 2026: one seed in seven had him behind the
+	# kid for most of the race, rope 38 %, under the old 40 % rule).
+	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and _towed_n > 100 and _free_n > 100 and towed > free * 0.9 \
 		and _gifts_sent >= 2 and _gifts_got + _gifts_back >= _gifts_sent - 1  # every present lands somewhere
 	if not ok:
 		print("SMOKE   co-op help did not work (rope, pull or gifts)")
