@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -50,6 +50,22 @@ const LOOKS := {
 		"volumetric": 0.0,
 		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(1.0, 1.0, 1.0), "cloud_count": 0,
 		"mote_color": Color(1.0, 0.94, 0.75, 0.9),
+		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
+	},
+	# Weihnachtsrunde: the living room on a December evening, warm lamp light, so the tree's
+	# fairy lights and the garland bulbs glow.
+	Look.CHRISTMAS_EVENING: {
+		"sky_top": Color(0.98, 0.9, 0.8), "sky_horizon": Color(0.96, 0.86, 0.74),
+		"ground": Color(0.5, 0.38, 0.28),
+		"sun_elevation": 38.0, "sun_azimuth": 130.0, "sun_color": Color(1.0, 0.8, 0.58), "sun_energy": 1.05,
+		"fill_color": Color(0.75, 0.8, 1.0), "fill_energy": 0.2,
+		"ambient_energy": 0.5, "ambient_color": Color(1.0, 0.88, 0.74), "ambient_sky": 0.45,
+		"fog_color": Color(0.95, 0.84, 0.7), "fog_density": 0.0007, "fog_sun_scatter": 0.3,
+		"glow": 0.95, "bloom": 0.14, "saturation": 1.2, "contrast": 1.08, "exposure": 0.88, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(1.0, 1.0, 1.0), "cloud_count": 0,
+		"mote_color": Color(1.0, 0.85, 0.55, 0.9),
 		"leaf_colors": [Color(1.0, 1.0, 1.0)],
 		"leaf_amount": 0,
 	},

@@ -219,10 +219,11 @@ func _presents(s0: float, s1: float) -> void:
 	while i < i1:
 		var size := _rand(3.0, 5.5)
 		for side: float in [-1.0, 1.0]:
-			var d := side * (_edge + 0.5 + size * 0.5 + _rand(0.0, 1.0))
+			# Far enough out that even a turned box keeps off the barrier (half its diagonal).
+			var d := side * (_edge + 0.4 + size * 0.71 + _rand(0.0, 1.0))
 			var base := _at(i, d, 0.0)
 			base.y = _floor
-			if not _b.call("_is_clear", base, size * 0.7):
+			if not _b.call("_is_clear", base, size * 0.71 - 0.6):
 				continue
 			var yaw := atan2(_forward(i).x, _forward(i).z) + _rand(-0.25, 0.25)
 			var y := base.y

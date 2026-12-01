@@ -121,7 +121,7 @@ const TRACKS := [
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
 		# the room and over the toy train's level crossing.
-		"id": "weihnachtsrunde", "name": "Weihnachtsrunde", "sort": 50, "laps": 2, "look": Atmosphere.Look.LIVING_ROOM,
+		"id": "weihnachtsrunde", "name": "Weihnachtsrunde", "sort": 50, "laps": 2, "look": Atmosphere.Look.CHRISTMAS_EVENING,
 		"world": "xmas", "print_points": true,
 		"points": [
 			Vector2(-20, 6), Vector2(-2, 6), Vector2(16, 6), Vector2(30, 6), Vector2(45, 6), Vector2(52, 4.1),
@@ -135,8 +135,8 @@ const TRACKS := [
 			3.97, 4.25, 4.6, 3.9, 2.6, 2.4, 1.4, 0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 		"stars": [[30.0, [-1.8, 0.0, 1.8]], [120.0, [-1.2]], [250.0, [1.4]], [300.0, [-1.8, 0.0, 1.8]], [360.0, [1.2]]],
 		"pads": [[8.0, [-1.4, 1.4]], [92.0, [0.0]], [280.0, [0.0]], [340.0, [-1.2, 1.2]]],
-		"jump": 176.0, "jump_height": 1.4,
-		"zones": [[0.0, "holz"], [52.0, "tanne"], [178.0, "sofa"], [222.0, "teppich"], [330.0, "holz"]],
+		"jump": 186.0, "jump_height": 1.4,
+		"zones": [[0.0, "holz"], [52.0, "tanne"], [188.0, "sofa"], [228.0, "teppich"], [330.0, "holz"]],
 		"xmas": {
 			"tree": Vector2(45, -8), "presents": [6.0, 40.0], "sofa": 1.0, "crossing": 345.0,
 			"cookies": Vector2(10, -45), "cat": Vector2(-8, -52),
