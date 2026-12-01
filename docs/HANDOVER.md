@@ -49,6 +49,18 @@ Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
   (`--input=keyboard` shows it). The watering can's spout was moved up: the camera flew through it.
 - **Local jobs** (nicer models and textures for the three maps, Blender and ComfyUI on his PC,
   with where each one plugs in): [LOCAL_JOBS_2026-12.md](LOCAL_JOBS_2026-12.md).
+- **Later the same day (owner's wishes):**
+  - Loading screen sizes: Koba, Hasi, the motorbike and Bobo smaller, Springlöwe, Fuchsi, the
+    T-Rex and the police car bigger (`render_splash_toys.py` layout). In the game the police car
+    is bigger (`model_scale` 1.45) and the three Duplo people sit in the kart (0.72).
+  - **Candy-cane looping** in Weihnachtsrunde (north straight): `LoopRide` (scripts/kart): the kart
+    clicks onto the rail, rides round in 2.3 s, the camera watches from the side, drops off with a
+    turbo. No steering, no physics: nobody falls out. `Track.loops`, builder key "looping"; the
+    rail is built from the same path the karts ride. Every kid rides it every lap (checked).
+    ![](img/shots-2026-12-01/xmas-looping.jpg)
+  - Spielzeugstadt: **paint shop** (drive through, the Kart gets the next colour; `KartVisual.repaint`)
+    and the **castle hill** (5.5 m, winding road, a castle with a courtyard; the police friend's toy
+    car is up there now). Still later: tunnel, town train, car-park spiral (need roads under roads).
 - **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
   under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park ramp, and whether he
   ever sees the Christmas train cross.

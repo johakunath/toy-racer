@@ -49,6 +49,7 @@ const FIRE_STATION := [Vector2(15, 48), 0.17]   ## straddles the south street, o
 const SHOP := [Vector2(-62, 70), -0.45]          ## door toward the west street
 const CAR_WASH := [Vector2(104, -3), 1.12]       ## straddles the east street
 const CAR_PARK := [Vector2(-74, 34), 0.0]        ## ramp from the west onto the roof
+const PAINT_SHOP := [Vector2(6, -42.5), 1.666]   ## straddles the north street: drive through, new colour
 const CAR_PARK_SIZE := 22.0
 const CAR_PARK_HEIGHT := 5.0
 const RAMP_LENGTH := 36.0
@@ -56,7 +57,6 @@ const RAMP_LENGTH := 36.0
 const HOUSES := [
 	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b")],   # bakery
 	[Vector2(74, -18), Vector3(13, 10, 12), -0.2, Color("2f7fe8"), Color("1f3f8a")],  # police
-	[Vector2(6, -58), Vector3(16, 8, 12), 0.05, Color("ff7fb0"), Color("8e44d8")],    # paint shop (drive-in later)
 	[Vector2(-14, -96), Vector3(26, 9, 10), 0.0, Color("9b4de0"), Color("ffc81e")],   # station
 	[Vector2(-104, 64), Vector3(11, 8, 11), 0.4, Color("ffc81e"), Color("e3241b")],
 	[Vector2(48, 82), Vector3(12, 9, 10), -0.3, Color("3fb44a"), Color("e3241b")],
@@ -66,6 +66,11 @@ const HOUSES := [
 	[Vector2(-100, -88), Vector3(12, 9, 12), 0.6, Color("3fb44a"), Color("ffc81e")],
 ]
 const POND := [Vector2(98, 98), 10.0]
+## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
+const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
+## The winding road up the hill (painted on it; the whole hill is drivable).
+const HILL_ROAD := [Vector2(62, -42), Vector2(68, -52), Vector2(84, -52), Vector2(108, -58), Vector2(114, -66),
+	Vector2(98, -68), Vector2(72, -68), Vector2(64, -76), Vector2(72, -86), Vector2(90, -90), Vector2(88, -84)]
 ## The 8 lost things: [id, where (x, z), height above the ground, friend or ""].
 const FINDS := [
 	["sock", Vector2(-70, 30), CAR_PARK_HEIGHT, ""],  # on the car park roof
@@ -74,7 +79,7 @@ const FINDS := [
 	["puzzle", Vector2(15, 50), 0.0, ""],            # in the fire station
 	["brick", Vector2(104, -3), 0.0, ""],            # in the car wash
 	["dummy", Vector2(-26, 22), 0.0, "sanitaeter"],  # by the fountain
-	["car", Vector2(62, -2), 0.0, "polizei"],        # by the police station
+	["car", Vector2(89, -77), -2.0, "polizei"],      # in the castle courtyard (-2: on the hill)
 	["dino", Vector2(84, 96), 0.0, "koba"],          # in the park by the pond
 ]
 ## Toy friends: [id, model, height, where (x, z), facing (radians, 0 = south)].
@@ -147,6 +152,8 @@ func _process(_delta: float) -> bool:
 	_shop()
 	_car_wash()
 	_car_park()
+	_paint_shop()
+	_hill()
 	for house: Array in HOUSES:
 		_house(house[0], house[1], house[2], house[3], house[4])
 	_pond()
@@ -156,6 +163,7 @@ func _process(_delta: float) -> bool:
 	life.name = "TownLife"
 	life.fountain = Vector3(ROUNDABOUT.x, 0.0, ROUNDABOUT.y)
 	life.car_wash = Transform3D(Basis(Vector3.UP, CAR_WASH[1]), Vector3(CAR_WASH[0].x, 0, CAR_WASH[0].y))
+	life.paint_shop = Transform3D(Basis(Vector3.UP, PAINT_SHOP[1]), Vector3(PAINT_SHOP[0].x, 0, PAINT_SHOP[0].y))
 	_root.add_child(life)
 	life.owner = _root
 	_markers()
@@ -472,6 +480,41 @@ func _car_wash() -> void:
 		_parts.ball(c + basis * Vector3(6.9, 2.0 + (k % 3) * 1.5, -6.0 + k * 2.4), Vector3.ONE * 0.6, C_WHITE)
 		_parts.ball(c + basis * Vector3(-6.9, 2.5 + (k % 2) * 1.5, -5.0 + k * 2.2), Vector3.ONE * 0.5, C_GLASS)
 
+## The paint shop: a pink hall over the north street, a rainbow on the roof, paint pots and
+## spray nozzles; TownLife paints a kart driving through in the next colour.
+func _paint_shop() -> void:
+	var center: Vector2 = PAINT_SHOP[0]
+	var yaw: float = PAINT_SHOP[1]
+	var basis := _hall(center, yaw, Vector3(12, 8, 16), Color("ff7fb0"), C_WHITE, false, Color("8e44d8"))
+	var c := Vector3(center.x, 0, center.y)
+	# A rainbow arch over the roof.
+	for k in BRICK_COLORS.size():
+		var r := 7.5 - k * 0.6
+		var prev := Vector3.ZERO
+		for j in 17:
+			var a := PI * j / 16.0
+			var p := c + basis * Vector3(cos(a) * r, 8.8 + sin(a) * r * 0.55, 0)
+			if j > 0:
+				_parts.cylinder((prev + p) * 0.5, 0.3, 0.3, prev.distance_to(p) + 0.05, BRICK_COLORS[k], _along(p - prev), 8)
+			prev = p
+	# Spray nozzles on both walls inside, and paint pots outside the doors (solid).
+	for z: float in [-4.0, 0.0, 4.0]:
+		for s: float in [-1.0, 1.0]:
+			var nozzle := c + basis * Vector3(s * 5.4, 4.5, z)
+			_parts.cylinder(nozzle, 0.3, 0.5, 1.0, C_STONE_DARK, _along(basis * Vector3(-s, -0.4, 0)), 10)
+	for k in 4:
+		var s := -1.0 if k < 2 else 1.0
+		var pot := c + basis * Vector3(s * 9.0, 0, -6.0 + (k % 2) * 12.0)
+		var color := BRICK_COLORS[(k * 2 + 1) % BRICK_COLORS.size()]
+		_solid(pot + Vector3(0, 1.2, 0), Vector3(2.2, 2.4, 2.2), C_STONE, yaw)
+		_parts.cylinder(pot + Vector3(0, 2.45, 0), 1.0, 1.0, 0.1, color, Basis.IDENTITY, 16)
+		_parts.ball(pot + Vector3(0.6, 2.4, 0.3), Vector3(0.5, 0.25, 0.4), color)
+
+static func _along(dir: Vector3) -> Basis:
+	var y := dir.normalized()
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	return Basis(x, y, x.cross(y).normalized())
+
 ## The car park: a concrete block with a roof to drive on, a long ramp up from the west, railings.
 func _car_park() -> void:
 	var center: Vector2 = CAR_PARK[0]
@@ -603,8 +646,130 @@ func _border() -> void:
 				p.x = at.x
 			_parts.ball(p, Vector3(2.6, 2.4, 2.6), C_HEDGE if k % 2 == 0 else C_GREEN)
 
+# --- The castle hill ------------------------------------------------------------------------
+
+## The hill (a height field to drive on), the winding road painted on it, and the castle on top.
+func _hill() -> void:
+	var c: Vector2 = HILL[0]
+	var radius: float = HILL[1]
+	# Collision: a height field with 1 m cells, in the "drive" group.
+	var n := int(radius) * 2 + 1
+	var heights := PackedFloat32Array()
+	heights.resize(n * n)
+	for z in n:
+		for x in n:
+			heights[z * n + x] = _hill_h(c + Vector2(x - (n - 1) * 0.5, z - (n - 1) * 0.5))
+	var field := HeightMapShape3D.new()
+	field.map_width = n
+	field.map_depth = n
+	field.map_data = heights
+	var body := _body("Hill")
+	body.add_to_group(&"drive", true)
+	var shape := CollisionShape3D.new()
+	shape.shape = field
+	shape.position = Vector3(c.x, 0, c.y)
+	body.add_child(shape)
+	shape.owner = _root
+	# The look: a grid of 2 m quads, greener toward the top.
+	var step := 2.0
+	var cells := int(radius * 2.0 / step)
+	var corner := c - Vector2(radius, radius)
+	var at := func(ix: int, iz: int) -> Vector3:
+		var q := corner + Vector2(ix, iz) * step
+		return Vector3(q.x, _hill_h(q) + 0.015, q.y)
+	var normal_at := func(q: Vector3) -> Vector3:
+		var e := 0.5
+		var hx := _hill_h(Vector2(q.x + e, q.z)) - _hill_h(Vector2(q.x - e, q.z))
+		var hz := _hill_h(Vector2(q.x, q.z + e)) - _hill_h(Vector2(q.x, q.z - e))
+		return Vector3(-hx, 2.0 * e, -hz).normalized()
+	for iz in cells:
+		for ix in cells:
+			var v: Array[Vector3] = [at.call(ix, iz), at.call(ix + 1, iz), at.call(ix + 1, iz + 1), at.call(ix, iz + 1)]
+			if v[0].y < 0.02 and v[1].y < 0.02 and v[2].y < 0.02 and v[3].y < 0.02:
+				continue
+			var k := clampf(((v[0].y + v[2].y) * 0.5) / float(HILL[2]), 0.0, 1.0)
+			var color := C_GRASS.lerp(Color("7fd65a"), k * 0.6)
+			for idx: int in [0, 2, 1, 0, 3, 2]:
+				_ground_st.set_color(color)
+				_ground_st.set_normal(normal_at.call(v[idx]))
+				_ground_st.add_vertex(v[idx])
+	# The winding road, laid on the hill.
+	var road := _smooth(HILL_ROAD, 1.0)
+	for spec: Array in [[-STREET_HALF - 0.4, -STREET_HALF, C_CURB, 0.05], [STREET_HALF, STREET_HALF + 0.4, C_CURB, 0.05],
+			[-STREET_HALF, STREET_HALF, C_STREET, 0.04], [-0.12, 0.12, C_LINE, 0.045]]:
+		for k in road.size() - 1:
+			if spec[2] == C_LINE and k % 4 >= 2:
+				continue
+			var ra := _dir(road, k).orthogonal()
+			var rb := _dir(road, k + 1).orthogonal()
+			var quad: Array[Vector3] = []
+			for q: Vector2 in [road[k] + ra * float(spec[0]), road[k] + ra * float(spec[1]), road[k + 1] + rb * float(spec[1]), road[k + 1] + rb * float(spec[0])]:
+				quad.append(Vector3(q.x, _hill_h(q) + float(spec[3]), q.y))
+			_flat_quad(quad, spec[2])
+	_castle(Vector3(c.x, float(HILL[2]), c.y))
+	# A few trees on the slopes, standing on the hill.
+	for k in 9:
+		var a := TAU * k / 9.0 + 0.3
+		var q := c + Vector2(cos(a), sin(a)) * radius * 0.72
+		var on_road := false
+		for j in range(0, road.size(), 2):
+			if road[j].distance_to(q) < STREET_HALF + 3.0:
+				on_road = true
+		if on_road:
+			continue
+		var foot := Vector3(q.x, _hill_h(q), q.y)
+		_parts.cylinder(foot + Vector3(0, 2.0, 0), 0.4, 0.5, 4.0, C_WOOD_DARK)
+		_parts.ball(foot + Vector3(0, 5.0, 0), Vector3(2.6, 2.4, 2.6), C_HEDGE if k % 2 else C_GREEN)
+		var trunk := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.6
+		cyl.height = 4.0
+		trunk.shape = cyl
+		trunk.position = foot + Vector3(0, 2.0, 0)
+		_solids.add_child(trunk)
+		trunk.owner = _root
+
+## A toy castle on the hill top: a ring of walls with a gate toward the road, four towers with
+## red roofs and flags. The courtyard is drivable.
+func _castle(c: Vector3) -> void:
+	var r := 8.0
+	var gate_dir := (Vector2(HILL_ROAD[HILL_ROAD.size() - 2]) - Vector2(c.x, c.z)).angle()
+	var parts := 24
+	for k in parts:
+		var a := TAU * (k + 0.5) / parts
+		if absf(angle_difference(a, gate_dir)) < 0.36:
+			continue  # the gate
+		var p := c + Vector3(cos(a) * r, 2.0, sin(a) * r)
+		_solid(p, Vector3(0.9, 4.0, TAU * r / parts + 0.15), C_STONE, -a)
+		if k % 2 == 0:
+			_box(p + Vector3(0, 2.35, 0), Vector3(1.0, 0.7, 0.9), C_STONE_DARK, -a)
+	for k in 4:
+		var a := gate_dir + PI * 0.25 + PI * 0.5 * k
+		var t := c + Vector3(cos(a) * r, 0, sin(a) * r)
+		_parts.cylinder(t + Vector3(0, 3.5, 0), 1.6, 1.8, 7.0, C_STONE, Basis.IDENTITY, 16)
+		_parts.cylinder(t + Vector3(0, 8.4, 0), 0.0, 2.2, 2.8, C_RED, Basis.IDENTITY, 16)
+		_parts.cylinder(t + Vector3(0, 10.6, 0), 0.08, 0.08, 1.8, C_WOOD_DARK)
+		_box(t + Vector3(0.6, 11.1, 0), Vector3(1.1, 0.7, 0.06), BRICK_COLORS[k], 0.0)
+		var tower := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 1.8
+		cyl.height = 7.0
+		tower.shape = cyl
+		tower.position = t + Vector3(0, 3.5, 0)
+		_solids.add_child(tower)
+		tower.owner = _root
+	# The gate: an arch over the way in.
+	var g := c + Vector3(cos(gate_dir) * r, 0, sin(gate_dir) * r)
+	var across := Vector3(-sin(gate_dir), 0, cos(gate_dir))
+	_box(g + Vector3(0, 5.0, 0), Vector3(1.2, 1.2, 7.4), C_STONE_DARK, -gate_dir)
+	_parts.ball(g + Vector3(0, 6.0, 0), Vector3(1.0, 1.0, 1.0), C_YELLOW)
+	for s: float in [-1.0, 1.0]:
+		_box(g + across * s * 3.3 + Vector3(0, 2.5, 0), Vector3(1.4, 5.0, 1.4), C_STONE_DARK, -gate_dir)
+
 ## Is (x, z) clear of streets, the river, buildings and the pond? For trees.
 func _open(p: Vector2, r: float) -> bool:
+	if _hill_h(p) > 0.05:
+		return false
 	for street: Array in STREETS:
 		for k in street.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(p, street[k], street[k + 1]).distance_to(p) < STREET_HALF + r + 2.0:
@@ -615,7 +780,7 @@ func _open(p: Vector2, r: float) -> bool:
 				return false
 	if p.distance_to(ROUNDABOUT) < RING_OUT + r + 2.0 or p.distance_to(POND[0]) < float(POND[1]) + r + 2.0:
 		return false
-	for spot: Vector2 in [FIRE_STATION[0], SHOP[0], CAR_WASH[0], CAR_PARK[0] - Vector2(RAMP_LENGTH * 0.5, 0)]:
+	for spot: Vector2 in [FIRE_STATION[0], SHOP[0], CAR_WASH[0], PAINT_SHOP[0], CAR_PARK[0] - Vector2(RAMP_LENGTH * 0.5, 0)]:
 		if spot.distance_to(p) < 22.0 + r:
 			return false
 	if p.distance_to(CAR_PARK[0]) < 20.0 + r:
@@ -676,10 +841,24 @@ func _marker(parent: Node3D, marker_name: String, at: Vector3, yaw: float) -> Ma
 	m.owner = _root
 	return m
 
-## Ground height under a find: on a bridge deck (-1), on the roof, or the lawn.
+## Height of the castle hill at (x, z) (0 off the hill).
+static func _hill_h(p: Vector2) -> float:
+	var c: Vector2 = HILL[0]
+	var r := p.distance_to(c)
+	var radius: float = HILL[1]
+	var top: float = HILL[3]
+	if r >= radius:
+		return 0.0
+	if r <= top:
+		return HILL[2]
+	return float(HILL[2]) * 0.5 * (1.0 + cos(PI * (r - top) / (radius - top)))
+
+## Ground height under a find: on a bridge deck (-1), on the hill (-2), on the roof, or the lawn.
 func _find_height(at: Vector2, above: float) -> float:
 	if above >= 0.0:
 		return above
+	if above < -1.5:
+		return _hill_h(at)
 	for b in _bridges:
 		var rel: Vector2 = at - (b["at"] as Vector2)
 		var u := rel.dot(b["dir"])

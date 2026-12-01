@@ -60,6 +60,12 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	var args := Game.smoke_args
 	var time := explore.play_time
+	if args.has("start_at") and time - delta < 0.2 and time >= 0.2:
+		# "--start_at=x,z,yaw": the first kart starts there (pictures, the paint shop test).
+		var v := str(args["start_at"]).split_floats(",")
+		var kart := explore.explorers[0].kart
+		kart.place(Transform3D(Basis(Vector3.UP, v[2] if v.size() > 2 else 0.0), Vector3(v[0], 0.0, v[1])))
+		kart.frozen = false
 	if args.has("found") and time - delta < 0.5 and time >= 0.5:
 		var n := clampi(int(args["found"]), 0, explore.things.size())
 		for k in n:
@@ -118,6 +124,7 @@ func _report() -> void:
 		print("SMOKE   %-12s kid=%s dist=%.0fm found=%d backups=%d escapes=%d wall_hits=%d boosts=%d" % [
 			e.display_name, e.assist.kid, e.distance, e.found, e.assist.backups, e.assist.escapes, e.kart.wall_hits, e.kart.pad_boosts])
 		ok = ok and e.distance > 40.0
+		print("SMOKE     paint=%s" % e.kart.visual.paint_color.to_html(false))
 	if Game.speed_class == Game.SpeedClass.KID and explore.resets > 0:
 		print("SMOKE   a kart needed the helicopter at Kid speed")
 		ok = false

@@ -111,6 +111,14 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 	_paint_body()
 	trick.setup(kart_def.horn_trick, _model_box())
 
+## A new body colour (the paint shop). False for vehicles that cannot be painted.
+func repaint(color: Color) -> bool:
+	if kart_def == null or kart_def.paint_key.a <= 0.0 or (driver_def and driver_def.is_vehicle):
+		return false
+	paint_color = color
+	_paint_body()
+	return true
+
 ## Paints the body (not the wheels, they are separate meshes) in paint_color.
 func _paint_body() -> void:
 	if paint_color.a <= 0.0 or kart_def == null or kart_def.paint_key.a <= 0.0:

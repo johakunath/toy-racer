@@ -19,9 +19,21 @@ static func apply(mesh: MeshInstance3D, key: Color, color: Color) -> void:
 	if mesh == null or mesh.mesh == null or key.a <= 0.0:
 		return
 	for i in mesh.mesh.get_surface_count():
+		# Painted again (the paint shop): the palette comes from the unpainted material kept on
+		# the mesh; the material now on it (maybe X-ray's copy) keeps everything but the texture.
+		var meta := "paint_base_%d" % i
+		if mesh.has_meta(meta):
+			var base := mesh.get_meta(meta) as BaseMaterial3D
+			var current := mesh.get_active_material(i) as BaseMaterial3D
+			if base and current and base.albedo_texture:
+				var again := current.duplicate() as BaseMaterial3D
+				again.albedo_texture = _painted(base.albedo_texture, key, color)
+				mesh.set_surface_override_material(i, again)
+			continue
 		var original := mesh.get_active_material(i) as BaseMaterial3D
 		if original == null or original.albedo_texture == null:
 			continue
+		mesh.set_meta(meta, original)
 		var cache_key := "%d:%s" % [original.get_instance_id(), color.to_html()]
 		if not _materials.has(cache_key):
 			var mat := original.duplicate() as BaseMaterial3D

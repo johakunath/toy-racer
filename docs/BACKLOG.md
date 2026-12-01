@@ -33,7 +33,7 @@ Spielzeugstadt.
 | --- | --- | --- | --- |
 | Gartenrunde | Lap course, outside | A figure 8 in our garden: up onto the garden bench and over it, next lap under it. Watering-can jump, hose and molehill bumps, tulip tunnel, puddle splash, sprinkler over the road, garden gnomes watching | **Built 1 Dec 2026** (340 m, 3 laps). Props are code shapes; nicer models: `docs/LOCAL_JOBS_2026-12.md` |
 | Spielplatz-Runde | Lap course, outside | Up the climbing net to a 5 m tower; at the top a choice: open slide (fast) or tube slide with an auto looping. Seesaw jump, swings above the road, wobbly rope bridge, hairpin round a tree | Wanted |
-| Weihnachtsrunde | Lap course, indoor | Road spirals 1¼ times up the Christmas tree like a garland, jump from the branches onto the sofa, canyon of presents, candy-cane looping, toy train with a level crossing, cookie plate and cat watching | **Built 1 Dec 2026 without the looping** (422 m, 2 laps, evening light). Next: the candy-cane auto looping (block below); props: `docs/LOCAL_JOBS_2026-12.md` |
+| Weihnachtsrunde | Lap course, indoor | Road spirals 1¼ times up the Christmas tree like a garland, jump from the branches onto the sofa, canyon of presents, candy-cane looping, toy train with a level crossing, cookie plate and cat watching | **Built 1 Dec 2026** (422 m, 2 laps, evening light) with the candy-cane looping; props: `docs/LOCAL_JOBS_2026-12.md` |
 | Sandburg-Strand | Lap course, outside | Dunes, up onto the sandcastle wall and along its top, jump over the moat, back in through the gate under the wall road, waves along the start straight, a crab | Wanted |
 | Spielzeugstadt | Free roaming | The "kids' GTA" town, not a square grid: curvy streets, a river with a wooden and a stone bridge, roundabout with fountain, castle hill with hairpins and a tunnel. Drive into buildings: car-park spiral to the roof, fire station hall, Duplo shop, car wash. Paint shop, picture jobs, toy train. First version: river, bridges, 4 drive-in buildings | **First version built 1 Dec 2026**: river, wooden and stone bridge, roundabout with fountain, fire station, Duplo shop, car wash, car park (ramp to the roof), 8 finds, 3 friends; picked on the Entdecken options page ("Welt"). Later: castle hill with hairpins and tunnel, paint shop, train, picture jobs, the car park as a spiral |
 | Garten entdecken | Free roaming | Entdecken in the garden (8 lost things, hedgehog, snail, sunset); reuses the Gartenrunde props | Waits |
@@ -45,7 +45,7 @@ Building blocks these need (build once, reuse):
 | Block | For | Notes |
 | --- | --- | --- |
 | Roads that cross themselves | Garten 8, Weihnacht spiral, Strand gate | **Done 1 Dec 2026**: `Track.HEIGHT_WEIGHT`, bridges and decks in `build_round_track.gd` (`BRIDGE_CLEARANCE`, `point_heights`, plateau hills), camera ducks under decks, level check in every race smoke |
-| Auto looping | Spielplatz, Weihnacht | **Next.** A ride: the kart locks onto a rail, loops by itself, drops off with a boost. Like the scripted jump flight. Weihnachtsrunde: on the start straight before the present canyon, or after the sofa |
+| Auto looping | Spielplatz, Weihnacht | **Done 1 Dec 2026** (`LoopRide`, `Track.loops`, builder key "looping"). A ride: the kart locks onto a rail, loops by itself, drops off with a boost. Like the scripted jump flight. Weihnachtsrunde: on the start straight before the present canyon, or after the sofa |
 | Steeper slopes | Spielplatz slide, Weihnacht spiral | Roads stay under ~10 % today; a "slide" piece may be steeper. Kid races must stay at zero resets |
 | Bigger jumps, more jump styles | All four lap courses | Jump exists (stripes, cushion); add watering can, seesaw, branch, castle wall |
 | Open world with height | Spielzeugstadt | **Done for one level, 1 Dec 2026**: `OpenMap` keeps a ground height per cell (bodies in group `drive`, water in `no_drive`); worlds in `data/worlds/`. Still one level per cell: a car-park spiral or a road under a road in a world needs a map with levels |
@@ -89,10 +89,9 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | Area | Item | When |
 | --- | --- | --- |
 | Vehicles | The Kart's player colour shows on nose, middle and bumper fronts only: the rest of the Kenney body is a pale grey frame in the same palette as the exhausts. A body material of its own (Blender) would let more of it take the colour | If he wants more colour |
-| Weihnachtsrunde | The candy-cane auto looping | Next |
 | Weihnachtsrunde | A hands-off kid touches the spiral's soft wall up to 3 times a race (radius 14 m, the race checks allow it); a wider spiral would need a bigger room | If it bothers him |
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
-| Spielzeugstadt | Castle hill (hairpins, tunnel), paint shop (new kart colours, fits `KartPaint`), toy train with level crossing (`LevelCrossing` exists), picture jobs | Version 2 |
+| Spielzeugstadt | Tunnel through the castle hill, toy train with level crossing (`LevelCrossing` needs a racing line today), picture jobs. Done 1 Dec 2026: paint shop, castle hill with winding road | Version 2 |
 | Spielzeugstadt | Car park as a spiral and roads under roads: `OpenMap` keeps one ground height per cell | With version 2 |
 | Spielzeugstadt | World buttons show a small icon (house, town); a picture of each world would read better for him | Small |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |

@@ -1,10 +1,12 @@
 class_name TownLife extends Node3D
 ## What moves in Spielzeugstadt (the still town comes from tools/build_town.gd): the fountain on
-## the roundabout, and the car wash: its brushes spin, and a kart driving through gets a cloud
-## of soap bubbles and comes out sparkling with a happy "pling". Nothing here has collision.
+## the roundabout; the car wash: its brushes spin, and a kart driving through gets a cloud of
+## soap bubbles and comes out sparkling with a happy "pling"; the paint shop: a kart driving
+## through gets the next colour (the Kart; toy vehicles get a sparkle). Nothing here has collision.
 
 @export var fountain := Vector3.INF            ## foot of the fountain (INF: none)
 @export var car_wash := Transform3D.IDENTITY   ## centre of the car wash, +z along the way through
+@export var paint_shop := Transform3D.IDENTITY ## centre of the paint shop, +z along the way through
 
 const DROPS := 90
 const FOUNTAIN_RATE := 40.0      ## drops per second
@@ -13,6 +15,10 @@ const BRUSH_SPIN := 6.0          ## radians per second
 const C_WATER := Color(0.55, 0.8, 1.0, 0.75)
 const C_SOAP := Color(1.0, 1.0, 1.0, 0.7)
 const BRUSH_COLORS: Array[Color] = [Color("e3241b"), Color("2f7fe8"), Color("ffc81e")]
+## The paint shop's colours, one after the other: the player colours and a few extra.
+const PAINTS: Array[Color] = [Color("e8483f"), Color("3b8beb"), Color("3fbf5f"), Color("f2b90f"), Color("a55de0"),
+	Color("f08a24"), Color("ff6fb5"), Color("22c7c7"), Color("1c1d24"), Color("f4f6fb")]
+const SHOP_HALF := Vector2(6.0, 8.0)
 
 var _drops: Array[MeshInstance3D] = []
 var _vel: Array[Vector3] = []
@@ -26,6 +32,9 @@ var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _inside := {}                ## kart -> it was in the car wash last frame
 var _pling: AudioStreamPlayer3D
+var _in_shop := {}               ## kart -> it was in the paint shop last frame
+var _next_paint := 0
+var _paint_mats := {}            ## Color -> material for paint drops
 
 func _ready() -> void:
 	var mesh := SphereMesh.new()
@@ -102,6 +111,7 @@ func _process(delta: float) -> void:
 	for kart in _karts:
 		if is_instance_valid(kart):
 			_wash(kart)
+			_paint(kart)
 	for k in DROPS:
 		if _age[k] > 50.0:
 			continue
@@ -137,6 +147,32 @@ func _wash(kart: Node3D) -> void:
 		_pling.global_position = at
 		_pling.play()
 	_inside[kart] = inside
+
+## Into the paint shop: the next colour, and a splash of drops in it.
+func _paint(kart: Node3D) -> void:
+	if paint_shop == Transform3D.IDENTITY:
+		return
+	var at: Vector3 = kart.call("ground_position")
+	var local := paint_shop.affine_inverse() * at
+	var inside := absf(local.x) < SHOP_HALF.x and absf(local.z) < SHOP_HALF.y * 0.5 and at.y < 3.0
+	if inside and not _in_shop.get(kart, false):
+		var visual := kart.get("visual") as Node
+		var had: Color = visual.get("paint_color") if visual else Color.BLACK
+		var color := PAINTS[_next_paint % PAINTS.size()]
+		_next_paint += 1
+		if color.is_equal_approx(had):  # never the colour it already has
+			color = PAINTS[_next_paint % PAINTS.size()]
+			_next_paint += 1
+		var painted: bool = visual.call("repaint", color) if visual else false
+		if not _paint_mats.has(color):
+			_paint_mats[color] = _mat(color, 0.4)
+		for k in 16:
+			var a := TAU * k / 16.0
+			var v := Vector3(cos(a) * 2.5, randf_range(2.5, 4.5), sin(a) * 2.5)
+			_spawn(at + Vector3(0, 1.0, 0), v, 0.25, _paint_mats[color] if painted else _water)
+		_pling.global_position = at
+		_pling.play()
+	_in_shop[kart] = inside
 
 func _spawn(at: Vector3, v: Vector3, size: float, mat: Material) -> void:
 	var k := _next
