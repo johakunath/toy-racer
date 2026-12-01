@@ -58,10 +58,21 @@ Local jobs on Johannes' PC (Blender, ComfyUI; Claude prepares scripts and lists)
 - Sand buggies as new karts (big soft tyres, roll cage), for the beach and beyond.
 - Check whether Kenney's free Nature, Holiday and City kits fit our look before modelling by hand.
 
-Vehicles and drivers: the 8 Kenney drivers are removed (1 Dec 2026, owner). Vehicles: Johannes
-picks which go. Default (Kenney): Kart Lila, Kart Rosa, Kart Gelb, Kart Grün, Kart Sand, Rennwagen,
-Oldtimer, Motorrad. Ours: Krankenwagen, Zug (plus the toy vehicles that are drivers: Polizei,
-Motorrad, Flieger, Duplo-Flieger, Traktor, Jumbo). Removing = deleting the `.tres`, his OK per item.
+Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehicles.png`):
+- The 8 Kenney drivers are removed.
+- **One "Kart" in the player's colour** instead of Kart Lila/Rosa/Gelb/Grün/Sand: keep one `.tres`
+  (display name "Kart"), delete the other four (owner OK). Its body takes the player's colour in
+  the selection screen and in the race; AI karts get their own colours. The Kenney karts paint all
+  parts from one colormap texture, so tint only the body colour (a shader that swaps the body
+  hue, or a separate body material made in Blender), never wheels and exhausts.
+- **Rennwagen: remove the built-in helmet.** A red-white helmet is part of its body mesh (no node
+  to hide), so the toy driver clips into it. Cut it out in Blender (local). The 5 karts already
+  hide their Kenney figure ("character" node, `hide_nodes`); check in the menu preview that no
+  built-in figure shows in any vehicle.
+- Keep Kart, Rennwagen, Oldtimer, Motorrad; later make them look better: textures (paint, decals,
+  rubber, metal), maybe nicer 3D models. Local job (Blender, ComfyUI).
+- Ours stay: Krankenwagen, Zug, and the toy vehicles that are drivers (Polizei, Motorrad, Flieger,
+  Duplo-Flieger, Traktor, Jumbo).
 
 ## Ideas, 23 Nov 2026 (Johannes, not refined)
 

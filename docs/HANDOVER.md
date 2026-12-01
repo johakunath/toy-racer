@@ -22,7 +22,11 @@ these changes. Run it first.**
   toys are left in it (all 19 have a model), so toy vehicles (Polizei, Flieger, Traktor, Jumbo ...)
   show up as AI more often. 19 drivers remain; `menu_check.gd` needs at least 8. Saved per-device
   driver ids that pointed at a removed driver fall back to the first driver (`Game.driver_by_id`).
-- **Vehicles:** the owner decides which default karts go next (list in BACKLOG.md).
+- **Vehicles (owner, 1 Dec 2026), to do first in the next local session:** one "Kart" in the
+  player's colour replaces the five coloured karts (selection screen too); the Rennwagen's built-in
+  helmet goes (Blender; the toy clips into it); check that no Kenney figure shows in any vehicle.
+  Details in BACKLOG.md. PR #4 was merged into main without `check.ps1` (owner's request): run it
+  first.
 
 ## Where it stands
 
