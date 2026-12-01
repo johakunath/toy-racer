@@ -6,7 +6,8 @@ class_name ExploreSmoke extends Node
 ##   --finish=1    must find all 8 and reach "Gute Nacht"
 ##   --shot=<png> --shot_at=<s|found|carry|dim|night>   save a picture and quit
 ##   --top=1, --look=x,y,z,tx,ty,tz   a fixed camera on the first player's screen, for pictures
-##   --found=N     the first N things are found at once (ending pictures)
+##   --found=N     the first N things are found at once (ending pictures); --leave=<id> keeps that one
+##   --expect=<id> this lost thing must be found (a way up somewhere: "sock" on the car park roof)
 ##   --perf=1      frame rate report (run with a window and --disable-vsync)
 
 var explore: Explore
@@ -61,16 +62,16 @@ func _physics_process(delta: float) -> void:
 	var args := Game.smoke_args
 	var time := explore.play_time
 	if args.has("start_at") and time - delta < 0.2 and time >= 0.2:
-		# "--start_at=x,z,yaw": the first kart starts there (pictures, the paint shop test).
+		# "--start_at=x,z,yaw[,y]": the first kart starts there (pictures, the paint shop test).
 		var v := str(args["start_at"]).split_floats(",")
 		var kart := explore.explorers[0].kart
-		kart.place(Transform3D(Basis(Vector3.UP, v[2] if v.size() > 2 else 0.0), Vector3(v[0], 0.0, v[1])))
+		kart.place(Transform3D(Basis(Vector3.UP, v[2] if v.size() > 2 else 0.0), Vector3(v[0], v[3] if v.size() > 3 else 0.0, v[1])))
 		kart.frozen = false
 	if args.has("found") and time - delta < 0.5 and time >= 0.5:
 		var n := clampi(int(args["found"]), 0, explore.things.size())
 		for k in n:
 			var thing := explore.things[k]
-			if thing.found or thing.carrier != null:
+			if thing.found or thing.carrier != null or thing.id == str(args.get("leave", "")):
 				continue
 			var friend: ToyFriend = explore.friends.get(thing.for_friend)
 			if friend:
@@ -133,6 +134,14 @@ func _report() -> void:
 	if Game.smoke_args.get("finish", "0") == "1" and explore.state != Explore.State.NIGHT:
 		print("SMOKE   not everything was found")
 		ok = false
+	var expect := str(Game.smoke_args.get("expect", ""))
+	if expect != "":
+		var got := false
+		for thing in explore.things:
+			got = got or (thing.id == expect and thing.found)
+		if not got:
+			print("SMOKE   %s was not found" % expect)
+			ok = false
 	# Every lost thing, and how far it is on the floor map from the first start (-1: no way there).
 	var start := explore.world.get_node_or_null("Spots/Start0") as Node3D
 	for thing in explore.things:

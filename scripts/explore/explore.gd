@@ -269,7 +269,18 @@ func _hop(e: Explorer) -> void:
 ## Stuck for a long time: the toy helicopter puts the kart on free floor nearby.
 func _rescue(e: Explorer) -> void:
 	if Game.smoke:
-		print("SMOKE   rescue %s at %s" % [e.display_name, e.kart.ground_position().snapped(Vector3.ONE * 0.1)])
+		print("SMOKE   rescue %s at %s after %.1fs" % [e.display_name, e.kart.ground_position().snapped(Vector3.ONE * 0.1), play_time])
+		var probe := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 2.5
+		probe.shape = ball
+		probe.transform = Transform3D(Basis.IDENTITY, e.kart.sphere.global_position)
+		probe.exclude = [e.kart.sphere.get_rid()]
+		for hit in e.kart.get_world_3d().direct_space_state.intersect_shape(probe, 8):
+			var body := hit["collider"] as Node
+			var shape_node := (body as CollisionObject3D).shape_owner_get_owner((body as CollisionObject3D).shape_find_owner(hit["shape"])) as Node3D if body is CollisionObject3D else null
+			print("SMOKE     touching %s shape %s at %s" % [body.name, shape_node.name if shape_node else "?", (shape_node.global_position if shape_node else Vector3.ZERO).snapped(Vector3.ONE * 0.1)])
+		print("SMOKE     sphere %s vel %s" % [e.kart.sphere.global_position.snapped(Vector3.ONE * 0.1), e.kart.sphere.linear_velocity.snapped(Vector3.ONE * 0.1)])
 	var at := map.open_spot(e.kart.ground_position()) if map.is_ready() else Vector3(0, 0, 40)
 	var facing := e.assist.guide if e.assist.guide != Vector3.ZERO else (Vector3(0, 0, 0) - at).normalized()
 	facing.y = 0.0

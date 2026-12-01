@@ -8,12 +8,12 @@ extends SceneTree
 ## streets (drawn on the lawn, the whole town is drivable), a river with a bridge wherever a
 ## street crosses it (wooden or stone), a roundabout with a fountain, and buildings to drive
 ## into: the fire station (in and through), the Duplo shop (in, turn, out), the car wash
-## (through, with brushes and bubbles) and the car park (up a ramp onto the roof).
+## (through, with brushes and bubbles) and the car park (up a spiral tower onto the roof).
 ## Bodies in the group "drive" are ground for the floor map (OpenMap); the river is "no_drive".
 ## Markers the mode reads: Spots/Start0..1, Spots/Park0..3, Finds/<id> (meta "for"),
 ## Friends/<id> (meta "model", "height"). To move something: change the lists below, run this,
-## run the checks. Later (BACKLOG): castle hill with hairpins and tunnel, paint shop, train,
-## the car park as a spiral (needs a floor map with more than one level).
+## run the checks. The spiral's deck is in the group "deck": the floor map (OpenMap) looks under
+## it for the floors below.
 
 const OUT := "res://scenes/worlds/spielzeugstadt.tscn"
 const LO := Vector2(-135.0, -115.0)
@@ -32,6 +32,8 @@ const STREETS := [
 	# The tunnel road: from the north street through the castle hill (TUNNEL_Z) to the east street.
 	[Vector2(-54, -104), Vector2(-14, -99), Vector2(24, -95), Vector2(50, -86), Vector2(73, -86), Vector2(103, -86),
 		Vector2(126, -86), Vector2(130, -76), Vector2(130, -50), Vector2(130, -14)],
+	# The way into the car park's spiral tower (SPIRAL), from the west street south to its foot.
+	[Vector2(-90.75, 4), Vector2(-90.75, 20), Vector2(-90.75, 37)],
 ]
 const STREET_HALF := 3.5
 const ROUNDABOUT := Vector2(-26, 34)
@@ -51,11 +53,20 @@ const BLOCK_TOP := 0.6          ## the river's invisible no-drive block: as high
 const FIRE_STATION := [Vector2(15, 48), 0.17]   ## straddles the south street, open both ends
 const SHOP := [Vector2(-62, 70), -0.45]          ## door toward the west street
 const CAR_WASH := [Vector2(104, -3), 1.12]       ## straddles the east street
-const CAR_PARK := [Vector2(-74, 34), 0.0]        ## ramp from the west onto the roof
+const CAR_PARK := [Vector2(-74, 34), 0.0]        ## up the spiral tower west of it onto the roof
 const PAINT_SHOP := [Vector2(6, -42.5), 1.666]   ## straddles the north street: drive through, new colour
 const CAR_PARK_SIZE := 22.0
-const CAR_PARK_HEIGHT := 5.0
-const RAMP_LENGTH := 36.0
+const CAR_PARK_HEIGHT := 10.0
+## The car park's spiral tower: middle (x, z), core radius, outer radius, turns. In from the
+## north on its east side, 1 3/4 turns up round the core, out on its north side straight east
+## over a bridge onto the roof. Under the first turn it is solid (nobody drives under a low
+## ramp), except the gap where the way in passes under the end of the first turn.
+const SPIRAL := Vector2(-100, 38)
+const SPIRAL_IN := 5.5
+const SPIRAL_OUT := 13.0
+const SPIRAL_TURNS := 1.75
+const SPIRAL_GAP := 1.15        ## radians at the end of the first turn left open for the way in
+const SPIRAL_DECK := 0.4        ## deck thickness
 ## Houses that stand in the way (with collision): [centre, size (x, height, z), yaw, colour, roof colour].
 const HOUSES := [
 	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b")],   # bakery
@@ -506,15 +517,16 @@ func _shop() -> void:
 	var yaw: float = SHOP[1]
 	var basis := _hall(center, yaw, Vector3(20, 9, 18), C_YELLOW, C_RED, true, C_BLUE)
 	var c := Vector3(center.x, 0, center.y)
-	# Shelves along the back wall (solid) with bricks; a counter by the right wall.
-	_solid(c + basis * Vector3(0, 2.0, -7.6), Vector3(16, 4.0, 1.6), C_WOOD, yaw)
+	# Shelves along the back wall (solid, wall to wall: no slot to get stuck in) with bricks; a
+	# counter against the right wall.
+	_solid(c + basis * Vector3(0, 2.0, -7.6), Vector3(20, 4.0, 1.6), C_WOOD, yaw)
 	for k in 8:
 		var x := -7.0 + k * 2.0
 		var brick := c + basis * Vector3(x, 4.5, -7.6)
 		_box(brick, Vector3(1.6, 1.0, 1.2), BRICK_COLORS[k % BRICK_COLORS.size()], yaw)
 		for s: float in [-0.4, 0.4]:
 			_parts.cylinder(brick + basis * Vector3(s, 0.6, 0), 0.25, 0.25, 0.25, BRICK_COLORS[k % BRICK_COLORS.size()])
-	_solid(c + basis * Vector3(7.8, 1.3, 2.0), Vector3(2.4, 2.6, 6.0), C_GREEN, yaw)
+	_solid(c + basis * Vector3(8.8, 1.3, 2.0), Vector3(2.4, 2.6, 6.0), C_GREEN, yaw)
 	# A shop sign over the door: big Duplo bricks in a row.
 	for k in 4:
 		var sign_at := c + basis * Vector3(-4.5 + k * 3.0, 10.4, 9.2)
@@ -567,7 +579,8 @@ static func _along(dir: Vector3) -> Basis:
 	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
 	return Basis(x, y, x.cross(y).normalized())
 
-## The car park: a concrete block with a roof to drive on, a long ramp up from the west, railings.
+## The car park: a concrete block two storeys high with a roof to drive on, the spiral tower
+## beside it (_spiral), a bridge from the tower's top onto the roof, railings.
 func _car_park() -> void:
 	var center: Vector2 = CAR_PARK[0]
 	var c := Vector3(center.x, 0, center.y)
@@ -581,63 +594,175 @@ func _car_park() -> void:
 	_root.add_child(block)
 	block.owner = _root
 	_box_shape(block, c + Vector3(0, h * 0.5, 0), Vector3(s, h, s))
-	# Windows and stripes, so it reads as a car park.
-	for side: float in [-1.0, 1.0]:
-		for k in 4:
-			_box(c + Vector3(-s * 0.35 + k * s * 0.233, h * 0.5, side * (s * 0.5 + 0.02)), Vector3(3.2, 1.4, 0.1), C_BLACK)
+	# Two floors of dark openings with a coloured band between, so it reads as a car park.
+	for floor_y: float in [h * 0.28, h * 0.72]:
+		for side: float in [-1.0, 1.0]:
+			for k in 4:
+				var along := -s * 0.35 + k * s * 0.233
+				_box(c + Vector3(along, floor_y, side * (s * 0.5 + 0.02)), Vector3(4.0, 2.2, 0.1), C_BLACK)
+				_box(c + Vector3(side * (s * 0.5 + 0.02), floor_y, along), Vector3(0.1, 2.2, 4.0), C_BLACK)
+	for k in 2:
+		_box(c + Vector3(0, h * 0.5 + 0.1 * k - 0.05, 0), Vector3(s + 0.16, 0.5, s + 0.16), C_BLUE if k == 0 else C_YELLOW)
+	# A big blue "P" sign on the north face (toward the way in).
+	var sign_at := c + Vector3(-s * 0.25, h * 0.5, -s * 0.5 - 0.2)
+	_box(sign_at, Vector3(4.4, 4.4, 0.2), C_BLUE)
+	# Seen from the north, +x is on the left: the stem is at +x.
+	for part: Array in [[Vector3(0.8, 0, 0), Vector3(0.6, 3.2, 0.1)], [Vector3(-0.1, 1.3, 0), Vector3(1.8, 0.6, 0.1)],
+			[Vector3(-0.1, 0.1, 0), Vector3(1.8, 0.6, 0.1)], [Vector3(-0.9, 0.7, 0), Vector3(0.6, 1.4, 0.1)]]:
+		_box(sign_at + part[0] - Vector3(0, 0, 0.15), part[1], C_WHITE)
 	_flat_quad([c + Vector3(-s * 0.5, h + 0.02, -s * 0.5), c + Vector3(s * 0.5, h + 0.02, -s * 0.5),
 		c + Vector3(s * 0.5, h + 0.02, s * 0.5), c + Vector3(-s * 0.5, h + 0.02, s * 0.5)], C_STREET)
 	for k in 5:
 		var x := c.x - s * 0.3 + k * s * 0.15
-		_flat_quad([Vector3(x - 0.08, h + 0.04, c.z - s * 0.45), Vector3(x + 0.08, h + 0.04, c.z - s * 0.45),
-			Vector3(x + 0.08, h + 0.04, c.z - s * 0.2), Vector3(x - 0.08, h + 0.04, c.z - s * 0.2)], C_LINE)
-	# The ramp from the west, up to the middle of the west edge.
-	var ramp_w := 8.0
-	var x0 := c.x - s * 0.5 - RAMP_LENGTH
-	var x1 := c.x - s * 0.5
-	var z0 := c.z - ramp_w * 0.5
-	var z1 := c.z + ramp_w * 0.5
-	var wedge := ConvexPolygonShape3D.new()
-	wedge.points = PackedVector3Array([Vector3(x0, 0, z0), Vector3(x0, 0, z1), Vector3(x1, 0, z0), Vector3(x1, 0, z1),
-		Vector3(x1, h, z0), Vector3(x1, h, z1)])
-	var shape := CollisionShape3D.new()
-	shape.shape = wedge
-	block.add_child(shape)
-	shape.owner = _root
-	_flat_quad([Vector3(x0, 0.03, z0), Vector3(x1, h + 0.03, z0), Vector3(x1, h + 0.03, z1), Vector3(x0, 0.03, z1)], C_STREET,
-		Vector3(-h, RAMP_LENGTH, 0).normalized())
-	for side: float in [-1.0, 1.0]:
-		var z := c.z + side * ramp_w * 0.5
-		var wall: Array[Vector3] = [Vector3(x0, 0, z), Vector3(x1, 0, z), Vector3(x1, h, z), Vector3(x1, h, z)]
-		_flat_quad(wall, C_CONCRETE, Vector3(0, 0, side))
-		# Ramp railings: a wall that rises with the ramp, from where it is high enough to matter.
-		var rail := PackedVector3Array()
-		var steps := 12
-		for k in steps:
-			var u0 := float(k) / steps
-			var u1 := float(k + 1) / steps
-			var a := Vector3(lerpf(x0, x1, u0), h * u0, z)
-			var b := Vector3(lerpf(x0, x1, u1), h * u1, z)
-			rail.append_array([a, a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, a, b + Vector3.UP * 1.2, b])
-			if u0 > 0.15:
-				_box((a + b) * 0.5 + Vector3.UP * 1.0, Vector3(RAMP_LENGTH / steps + 0.05, 0.25, 0.25), C_YELLOW)
-				_box(a + Vector3.UP * 0.5, Vector3(0.25, 1.0, 0.25), C_YELLOW)
-		_faces_shape(_solids, rail)
-	# Roof railings on all edges but where the ramp comes in.
+		_flat_quad([Vector3(x - 0.08, h + 0.04, c.z + s * 0.2), Vector3(x + 0.08, h + 0.04, c.z + s * 0.2),
+			Vector3(x + 0.08, h + 0.04, c.z + s * 0.45), Vector3(x - 0.08, h + 0.04, c.z + s * 0.45)], C_LINE)
+	# Roof railings on all edges but where the bridge from the spiral comes in.
+	var bridge_z := SPIRAL.y - (SPIRAL_IN + SPIRAL_OUT) * 0.5
+	var lane := (SPIRAL_OUT - SPIRAL_IN) * 0.5
 	var e := s * 0.5
 	var roof_y := h + 0.6
 	for spec: Array in [[Vector3(0, roof_y, -e), Vector3(s, 1.2, 0.4)], [Vector3(0, roof_y, e), Vector3(s, 1.2, 0.4)],
 			[Vector3(e, roof_y, 0), Vector3(0.4, 1.2, s)]]:
 		_solid(c + spec[0], spec[1], C_YELLOW)
-	var gap := ramp_w * 0.5
-	for side: float in [-1.0, 1.0]:
-		var length := e - gap
-		_solid(c + Vector3(-e, roof_y, side * (gap + length * 0.5)), Vector3(0.4, 1.2, length), C_YELLOW)
-	# Two parked toy cars on the roof (solid).
+	var gap0 := bridge_z - lane - c.z      # the opening on the west edge, relative to the middle
+	var gap1 := bridge_z + lane - c.z
+	_solid(c + Vector3(-e, roof_y, (-e + gap0) * 0.5), Vector3(0.4, 1.2, gap0 + e), C_YELLOW)
+	_solid(c + Vector3(-e, roof_y, (gap1 + e) * 0.5), Vector3(0.4, 1.2, e - gap1), C_YELLOW)
+	# A railing across each corner: no square pocket to get wedged in.
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var at := c + Vector3(corner.x * (e - 1.4), roof_y, corner.y * (e - 1.4))
+		_solid(at, Vector3(4.2, 1.2, 0.4), C_YELLOW, atan2(corner.x, corner.y))
+	# Two parked toy cars on the roof (solid), out of the way to the sock.
 	for k in 2:
-		var car := c + Vector3(4.0 + k * 5.0, h, -5.0)
+		var car := c + Vector3(1.0 + k * 5.0, h, 6.5)
 		_solid(car + Vector3(0, 0.9, 0), Vector3(2.6, 1.6, 4.4), BRICK_COLORS[k + 1])
 		_box(car + Vector3(0, 2.0, -0.3), Vector3(2.2, 0.9, 2.2), C_GLASS)
+	_spiral(c.x - e)
+
+## The spiral tower: a deck winding round a striped core, railings outside, the bridge from its
+## top east to the car park's roof edge at x = `roof_x`.
+func _spiral(roof_x: float) -> void:
+	var h := CAR_PARK_HEIGHT
+	var end := TAU * SPIRAL_TURNS
+	var mid_r := (SPIRAL_IN + SPIRAL_OUT) * 0.5
+	var deck := StaticBody3D.new()
+	deck.name = "SpiralDeck"
+	for group: StringName in [&"drive", &"deck", &"camera_ceiling"]:
+		deck.add_to_group(group, true)
+	_root.add_child(deck)
+	deck.owner = _root
+	var top := PackedVector3Array()     # the deck's top faces (collision: up only)
+	var rails := PackedVector3Array()   # the railing walls (collision)
+	var segments := int(ceil(end / deg_to_rad(4.0)))
+	var at := func(a: float, r: float, y: float) -> Vector3:
+		return Vector3(SPIRAL.x + cos(a) * r, y, SPIRAL.y + sin(a) * r)
+	for k in segments:
+		var a0 := end * k / segments
+		var a1 := end * (k + 1) / segments
+		var y0 := h * a0 / end
+		var y1 := h * a1 / end
+		var i0: Vector3 = at.call(a0, SPIRAL_IN, y0)
+		var o0: Vector3 = at.call(a0, SPIRAL_OUT, y0)
+		var i1: Vector3 = at.call(a1, SPIRAL_IN, y1)
+		var o1: Vector3 = at.call(a1, SPIRAL_OUT, y1)
+		var up := (o0 - i0).cross(i1 - i0).normalized()
+		if up.y < 0.0:
+			up = -up
+		_flat_quad([i0, o0, o1, i1], C_STREET, up)
+		# Collision faces up: (b - a) x (c - a) pointing down (Godot's winding).
+		for tri: Array in [[i0, i1, o0], [o0, i1, o1]]:
+			var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+			if n.y > 0.0:
+				tri = [tri[0], tri[2], tri[1]]
+			top.append_array(PackedVector3Array(tri))
+		# Yellow middle dashes and white edge lines.
+		if k % 2 == 0:
+			_flat_quad([at.call(a0, mid_r - 0.12, y0 + 0.03), at.call(a0, mid_r + 0.12, y0 + 0.03),
+				at.call(a1, mid_r + 0.12, y1 + 0.03), at.call(a1, mid_r - 0.12, y1 + 0.03)], C_YELLOW, up)
+		for r: float in [SPIRAL_IN + 0.5, SPIRAL_OUT - 0.5]:
+			_flat_quad([at.call(a0, r - 0.1, y0 + 0.03), at.call(a0, r + 0.1, y0 + 0.03),
+				at.call(a1, r + 0.1, y1 + 0.03), at.call(a1, r - 0.1, y1 + 0.03)], C_LINE, up)
+		var filled := a1 <= TAU - SPIRAL_GAP
+		var bottom0 := 0.0 if filled else y0 - SPIRAL_DECK
+		var bottom1 := 0.0 if filled else y1 - SPIRAL_DECK
+		var out0 := Vector3(cos(a0), 0, sin(a0))
+		var out1 := Vector3(cos(a1), 0, sin(a1))
+		var out := (out0 + out1).normalized()
+		# Outside: the wall under the deck (down to the lawn where it is solid), and the railing.
+		var colour := C_CONCRETE if filled else C_STONE
+		_flat_quad([at.call(a0, SPIRAL_OUT, bottom0), at.call(a1, SPIRAL_OUT, bottom1), o1, o0], colour, out)
+		var rail_colour := C_RED if (k / 3) % 2 == 0 else C_WHITE
+		for side: float in [1.0, -1.0]:
+			var r := SPIRAL_OUT + 0.15 * side
+			_flat_quad([at.call(a0, r, y0), at.call(a1, r, y1), at.call(a1, r, y1 + 1.1), at.call(a0, r, y0 + 1.1)],
+				rail_colour, out * side)
+		_flat_quad([at.call(a0, SPIRAL_OUT - 0.15, y0 + 1.1), at.call(a1, SPIRAL_OUT - 0.15, y1 + 1.1),
+			at.call(a1, SPIRAL_OUT + 0.15, y1 + 1.1), at.call(a0, SPIRAL_OUT + 0.15, y0 + 1.1)], C_YELLOW)
+		var w0: Vector3 = at.call(a0, SPIRAL_OUT, bottom0)
+		var w1: Vector3 = at.call(a1, SPIRAL_OUT, bottom1)
+		var t0: Vector3 = at.call(a0, SPIRAL_OUT, y0 + 1.1)
+		var t1: Vector3 = at.call(a1, SPIRAL_OUT, y1 + 1.1)
+		rails.append_array(PackedVector3Array([w0, w1, t1, w0, t1, t0]))
+		if filled:
+			# Solid under the first turn: a block per segment, its top just under the deck.
+			var hull := ConvexPolygonShape3D.new()
+			hull.points = PackedVector3Array([at.call(a0, SPIRAL_IN, 0.0), at.call(a0, SPIRAL_OUT, 0.0),
+				at.call(a1, SPIRAL_IN, 0.0), at.call(a1, SPIRAL_OUT, 0.0), i0 + Vector3.DOWN * 0.05, o0 + Vector3.DOWN * 0.05,
+				i1 + Vector3.DOWN * 0.05, o1 + Vector3.DOWN * 0.05])
+			var shape := CollisionShape3D.new()
+			shape.shape = hull
+			_solids.add_child(shape)
+			shape.owner = _root
+		else:
+			# A bridge part: its underside and its inner edge show.
+			_flat_quad([i0 + Vector3.DOWN * SPIRAL_DECK, i1 + Vector3.DOWN * SPIRAL_DECK, o1 + Vector3.DOWN * SPIRAL_DECK,
+				o0 + Vector3.DOWN * SPIRAL_DECK], C_STONE, Vector3.DOWN)
+	# The end wall of the solid part, facing the way in.
+	var a_gap := TAU - SPIRAL_GAP
+	var y_gap := h * a_gap / end
+	_flat_quad([at.call(a_gap, SPIRAL_IN, 0.0), at.call(a_gap, SPIRAL_OUT, 0.0), at.call(a_gap, SPIRAL_OUT, y_gap),
+		at.call(a_gap, SPIRAL_IN, y_gap)], C_CONCRETE, Vector3(-sin(a_gap), 0, cos(a_gap)))
+	# The core: a tall striped drum, one colour band per 2 m, a flag on top.
+	var core_h := h + 1.2
+	var bands := int(core_h / 2.0) + 1
+	for k in bands:
+		var y0 := core_h * k / bands
+		_parts.cylinder(Vector3(SPIRAL.x, y0 + core_h / bands * 0.5, SPIRAL.y), SPIRAL_IN, SPIRAL_IN, core_h / bands + 0.01,
+			BRICK_COLORS[k % BRICK_COLORS.size()], Basis.IDENTITY, 32)
+	var drum := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = SPIRAL_IN
+	cyl.height = core_h
+	drum.shape = cyl
+	drum.position = Vector3(SPIRAL.x, core_h * 0.5, SPIRAL.y)
+	_solids.add_child(drum)
+	drum.owner = _root
+	var pole := Vector3(SPIRAL.x, core_h, SPIRAL.y)
+	_parts.cylinder(pole + Vector3(0, 2.5, 0), 0.12, 0.12, 5.0, C_WHITE)
+	_box(pole + Vector3(1.2, 4.3, 0), Vector3(2.2, 1.3, 0.08), C_RED)
+	_parts.ball(pole + Vector3(0, 5.1, 0), Vector3.ONE * 0.3, C_YELLOW)
+	# The bridge from the top of the spiral east onto the roof.
+	var z := SPIRAL.y - mid_r
+	var half := (SPIRAL_OUT - SPIRAL_IN) * 0.5
+	var x0 := SPIRAL.x
+	var length := roof_x - x0
+	var bridge_mid := Vector3(x0 + length * 0.5, h - SPIRAL_DECK * 0.5, z)
+	_box(bridge_mid, Vector3(length + 0.3, SPIRAL_DECK, half * 2.0), C_STONE)
+	_flat_quad([Vector3(x0, h + 0.01, z - half), Vector3(roof_x, h + 0.01, z - half), Vector3(roof_x, h + 0.01, z + half),
+		Vector3(x0, h + 0.01, z + half)], C_STREET)
+	_box_shape(deck, bridge_mid, Vector3(length + 0.3, SPIRAL_DECK, half * 2.0))
+	for side: float in [-1.0, 1.0]:
+		_solid(Vector3(x0 + length * 0.5, h + 0.55, z + side * (half + 0.2)), Vector3(length, 1.1, 0.4), C_YELLOW)
+	for side: float in [-1.0, 1.0]:
+		# Pillars outside the tower, beside the way in.
+		_solid(Vector3(roof_x - 1.0, (h - SPIRAL_DECK) * 0.5, z + side * (half - 0.4)), Vector3(0.8, h - SPIRAL_DECK, 0.8), C_STONE)
+	var poly := ConcavePolygonShape3D.new()
+	poly.set_faces(top)
+	var shape := CollisionShape3D.new()
+	shape.shape = poly
+	deck.add_child(shape)
+	shape.owner = _root
+	_faces_shape(_solids, rails)
 
 # --- Houses, pond, border, trees ------------------------------------------------------------
 
@@ -1018,9 +1143,11 @@ func _open(p: Vector2, r: float) -> bool:
 				return false
 	if p.distance_to(ROUNDABOUT) < RING_OUT + r + 2.0 or p.distance_to(POND[0]) < float(POND[1]) + r + 2.0:
 		return false
-	for spot: Vector2 in [FIRE_STATION[0], SHOP[0], CAR_WASH[0], PAINT_SHOP[0], CAR_PARK[0] - Vector2(RAMP_LENGTH * 0.5, 0)]:
+	for spot: Vector2 in [FIRE_STATION[0], SHOP[0], CAR_WASH[0], PAINT_SHOP[0]]:
 		if spot.distance_to(p) < 22.0 + r:
 			return false
+	if p.distance_to(SPIRAL) < SPIRAL_OUT + 3.0 + r:
+		return false
 	if p.distance_to(CAR_PARK[0]) < 20.0 + r:
 		return false
 	for house: Array in HOUSES:

@@ -74,8 +74,26 @@ Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
   - Town train (`TownTrain`, Kurvenkurs' engine and wagons): a 905 m rail round the town and
     through the tunnel, rail bridges over the river, 4 level crossings that close and ring. No
     collision; a kart on the rail is pushed gently aside.
+- **Night round (owner: looping 3x longer and much higher, car park with a spiral):**
+  - Looping: a round circle seen from the side, 17 m high (`radius` 8.5, `shift` 0,
+    `LoopRide.WIDTH` 1), winding sideways so the way out runs beside the way in; a 4 s ride
+    (`seconds` in the track's "looping"; was `LoopRide.SECONDS`), candy-cane towers with beams
+    holding the top. (A stretched 24 m version first; the owner wants it round.)
+    ![](img/shots-2026-12-01/xmas-looping-big.jpg)
+  - Car park: two storeys (10 m), with a spiral tower beside it (`SPIRAL*` in `build_town.gd`). In
+    from the north (a short street), 1 3/4 turns up round a striped core, then a bridge onto the
+    roof with the sock. Solid under the first turn, so nobody drives under a low ramp.
+    ![](img/shots-2026-12-01/town-car-park-spiral.jpg)
+  - `OpenMap` has levels now: under a body in the group `deck` the floors below count too (one
+    cell per floor, `levels`, `plane`). Everything else maps as before. Collision triangles face
+    up when (b - a) x (c - a) points down (found the hard way: the first deck was invisible to rays).
+  - Explore smoke: `--expect=<id>` (that thing must be found), `--leave=<id>` with `--found=8`,
+    `--start_at=x,z,yaw,y`. Two new checks: a kid on gas up the spiral to the sock and home, and a
+    button-masher inside the spiral (no helicopter). A rescue in a smoke run now prints what the
+    kart touches; that found two old pockets: a 2 m slot beside the Duplo shop's shelf (shelf now
+    wall to wall, counter against the wall) and the roof's square corners (diagonal railings).
 - **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
-  under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park ramp, and whether he
+  under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park spiral, and whether he
   ever sees the Christmas train cross.
 
 ## Twenty-seventh round (1 Dec 2026): code audit and small fixes
