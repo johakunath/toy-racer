@@ -1,4 +1,4 @@
-extends Node
+class_name Explore extends Node
 ## The "Entdecken" mode: drive freely through our living room at toy scale and find 8 lost
 ## things. Calm and finite: no timer, no score, no racing line. Toy friends ask for their
 ## things with picture bubbles; carry those to them. When all 8 are in the Fundkiste the room
@@ -6,6 +6,7 @@ extends Node
 ##
 ## The world is scenes/worlds/wohnzimmer_offen.tscn (tools/build_open_room.gd). The input
 ## chain is the same as in a race: InputSource -> Intent -> OpenAssist -> Kart.
+## The headless checks live in ExploreSmoke, what a race shares in SplitScreen.
 
 enum State { PLAYING, ENDING, NIGHT }
 
@@ -14,8 +15,6 @@ const KART_SCENE := preload("res://scenes/kart.tscn")
 const PICK_RADIUS := 3.4         ## metres from a thing (flat) to pick it up
 const GIVE_RADIUS := 5.0         ## metres from a friend's edge to hand over its thing
 const EXCITED_RADIUS := 30.0     ## a friend's bubble bounces when its thing comes this close
-const BUMP_DISTANCE := 1.25
-const KID_RUMBLE := 0.7
 ## Bedtime, seconds after the last find: lights dim, toys sleep, karts park, "Gute Nacht".
 const DIM_AT := 1.6
 const PARK_AT := 3.2
@@ -28,18 +27,15 @@ var things: Array[LostThing] = []
 var friends := {}                ## id -> ToyFriend
 var state := State.PLAYING
 var found := 0
+var views: Array[ChaseCamera] = []
+var resets := 0                  ## helicopter rescues so far (the checks want none at Kid speed)
+var play_time := 0.0
+var end_time := -1.0             ## seconds since the last find (bedtime), -1 before
 
-var _views: Array[ChaseCamera] = []
 var _box: FindBox
 var _night: GoodNight
 var _pause: PauseMenu
 var _fields := {}                ## LostThing or ToyFriend -> PackedInt32Array
-var _end_time := -1.0
-var _time := 0.0
-var _resets := 0
-var _night_time := 0.0
-var _shot_done := false
-var _perf_frames: Array[float] = []
 
 func _ready() -> void:
 	Game.mode = Game.Mode.EXPLORE
@@ -51,20 +47,16 @@ func _ready() -> void:
 	_spawn_explorers()
 	_build_views()
 	_build_overlay()
-	if Game.smoke and Game.smoke_args.get("top", "0") == "1":
-		_top_view()
-	if Game.smoke and Game.smoke_args.has("look"):
-		_look_view(str(Game.smoke_args["look"]))
 	if explorers.size() > 1:
-		var sun := world.find_child("Sun", true, false) as DirectionalLight3D
-		if sun:
-			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-			sun.directional_shadow_max_distance = 70.0
+		SplitScreen.cheaper_shadows(world)
+		var karts: Array[Kart] = []
 		for e in explorers:
-			e.kart.engine_db_offset = -2.0
-			e.kart.use_own_engine(_player_bus(e.player_index, explorers.size()))
+			karts.append(e.kart)
+		SplitScreen.own_engines(karts)
 	Music.play("menu")
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	if Game.smoke:
+		add_child(ExploreSmoke.new(self))  # watches, prints the result, quits
 
 # --- Setup ---------------------------------------------------------------------------------
 
@@ -144,99 +136,15 @@ func _spawn_explorers() -> void:
 		var bot := e.source as ExploreBot
 		if bot:
 			bot.kart = kart
-		kart.set_marker_color(e.color)
-		kart.visual.add_stickers(Game.sticker_ids())
-		if not (Game.smoke and Game.smoke_args.get("xray", "1") == "0"):
-			XRay.apply(kart.visual, i, e.color)  # see his kart under the sofa
-		_wire_rumble(e)
+		SplitScreen.dress_kart(kart, i, e.color)  # XRay: he sees his kart under the sofa
+		SplitScreen.wire_rumble(kart, e.source, e.assist.kid, func() -> bool: return state == State.PLAYING)
 		cfg.source.swallow_held()
 		explorers.append(e)
 
-func _wire_rumble(e: Explorer) -> void:
-	var pad := e.source as PadSource
-	if pad == null:
-		return
-	var device := pad.device
-	var scale := KID_RUMBLE if e.assist.kid else 1.0
-	e.kart.rumble_requested.connect(func(weak: float, strong: float, seconds: float) -> void:
-		if Game.rumble_on and state == State.PLAYING:
-			Input.start_joy_vibration(device, clampf(weak * scale, 0.0, 1.0), clampf(strong * scale, 0.0, 1.0), seconds))
-
-func _player_bus(index: int, count: int) -> StringName:
-	var bus_name := StringName("Player%d" % (index + 1))
-	var bus := AudioServer.get_bus_index(bus_name)
-	if bus < 0:
-		AudioServer.add_bus()
-		bus = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(bus, bus_name)
-		AudioServer.set_bus_send(bus, &"Engines")
-		AudioServer.add_bus_effect(bus, AudioEffectPanner.new())
-	var panner := AudioServer.get_bus_effect(bus, 0) as AudioEffectPanner
-	panner.pan = 0.0 if count < 2 else lerpf(-0.6, 0.6, float(index) / (count - 1))
-	return bus_name
-
 func _build_views() -> void:
-	var screens := HBoxContainer.new()
-	screens.name = "Screens"
-	screens.set_anchors_preset(Control.PRESET_FULL_RECT)
-	screens.add_theme_constant_override("separation", 0)
-	add_child(screens)
-	var split := explorers.size() > 1
+	var row := SplitScreen.make_row(self)
 	for e in explorers:
-		var view := Control.new()
-		view.name = "View%d" % (e.player_index + 1)
-		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		view.clip_contents = true
-		screens.add_child(view)
-		var container := SubViewportContainer.new()
-		container.stretch = true
-		container.set_anchors_preset(Control.PRESET_FULL_RECT)
-		container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		view.add_child(container)
-		var viewport := SubViewport.new()
-		viewport.msaa_3d = Viewport.MSAA_4X
-		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
-		viewport.audio_listener_enable_3d = true
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		container.add_child(viewport)
-		var camera := ChaseCamera.new()
-		camera.calm = e.assist.kid
-		if split:
-			camera.use_split_screen_setup()
-		viewport.add_child(camera)
-		camera.attach(e.kart)
-		camera.cull_mask &= ~XRay.others_mask(e.player_index)
-		camera.current = true
-		var atmosphere := world.get_node_or_null("Atmosphere") as Atmosphere
-		if atmosphere:
-			camera.add_child(atmosphere.make_camera_weather())
-		_views.append(camera)
-
-## Dev helper "--top=1": the first player's screen looks straight down on the whole room
-## (windows on the left, hall door on the right), for checking the layout.
-func _top_view() -> void:
-	var viewport := _views[0].get_parent() as SubViewport
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 96.0
-	camera.far = 1000.0
-	viewport.add_child(camera)
-	camera.look_at_from_position(Vector3(0, 300, 0), Vector3.ZERO, Vector3(1, 0, 0))
-	camera.current = true
-
-## Dev helper "--look=x,y,z,tx,ty,tz": the first player's screen looks from one point at
-## another (pictures of a corner of the room).
-func _look_view(spec: String) -> void:
-	var v := spec.split_floats(",")
-	if v.size() < 6:
-		return
-	var camera := Camera3D.new()
-	camera.fov = 70.0
-	camera.far = 1000.0
-	(_views[0].get_parent() as SubViewport).add_child(camera)
-	camera.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3.UP)
-	camera.current = true
+		views.append(SplitScreen.add_screen(row, e.kart, e.player_index, e.assist.kid, explorers.size() > 1, world).camera)
 
 func _build_overlay() -> void:
 	var overlay := CanvasLayer.new()
@@ -254,7 +162,7 @@ func _build_overlay() -> void:
 func _physics_process(delta: float) -> void:
 	if not map.is_ready():
 		_build_map()
-	_time += delta
+	play_time += delta
 	if state == State.PLAYING:
 		for e in explorers:
 			var guide := _guide(e)
@@ -270,12 +178,6 @@ func _physics_process(delta: float) -> void:
 		_soft_bumps()
 	else:
 		_tick_ending(delta)
-	if Game.smoke:
-		_smoke_tick(delta)
-
-func _process(delta: float) -> void:
-	if Game.smoke and Game.smoke_args.has("perf") and state == State.PLAYING:
-		_perf_frames.append(delta)
 
 func _build_map() -> void:
 	var lo: Vector2 = world.get_meta("room_lo", Vector2(-50, -80))
@@ -319,7 +221,7 @@ func _check_pickups() -> void:
 			if d > PICK_RADIUS:
 				continue
 			if thing.for_friend == "":
-				_found(thing, e)
+				mark_found(thing, e)
 				thing.celebrate()
 			elif e.carrying == null:
 				e.carrying = thing
@@ -346,9 +248,9 @@ func _check_gifts() -> void:
 			thing.fly_to(friend.hand_spot())
 			friend.be_happy()
 			UiKit.play(self, "friend_happy", -2.0)
-			_found(thing, e)
+			mark_found(thing, e)
 
-func _found(thing: LostThing, e: Explorer) -> void:
+func mark_found(thing: LostThing, e: Explorer) -> void:
 	thing.found = true
 	found += 1
 	e.found += 1
@@ -379,49 +281,34 @@ func _rescue(e: Explorer) -> void:
 	heli.carry(e.kart)
 	e.assist.clear()
 	e.reset_tracking()
-	_resets += 1
+	resets += 1
 
-## Karts push each other apart gently instead of colliding hard.
+## Karts push each other apart gently instead of colliding hard (as in a race).
 func _soft_bumps() -> void:
 	for i in explorers.size():
 		for j in range(i + 1, explorers.size()):
-			var a := explorers[i].kart
-			var b := explorers[j].kart
-			var d := b.sphere.global_position - a.sphere.global_position
-			d.y = 0.0
-			var dist := d.length()
-			if dist >= BUMP_DISTANCE or dist < 0.001:
-				continue
-			var n := d / dist
-			var closing := -(b.sphere.linear_velocity - a.sphere.linear_velocity).dot(n)
-			var dv := minf((BUMP_DISTANCE - dist) * 6.0 + maxf(closing, 0.0) * 0.5, 4.0)
-			# As in a race: a kid's kart is hardly moved, the other kart takes most of the push.
-			var share_a := 0.5
-			if explorers[i].assist.kid != explorers[j].assist.kid:
-				share_a = 0.2 if explorers[i].assist.kid else 0.8
-			a.push(-n * dv * share_a)
-			b.push(n * dv * (1.0 - share_a))
+			SplitScreen.soft_bump(explorers[i].kart, explorers[j].kart, explorers[i].assist.kid, explorers[j].assist.kid)
 
 # --- Bedtime -------------------------------------------------------------------------------
 
 func _begin_ending() -> void:
 	state = State.ENDING
-	_end_time = 0.0
+	end_time = 0.0
 	UiKit.play(self, "fanfare", -4.0)
 	for e in explorers:
 		if e.kart.visual.driver:
 			e.kart.visual.driver.set_cheering(true)
 
 func _tick_ending(delta: float) -> void:
-	var before := _end_time
-	_end_time += delta
+	var before := end_time
+	end_time += delta
 	# The karts roll out gently.
 	for e in explorers:
 		if not e.kart.frozen:
 			e.kart.intent.clear()
 			# Brake only while rolling: a held brake means reverse once the kart stands.
 			e.kart.intent.brake = 0.3 if e.kart.linear_speed > 0.02 else 0.0
-	if before < DIM_AT and _end_time >= DIM_AT:
+	if before < DIM_AT and end_time >= DIM_AT:
 		_dim_lights()
 		for id: String in friends:
 			(friends[id] as ToyFriend).fall_asleep()
@@ -430,7 +317,7 @@ func _tick_ending(delta: float) -> void:
 				node.set_process(false)
 		Music.stop(2.0)
 		UiKit.play(self, "sleepy", -3.0)
-	if before < PARK_AT and _end_time >= PARK_AT:
+	if before < PARK_AT and end_time >= PARK_AT:
 		for e in explorers:
 			var spot := world.get_node_or_null("Spots/Park%d" % e.player_index) as Marker3D
 			if spot:
@@ -443,7 +330,7 @@ func _tick_ending(delta: float) -> void:
 			if e.carrying:
 				e.carrying.hide()
 				e.carrying = null
-	if before < NIGHT_AT and _end_time >= NIGHT_AT:
+	if before < NIGHT_AT and end_time >= NIGHT_AT:
 		state = State.NIGHT
 		_night.open()
 		Music.play("lullaby", 1.5)
@@ -467,116 +354,15 @@ func _dim_lights() -> void:
 # --- Pause ---------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	var pause_pressed := false
-	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
-		pause_pressed = true
-	var button := event as InputEventJoypadButton
-	if button and button.pressed and button.button_index == JOY_BUTTON_START:
-		pause_pressed = true
-	if pause_pressed and state == State.PLAYING and not _pause.visible:
+	if SplitScreen.is_pause_press(event) and state == State.PLAYING and not _pause.visible:
 		_pause.open()
 		get_viewport().set_input_as_handled()
 
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected or state != State.PLAYING or _pause.visible:
 		return
+	var sources: Array[InputSource] = []
 	for e in explorers:
-		var pad := e.source as PadSource
-		if pad and pad.device == device:
-			_pause.open()
-			return
-
-# --- Headless checks (tools/check.ps1) -----------------------------------------------------
-
-##   --seconds=N   stop after N seconds (default 90)
-##   --finish=1    must find all 8 and reach "Gute Nacht"
-##   --shot=<png> --shot_at=<s|found|carry|dim|night>   save a picture and quit
-##   --top=1, --look=x,y,z,tx,ty,tz   dev helpers: a fixed camera for pictures
-##   --found=N     dev helper: the first N things are found at once (ending pictures)
-func _smoke_tick(delta: float) -> void:
-	var args := Game.smoke_args
-	if args.has("found") and _time - delta < 0.5 and _time >= 0.5:
-		var n := clampi(int(args["found"]), 0, things.size())
-		for k in n:
-			var thing := things[k]
-			if thing.found or thing.carrier != null:
-				continue
-			var friend: ToyFriend = friends.get(thing.for_friend)
-			if friend:
-				# A friend's thing goes to the friend, as if it had been carried there.
-				thing.fly_to(friend.hand_spot())
-				friend.be_happy()
-			else:
-				thing.celebrate()
-			_found(thing, explorers[0])
-	if state == State.NIGHT:
-		_night_time += delta
-	if args.has("shot") and not _shot_done:
-		var at: String = args.get("shot_at", "8")
-		var now := false
-		if at == "night":
-			now = _night_time > 2.6
-		elif at == "dim":
-			now = state != State.PLAYING and _end_time > PARK_AT + 1.2
-		elif at == "carry":
-			_carry_wait = _carry_wait + delta if explorers.any(func(e: Explorer) -> bool: return e.carrying != null) else 0.0
-			now = _carry_wait > 1.2
-		elif at == "found":
-			now = _found_shot_wait(delta)
-		else:
-			now = _time >= float(at)
-		if now:
-			_shot_done = true
-			get_viewport().get_texture().get_image().save_png(args["shot"])
-			set_physics_process(false)
-			Game.quit_clean(0)
-			return
-	var limit := float(args.get("seconds", "90"))
-	var done := state == State.NIGHT and _night_time > 1.0 and not args.has("shot")
-	if not done and _time < limit:
-		return
-	var ok := true
-	print("SMOKE mode=Entdecken speed=%s time=%.1fs found=%d/%d resets=%d state=%s map_free=%d" % [
-		Game.SPEED_NAMES[Game.speed_class], _time, found, things.size(), _resets, State.keys()[state], map.free_count()])
-	for id: String in friends:
-		print("SMOKE   friend %s radius=%.1fm" % [id, (friends[id] as ToyFriend).radius()])
-	for e in explorers:
-		print("SMOKE   %-12s kid=%s dist=%.0fm found=%d backups=%d escapes=%d wall_hits=%d boosts=%d" % [
-			e.display_name, e.assist.kid, e.distance, e.found, e.assist.backups, e.assist.escapes, e.kart.wall_hits, e.kart.pad_boosts])
-		ok = ok and e.distance > 40.0
-	if Game.speed_class == Game.SpeedClass.KID and _resets > 0:
-		print("SMOKE   a kart needed the helicopter at Kid speed")
-		ok = false
-	if args.get("finish", "0") == "1" and state != State.NIGHT:
-		print("SMOKE   not everything was found")
-		ok = false
-	if map.free_count() < 1000:
-		print("SMOKE   the floor map is too small")
-		ok = false
-	if not _perf_frames.is_empty():
-		_perf_frames.sort()
-		var total := 0.0
-		for f in _perf_frames:
-			total += f
-		var worst := _perf_frames[int(_perf_frames.size() * 0.99)]
-		var size := get_window().size
-		print("PERF %s  %dx%d  players=%d  avg=%.0f fps  1%%-low=%.0f fps  frames=%d" % [
-			RenderingServer.get_video_adapter_name(), size.x, size.y, explorers.size(),
-			_perf_frames.size() / total, 1.0 / worst, _perf_frames.size()])
-	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
-	set_physics_process(false)
-	Game.quit_clean(0 if ok else 1)
-
-var _carry_wait := 0.0
-var _found_wait := 0.0
-var _found_seen := 0
-
-## "--shot_at=found": a moment after the first find (the celebration).
-func _found_shot_wait(delta: float) -> bool:
-	if found > _found_seen:
-		_found_seen = found
-		_found_wait = 0.0
-	if _found_seen > 0:
-		_found_wait += delta
-	return _found_seen > 0 and _found_wait > 0.45
+		sources.append(e.source)
+	if SplitScreen.is_players_pad(sources, device):
+		_pause.open()
