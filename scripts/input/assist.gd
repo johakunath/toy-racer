@@ -180,6 +180,12 @@ static func _half(band: Vector2) -> float:
 # --- Rescue --------------------------------------------------------------------------------
 
 func _watch_for_trouble(racer: Racer, track: Track, delta: float) -> void:
+	# On a looping's rail nobody can get lost or stuck, and its place stands still meanwhile.
+	if racer.kart.riding():
+		_off_time = 0.0
+		_stuck_time = 0.0
+		_stuck_ref = racer.progress.distance()
+		return
 	var progress := racer.progress
 	var pos := racer.kart.ground_position()
 	var band := track.corridor(progress.s(), progress.lateral)

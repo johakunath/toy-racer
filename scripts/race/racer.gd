@@ -35,7 +35,10 @@ var _loop_wait := 0.0  ## after a looping: no new ride until this runs out (the 
 
 ## Reads the driver, applies the assists, hands the result to the kart.
 func tick(track: Track, racing: bool, delta: float) -> void:
-	progress.update(kart.ground_position(), kart.forward())
+	# On a looping's rail the kart's place stays where it clicked on: the loop's far side is
+	# behind the entry, and that must not make it look like it fell back (places, catch-up).
+	if not kart.riding():
+		progress.update(kart.ground_position(), kart.forward())
 	# Over a jump ramp's lip: the kart takes off.
 	var s := progress.s()
 	if racing:
@@ -47,13 +50,15 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 		# At a looping's entry: the kart clicks onto the rail and rides it (LoopRide).
 		_loop_wait = maxf(_loop_wait - delta, 0.0)
 		for loop in track.loops:
-			var at: float = loop["at"]
+			var at: float = loop["at"] - float(loop.get("lead", 0.0))
 			var ahead := fposmod(s - at + 0.5, track.length)
 			var before := fposmod(_last_s - at + 0.5, track.length)
 			if ahead < 4.0 and before > track.length - 4.0 and not kart.riding() and _loop_wait <= 0.0:
 				var ride := LoopRide.from_track(track, loop, clampf(progress.lateral, -track.half_width, track.half_width))
 				_loop_wait = ride.seconds + 1.5
 				kart.start_ride(ride)
+				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
+					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
 		if kart.in_ramp_air():
 			# Fly along the road, drifting back toward it when near a wall.
 			var safe := track.half_width - 1.8
@@ -64,6 +69,10 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 	var raw := source.read(control_mode)
 	var final := assist.apply(raw, self, track, racing, delta)
 	kart.intent.copy_from(final)
+
+## Off the looping: the place follows the kart again at once (not a frame later).
+func _on_ride_ended() -> void:
+	progress.update(kart.ground_position(), kart.forward())
 
 ## Laps of this race, set by the race (kept here so test tools can load this script
 ## before the Game autoload exists).

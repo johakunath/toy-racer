@@ -17,6 +17,7 @@ const TOP := 60.0           ## the ground is searched from this high down
 const MAX_STEP := 0.8       ## metres of height between two neighbouring cells that still join
 const MAX_LEVELS := 4       ## floors one above the other at one spot (a spiral ramp, a bridge over it)
 const LEVEL_GAP := 2.5      ## two floors at one spot are at least this far apart
+const SAME_FLOOR := 2.0     ## metres up or down that still count as the kart's own floor (open_spot)
 const HEIGHT_WEIGHT := 2.0  ## nearest cell: a metre up or down counts like this many sideways
 const DRIVE := &"drive"
 const NO_DRIVE := &"no_drive"
@@ -249,27 +250,33 @@ func nearest_free_cell(p: Vector3, radius: int, field := PackedInt32Array()) -> 
 					best = i
 	return best
 
-## A spot with room all around (for putting a stuck kart back), near `p`.
+## A spot with room all around (for putting a stuck kart back), near `p`. On the kart's own
+## floor first (a kart on the spiral ramp is never sent toward the lawn below it), any floor
+## only if its own has no such spot nearby.
 func open_spot(p: Vector3) -> Vector3:
 	var cx := int(floor((p.x - origin.x) / CELL))
 	var cz := int(floor((p.z - origin.y) / CELL))
-	for radius in range(1, 12):
-		var best := -1
-		var best_d := INF
-		for dz in range(-radius, radius + 1):
-			for dx in range(-radius, radius + 1):
-				var x := cx + dx
-				var z := cz + dz
-				if x < 1 or z < 1 or x >= nx - 1 or z >= nz - 1:
-					continue
-				for level in levels:
-					var i := level * plane + z * nx + x
-					if blocked[i] == 1 or _neighbours(i).size() < 8:
+	for same_floor: bool in [true, false]:
+		for radius in range(1, 12):
+			var best := -1
+			var best_d := INF
+			for dz in range(-radius, radius + 1):
+				for dx in range(-radius, radius + 1):
+					var x := cx + dx
+					var z := cz + dz
+					if x < 1 or z < 1 or x >= nx - 1 or z >= nz - 1:
 						continue
-					var d := _d2(center(i), p)
-					if d < best_d:
-						best_d = d
-						best = i
-		if best >= 0:
-			return center(best)
+					for level in levels:
+						var i := level * plane + z * nx + x
+						if blocked[i] == 1 or _neighbours(i).size() < 8:
+							continue
+						var at := center(i)
+						if same_floor and absf(at.y - p.y) > SAME_FLOOR:
+							continue
+						var d := _d2(at, p)
+						if d < best_d:
+							best_d = d
+							best = i
+			if best >= 0:
+				return center(best)
 	return Vector3(p.x, p.y, p.z)

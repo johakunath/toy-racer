@@ -19,6 +19,11 @@ var side_offset := 2.1
 var lateral := 0.0            ## where the kart was across the road when it clicked on
 var view_side := 1.0          ## the side (+1 = to the right of the road) the cameras watch from
 var seconds := 2.3            ## one ride, whatever the speed: a kid kart and a fast one alike
+## Metres of straight rail on the right lane before the loop. Karts click on at its start, so
+## they are on the right lane before the loop's way out comes down over the left lane.
+var lead := 0.0
+var from := Transform3D()     ## where the kart was when it clicked on (the lead-in's start)
+var has_from := false
 var time := 0.0
 
 static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> LoopRide:
@@ -32,6 +37,7 @@ static func from_track(track: Track, loop: Dictionary, kart_lateral: float) -> L
 	ride.view_side = loop.get("view_side", 1.0)
 	ride.side_offset = loop.get("side_offset", 2.1)
 	ride.seconds = loop.get("seconds", 2.3)
+	ride.lead = loop.get("lead", 0.0)
 	ride.lateral = kart_lateral
 	return ride
 
@@ -41,12 +47,24 @@ func pose(u: float) -> Transform3D:
 	var fwd := start.basis.z
 	var up := start.basis.y
 	var right := -start.basis.x
+	var share := lead_share()
+	if share > 0.0:
+		if u < share:
+			# The lead-in: from where the kart clicked on, over to the right lane in its first half.
+			var v := u / share
+			var rail := Transform3D(start.basis, start.origin - fwd * lead * (1.0 - v) + right * side_offset)
+			var begin := from if has_from else Transform3D(start.basis, start.origin - fwd * lead + right * side_offset)
+			var w := smoothstep(0.0, 1.0, minf(v * 2.0, 1.0))
+			var origin := begin.origin.lerp(rail.origin, w)
+			var q := begin.basis.get_rotation_quaternion().slerp(start.basis.get_rotation_quaternion(), w)
+			return Transform3D(Basis(q), origin)
+		u = (u - share) / (1.0 - share)
 	# Slow in, fast at the top, slow out: an ease that still always moves forward.
 	var e := u - sin(TAU * u) / TAU * 0.35
 	var a := TAU * e
 	# Sideways: from where the kart was onto the rail's right lane, then across to the left one.
 	var rail_side := side_offset * (1.0 - 2.0 * smoothstep(0.1, 0.9, e))
-	var lock := smoothstep(0.0, LOCK, u)
+	var lock := 1.0 if share > 0.0 else smoothstep(0.0, LOCK, u)
 	var side := lerpf(lateral, rail_side, lock)
 	var rx := radius * WIDTH
 	var p := start.origin + fwd * (rx * sin(a) + shift * e) + up * (radius * (1.0 - cos(a))) + right * side
@@ -59,6 +77,12 @@ func pose(u: float) -> Transform3D:
 		tangent = fwd
 	var x := y.cross(tangent).normalized()
 	return Transform3D(Basis(x, tangent.cross(x).normalized(), tangent), p)
+
+## The share of the ride spent on the lead-in (about as long as its metres at the loop's speed).
+func lead_share() -> float:
+	if lead <= 0.0:
+		return 0.0
+	return lead / (lead + TAU * radius)
 
 ## The point the cameras look at and the place they watch from, beside the loop.
 func view(u: float) -> Array[Vector3]:

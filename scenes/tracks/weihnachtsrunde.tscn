@@ -306,8 +306,9 @@ script = ExtResource("1_npi2k")
 half_width = 3.6
 loops = Array[Dictionary]([{
 "at": 284.0,
+"lead": 9.0,
 "radius": 8.5,
-"seconds": 4.0,
+"seconds": 4.6,
 "shift": 0.0,
 "view_side": -1.0
 }])

@@ -99,7 +99,8 @@ if (-not $Quick) {
         @{ Name = 'Spielzeugstadt: 1 kid steering well finds all 8 (roof, bridge, shop, car wash), Gute Nacht'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=skilled', '--finish=1', '--seconds=300') },
         @{ Name = 'Spielzeugstadt: kid + Papa find all 8'; Args = @('--mode=explore', '--world=spielzeugstadt', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') },
         @{ Name = 'Spielzeugstadt: kid holding gas goes up the car park spiral to the sock, down and home'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=gas', '--speed=0', '--start_at=-90.75,8,0', '--found=8', '--leave=sock', '--expect=sock', '--finish=1', '--seconds=90') },
-        @{ Name = 'Spielzeugstadt: kid mashing buttons inside the spiral, no helicopter'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-99.35,47.2,-1.5,1.6', '--seconds=90') }
+        @{ Name = 'Spielzeugstadt: kid mashing buttons inside the spiral, no helicopter'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-99.35,47.2,-1.5,1.6', '--seconds=90') },
+        @{ Name = 'Spielzeugstadt: kid holding gas on the car park roof drives down the spiral to the Duplo shop'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=gas', '--speed=0', '--start_at=-70,30,1.57,10.2', '--found=8', '--leave=remote', '--expect=remote', '--seconds=90') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.
     Get-ChildItem -Path (Join-Path $ProjectRoot 'data\tracks') -Filter *.tres | ForEach-Object {

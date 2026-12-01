@@ -13,6 +13,7 @@ signal bricks_changed(count: int)
 signal spark_tier_changed(tier: int)
 ## A request for controller vibration (only human karts on a pad listen to it).
 signal rumble_requested(weak: float, strong: float, seconds: float)
+signal ride_ended  ## dropped off a looping (LoopRide)
 
 const BASE_DRIVE := 100.0        ## kit value: ball spin-up per unit of throttle
 const BASE_TOP_SPEED := 12.5     ## m/s reached at speed multiplier 1.0
@@ -466,6 +467,8 @@ func start_ride(p_ride: LoopRide) -> void:
 		return
 	ride = p_ride
 	ride.time = 0.0
+	ride.from = container.global_transform
+	ride.has_from = true
 	sphere.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	sphere.freeze = true
 	_ramp_air = false
@@ -491,7 +494,8 @@ func _ride_step(delta: float) -> void:
 	raycast.position = sphere.position
 	linear_velocity = (container.position - _prev_position) / delta
 	_prev_position = container.position
-	if visual.driver and u > 0.4 and u - delta / ride.seconds <= 0.4:
+	var top := ride.lead_share() + 0.4 * (1.0 - ride.lead_share())
+	if visual.driver and u > top and u - delta / ride.seconds <= top:
 		visual.driver.hop(1.2)  # upside down at the top: hooray
 	_effect_engine(delta)
 	_effect_wheels(delta)
@@ -508,6 +512,7 @@ func _ride_step(delta: float) -> void:
 	_prev_position = container.position
 	sphere.linear_velocity = out.basis.z * LoopRide.EXIT_SPEED
 	sphere.angular_velocity = Vector3.ZERO
+	ride_ended.emit()
 	linear_speed = 1.0
 	colliding = true
 	_air_time = 0.0

@@ -92,6 +92,19 @@ Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
     button-masher inside the spiral (no helicopter). A rescue in a smoke run now prints what the
     kart touches; that found two old pockets: a 2 m slot beside the Duplo shop's shelf (shelf now
     wall to wall, counter against the wall) and the roof's square corners (diagonal railings).
+- **Codex review of the two commits above, fixed:**
+  - On the looping's rail a racer's place stands still (`Racer.tick` skips `progress.update`
+    while riding and updates it once the kart drops off, `Kart.ride_ended`); before, the loop's far
+    side made it look 17 m behind (wrong places, wrong catch-up). The kid stuck-watchdog
+    (`Assist._watch_for_trouble`) rests during a ride.
+  - A 9 m lead-in on the right lane (`lead` in the track's "looping", `LoopRide.lead_share`):
+    karts click on before the way out comes down over the left lane, so nobody drives through it.
+    The ride is 4.6 s. The support beams touch the rail now.
+  - `OpenMap.open_spot` looks on the kart's own floor first (`SAME_FLOOR`), so the stuck-kart glide
+    on the spiral never aims at the lawn below.
+  - New check: a kid on gas from the car park roof down the spiral to the Duplo shop.
+  - Not done: time-trial records are kept per track id only, so an old Weihnachtsrunde best time
+    stays after the course change (the track is a day old; not worth a record version).
 - **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
   under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park spiral, and whether he
   ever sees the Christmas train cross.

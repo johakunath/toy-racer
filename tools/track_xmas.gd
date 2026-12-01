@@ -346,7 +346,9 @@ func _looping(loop: Dictionary) -> void:
 	ride.radius = loop.get("radius", 4.5)
 	ride.shift = loop.get("shift", 0.0)
 	ride.side_offset = loop.get("side_offset", 2.1)
+	ride.lead = loop.get("lead", 0.0)
 	ride.lateral = ride.side_offset  # the rail starts on the right lane
+	var share := ride.lead_share()
 	var half := 1.9
 	var guard := 0.9                 # guardrail height
 	var n := 200
@@ -363,6 +365,9 @@ func _looping(loop: Dictionary) -> void:
 		_quad_both(a0, b0, b1, a1, prev.basis.y, xf.basis.y, color)
 		# Guardrails on both edges: a striped wall up from the rail with a round tube on top.
 		for side: float in [-1.0, 1.0]:
+			# No inner guardrail on the lead-in: karts slide across onto the rail there.
+			if side > 0.0 and float(k) / n <= share + 0.02:
+				continue
 			var w0 := prev.origin + prev.basis.x * side * half
 			var w1 := xf.origin + xf.basis.x * side * half
 			var wall_color := C_WHITE if (k / 4) % 2 == 0 else C_RED
@@ -378,9 +383,9 @@ func _looping(loop: Dictionary) -> void:
 	var fwd := ride.start.basis.z
 	var far := -float(loop.get("view_side", 1.0))
 	for u: float in [0.36, 0.5, 0.64]:
-		var on_rail := ride.pose(u)
+		var on_rail := ride.pose(share + u * (1.0 - share))
 		# The beam meets the rail on its outside (the side away from the loop's middle).
-		var joint := on_rail.origin - on_rail.basis.y * 0.35
+		var joint := on_rail.origin - on_rail.basis.y * 0.2
 		var lateral := right.dot(joint - ride.start.origin)
 		var foot := Vector3(joint.x, _floor, joint.z) + right * (far * (_edge + 2.4) - lateral)
 		_striped_pole(foot, joint.y - _floor + 0.6, 0.38)

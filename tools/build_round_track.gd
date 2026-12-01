@@ -139,7 +139,7 @@ const TRACKS := [
 		# The candy-cane looping on the long straight along the north wall (a ride: LoopRide):
 		# A round circle 17 m high seen from the side; it winds sideways so the way out runs beside
 		# the way in. A ride of 4 s.
-		"looping": {"at": 284.0, "radius": 8.5, "shift": 0.0, "seconds": 4.0, "view_side": -1.0},
+		"looping": {"at": 284.0, "radius": 8.5, "shift": 0.0, "lead": 9.0, "seconds": 4.6, "view_side": -1.0},
 		"zones": [[0.0, "holz"], [52.0, "tanne"], [188.0, "sofa"], [228.0, "teppich"], [330.0, "holz"]],
 		"xmas": {
 			"tree": Vector2(45, -8), "presents": [6.0, 40.0], "sofa": 1.0, "crossing": 345.0,
