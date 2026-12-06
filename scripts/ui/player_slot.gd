@@ -1,13 +1,16 @@
 class_name PlayerSlot extends PanelContainer
 ## One player's panel on the selection screen. Each panel is driven only by its own device:
 ## up/down picks a row, left/right changes it, A = ready, B = back.
-## Rows: driver, kart, control mode (Kind / Profi), colour.
+## Rows from the top: kart, driver, control mode (Kind / Profi), colour (owner, 6 Dec 2026:
+## first the vehicle, then who sits in it). Row numbers stay driver 0, kart 1; ROW_ORDER is the
+## order on screen.
 ## Keys and buttons are shown as pictures of the real keys (KeyHints), each with a short word.
 ## Every panel has the same fixed size, whatever is picked: nothing jumps when a pick changes.
 
 enum SlotState { EMPTY, JOINED, READY }
 
 const ROW_COUNT := 4
+const ROW_ORDER: Array[int] = [1, 0, 2, 3]  ## rows from the top of the panel
 const ROW_ICONS: Array[String] = ["kid", "wheel", "gamepad", "star"]
 const KEY_SIZE := 40.0
 const WORD_SIZE := 28
@@ -167,6 +170,8 @@ func _build() -> void:
 		_row_labels.append(text)
 		_row_arrows.append(left_arrow)
 		_row_arrows.append(right_arrow)
+	# The kart row goes above the driver row (see ROW_ORDER).
+	_joined_view.move_child(_row_panels[1], _row_panels[0].get_index())
 
 	# How to drive: one control per line, key pictures + action icon + short word. The area
 	# always has room for the longest list, so kid and Profi panels are the same size.
@@ -228,7 +233,6 @@ func _slim(style: StyleBoxFlat, vertical := 6.0) -> StyleBoxFlat:
 func join(p_source: InputSource, slot_number: int) -> void:
 	source = p_source
 	state = SlotState.JOINED
-	row = 0
 	var prefs := Game.device_prefs(source.id)
 	driver_index = _index_of_driver(prefs.get("driver", ""), slot_number)
 	kart_index = _index_of_kart(prefs.get("kart", ""), slot_number)
@@ -238,6 +242,7 @@ func join(p_source: InputSource, slot_number: int) -> void:
 	var favourite := Game.favourite_kart(Game.drivers[driver_index]) if not Game.drivers.is_empty() else null
 	if favourite and Game.karts.find(favourite) == kart_index:
 		_own_kart_index = slot_number % maxi(1, Game.karts.size())
+	row = 0 if not Game.drivers.is_empty() and _is_toy_vehicle() else ROW_ORDER[0]
 	control_mode = clampi(prefs.get("control", _default_control()), 0, 1) as Game.ControlMode
 	if Game.pad_mode_unsure(source.id):
 		control_mode = Game.ControlMode.KID  # two pads of one model: never Profi by mistake
@@ -310,9 +315,10 @@ func handle(poll: Dictionary) -> void:
 			_refresh()
 
 func _step_row(step: int) -> void:
-	row = posmod(row + step, ROW_COUNT)
-	if row == 1 and _is_toy_vehicle():
-		row = posmod(row + step, ROW_COUNT)
+	var at := posmod(ROW_ORDER.find(row) + step, ROW_COUNT)
+	if ROW_ORDER[at] == 1 and _is_toy_vehicle():
+		at = posmod(at + step, ROW_COUNT)
+	row = ROW_ORDER[at]
 	UiKit.play(self, "click")
 
 ## A toy that is a vehicle itself brings its own vehicle: the vehicle row is not used.

@@ -7,7 +7,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 ## Stack
 - Godot 4.7.2 stable, standard build, GDScript 2.0, no C#. Forward+, Jolt physics, physics interpolation on.
 - Godot exe: `%LOCALAPPDATA%\Programs\Godot\Godot_v4.7.2-stable_win64_console.exe` (export templates installed).
-- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney: Mini Characters (watching fans; no longer drivers),
+- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney: Mini Characters (no longer used),
   Car Kit (go-karts), Toy Car Kit (trees, gate). Licences in `licenses/`.
 - Repo: github.com/johakunath/toy-racer (public). No GitHub Actions; all checks run locally.
 - `tools/.venv` (Python 3.12: rembg, Pillow) only for photo cut-outs and sound generation.
