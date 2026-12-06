@@ -12,7 +12,6 @@ const ROOM_LO := Vector2(-98.0, -94.0)
 const ROOM_HI := Vector2(88.0, 36.0)
 const WALL_HEIGHT := 70.0
 const TOY := "res://assets/models/toys/%s.glb"
-const FIGURE := "res://assets/characters/kenney_mini/character-%s.glb"
 
 const C_WALL := Color("ebebe8")      ## white, like our real walls (photos/room)
 const C_SKIRTING := Color("fbf7ee")
@@ -531,24 +530,12 @@ static func crowd(parent: Node3D, bottom: Vector3, yaw: float) -> Node3D:
 	_box(group, Vector3(28.0, 1.2, 5.0), Vector3.ZERO, Color("3fbf5f"), 0.0, 0.6, 0.3)
 	_box(group, Vector3(27.4, 1.0, 4.6), Vector3(0, 1.2, 0), Color("fffdf5"), 0.0, 0.9)
 	_box(group, Vector3(28.0, 0.4, 5.0), Vector3(0, 2.2, 0), Color("3fbf5f"), 0.0, 0.6, 0.3)
-	var figures := ["male-a", "female-a", "robot", "knight", "female-b", "alien", "male-b", "worker"]
-	var moves := ["emote-yes", "jump", "emote-yes", "idle"]
+	# Our own toys only (owner, 6 Dec 2026: the big-headed Kenney figures are gone).
+	var figures := ["baer", "hase", "elch", "loewenjunges", "katze", "dino", "robbe", "maehnenloewe"]
 	for k in figures.size():
-		var fan := ToyMotion.new()
+		var fan := _toy(group, figures[k], 2.8, Vector3(-12.2 + k * 3.5, 2.6, 0.0), PI + (k - 3.5) * 0.06,
+				ToyMotion.Kind.HOP, 0.5, 1.3 + 0.17 * (k % 3), k * 0.37)
 		fan.name = "Fan%d" % k
-		fan.kind = ToyMotion.Kind.HOP
-		fan.amount = 0.5
-		fan.speed = 1.3 + 0.17 * (k % 3)
-		fan.phase = k * 0.37
-		fan.animation = moves[k % moves.size()]
-		fan.toy_look = true
-		fan.transform = Transform3D(Basis(Vector3.UP, PI + (k - 3.5) * 0.06).scaled(Vector3.ONE * 2.2), Vector3(-12.2 + k * 3.5, 2.6, 0.0))
-		group.add_child(fan)
-		_own(fan)
-		var model := (load(FIGURE % figures[k]) as PackedScene).instantiate() as Node3D
-		model.name = "Model"
-		fan.add_child(model)
-		_own(model)
 	return group
 
 ## Background life for the outdoor tracks: fans by the start line and a toy plane overhead.

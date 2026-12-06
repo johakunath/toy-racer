@@ -1,6 +1,25 @@
 # Handover
 
-Updated 1 Dec 2026, twenty-eighth round: one Kart in the player's colour, three new maps. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 6 Dec 2026, twenty-ninth round: no more Kenney figures, kart picked before the driver. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## Twenty-ninth round (6 Dec 2026): owner's couch test
+
+- **The big-headed figures are gone:** they were not in any vehicle but the cheering crowd by the
+  start line (Kurvenkurs, Wohnzimmer, Riesenrunde, Gartenrunde), 8 Kenney Mini Characters incl.
+  the alien and the robot. `living_room.gd` `crowd()` now puts 8 of our own toys there (2.8 m,
+  hopping); the four tracks are rebuilt. Nothing in the game loads `assets/characters/kenney_mini/`
+  any more (files kept; deleting them needs the owner's OK). DECISIONS "Drivers" updated.
+- **Kart first, then the driver:** on the selection screen the vehicle row is now the top row and a
+  new player starts on it (`PlayerSlot.ROW_ORDER`; row numbers inside stay driver 0, kart 1).
+  `menu_check.gd` follows the new order.
+- **Toy vehicles are vehicles:** Polizei, Flieger, Duplo-Flieger, Jumbo, Traktor and the toy
+  Motorrad are picked in the vehicle row, after the karts; then the driver row is empty, grey and
+  skipped. The driver row lists only toys that sit in a kart. Data unchanged (still drivers with
+  `is_vehicle`); `PlayerSlot` builds the combined row. Open: the vehicle row now has two
+  "Motorrad"; owner: the toy one is now "Polizeimotorrad".
+- **Owner liked Spielzeugstadt** (Entdecken in town): worth more of it.
+- **Checks:** run on Linux in a cloud session (no PowerShell there): parse, input and menu checks
+  pass, plus the kid races listed in the commit. `check.ps1` on the PC is still to be run.
 
 ## Twenty-eighth round (1 Dec 2026): vehicles, Gartenrunde, Weihnachtsrunde, Spielzeugstadt
 

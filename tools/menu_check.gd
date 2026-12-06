@@ -68,11 +68,28 @@ func _process(_delta: float) -> bool:
 			_expect("new W A S D players start as Profi", _slot(0).control_mode == 1)
 			_expect("the two players have different colours", _slot(0).color_index != _slot(1).color_index)
 			_expect_same_size("Profi (W A S D) and Kind (arrows)")
-			_driver_before = _slot(0).driver_index
-			_key(KEY_D)                              # W A S D: next driver
+			_expect("a new player starts on the kart row, the top one", _slot(0).row == 1)
+			_driver_before = _slot(0).kart_index
+			_key(KEY_D)                              # W A S D: next kart
 		6:
-			_expect("left/right changes the driver", _slot(0).driver_index == (_driver_before + 1) % _driver_count())
-			_expect_same_size("another driver")
+			_expect("left/right changes the kart", _slot(0).kart_index == (_driver_before + 1) % (_game.get("karts") as Array).size())
+			_expect_same_size("another kart")
+			# Back past the first kart: the toy vehicles come after the karts in the same row.
+			var seated: int = _slot(0).driver_index
+			_slot(0).handle({"left": true})
+			_slot(0).handle({"left": true})
+			_expect("the vehicle row offers our toy vehicles", (_game.get("drivers") as Array)[_slot(0).driver_index].is_vehicle)
+			_slot(0).handle({"down": true})
+			_expect("a toy vehicle skips the driver row", _slot(0).row == 2)
+			_slot(0).handle({"up": true})
+			_slot(0).handle({"right": true})
+			_expect("a kart again brings the toy back into it", _slot(0).row == 1 and _slot(0).driver_index == seated)
+			var faces_ok := true
+			for i in 30:
+				_slot(0).handle({"down": true} if i == 0 else {"right": true})
+				faces_ok = faces_ok and not (_game.get("drivers") as Array)[_slot(0).driver_index].is_vehicle
+			_expect("the driver row never offers a toy vehicle", faces_ok)
+			_slot(0).handle({"up": true})
 			_expect("Profi left, Kind right: the panels stay where they are", _sides_are("kb1", "kb2"))
 			_click(_slot(1) as Control)              # a mouse click on the right panel
 		7:
@@ -84,7 +101,7 @@ func _process(_delta: float) -> bool:
 		9:
 			_expect("Tab swaps them back", _sides_are("kb1", "kb2"))
 			_pick_driver(0, _longest_name_driver())
-			_key(KEY_DOWN)                           # arrow keys: down to the vehicle row
+			_key(KEY_DOWN)                           # arrow keys: from the kart down to the driver row
 		10:
 			_expect_same_size("the longest driver name")
 			_pick_driver(0, _vehicle_driver())
