@@ -74,6 +74,22 @@ func _process(_delta: float) -> bool:
 		6:
 			_expect("left/right changes the kart", _slot(0).kart_index == (_driver_before + 1) % (_game.get("karts") as Array).size())
 			_expect_same_size("another kart")
+			# Back past the first kart: the toy vehicles come after the karts in the same row.
+			var seated: int = _slot(0).driver_index
+			_slot(0).handle({"left": true})
+			_slot(0).handle({"left": true})
+			_expect("the vehicle row offers our toy vehicles", (_game.get("drivers") as Array)[_slot(0).driver_index].is_vehicle)
+			_slot(0).handle({"down": true})
+			_expect("a toy vehicle skips the driver row", _slot(0).row == 2)
+			_slot(0).handle({"up": true})
+			_slot(0).handle({"right": true})
+			_expect("a kart again brings the toy back into it", _slot(0).row == 1 and _slot(0).driver_index == seated)
+			var faces_ok := true
+			for i in 30:
+				_slot(0).handle({"down": true} if i == 0 else {"right": true})
+				faces_ok = faces_ok and not (_game.get("drivers") as Array)[_slot(0).driver_index].is_vehicle
+			_expect("the driver row never offers a toy vehicle", faces_ok)
+			_slot(0).handle({"up": true})
 			_expect("Profi left, Kind right: the panels stay where they are", _sides_are("kb1", "kb2"))
 			_click(_slot(1) as Control)              # a mouse click on the right panel
 		7:
