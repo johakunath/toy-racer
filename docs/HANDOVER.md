@@ -16,7 +16,7 @@ Updated 6 Dec 2026, twenty-ninth round: no more Kenney figures, kart picked befo
   Motorrad are picked in the vehicle row, after the karts; then the driver row is empty, grey and
   skipped. The driver row lists only toys that sit in a kart. Data unchanged (still drivers with
   `is_vehicle`); `PlayerSlot` builds the combined row. Open: the vehicle row now has two
-  "Motorrad" (the Kenney bike kart and the toy one); ask the owner which one stays.
+  "Motorrad"; owner: the toy one is now "Polizeimotorrad".
 - **Owner liked Spielzeugstadt** (Entdecken in town): worth more of it.
 - **Checks:** run on Linux in a cloud session (no PowerShell there): parse, input and menu checks
   pass, plus the kid races listed in the commit. `check.ps1` on the PC is still to be run.
