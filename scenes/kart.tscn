@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/horn.wav" id="7"]
 [ext_resource type="AudioStream" path="res://assets/sfx/boost.wav" id="8"]
 [ext_resource type="Texture2D" path="res://assets/fx/sparkle.png" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sfx/turbo.wav" id="10"]
 
 [sub_resource type="StandardMaterial3D" id="SmokeMaterial"]
 transparency = 1
@@ -180,7 +181,13 @@ max_distance = 80.0
 
 [node name="BoostSound" type="AudioStreamPlayer3D" parent="Container"]
 bus = &"Effects"
+stream = ExtResource("10")
+max_distance = 60.0
+
+[node name="ShieldPop" type="AudioStreamPlayer3D" parent="Container"]
+bus = &"Effects"
 stream = ExtResource("8")
+pitch_scale = 1.4
 max_distance = 60.0
 
 [node name="Sphere" type="RigidBody3D" parent="."]

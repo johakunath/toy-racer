@@ -1,6 +1,15 @@
 # Handover
 
-Updated 6 Dec 2026, twenty-ninth round: no more Kenney figures, kart picked before the driver. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 12 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 12 Dec 2026: Map themes and gameplay cues
+
+- Each race track and each Entdecken world has its own loop. Rennen, Pokal, time trial and free drive select the theme of the loaded track. Races with a last lap cross-fade into the faster recording of that track's theme.
+- Kurvenkurs keeps the approved Push and Go. Waldkurs plays Pinecone Parade, Riesenrunde plays Big Wheel Bounce, Wohnzimmer (race) plays Cushion Hop, Gartenrunde plays Watering Can Sprint, and Weihnachtsrunde plays Tinsel Express.
+- Wohnzimmer (Entdecken) plays Little Things and Spielzeugstadt plays Town Trolley. The menu has the quieter Push and Go arrangement and Gute Nacht has the music-box lullaby.
+- Track stars and free-drive rings use the approved pickup chime. All kart boosts, including items, arrow pads, drift and trick boosts, share the approved wind-up cue. Arrow pads play it once through the kart. Shield hits keep their own sound.
+- The Kurvenkurs theme, star and turbo WAVs match the audition files byte for byte. `tools/make_music.py` and `tools/make_sfx.py` regenerate the audio. The scores for the seven new themes are in `tools/map_music.py`.
+- Focused Godot checks confirmed all eight theme selections and loop modes, the six final-lap arrangements, the music switch and gameplay cues. The updated `builds/ToyRacer.exe` passed a two-player Waldkurs race and Spielzeugstadt through Gute Nacht. Projector listening is pending.
 
 ## Twenty-ninth round (6 Dec 2026): owner's couch test
 

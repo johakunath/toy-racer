@@ -460,7 +460,7 @@ func _tick_countdown(delta: float) -> void:
 		for hud in huds:
 			hud.show_message("Los!", 1.0, 230, UiKit.SUN)
 		UiKit.play(self, "beep_high")
-		Music.play("race")
+		Music.play_race(Game.track.id)
 
 func _check_laps() -> void:
 	if Game.mode == Game.Mode.FREE_DRIVE:
