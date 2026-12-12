@@ -54,7 +54,7 @@ func _ready() -> void:
 		for e in explorers:
 			karts.append(e.kart)
 		SplitScreen.own_engines(karts)
-	Music.play("menu")
+	Music.play_world(Game.world.id if Game.world else "wohnzimmer")
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	if Game.smoke:
 		add_child(ExploreSmoke.new(self))  # watches, prints the result, quits

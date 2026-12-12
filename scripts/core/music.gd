@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "Music": the background music on the "Music" bus, with two players so tunes
-## cross-fade. play("menu") / play("race"); hurry() on the last lap fades into the faster
-## version of the race tune (Mario Kart style).
+## cross-fade. Races and Entdecken select the map's theme by ID. The last lap cross-fades
+## into a faster recording of that same theme.
 ## Switched off with Game.music_on (options page). Test runs stay silent.
 
 const TRACKS := {
@@ -12,6 +12,7 @@ const TRACKS := {
 }
 const FADE_SECONDS := 0.8
 const SILENT := -40.0
+const MAP_MUSIC_DIR := "res://assets/music/"
 
 var _players: Array[AudioStreamPlayer] = []
 var _active := 0
@@ -27,6 +28,19 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 
+func play_race(track_id: String) -> void:
+	play(_map_theme("race", track_id, "race"))
+
+func play_world(world_id: String) -> void:
+	play(_map_theme("explore", world_id, "menu"))
+
+func _map_theme(mode: String, map_id: String, fallback: String) -> String:
+	var theme := "%s_%s" % [mode, map_id]
+	return theme if ResourceLoader.exists(_map_music_path(theme)) else fallback
+
+func _map_music_path(theme: String) -> String:
+	return MAP_MUSIC_DIR + theme + ".ogg"
+
 func play(track: String, fade := FADE_SECONDS) -> void:
 	if not _allowed():
 		stop()
@@ -34,13 +48,16 @@ func play(track: String, fade := FADE_SECONDS) -> void:
 	if track == _current and _players[_active].playing:
 		return
 	_current = track
-	var stream := load(TRACKS[track]) as AudioStream
+	var path: String = TRACKS.get(track, _map_music_path(track))
+	var stream := load(path) as AudioStream
 	if stream is AudioStreamWAV:
 		# Loop the whole file, whatever the import settings say.
 		var wav := stream as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
 		wav.loop_end = int(wav.get_length() * wav.mix_rate)
+	elif stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 	var old := _active
 	_active = 1 - _active
 	var player := _players[_active]
@@ -53,8 +70,11 @@ func play(track: String, fade := FADE_SECONDS) -> void:
 
 ## Last lap: cross-fade into the faster race tune.
 func hurry() -> void:
-	if _players[_active].playing and _current == "race":
-		play("race_final", 1.2)
+	if not _players[_active].playing or not _current.begins_with("race") or _current.ends_with("_final"):
+		return
+	var faster := _current + "_final"
+	if TRACKS.has(faster) or ResourceLoader.exists(_map_music_path(faster)):
+		play(faster, 1.2)
 
 func stop(seconds := 1.2) -> void:
 	_current = ""

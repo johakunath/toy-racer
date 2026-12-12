@@ -76,6 +76,7 @@ const BALL_RADIUS := 0.5
 @onready var impact_sound: AudioStreamPlayer3D = $Container/ImpactSound
 @onready var horn_sound: AudioStreamPlayer3D = $Container/HornSound
 @onready var boost_sound: AudioStreamPlayer3D = $Container/BoostSound
+@onready var shield_pop: AudioStreamPlayer3D = $Container/ShieldPop
 @onready var marker: MeshInstance3D = $Container/Marker
 
 ## Set every physics tick by the racer.
@@ -333,7 +334,6 @@ func boost(duration := 1.6, strength := 0.5) -> void:
 	linear_speed = maxf(linear_speed, 1.0)
 	sparkles.emitting = true
 	_flames.emitting = true
-	boost_sound.pitch_scale = 1.0  # a popped shield plays it higher
 	boost_sound.play()
 	if visual.driver:
 		visual.driver.hop(0.8)
@@ -598,8 +598,7 @@ func wobble() -> void:
 	if _shield_left > 0.0:
 		_shield_left = 0.0
 		_shield.visible = false
-		boost_sound.pitch_scale = 1.4
-		boost_sound.play()
+		shield_pop.play()
 		return
 	wobbles += 1
 	sphere.linear_velocity *= 0.9

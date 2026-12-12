@@ -4,10 +4,12 @@ everything is synthesised here. Run via tools/make_sfx.ps1 (or the venv python d
 Writes 16-bit mono WAV files to assets/sfx/ and assets/fx/sparkle.png.
 """
 import os
+from pathlib import Path
 import wave
 
 import numpy as np
 from PIL import Image
+import push_and_go
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SFX = os.path.join(ROOT, "assets", "sfx")
@@ -73,13 +75,12 @@ def horn():
 
 
 def star():
-    buf = np.zeros(int(SR * 0.6))
-    for i, f in enumerate([1047, 1319, 1568, 2093]):
-        mix_at(buf, tone(f, 0.35, "sine", decay=9) + 0.3 * tone(f * 2, 0.35, "sine", decay=12), i * 0.06)
-    save("star.wav", buf, 0.75)
+    pickup, _ = push_and_go.gameplay_cues()
+    push_and_go.save(Path(SFX) / "star.wav", pickup, -5)
 
 
 def boost():
+    """The shield pops with this effect at a higher pitch."""
     n = t(0.8)
     sweep = np.sin(2 * np.pi * (280 * n + 520 * n * n))
     noise = rng.standard_normal(len(n))
@@ -163,11 +164,8 @@ def engine_high():
 
 
 def turbo():
-    """Turbo arrows: a short rising zip."""
-    n = t(0.35)
-    f = 300 + 1500 * n / 0.35
-    y = np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * env(len(n), 0.005, 0.12)
-    save("turbo.wav", y, 0.6)
+    _, launch = push_and_go.gameplay_cues()
+    push_and_go.save(Path(SFX) / "turbo.wav", launch, -5)
 
 
 def train_whistle():

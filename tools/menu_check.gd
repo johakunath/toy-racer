@@ -147,8 +147,45 @@ func _process(_delta: float) -> bool:
 			_action("ui_accept")                     # Weiter
 		20:
 			_expect("Weiter resumes the race", not paused)
+			_check_soundtracks()
 			return _finish()
 	return false
+
+func _check_soundtracks() -> void:
+	var music := root.get_node("Music")
+	# Exercise the real players without audible output or writes to saved options.
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)
+	var music_was_on: bool = _game.music_on
+	_game.music_on = true
+	_game.save_enabled = true
+	for track: TrackDef in _game.tracks:
+		music.call("play_race", track.id)
+		var title := "race" if track.id == "kurvenkurs" else "race_" + track.id
+		var extension := ".wav" if track.id == "kurvenkurs" else ".ogg"
+		_expect_music(music, title + extension)
+		music.call("hurry")
+		_expect_music(music, title + "_final" + extension)
+	for world: WorldDef in _game.worlds:
+		music.call("play_world", world.id)
+		_expect_music(music, "explore_" + world.id + ".ogg")
+	_game.music_on = false
+	music.call("refresh", "menu")
+	_expect("the music switch clears the selected soundtrack", music.get("_current") == "")
+	_game.save_enabled = false
+	_game.music_on = music_was_on
+
+func _expect_music(music: Node, filename: String) -> void:
+	var players: Array = music.get("_players")
+	var player := players[music.get("_active")] as AudioStreamPlayer
+	var stream := player.stream
+	_expect(filename + " plays on the Music bus", player.playing and player.bus == &"Music"
+			and stream != null and stream.resource_path.get_file() == filename)
+	var looping := false
+	if stream is AudioStreamOggVorbis:
+		looping = (stream as AudioStreamOggVorbis).loop
+	elif stream is AudioStreamWAV:
+		looping = (stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD
+	_expect(filename + " loops", looping)
 
 func _finish() -> bool:
 	if _fails.is_empty():
