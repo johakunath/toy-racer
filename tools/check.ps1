@@ -55,7 +55,7 @@ Report 'Gamepad mapping: kid and full mode (simulated pad)' $ok (@($r.Output -sp
 $r = Invoke-Godot @('--headless', '--fixed-fps', '60', '--script', 'res://tools/menu_check.gd')
 $errors = Get-ScriptErrors $r.Output
 $ok = ($r.Output -match 'MENU CHECK: PASS') -and ($errors.Count -eq 0)
-Report 'Menu flow: pick mode, two players join, race starts, pause' $ok (@($r.Output -split "`r?`n" | Where-Object { $_ -match 'MENU CHECK|ERROR' }))
+Report 'Menu flow, two-player race, pause and map soundtracks' $ok (@($r.Output -split "`r?`n" | Where-Object { $_ -match 'MENU CHECK|ERROR' }))
 
 # --- 3. Headless runs of the race scene --------------------------------------------------------
 $scenarios = @(
