@@ -69,3 +69,4 @@ func _process(delta: float) -> void:
 	_visual.rotation.y = 0.45 + sin(_time * spin_speed) * 0.75
 	if _visual.driver:
 		_visual.driver.animate(delta, sin(_time * 1.3) * 0.6, 0.7, 0.0)
+	_visual.animate_steering(delta, sin(_time * 1.3) * 0.6)

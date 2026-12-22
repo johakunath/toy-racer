@@ -1,6 +1,8 @@
 class_name KartVisual extends Node3D
 ## Puts a kart model and a driver together. Used by the kart in a race and by menu previews.
 ## Kart models follow the Kenney naming: "body", "wheel-front-left", ... (or "wheel-front" for bikes).
+## Our own Kart (tools/blender/build_kart.py) also has "steering" (a steering wheel, local y is its
+## axis), "sticker-*" and "exhaust-*" markers.
 
 var kart_def: KartDef
 var driver_def: DriverDef
@@ -15,6 +17,10 @@ var front_wheels: Array[Node3D] = []
 var fork: Node3D          ## bikes only
 var lean_node: Node3D     ## bikes only: the whole bike leans
 var driver: DriverRig
+var steering: Node3D      ## the steering wheel, if the model has one that turns
+var _steering_rest := Basis.IDENTITY
+var _steering_angle := 0.0
+const STEERING_TURN := 1.2  ## radians at full steer
 var wheel_spin_sign := 1.0  ## -1 for models that are turned round to face forward
 ## What the vehicle does when it honks; the model hangs under it.
 var trick: HornTrick
@@ -47,6 +53,7 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 	_roof_sound = null
 	fork = null
 	lean_node = null
+	steering = null
 	driver = null
 	trick = HornTrick.new()
 	trick.name = "Trick"
@@ -75,6 +82,10 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 		if wheel_name.contains("front") or wheel_name.ends_with("-fl") or wheel_name.ends_with("-fr"):
 			front_wheels.append(node)
 	body = model.find_child("body", true, false) as Node3D
+	steering = model.find_child("steering", true, false) as Node3D
+	if steering:
+		_steering_rest = steering.basis
+		_steering_angle = 0.0
 	roof = model.find_child("roof", true, false) as Node3D
 	if roof:
 		_roof_rest = roof.rotation
@@ -101,10 +112,17 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 	driver.name = "Driver"
 	seat_parent.add_child(driver)
 	# The seat is given in kart space (metres, +Z forward); convert it into the seat parent's space.
-	var seat_in_model := model.transform.affine_inverse() * kart_def.seat_position
+	var seat := kart_def.seat_position
+	var fit: Array = kart_def.driver_fit.get(driver_def.id, []) if driver_def else []
+	if not fit.is_empty():
+		seat += fit[0] as Vector3
+	var seat_in_model := model.transform.affine_inverse() * seat
 	driver.position = seat_in_model - (body_rest if body else Vector3.ZERO)
 	driver.rotation.y = -model.rotation.y
 	driver.scale = Vector3.ONE / kart_def.model_scale
+	if not fit.is_empty():
+		driver.scale *= float(fit[1])
+		driver.rotation.x = -deg_to_rad(float(fit[2]))
 	driver.build(driver_def, kart_def.seat_scale)
 	ToyLook.apply(model, ToyLook.Kind.KART)
 	ToyLook.apply(driver, ToyLook.Kind.DRIVER)
@@ -150,12 +168,38 @@ func _build_toy_vehicle() -> void:
 	body = model
 	body_rest = Vector3.ZERO
 
+## Turns the steering wheel with the driver's steering, -1..1 (positive = right).
+func animate_steering(delta: float, steer: float) -> void:
+	if steering == null:
+		return
+	_steering_angle = lerpf(_steering_angle, -steer * STEERING_TURN, minf(1.0, delta * 10.0))
+	steering.basis = _steering_rest * Basis(Vector3.UP, _steering_angle)
+
+## Where the exhaust pipes end, in this node's space. Empty: the model has no markers for them.
+func exhausts() -> Array[Vector3]:
+	var ends: Array[Vector3] = []
+	if model:
+		for node in model.find_children("exhaust-*", "Node3D", true, false):
+			ends.append(_chain(node as Node3D).origin)
+	return ends
+
 const STICKER_PATH := "res://assets/stickers/%s.svg"
+## Markers a model can have for its stickers: out of the kart is their local z, their scale is
+## the sticker's width. In the order the stickers go on.
+const STICKER_MARKERS: Array[String] = ["left", "right", "back", "fender-left", "fender-right", "bonnet"]
 
 ## Puts the family's stickers on the kart: on both sides, the back and the bonnet, newest last.
 ## Only kart models get stickers (a toy vehicle is the toy itself).
 func add_stickers(ids: Array[String]) -> void:
 	if model == null or ids.is_empty() or (driver_def and driver_def.is_vehicle):
+		return
+	if model.find_child("sticker-back", true, false):
+		var newest := ids.slice(maxi(0, ids.size() - STICKER_MARKERS.size()))
+		for i in newest.size():
+			var marker := model.find_child("sticker-" + STICKER_MARKERS[i], true, false) as Node3D
+			var sticker := _sticker(newest[i], 1.0)
+			if marker and sticker:
+				marker.add_child(sticker)
 		return
 	var box := _model_box()
 	if box.size.length() < 0.01:
@@ -178,23 +222,29 @@ func add_stickers(ids: Array[String]) -> void:
 	var shown := ids.slice(maxi(0, ids.size() - slots.size()))
 	for i in shown.size():
 		var slot: Array = slots[i]
-		var sticker := Sprite3D.new()
-		sticker.name = "Sticker_%s" % shown[i]
-		sticker.texture = load(STICKER_PATH % shown[i]) as Texture2D
-		if sticker.texture == null:
-			continue
 		# The back one is what the chase camera sees all race: a bit bigger.
-		var scale_here := 1.5 if i == 2 else 1.0
-		sticker.pixel_size = size * scale_here / float(sticker.texture.get_width())
-		sticker.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sticker.shaded = true
-		sticker.double_sided = false
+		var sticker := _sticker(shown[i], size * (1.5 if i == 2 else 1.0))
+		if sticker == null:
+			continue
 		var facing: Vector3 = slot[1]
 		var up := Vector3.FORWARD if facing == Vector3.UP else Vector3.UP
 		var basis := Basis.looking_at(-facing, up)
 		var local := Transform3D(basis, slot[0])
 		holder.add_child(sticker)
 		sticker.transform = to_holder * local
+
+func _sticker(id: String, width: float) -> Sprite3D:
+	var texture := load(STICKER_PATH % id) as Texture2D
+	if texture == null:
+		return null
+	var sticker := Sprite3D.new()
+	sticker.name = "Sticker_%s" % id
+	sticker.texture = texture
+	sticker.pixel_size = width / float(texture.get_width())
+	sticker.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sticker.shaded = true
+	sticker.double_sided = false
+	return sticker
 
 ## The model's outline in this node's space (without the driver and the wheels, unless `all`).
 func _model_box(all := false) -> AABB:

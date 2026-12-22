@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/core/driver_def.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/paper/loewe_front.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/paper/loewe_back.png" id="3"]
-[ext_resource type="PackedScene" path="res://assets/models/toys/loewe.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/toys/loewe_fahrer.glb" id="4"]
 [ext_resource type="Texture2D" path="res://assets/portraits/paper_loewe.png" id="5"]
 
 [resource]

@@ -19,6 +19,9 @@ class_name KartDef extends Resource
 ## Where the driver sits, in the kart model's space (+Z is forward, +Y is up).
 @export var seat_position := Vector3(0, 0.75, -0.1)
 @export var seat_scale := 1.0
+## Toys that need their own fit in this kart, by driver id: [moved by (metres, kart space), size
+## factor, tipped back (degrees)]. Toys that are not listed sit at seat_position as they are.
+@export var driver_fit: Dictionary = {}
 
 @export_group("Horn trick")
 ## What the kart does when it honks (HornTrick.Kind). A toy vehicle's own trick wins.

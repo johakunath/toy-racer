@@ -136,7 +136,7 @@ var _boost_left := 0.0
 var _boost_strength := 0.0
 var _boost_target := 0.0
 var boost_time := 0.0            ## seconds spent boosting (smoke tests report it)
-var _flames: GPUParticles3D
+var _flames: Array[GPUParticles3D] = []  ## one, or one per exhaust pipe
 var _rumble: AudioStreamPlayer3D
 var on_kerb := false             ## set by the assist; plays the kerb rumble         ## m/s the kart is pushed to while boosting
 var _drift_time := 0.0
@@ -213,6 +213,7 @@ func setup(p_kart: KartDef, p_driver: DriverDef, paint := Color(0, 0, 0, 0)) -> 
 	kart_def = p_kart
 	driver_def = p_driver
 	visual.build(kart_def, driver_def, paint)
+	_place_flames()
 	visual.set_roof_open(0.0)  # a flip-up roof waits shut at the start
 	if kart_def and kart_def.engine_sound:
 		engine_sound.stream = kart_def.engine_sound
@@ -266,7 +267,7 @@ func place(xform: Transform3D) -> void:
 	_fade_left = 0.0
 	_boost_strength = 0.0
 	sparkles.emitting = false
-	_flames.emitting = false
+	_set_flames(false)
 	_placed = true
 	reset_physics_interpolation()
 
@@ -333,7 +334,7 @@ func boost(duration := 1.6, strength := 0.5) -> void:
 	_fade_left = 0.0
 	linear_speed = maxf(linear_speed, 1.0)
 	sparkles.emitting = true
-	_flames.emitting = true
+	_set_flames(true)
 	boost_sound.play()
 	if visual.driver:
 		visual.driver.hop(0.8)
@@ -390,16 +391,17 @@ func _set_spark_tier(tier: int) -> void:
 		rumble_requested.emit(0.25 + 0.1 * tier, 0.0, 0.08)
 	spark_tier_changed.emit(tier)
 
+const FLAMES_AT := Vector3(0, 0.35, -0.55)  ## for models without exhaust markers
 ## Orange-blue flames out of the back while boosting: the boost must be seen, not only felt.
 func _build_flames() -> void:
-	_flames = GPUParticles3D.new()
-	_flames.name = "BoostFlames"
-	_flames.amount = 48
-	_flames.lifetime = 0.35
-	_flames.fixed_fps = 60
-	_flames.emitting = false
-	_flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_flames.position = Vector3(0, 0.35, -0.55)
+	var flames := GPUParticles3D.new()
+	flames.name = "BoostFlames"
+	flames.amount = 48
+	flames.lifetime = 0.35
+	flames.fixed_fps = 60
+	flames.emitting = false
+	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flames.position = FLAMES_AT
 	var process := ParticleProcessMaterial.new()
 	process.direction = Vector3(0, 0.15, -1)
 	process.spread = 12.0
@@ -423,7 +425,7 @@ func _build_flames() -> void:
 	var ramp_tex := GradientTexture1D.new()
 	ramp_tex.gradient = ramp
 	process.color_ramp = ramp_tex
-	_flames.process_material = process
+	flames.process_material = process
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.6, 0.6)
 	var mat := StandardMaterial3D.new()
@@ -433,8 +435,28 @@ func _build_flames() -> void:
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.albedo_texture = load("res://assets/fx/sparkle.png")
 	quad.material = mat
-	_flames.draw_pass_1 = quad
-	container.add_child(_flames)
+	flames.draw_pass_1 = quad
+	container.add_child(flames)
+	_flames.append(flames)
+
+## A kart with exhaust pipes blows its flames out of them, each a little slimmer.
+func _place_flames() -> void:
+	var pipes := visual.exhausts()
+	if pipes.size() < 2 or _flames.is_empty():
+		return
+	while _flames.size() < pipes.size():
+		var more := _flames[0].duplicate() as GPUParticles3D
+		container.add_child(more)
+		_flames.append(more)
+	(_flames[0].process_material as ParticleProcessMaterial).emission_sphere_radius = 0.04
+	(_flames[0].draw_pass_1 as QuadMesh).size = Vector2(0.42, 0.42)
+	for i in _flames.size():
+		_flames[i].amount = 28
+		_flames[i].position = pipes[i]
+
+func _set_flames(on: bool) -> void:
+	for flames in _flames:
+		flames.emitting = on
 
 ## Adds speed along the kart's nose and spins the ball to match, so it does not brake it.
 func _push_forward(dv: float) -> void:
@@ -767,7 +789,7 @@ func _physics_process(delta: float) -> void:
 		if _boost_left <= 0.0:
 			_fade_left = BOOST_FADE
 			sparkles.emitting = false
-			_flames.emitting = false
+			_set_flames(false)
 	elif _fade_left > 0.0:
 		_fade_left -= delta
 		if _fade_left <= 0.0:
@@ -850,6 +872,7 @@ func _effect_body(delta: float) -> void:
 		body.position = body.position.lerp(visual.body_rest, delta * 5.0)
 	if visual.driver:
 		visual.driver.animate(delta, input.x, absf(linear_speed), linear_speed - acceleration)
+	visual.animate_steering(delta, input.x)
 	visual.animate_roof(delta, absf(linear_speed))
 	visual.animate_trick(delta)
 
