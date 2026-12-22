@@ -67,19 +67,19 @@ const SPIRAL_OUT := 13.0
 const SPIRAL_TURNS := 1.75
 const SPIRAL_GAP := 1.15        ## radians at the end of the first turn left open for the way in
 const SPIRAL_DECK := 0.4        ## deck thickness
-## Houses that stand in the way (with collision): [centre, size (x, height, z), yaw, colour, roof colour].
-## A sixth entry names a model in assets/models/town (tools/blender/build_town_buildings.py) with the
-## same footprint; its colours are then the model's own.
+## Houses that stand in the way (with collision): [model in assets/models/town, made by
+## tools/blender/build_town_buildings.py; centre; size of its walls (x, height, z); yaw].
+## Fronts look at a street or the middle of the town. Keep 3.5 m + HOUSE_FRONT free to the street.
 const HOUSES := [
-	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b"), "baeckerei"],
-	[Vector2(74, -18), Vector3(13, 10, 12), -0.2, Color("2f7fe8"), Color("1f3f8a")],  # police
-	[Vector2(-14, -84), Vector3(26, 9, 10), 0.0, Color("9b4de0"), Color("ffc81e")],   # station
-	[Vector2(-104, 64), Vector3(11, 8, 11), 0.4, Color("ffc81e"), Color("e3241b")],
-	[Vector2(48, 82), Vector3(12, 9, 10), -0.3, Color("3fb44a"), Color("e3241b")],
-	[Vector2(-40, 95), Vector3(10, 7, 12), 0.2, Color("f4f6fb"), Color("2f7fe8")],
-	[Vector2(96, 32), Vector3(10, 8, 10), 0.5, Color("ff7a12"), Color("1f3f8a")],
-	[Vector2(30, -74), Vector3(12, 8, 10), -0.1, Color("e3241b"), Color("f4f6fb")],
-	[Vector2(-100, -88), Vector3(12, 9, 12), 0.6, Color("3fb44a"), Color("ffc81e")],
+	["baeckerei", Vector2(-92, -26), Vector3(14, 9, 11), 0.3],
+	["polizei", Vector2(74, -18), Vector3(13, 10, 12), -0.2],
+	["bahnhof", Vector2(-14, -84), Vector3(26, 9, 10), 0.0],
+	["eisdiele", Vector2(-110, 61), Vector3(11, 8, 11), 0.55],
+	["blumenladen", Vector2(48, 82), Vector3(12, 9, 10), -1.9],
+	["arzt", Vector2(-40, 93), Vector3(10, 7, 12), 1.9],
+	["pizzeria", Vector2(96, 32), Vector3(10, 8, 10), PI + 0.35],
+	["bauernhof", Vector2(30, -74), Vector3(12, 8, 10), -0.1],
+	["kindergarten", Vector2(-100, -88), Vector3(12, 9, 12), 0.6],
 ]
 const POND := [Vector2(98, 98), 10.0]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
@@ -133,8 +133,6 @@ const C_WHITE := Color("f4f6fb")
 const C_YELLOW := Color("ffc81e")
 const C_BLUE := Color("2f7fe8")
 const C_GREEN := Color("3fb44a")
-const C_BLACK := Color("1c1d24")
-const C_GLASS := Color("9fd6ff")
 const C_CONCRETE := Color("b8bcc8")
 const C_HEDGE := Color("2a8a36")
 const BRICK_COLORS: Array[Color] = [Color("e3241b"), Color("2f7fe8"), Color("ffc81e"), Color("3fb44a"), Color("ff7a12"), Color("b04de0")]
@@ -182,10 +180,7 @@ func _process(_delta: float) -> bool:
 	_hill()
 	_rail()
 	for house: Array in HOUSES:
-		if house.size() > 5:
-			_building(house[5], house[0], house[1], house[2])
-		else:
-			_house(house[0], house[1], house[2], house[3], house[4])
+		_house(house[0], house[1], house[2], house[3])
 	_pond()
 	_border()
 	_trees()
@@ -473,148 +468,65 @@ func _bridge(b: Dictionary) -> void:
 
 # --- Drive-in buildings --------------------------------------------------------------------
 
-## A hall with walls on two sides (and a back wall if `closed`), open where the karts go in:
-## its local +z/-z ends (only +z when `closed`). Size: width (x), height, length (z).
-func _hall(center: Vector2, yaw: float, size: Vector3, wall: Color, roof: Color, closed: bool, door: Color) -> Basis:
-	var basis := Basis(Vector3.UP, yaw)
-	var c := Vector3(center.x, 0.0, center.y)
+## A hall to drive through (or into, if `closed`): the model from tools/blender/town_halls.py with
+## solid walls on two sides (and a back wall if `closed`), open at its local +z/-z ends (only +z
+## when `closed`). Size: width (x), height, length (z).
+func _hall(id: String, at: Array, size: Vector3, closed: bool) -> Transform3D:
+	var hall := _model(id, at[0], at[1])
+	var yaw: float = at[1]
 	var t := 0.8
 	for s: float in [-1.0, 1.0]:
-		_solid(c + basis * Vector3(s * (size.x * 0.5 + t * 0.5), size.y * 0.5, 0.0), Vector3(t, size.y, size.z), wall, yaw)
+		_box_shape(_solids, hall * Vector3(s * (size.x * 0.5 + t * 0.5), size.y * 0.5, 0.0), Vector3(t, size.y, size.z), yaw)
 	if closed:
-		_solid(c + basis * Vector3(0.0, size.y * 0.5, -size.z * 0.5 - t * 0.5), Vector3(size.x + 2.0 * t, size.y, t), wall, yaw)
-	# Roof (no collision: far above the karts and the cameras) and a coloured frame round each door.
-	_box(c + Vector3(0, size.y + 0.4, 0), Vector3(size.x + 2.6, 0.8, size.z + 1.6), roof, yaw)
-	for end: float in ([1.0] if closed else [1.0, -1.0]):
-		var z := end * (size.z * 0.5 + 0.1)
-		_box(c + basis * Vector3(0, size.y - 0.5, z), Vector3(size.x + 2.0 * t, 1.0, 0.4), door, yaw)
-		for s: float in [-1.0, 1.0]:
-			_box(c + basis * Vector3(s * (size.x * 0.5 + t * 0.5), size.y * 0.5, z), Vector3(t + 0.2, size.y, 0.4), door, yaw)
+		_box_shape(_solids, hall * Vector3(0.0, size.y * 0.5, -size.z * 0.5 - t * 0.5), Vector3(size.x + 2.0 * t, size.y, t), yaw)
+	# The roof has no collision: far above the karts and the cameras.
 	# A floor in a lighter colour, so it reads as inside.
 	var corners: Array[Vector3] = []
 	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		corners.append(c + basis * Vector3(q.x * size.x * 0.5, 0.06, q.y * size.z * 0.5))
+		corners.append(hall * Vector3(q.x * size.x * 0.5, 0.06, q.y * size.z * 0.5))
 	_flat_quad(corners, C_CONCRETE)
-	return basis
+	return hall
 
-## The fire station: red hall over the south street, in at one end and out at the other,
-## a fire engine parked on one side.
+## The fire station: over the south street, in at one end and out at the other, a fire engine
+## parked along the left wall.
 func _fire_station() -> void:
-	var center: Vector2 = FIRE_STATION[0]
-	var yaw: float = FIRE_STATION[1]
-	var basis := _hall(center, yaw, Vector3(16, 9, 20), C_RED, C_WHITE, false, C_YELLOW)
-	var c := Vector3(center.x, 0, center.y)
-	# The fire engine along the left wall (solid), ladder on top.
-	var truck := c + basis * Vector3(-5.2, 0, 0)
-	_solid(truck + Vector3(0, 1.6, 0), Vector3(3.6, 3.2, 9.0), C_RED, yaw)
-	_box(truck + basis * Vector3(0, 2.4, 3.2), Vector3(3.4, 1.4, 2.4), C_GLASS, yaw)
-	_box(truck + Vector3(0, 3.5, 0), Vector3(1.0, 0.4, 8.0), C_STONE, yaw)
-	for z: float in [-3.0, 3.0]:
-		for s: float in [-1.0, 1.0]:
-			_parts.cylinder(truck + basis * Vector3(s * 1.9, 0.8, z), 0.8, 0.8, 0.5, C_BLACK, basis * Basis(Vector3.FORWARD, PI * 0.5), 16)
-	_parts.ball(truck + basis * Vector3(0, 3.4, 3.4), Vector3(0.4, 0.3, 0.4), C_BLUE)
-	# The big number on the front.
-	_box(c + basis * Vector3(0, 7.6, 10.35), Vector3(5.0, 1.6, 0.2), C_WHITE, yaw)
+	var hall := _hall("feuerwehr", FIRE_STATION, Vector3(16, 9, 20), false)
+	_box_shape(_solids, hall * Vector3(-5.2, 1.6, 0), Vector3(3.6, 3.2, 9.0), FIRE_STATION[1])
 
-## The Duplo shop: drive in through the big door, shelves with giant Duplo bricks inside.
+## The toy shop: drive in through the big door, shelves full of toys along the back wall (solid
+## from wall to wall: no slot to get stuck in), a counter against the right wall.
 func _shop() -> void:
-	var center: Vector2 = SHOP[0]
-	var yaw: float = SHOP[1]
-	var basis := _hall(center, yaw, Vector3(20, 9, 18), C_YELLOW, C_RED, true, C_BLUE)
-	var c := Vector3(center.x, 0, center.y)
-	# Shelves along the back wall (solid, wall to wall: no slot to get stuck in) with bricks; a
-	# counter against the right wall.
-	_solid(c + basis * Vector3(0, 2.0, -7.6), Vector3(20, 4.0, 1.6), C_WOOD, yaw)
-	for k in 8:
-		var x := -7.0 + k * 2.0
-		var brick := c + basis * Vector3(x, 4.5, -7.6)
-		_box(brick, Vector3(1.6, 1.0, 1.2), BRICK_COLORS[k % BRICK_COLORS.size()], yaw)
-		for s: float in [-0.4, 0.4]:
-			_parts.cylinder(brick + basis * Vector3(s, 0.6, 0), 0.25, 0.25, 0.25, BRICK_COLORS[k % BRICK_COLORS.size()])
-	_solid(c + basis * Vector3(8.8, 1.3, 2.0), Vector3(2.4, 2.6, 6.0), C_GREEN, yaw)
-	# A shop sign over the door: big Duplo bricks in a row.
-	for k in 4:
-		var sign_at := c + basis * Vector3(-4.5 + k * 3.0, 10.4, 9.2)
-		_box(sign_at, Vector3(2.6, 1.6, 1.6), BRICK_COLORS[(k + 2) % BRICK_COLORS.size()], yaw)
+	var hall := _hall("spielzeugladen", SHOP, Vector3(20, 9, 18), true)
+	_box_shape(_solids, hall * Vector3(0, 2.0, -7.6), Vector3(20, 4.0, 1.6), SHOP[1])
+	_box_shape(_solids, hall * Vector3(8.8, 1.3, 2.0), Vector3(2.4, 2.6, 6.0), SHOP[1])
 
-## The car wash: a blue tunnel over the east street; TownLife spins the brushes and blows bubbles.
+## The car wash over the east street; TownLife spins the brushes and blows bubbles.
 func _car_wash() -> void:
-	var center: Vector2 = CAR_WASH[0]
-	var yaw: float = CAR_WASH[1]
-	_hall(center, yaw, Vector3(12, 7, 16), C_BLUE, C_WHITE, false, C_YELLOW)
-	var c := Vector3(center.x, 0, center.y)
-	var basis := Basis(Vector3.UP, yaw)
-	# Bubbles painted along the walls.
-	for k in 6:
-		_parts.ball(c + basis * Vector3(6.9, 2.0 + (k % 3) * 1.5, -6.0 + k * 2.4), Vector3.ONE * 0.6, C_WHITE)
-		_parts.ball(c + basis * Vector3(-6.9, 2.5 + (k % 2) * 1.5, -5.0 + k * 2.2), Vector3.ONE * 0.5, C_GLASS)
+	_hall("waschanlage", CAR_WASH, Vector3(12, 7, 16), false)
 
-## The paint shop: a pink hall over the north street, a rainbow on the roof, paint pots and
-## spray nozzles; TownLife paints a kart driving through in the next colour.
+## The paint shop over the north street, paint pots outside its doors; TownLife paints a kart
+## driving through in the next colour.
 func _paint_shop() -> void:
-	var center: Vector2 = PAINT_SHOP[0]
-	var yaw: float = PAINT_SHOP[1]
-	var basis := _hall(center, yaw, Vector3(12, 8, 16), Color("ff7fb0"), C_WHITE, false, Color("8e44d8"))
-	var c := Vector3(center.x, 0, center.y)
-	# A rainbow arch over the roof.
-	for k in BRICK_COLORS.size():
-		var r := 7.5 - k * 0.6
-		var prev := Vector3.ZERO
-		for j in 17:
-			var a := PI * j / 16.0
-			var p := c + basis * Vector3(cos(a) * r, 8.8 + sin(a) * r * 0.55, 0)
-			if j > 0:
-				_parts.cylinder((prev + p) * 0.5, 0.3, 0.3, prev.distance_to(p) + 0.05, BRICK_COLORS[k], _along(p - prev), 8)
-			prev = p
-	# Spray nozzles on both walls inside, and paint pots outside the doors (solid).
-	for z: float in [-4.0, 0.0, 4.0]:
-		for s: float in [-1.0, 1.0]:
-			var nozzle := c + basis * Vector3(s * 5.4, 4.5, z)
-			_parts.cylinder(nozzle, 0.3, 0.5, 1.0, C_STONE_DARK, _along(basis * Vector3(-s, -0.4, 0)), 10)
-	for k in 4:
-		var s := -1.0 if k < 2 else 1.0
-		var pot := c + basis * Vector3(s * 9.0, 0, -6.0 + (k % 2) * 12.0)
-		var color := BRICK_COLORS[(k * 2 + 1) % BRICK_COLORS.size()]
-		_solid(pot + Vector3(0, 1.2, 0), Vector3(2.2, 2.4, 2.2), C_STONE, yaw)
-		_parts.cylinder(pot + Vector3(0, 2.45, 0), 1.0, 1.0, 0.1, color, Basis.IDENTITY, 16)
-		_parts.ball(pot + Vector3(0.6, 2.4, 0.3), Vector3(0.5, 0.25, 0.4), color)
+	var hall := _hall("lackiererei", PAINT_SHOP, Vector3(12, 8, 16), false)
+	for x: float in [-9.0, 9.0]:
+		for z: float in [-6.0, 6.0]:
+			_box_shape(_solids, hall * Vector3(x, 1.2, z), Vector3(2.2, 2.4, 2.2), PAINT_SHOP[1])
 
-static func _along(dir: Vector3) -> Basis:
-	var y := dir.normalized()
-	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
-	return Basis(x, y, x.cross(y).normalized())
-
-## The car park: a concrete block two storeys high with a roof to drive on, the spiral tower
+## The car park: a block two storeys high (model `parkhaus`) with a roof to drive on, the spiral tower
 ## beside it (_spiral), a bridge from the tower's top onto the roof, railings.
 func _car_park() -> void:
 	var center: Vector2 = CAR_PARK[0]
 	var c := Vector3(center.x, 0, center.y)
 	var s := CAR_PARK_SIZE
 	var h := CAR_PARK_HEIGHT
+	_model("parkhaus", center, 0.0)
 	# The block (solid sides, its top is ground to drive on).
-	_box(c + Vector3(0, h * 0.5, 0), Vector3(s, h, s), C_CONCRETE)
 	var block := StaticBody3D.new()
 	block.name = "CarParkBlock"
 	block.add_to_group(&"drive", true)
 	_root.add_child(block)
 	block.owner = _root
 	_box_shape(block, c + Vector3(0, h * 0.5, 0), Vector3(s, h, s))
-	# Two floors of dark openings with a coloured band between, so it reads as a car park.
-	for floor_y: float in [h * 0.28, h * 0.72]:
-		for side: float in [-1.0, 1.0]:
-			for k in 4:
-				var along := -s * 0.35 + k * s * 0.233
-				_box(c + Vector3(along, floor_y, side * (s * 0.5 + 0.02)), Vector3(4.0, 2.2, 0.1), C_BLACK)
-				_box(c + Vector3(side * (s * 0.5 + 0.02), floor_y, along), Vector3(0.1, 2.2, 4.0), C_BLACK)
-	for k in 2:
-		_box(c + Vector3(0, h * 0.5 + 0.1 * k - 0.05, 0), Vector3(s + 0.16, 0.5, s + 0.16), C_BLUE if k == 0 else C_YELLOW)
-	# A big blue "P" sign on the north face (toward the way in).
-	var sign_at := c + Vector3(-s * 0.25, h * 0.5, -s * 0.5 - 0.2)
-	_box(sign_at, Vector3(4.4, 4.4, 0.2), C_BLUE)
-	# Seen from the north, +x is on the left: the stem is at +x.
-	for part: Array in [[Vector3(0.8, 0, 0), Vector3(0.6, 3.2, 0.1)], [Vector3(-0.1, 1.3, 0), Vector3(1.8, 0.6, 0.1)],
-			[Vector3(-0.1, 0.1, 0), Vector3(1.8, 0.6, 0.1)], [Vector3(-0.9, 0.7, 0), Vector3(0.6, 1.4, 0.1)]]:
-		_box(sign_at + part[0] - Vector3(0, 0, 0.15), part[1], C_WHITE)
 	_flat_quad([c + Vector3(-s * 0.5, h + 0.02, -s * 0.5), c + Vector3(s * 0.5, h + 0.02, -s * 0.5),
 		c + Vector3(s * 0.5, h + 0.02, s * 0.5), c + Vector3(-s * 0.5, h + 0.02, s * 0.5)], C_STREET)
 	for k in 5:
@@ -640,8 +552,7 @@ func _car_park() -> void:
 	# Two parked toy cars on the roof (solid), out of the way to the sock.
 	for k in 2:
 		var car := c + Vector3(1.0 + k * 5.0, h, 6.5)
-		_solid(car + Vector3(0, 0.9, 0), Vector3(2.6, 1.6, 4.4), BRICK_COLORS[k + 1])
-		_box(car + Vector3(0, 2.0, -0.3), Vector3(2.2, 0.9, 2.2), C_GLASS)
+		_box_shape(_solids, car + Vector3(0, 0.9, 0), Vector3(2.6, 1.6, 4.4))
 	_spiral(c.x - e)
 
 ## The spiral tower: a deck winding round a striped core, railings outside, the bridge from its
@@ -771,32 +682,21 @@ func _spiral(roof_x: float) -> void:
 
 # --- Houses, pond, border, trees ------------------------------------------------------------
 
-func _house(center: Vector2, size: Vector3, yaw: float, wall: Color, roof: Color) -> void:
-	var c := Vector3(center.x, 0, center.y)
-	var basis := Basis(Vector3.UP, yaw)
-	_solid(c + Vector3(0, size.y * 0.5, 0), size, wall, yaw)
-	# A pitched roof: a long box turned 45 degrees about the house's length, half inside the house.
-	var w := size.x * 0.74
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	_parts.add(box.get_mesh_arrays(), Transform3D(basis * Basis(Vector3.BACK, PI * 0.25) * Basis.from_scale(Vector3(w, w, size.z + 0.8)),
-		c + Vector3(0, size.y, 0)), roof)
-	for k in 3:
-		for side: float in [-1.0, 1.0]:
-			_box(c + basis * Vector3(-size.x * 0.3 + k * size.x * 0.3, size.y * 0.6, side * (size.z * 0.5 + 0.03)), Vector3(1.6, 1.8, 0.1), C_GLASS, yaw)
-	_box(c + basis * Vector3(0, 1.4, size.z * 0.5 + 0.05), Vector3(2.0, 2.8, 0.1), C_WOOD_DARK, yaw)
-
-## A house built in Blender. What stands in front of it (shop window, steps, flower pots) is solid
-## too: one plain box, so there is no corner to get stuck in.
+## What stands in front of a house (shop window, steps, flower pots) is solid too: one plain box,
+## so there is no corner to get stuck in.
 const HOUSE_FRONT := 1.9
-func _building(id: String, center: Vector2, size: Vector3, yaw: float) -> void:
+func _house(id: String, center: Vector2, size: Vector3, yaw: float) -> void:
+	var middle := _model(id, center, yaw) * Vector3(0, size.y * 0.5, HOUSE_FRONT * 0.5)
+	_box_shape(_solids, middle, size + Vector3(0.5, 0, HOUSE_FRONT), yaw)
+
+## A building from tools/blender/build_town_buildings.py (only the look). Returns its place.
+func _model(id: String, center: Vector2, yaw: float) -> Transform3D:
 	var node := (load("res://assets/models/town/%s.glb" % id) as PackedScene).instantiate() as Node3D
 	node.name = id.capitalize()
 	node.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(center.x, 0, center.y))
 	_root.add_child(node)
 	node.owner = _root
-	var middle := node.transform * Vector3(0, size.y * 0.5, HOUSE_FRONT * 0.5)
-	_box_shape(_solids, middle, size + Vector3(0.5, 0, HOUSE_FRONT), yaw)
+	return node.transform
 
 func _pond() -> void:
 	var c: Vector2 = POND[0]
@@ -1168,7 +1068,7 @@ func _open(p: Vector2, r: float) -> bool:
 	if p.distance_to(CAR_PARK[0]) < 20.0 + r:
 		return false
 	for house: Array in HOUSES:
-		if (house[0] as Vector2).distance_to(p) < 11.0 + r:
+		if (house[1] as Vector2).distance_to(p) < 11.0 + r:
 			return false
 	for f: Array in FINDS:
 		if (f[1] as Vector2).distance_to(p) < 6.0 + r:

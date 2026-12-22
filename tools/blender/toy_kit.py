@@ -25,6 +25,7 @@ from mathutils import Matrix, Vector
 KINDS = {
     "matte": (.5, 0, 0, 1), "shiny": (.18, 0, 0, 1), "glow": (.5, 0, .35, 1), "rubber": (.85, 0, 0, 1),
     "gloss": (.3, 0, 0, 1), "metal": (.28, .45, 0, 1), "light": (.2, 0, .9, 1), "screen": (.08, 0, 0, .45),
+    "clear": (.12, 0, 0, .20),
 }
 CTX = [Matrix.Identity(4)]
 _S = {}

@@ -31,12 +31,12 @@ model only has to match them. Screenshots of today's shapes: `docs/img/shots-202
 | B4 | Present boxes | 3 to 5.5 m cubes | 6 boxes with ribbon and bow, so stacks vary; the paper comes from texture T2 |
 | B5 | Sofa | back 7 m high, seat = the red road | Back and arms with rounded cushions, a knitted blanket over the seat edge |
 | B6 | Level crossing | posts 3.2 m, arms ~4.4 m | Posts with lamps and a bell; arms as separate nodes, hinge at the origin |
-| B7 | Fire station | hall 16 x 20 m, 9 m high | Roll-up doors open at both ends, hose tower, the fire engine as its own model |
-| B8 | Duplo shop | 20 x 18 m, 9 m high | Built from giant Duplo bricks (stud = 1 unit), shelves with bricks inside, sign over the door |
-| B9 | Car wash | 12 x 16 m, 7 m high | Frame and roof; the three brushes stay in `TownLife` (they spin) |
-| B10 | Car park | 22 x 22 m block, 5 m roof, 36 m ramp | Pillars, open floors (looks only: the floor map has one level), stripes on the roof |
+| B7 (done 22 Dec) | Fire station | hall 16 x 20 m, 9 m high | Roll-up doors open at both ends, hose tower, the fire engine as its own model |
+| B8 (done 22 Dec) | Duplo shop | 20 x 18 m, 9 m high | Built from giant Duplo bricks (stud = 1 unit), shelves with bricks inside, sign over the door |
+| B9 (done 22 Dec) | Car wash | 12 x 16 m, 7 m high | Frame and roof; the three brushes stay in `TownLife` (they spin) |
+| B10 (done 22 Dec) | Car park | 22 x 22 m block, 5 m roof, 36 m ramp | Pillars, open floors (looks only: the floor map has one level), stripes on the roof |
 | B11 | Bridges | 42 x 8.4 m | Wooden: planks, posts, railings. Stone: arch, cobbles, two pillars. The deck shape is fixed by the builder (arch 2 m); the model is the dress |
-| B12 | Town houses | 10 to 26 m | Bakery, police, paint shop, station, 6 houses: one kit of walls, windows, doors, roofs |
+| B12 (done 22 Dec) | Town houses | 10 to 26 m | Bakery, police, paint shop, station, 6 houses: one kit of walls, windows, doors, roofs |
 
 ## 2. FLUX views + Pixal3D (round and soft things)
 
@@ -70,5 +70,5 @@ shadows, fills the whole frame."
 1. B1 bench and B11 bridges (seen in every lap or on every trip).
 2. P5 tree and B4 presents (Weihnachtsrunde before ~20 Dec).
 3. B5 sofa, B6 crossing.
-4. B7 to B10 drive-in buildings, B12 houses.
+4. ~~B7 to B10 drive-in buildings, B12 houses.~~ Done 22 Dec 2026 (`tools/blender/build_town_buildings.py`).
 5. P1 gnome, P4 cat, the rest.

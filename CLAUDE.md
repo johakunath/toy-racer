@@ -28,7 +28,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 | `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `kenney_racing/`, `kenney_car_kit/`, `kenney_toy_car_kit/`, `characters/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/` |
 | `photos/toys/` | toy photos + `pairs.json` (which photo is front/back). Not imported by Godot |
 | `art/toys/` | drawn toy pictures (Codex); win over the photos. Brief: `docs/ART_BRIEF.md`. Not imported |
-| `tools/` | check, export, `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_garden.gd`, `track_xmas.gd`, `track_overview.gd` top view), `build_town.gd` (Spielzeugstadt), `vehicle_sheet.tscn`, cut-out and sound generators |
+| `tools/` | check, export, `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_garden.gd`, `track_xmas.gd`, `track_overview.gd` top view), `build_town.gd` (Spielzeugstadt; its houses: `blender/build_town_buildings.py`, run that first), `blender/build_kart.py` (the Kart), `vehicle_sheet.tscn`, cut-out and sound generators |
 | `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER; `mockups/` (track sketches, 1 Dec 2026) |
 | `builds/` | exported game (not in git) |
 

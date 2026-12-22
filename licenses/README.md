@@ -24,7 +24,7 @@ Made for this project (no third-party rights): sound effects in `assets/sfx/` (g
 `tools/make_sfx.py`), icons in `assets/icons/`, the sprites in `assets/fx/`, the Kurvenkurs road mesh,
 the toy models built in Blender from simple shapes by `tools/blender/build_duplo_*.py` and
 `build_toy_vehicle.py` (Duplo girl, builder woman, plane, ambulance, train car; airliner),
-the town houses in `assets/models/town/` (`tools/blender/build_town_buildings.py`), the Kart in `assets/models/karts/` (`tools/blender/build_kart.py`),
+the town houses in `assets/models/town/` (`tools/blender/build_town_buildings.py`; raised letters in the Windows font Segoe UI Black), the Kart in `assets/models/karts/` (`tools/blender/build_kart.py`),
 and the loading screen, logo and app icon in `assets/ui/` (Blender renders of our toy models and of
 3D text in the Windows font Segoe UI Black, composed with Pillow: `tools/blender/render_splash_toys.py`,
 `render_logo_letters.py`, `tools/make_logo.py`, `make_splash.py`, `make_app_icon.py`). The Kenney

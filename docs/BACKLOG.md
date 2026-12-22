@@ -88,11 +88,13 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 
 | Area | Item | When |
 | --- | --- | --- |
-| Vehicles | The Kart's player colour shows on nose, middle and bumper fronts only: the rest of the Kenney body is a pale grey frame in the same palette as the exhausts. A body material of its own (Blender) would let more of it take the colour | If he wants more colour |
+| Vehicles | Done 22 Dec 2026 for the Kart (own Blender model, `tools/blender/build_kart.py`). Rennwagen and Oldtimer are still the pale Kenney models | If he likes the new Kart |
 | Weihnachtsrunde | A hands-off kid touches the spiral's soft wall up to 3 times a race (radius 14 m, the race checks allow it); a wider spiral would need a bigger room | If it bothers him |
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
 | Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
 | Spielzeugstadt | The hill over the tunnel is not in the floor map (its roof is not "drive"; it could be a `deck` now) | If the guide ever needs it |
+| Spielzeugstadt | The toy shop's south-west corner stands 1.0 m on the west street (`SHOP` in `tools/build_town.gd`, since 1 Dec 2026): move it about 4 m north-east together with the remote inside (`FINDS`) | Small |
+| Entdecken | Living room: a kart can wedge itself against the east wall and need the helicopter, about 1 in 10 runs of 150 s with two kids mashing buttons (rule 5: never stuck). Spots: (42.8, -22.9) beside the 1.4 m post at (41.9, -24.0), (40.8, -25.0) behind it, (42.8, 18.9). Replay: `--mode=explore --input=random --speed=0 --seconds=150 --seed=140205` (also seed 18) | Next |
 | Spielzeugstadt | World buttons show a small icon (house, town); a picture of each world would read better for him | Small |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |

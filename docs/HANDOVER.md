@@ -1,6 +1,33 @@
 # Handover
 
-Updated 12 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 22 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 22 Dec 2026: Blender: a new Kart and a real toy town
+
+Pictures: [img/shots-2026-12-22/](img/shots-2026-12-22/).
+
+- **The Kart is our own model** (`tools/blender/build_kart.py` -> `assets/models/karts/kart.glb`): hot-rod body
+  that takes the player's colour nearly everywhere, mudguards, big back wheels, two exhaust pipes, a
+  steering wheel that turns with the steering. Boost flames come out of the pipes (`exhaust-*` markers),
+  stickers sit on `sticker-*` markers. Karts without markers work as before.
+- **Every toy fits:** `driver_fit` in a kart's `.tres` moves, sizes and tips single toys (Koba, Schnecki,
+  T-Rex, Springlöwe and the three Duplo figures use it). Koba has a seated model for karts
+  (`loewe_fahrer.glb`, `tools/blender/seat_koba.py`); the standing one stays in the living room.
+- **Spielzeugstadt:** all nine houses, the fire station, toy shop, car wash, paint shop and car park are
+  Blender models (`tools/blender/build_town_buildings.py`, `town_halls.py`, shared parts in `town_parts.py`
+  and `toy_kit.py`). The six plain houses became ice cream shop, flower shop, doctor, pizzeria, farm and
+  kindergarten. `build_town.gd` places them and keeps the solid walls; bridges, castle, tunnel and the
+  spiral are unchanged.
+- **Moved:** the ice cream shop stands 7 m further west (its house used to reach 0.6 m into the street);
+  flower shop, doctor and pizzeria now face the streets. In front of each house 1.9 m are solid.
+- **Frame rate** in town, split screen, RTX 4070, 1920x1080: 151 fps on average, slowest 1 % 76 fps. At
+  1280x720 the old town ran at 147/80, the new one at 120 to 132/63 to 68.
+- **Checks:** 43 of 44 passed in the last full run. The other one, "Entdecken: 2 kids mashing buttons" in
+  the living room, needed one helicopter rescue (seed 140205) and passed when repeated with a new seed. It is
+  not new: over the same 19 seeds it fails 2 times on today's version and 2 times on `cf0cc80`. See BACKLOG
+  "Entdecken".
+- Godot left vertex colours off on some imported materials, so `toy_kit.py` paints with one small palette
+  texture per model. A part that brings its own UV map turns the whole model white (3D text did).
 
 ## 12 Dec 2026: Map themes and gameplay cues
 
