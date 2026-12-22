@@ -68,8 +68,10 @@ const SPIRAL_TURNS := 1.75
 const SPIRAL_GAP := 1.15        ## radians at the end of the first turn left open for the way in
 const SPIRAL_DECK := 0.4        ## deck thickness
 ## Houses that stand in the way (with collision): [centre, size (x, height, z), yaw, colour, roof colour].
+## A sixth entry names a model in assets/models/town (tools/blender/build_town_buildings.py) with the
+## same footprint; its colours are then the model's own.
 const HOUSES := [
-	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b")],   # bakery
+	[Vector2(-92, -26), Vector3(14, 9, 11), 0.3, Color("e8a55a"), Color("c0392b"), "baeckerei"],
 	[Vector2(74, -18), Vector3(13, 10, 12), -0.2, Color("2f7fe8"), Color("1f3f8a")],  # police
 	[Vector2(-14, -84), Vector3(26, 9, 10), 0.0, Color("9b4de0"), Color("ffc81e")],   # station
 	[Vector2(-104, 64), Vector3(11, 8, 11), 0.4, Color("ffc81e"), Color("e3241b")],
@@ -180,7 +182,10 @@ func _process(_delta: float) -> bool:
 	_hill()
 	_rail()
 	for house: Array in HOUSES:
-		_house(house[0], house[1], house[2], house[3], house[4])
+		if house.size() > 5:
+			_building(house[5], house[0], house[1], house[2])
+		else:
+			_house(house[0], house[1], house[2], house[3], house[4])
 	_pond()
 	_border()
 	_trees()
@@ -780,6 +785,18 @@ func _house(center: Vector2, size: Vector3, yaw: float, wall: Color, roof: Color
 		for side: float in [-1.0, 1.0]:
 			_box(c + basis * Vector3(-size.x * 0.3 + k * size.x * 0.3, size.y * 0.6, side * (size.z * 0.5 + 0.03)), Vector3(1.6, 1.8, 0.1), C_GLASS, yaw)
 	_box(c + basis * Vector3(0, 1.4, size.z * 0.5 + 0.05), Vector3(2.0, 2.8, 0.1), C_WOOD_DARK, yaw)
+
+## A house built in Blender. What stands in front of it (shop window, steps, flower pots) is solid
+## too: one plain box, so there is no corner to get stuck in.
+const HOUSE_FRONT := 1.9
+func _building(id: String, center: Vector2, size: Vector3, yaw: float) -> void:
+	var node := (load("res://assets/models/town/%s.glb" % id) as PackedScene).instantiate() as Node3D
+	node.name = id.capitalize()
+	node.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(center.x, 0, center.y))
+	_root.add_child(node)
+	node.owner = _root
+	var middle := node.transform * Vector3(0, size.y * 0.5, HOUSE_FRONT * 0.5)
+	_box_shape(_solids, middle, size + Vector3(0.5, 0, HOUSE_FRONT), yaw)
 
 func _pond() -> void:
 	var c: Vector2 = POND[0]
