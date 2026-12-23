@@ -83,6 +83,7 @@ var _wind := Vector3(1.6, 0.0, 0.7)
 var _cfg: Dictionary
 
 func _ready() -> void:
+	add_to_group(&"atmosphere")
 	_cfg = LOOKS[look]
 	_build_sky_and_environment()
 	_build_lights()

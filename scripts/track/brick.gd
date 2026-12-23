@@ -64,14 +64,8 @@ static func _build_mesh(color: Color) -> ArrayMesh:
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.25
-	var box := BoxMesh.new()
-	box.size = Vector3(0.5, 0.28, 0.25)
-	var stud := CylinderMesh.new()
-	stud.top_radius = 0.075
-	stud.bottom_radius = 0.075
-	stud.height = 0.08
-	stud.radial_segments = 12
-	stud.rings = 1
+	var box := BevelBox.mesh(Vector3(0.5, 0.28, 0.25), 0.03)
+	var stud := BevelBox.cylinder(0.078, 0.078, 0.09, 18)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.append_from(box, 0, Transform3D.IDENTITY)

@@ -71,8 +71,8 @@ func _ready() -> void:
 	# The sign on top, readable from both sides.
 	var top := rise + _half * 0.98
 	var sign_parts := ToyParts.new(0.3, 0.6)
-	sign_parts.box(Vector3(0, top - 0.05, 0), Vector3(3.6, 1.15, 0.86), C_RED)
-	sign_parts.box(Vector3(0, top - 0.05, 0), Vector3(3.3, 0.86, 0.92), C_BLUE)
+	sign_parts.box(Vector3(0, top - 0.05, 0), Vector3(3.6, 1.15, 1.16), C_RED)
+	sign_parts.box(Vector3(0, top - 0.05, 0), Vector3(3.3, 0.86, 1.26), C_BLUE)
 	add_child(sign_parts.build())
 	for face: float in [0.0, PI]:
 		var text := TextMesh.new()
@@ -87,7 +87,7 @@ func _ready() -> void:
 		var letters := MeshInstance3D.new()
 		letters.mesh = text
 		letters.basis = Basis(Vector3.UP, face)
-		letters.position = Vector3(0, top - 0.05, 0) + letters.basis.z * 0.5
+		letters.position = Vector3(0, top - 0.05, 0) + letters.basis.z * 0.66
 		add_child(letters)
 
 	# Lights along both edges of the arch: two groups that blink in turns.

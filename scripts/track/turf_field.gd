@@ -38,8 +38,16 @@ func _layer(spec: Array, texture: Texture2D, hole: float) -> MultiMeshInstance3D
 	multi.mesh = _tuft(6 if hole == 0.0 else 5)
 	multi.instance_count = side * side
 	var step := size / side
+	# In mixed order: SmoothPlay draws only the first part of them on slow PCs.
+	var order := range(side * side)
+	for k in range(order.size() - 1, 0, -1):
+		var other := rng.randi_range(0, k)
+		var keep: int = order[k]
+		order[k] = order[other]
+		order[other] = keep
 	for i in side * side:
-		var at := Vector3(((i % side) + rng.randf()) * step, 0.0, ((i / side) + rng.randf()) * step)
+		var place: int = order[i]
+		var at := Vector3(((place % side) + rng.randf()) * step, 0.0, ((place / side) + rng.randf()) * step)
 		var grow: float = float(spec[2]) * rng.randf_range(0.75, 1.3)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(grow, grow * rng.randf_range(0.8, 1.2), grow))
 		multi.set_instance_transform(i, Transform3D(basis, at))

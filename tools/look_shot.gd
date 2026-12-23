@@ -5,6 +5,7 @@ extends Node
 ##
 ##   godot --path . --resolution 1280x720 res://tools/look_shot.tscn -- --track=<id> --at=8,60,140 --out=<folder>
 ##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
+##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -41,6 +42,8 @@ func _ready() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	if _track and args.get("karts", "1") == "1":
 		_spawn_karts()
+		if args.get("fx", "0") == "1":
+			_show_effects()
 		add_child(Roadside.new(_track, []))
 	var frames := int(args.get("frames", "6"))
 	var shots: Array = []
@@ -90,3 +93,23 @@ func _chase(s: float) -> void:
 	var focus := at.origin + Vector3(0, 0.9, 0)
 	var ahead := at.basis.z
 	_camera.look_at_from_position(focus - ahead * 6.2 + Vector3(0, 1.8, 0), focus + ahead * 2.5, Vector3.UP)
+
+## Boost on the first and fourth kart, drift sparks on the second, the shield on the third.
+func _show_effects() -> void:
+	for i in 4:
+		var brick := Brick.new()
+		brick.name = "Brick%d" % i
+		add_child(brick)
+		brick.global_position = _karts[0].container.global_position + Vector3((i - 1.5) * 0.9, 0.1, 3.5)
+	for i in _karts.size():
+		var kart := _karts[i]
+		var fx := kart.container.get_node("Fx") as KartFx
+		fx.demo = ["boost", "drift", "", "boost"][i]
+		if fx.demo == "boost":
+			kart._flames.emitting = true
+		elif fx.demo == "drift":
+			kart._set_spark_tier(3)
+			kart.trail_left.emitting = true
+			kart.trail_right.emitting = true
+		else:
+			kart._shield.visible = true
