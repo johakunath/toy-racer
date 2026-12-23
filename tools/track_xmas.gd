@@ -18,25 +18,26 @@ const TREE_HEIGHT := 24.0
 const TREE_RADIUS := 8.4        ## at the bottom tier; the spiral's inner barrier is at 9.8 m
 const TIERS := 6
 const PORTAL := 15.0            ## level crossing: metres from the road centre to each tunnel box
-const C_NEEDLES := Color("16793a")
-const C_NEEDLES_LIGHT := Color("23a04c")
-const C_TRUNK := Color("7a4a26")
-const C_POT := Color("c8102e")
-const C_GOLD := Color("ffc81e")
+static var C_NEEDLES := Surf.of(Color("16793a"), Surf.NEEDLES)
+static var C_NEEDLES_LIGHT := Surf.of(Color("23a04c"), Surf.NEEDLES)
+static var C_TRUNK := Surf.of(Color("7a4a26"), Surf.BARK)
+static var C_POT := Surf.of(Color("c8102e"), Surf.CERAMIC)
+static var C_GOLD := Surf.of(Color("ffc81e"), Surf.BAUBLE)
 const C_WHITE := Color("f4f6fb")
 const C_RED := Color("e3241b")
 const C_BLACK := Color("1c1d24")
-const C_RAIL := Color("c9ced8")
-const C_SLEEPER := Color("8b5a2b")
-const C_SOFA := Color("505256")
-const C_CAT := Color("ff8a2a")
-const C_CAT_LIGHT := Color("ffd29a")
+static var C_RAIL := Surf.of(Color("c9ced8"), Surf.METAL)
+static var C_SLEEPER := Surf.of(Color("8b5a2b"), Surf.WOOD_X)
+static var C_SOFA := Surf.of(Color("505256"), Surf.LINEN)
+static var C_CAT := Surf.of(Color("ff8a2a"), Surf.PLUSH)
+static var C_CAT_LIGHT := Surf.of(Color("ffd29a"), Surf.PLUSH)
 const BAUBLES: Array[Color] = [Color("e3241b"), Color("ffc81e"), Color("2f7fe8"), Color("f4f6fb"), Color("b04de0")]
 const PAPER: Array[Color] = [Color("e3241b"), Color("2f7fe8"), Color("3fb44a"), Color("ffc81e"), Color("b04de0"), Color("ff7a12"), Color("f4f6fb")]
 const RIBBON: Array[Color] = [Color("ffc81e"), Color("f4f6fb"), Color("e3241b"), Color("3fb44a")]
 const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), Color("7dff5a"), Color("ff8a1e")]
 
 var _b: Object
+var _root: Node3D
 var _pos := PackedVector3Array()
 var _right := PackedVector3Array()
 var _bank := PackedFloat32Array()
@@ -74,6 +75,7 @@ func _setup(builder: Object) -> void:
 func _build(root: Node3D, cfg: Dictionary) -> void:
 	var x: Dictionary = cfg["xmas"]
 	_parts = ToyParts.new(0.5, 0.35)
+	_root = root
 	_glow.clear()
 	for c in BULBS:
 		var st := SurfaceTool.new()
@@ -137,9 +139,7 @@ func _rand(a: float, b: float) -> float:
 	return lerpf(a, b, float(_seed % 10000) / 10000.0)
 
 func _box(center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	_parts.add(box.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), center), color)
+	_parts.box(center, size, color, Basis(Vector3.UP, yaw))
 
 ## A glowing bulb (own surface per colour, emissive).
 func _bulb(at: Vector3, r: float, k: int) -> void:
@@ -169,27 +169,40 @@ func _tree(foot: Vector3) -> void:
 	_parts.cylinder(foot + Vector3(0, 3.6, 0), 0.9, 1.0, 2.0, C_TRUNK)
 	var bottom := 3.2
 	var span := TREE_HEIGHT - bottom - 1.0
+	# A slim dark core; the real boughs grow round it when the track loads (SurfaceLook, node FirTree).
 	for k in TIERS:
 		var y0 := bottom + span * k / TIERS
-		var r := TREE_RADIUS * (1.0 - float(k) / (TIERS + 0.6))
+		var r := TREE_RADIUS * 0.5 * (1.0 - float(k) / (TIERS + 0.6))
 		var h := span / TIERS * 1.7
-		_parts.cylinder(foot + Vector3(0, y0 + h * 0.5, 0), 0.0, r, h, C_NEEDLES if k % 2 == 0 else C_NEEDLES_LIGHT, Basis.IDENTITY, 20)
-		# Baubles round the tier's lower rim.
-		var n := 4 + (TIERS - k) * 2
+		_parts.cylinder(foot + Vector3(0, y0 + h * 0.5, 0), 0.0, r, h, C_NEEDLES.darkened(0.2), Basis.IDENTITY, 20)
+	# Shiny baubles at the tips of the boughs, wound round the tree in rows.
+	var wide := func(y: float) -> float: return TREE_RADIUS * (1.0 - (y - bottom) / span) + 0.12
+	for row in 9:
+		var y := bottom + 0.7 + (span - 3.0) * row / 9.0
+		var r: float = wide.call(y)
+		var n := maxi(3, int(r * 1.9))
 		for b in n:
-			var a := TAU * (b + 0.5 * k) / n
-			var p := foot + Vector3(cos(a) * r * 0.86, y0 + 0.35, sin(a) * r * 0.86)
-			_parts.ball(p, Vector3.ONE * (0.55 - k * 0.04), BAUBLES[(b + k) % BAUBLES.size()])
-			_parts.cylinder(p + Vector3(0, 0.6 - k * 0.04, 0), 0.16, 0.16, 0.22, C_GOLD)
+			var a := TAU * (b + 0.37 * row) / n
+			var big := 0.62 - row * 0.03 if (b + row) % 3 else 0.42
+			var p := foot + Vector3(cos(a) * r, y - 0.35, sin(a) * r)
+			_parts.ball(p, Vector3.ONE * big, Surf.of(BAUBLES[(b + row) % BAUBLES.size()], Surf.BAUBLE))
+			_parts.cylinder(p + Vector3(0, big + 0.05, 0), 0.13, 0.13, 0.2, C_GOLD)
 	# Fairy lights winding up the tree.
-	var turns := 4.5
-	var steps := 90
+	var turns := 6.5
+	var steps := 150
 	for k in steps:
 		var u := float(k) / steps
 		var y := bottom + 0.6 + u * (span - 1.5)
-		var r := TREE_RADIUS * (1.0 - (y - bottom) / span) * 0.98 + 0.2
+		var r: float = float(wide.call(y)) + 0.05
 		var a := TAU * turns * u
-		_bulb(foot + Vector3(cos(a) * r, y, sin(a) * r), 0.22, k)
+		_bulb(foot + Vector3(cos(a) * r, y, sin(a) * r), 0.17, k)
+	var fir := Marker3D.new()
+	fir.name = "FirTree"
+	fir.position = foot + Vector3(0, 0.4, 0)
+	fir.set_meta("height", TREE_HEIGHT + 0.6)
+	fir.set_meta("radius", TREE_RADIUS)
+	_root.add_child(fir)
+	fir.owner = _root
 	# The star on top: five golden points round a ball.
 	var top := foot + Vector3(0, TREE_HEIGHT + 0.6, 0)
 	_parts.ball(top, Vector3.ONE * 1.0, C_GOLD)
@@ -244,13 +257,19 @@ func _present(bottom: Vector3, size: Vector3, yaw: float, k: int) -> void:
 	if ribbon == paper:
 		ribbon = C_WHITE
 	var c := bottom + Vector3(0, size.y * 0.5, 0)
+	paper = Surf.of(paper, Surf.GIFT)
+	ribbon = Surf.of(ribbon, Surf.SATIN)
 	_box(c, size, paper, yaw)
 	_box(c, Vector3(size.x * 0.18, size.y + 0.04, size.z + 0.04), ribbon, yaw)
 	_box(c, Vector3(size.x + 0.04, size.y + 0.04, size.z * 0.18), ribbon, yaw)
-	var top := bottom + Vector3(0, size.y + 0.25, 0)
-	var across := Basis(Vector3.UP, yaw) * Vector3.RIGHT
-	for e: float in [-1.0, 1.0]:
-		_parts.ball(top + across * e * size.x * 0.13, Vector3(size.x * 0.13, 0.28, size.x * 0.08), ribbon, Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, e * 0.4))
+	# A bow: two pairs of loops, a knot and two tails.
+	var top := bottom + Vector3(0, size.y + 0.04, 0)
+	var w := minf(size.x, 4.0)
+	for e in 4:
+		var turned := Basis(Vector3.UP, yaw + PI * 0.25 + e * PI * 0.5)
+		var small := 1.0 if e % 2 == 0 else 0.8
+		_parts.ball(top + turned * Vector3(w * 0.15 * small, w * 0.075, 0), Vector3(w * 0.16 * small, w * 0.075, w * 0.075), ribbon, turned * Basis(Vector3.BACK, 0.42))
+	_parts.ball(top + Vector3(0, w * 0.06, 0), Vector3(w * 0.055, w * 0.06, w * 0.055), ribbon)
 
 # --- The sofa ------------------------------------------------------------------------------
 
@@ -440,12 +459,12 @@ func _cookies(c: Vector3) -> void:
 	if not _b.call("_is_clear", c, 7.0):
 		push_error("Weihnachtsrunde: the cookie plate is on the road; move it.")
 		return
-	_parts.cylinder(c + Vector3(0, 0.2, 0), 6.0, 5.2, 0.4, C_WHITE, Basis.IDENTITY, 32)
-	_parts.cylinder(c + Vector3(0, 0.42, 0), 5.0, 5.0, 0.05, Color("e8eef8"), Basis.IDENTITY, 32)
+	_parts.cylinder(c + Vector3(0, 0.2, 0), 6.0, 5.2, 0.4, Surf.of(C_WHITE, Surf.CERAMIC), Basis.IDENTITY, 40)
+	_parts.cylinder(c + Vector3(0, 0.42, 0), 5.0, 5.0, 0.05, Surf.of(Color("dfe7f4"), Surf.CERAMIC), Basis.IDENTITY, 32)
 	for k in 7:
 		var a := TAU * k / 7.0
 		var p := c + Vector3(cos(a) * 3.0, 0.7 + (k % 2) * 0.35, sin(a) * 3.0)
-		_parts.cylinder(p, 1.3, 1.3, 0.35, Color("c98a4b") if k % 3 else Color("8a4a26"), Basis(Vector3(sin(a), 0, -cos(a)), 0.15), 16)
+		_parts.cylinder(p, 1.3, 1.3, 0.35, Surf.of(Color("c98a4b") if k % 3 else Color("8a4a26"), Surf.SOIL), Basis(Vector3(sin(a), 0, -cos(a)), 0.15), 16)
 		_parts.ball(p + Vector3(0, 0.2, 0), Vector3(0.25, 0.08, 0.25), BAUBLES[k % BAUBLES.size()])
 	# A glass of milk beside the plate.
 	_parts.cylinder(c + Vector3(7.5, 2.5, 1.5), 1.5, 1.3, 5.0, Color("fbfbff"), Basis.IDENTITY, 20)

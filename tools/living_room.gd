@@ -13,13 +13,13 @@ const ROOM_HI := Vector2(88.0, 36.0)
 const WALL_HEIGHT := 70.0
 const TOY := "res://assets/models/toys/%s.glb"
 
-const C_WALL := Color("ebebe8")      ## white, like our real walls (photos/room)
-const C_SKIRTING := Color("fbf7ee")
-const C_WOOD_A := Color("8d4a28")    ## reddish-brown laminate, like ours (photos/room)
-const C_WOOD_B := Color("7f4224")
-const C_WOOD_C := Color("98532f")
-const C_SOFA := Color("505256")      ## our dark grey sofa
-const C_TABLE := Color("3b2416")     ## dark wood, like the real coffee table (darker than the floor)
+static var C_WALL := Surf.of(Color("ebebe8"), Surf.PLASTER)      ## white, like our real walls (photos/room)
+static var C_SKIRTING := Surf.of(Color("fbf7ee"), Surf.PAINTED)
+static var C_WOOD_A := Surf.of(Color("8d4a28"), Surf.VENEER_X)    ## reddish-brown laminate, like ours (photos/room)
+static var C_WOOD_B := Surf.of(Color("7f4224"), Surf.VENEER_X)
+static var C_WOOD_C := Surf.of(Color("98532f"), Surf.VENEER_X)
+static var C_SOFA := Surf.of(Color("505256"), Surf.LINEN)      ## our dark grey sofa
+static var C_TABLE := Surf.of(Color("3b2416"), Surf.VENEER_X)     ## dark wood, like the real coffee table (darker than the floor)
 const TOY_COLORS: Array[Color] = [Color("e8483f"), Color("3b8beb"), Color("f2b90f"), Color("3fbf5f"),
 	Color("a55de0"), Color("f08a24")]
 
@@ -73,6 +73,8 @@ static func _group(parent: Node3D, node_name: String, pos := Vector3.ZERO) -> No
 	return node
 
 static func _mat(color: Color, rough := 0.6, coat := 0.0, glow := 0.0) -> StandardMaterial3D:
+	if glow <= 0.0 and Surf.kind_of(color) == Surf.PLASTIC and rough >= 0.65:
+		color = Surf.of(color, Surf.LINEN if rough >= 0.9 else Surf.PAPER)
 	var key := "%s/%.2f/%.2f/%.2f" % [color.to_html(), rough, coat, glow]
 	if _materials.has(key):
 		return _materials[key]
@@ -113,6 +115,7 @@ static func _box(parent: Node3D, size: Vector3, bottom: Vector3, color: Color, y
 		box.size = size
 		_meshes[key] = box
 	var mesh: Mesh = _meshes[key]
+	color = Surf.of(color, Surf.along(Surf.kind_of(color), size))
 	return _place(parent, mesh, bottom + Vector3(0, size.y * 0.5, 0), _mat(color, rough, coat), yaw)
 
 ## A cylinder (or cone) standing on `bottom`.
@@ -202,7 +205,7 @@ static func _floor(room: Node3D) -> void:
 	# The joints: a dark board just under the planks.
 	var under := PlaneMesh.new()
 	under.size = ROOM_HI - ROOM_LO + Vector2(4, 4)
-	var joints := _place(room, under, Vector3((ROOM_LO.x + ROOM_HI.x) * 0.5, -0.01, (ROOM_LO.y + ROOM_HI.y) * 0.5), _mat(Color("3e2214"), 0.9), 0.0, false)
+	var joints := _place(room, under, Vector3((ROOM_LO.x + ROOM_HI.x) * 0.5, -0.01, (ROOM_LO.y + ROOM_HI.y) * 0.5), _mat(Surf.of(Color("1c0f08"), Surf.SOIL), 0.9), 0.0, false)
 	joints.name = "Joints"
 
 static func _walls(room: Node3D) -> void:
@@ -230,7 +233,7 @@ static func _walls(room: Node3D) -> void:
 	for k in 13:
 		var x := ROOM_LO.x + 7.0 + k * 14.0
 		for z: float in [ROOM_LO.y + 0.05, ROOM_HI.y - 0.05]:
-			var stripe := _box(walls, Vector3(5.0, WALL_HEIGHT - 6.0, 0.2), Vector3(x, 3.2, z), Color("e0e0dc"), 0.0, 0.9)
+			var stripe := _box(walls, Vector3(5.0, WALL_HEIGHT - 6.0, 0.2), Vector3(x, 3.2, z), Surf.of(Color("dcdcd6"), Surf.PLASTER), 0.0, 0.9)
 			stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Two big windows on the north wall: bright sky in the panes, white frames, dark teal curtains.
@@ -239,6 +242,7 @@ static func _windows(room: Node3D) -> void:
 	var z := ROOM_LO.y + 0.3
 	for cx: float in [-36.0, 30.0]:
 		var pane := _box(group, Vector3(34.0, 38.0, 0.3), Vector3(cx, 18.0, z), Color("9ad8ff"), 0.0, 0.2)
+		pane.name = "Pane"
 		pane.material_override = _mat(Color("a8deff"), 0.2, 0.0, 1.6)
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for bar: Array in [[Vector3(36.0, 1.6, 0.8), Vector3(cx, 16.6, z + 0.3)], [Vector3(36.0, 1.6, 0.8), Vector3(cx, 55.6, z + 0.3)],
@@ -248,10 +252,41 @@ static func _windows(room: Node3D) -> void:
 		# Window sill and curtains.
 		_box(group, Vector3(40.0, 1.2, 3.0), Vector3(cx, 15.4, z + 1.4), C_SKIRTING, 0.0, 0.4, 0.4)
 		for side: float in [-1.0, 1.0]:
-			var curtain := _box(group, Vector3(7.0, 58.0, 2.2), Vector3(cx + side * 22.0, 0.0, z + 1.6), Color("1f5254"), 0.0, 0.95)
-			curtain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			for fold in 3:
-				_box(group, Vector3(1.4, 58.0, 0.6), Vector3(cx + side * 22.0 - 2.4 + fold * 2.4, 0.0, z + 2.8), Color("17413f"), 0.0, 0.95).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_curtain(group, 8.0, 58.0, Vector3(cx + side * 22.0, 0.0, z + 2.0), Surf.of(Color("1f5254"), Surf.LINEN))
+		# The rail the curtains hang from.
+		var rail := _cyl(group, 0.45, 0.45, 56.0, Vector3.ZERO, Surf.of(Color("b9a06a"), Surf.METAL), 12)
+		rail.rotation.z = PI * 0.5
+		rail.position = Vector3(cx, 58.6, z + 2.0)
+
+## A curtain in soft folds hanging down to `bottom`; it hangs across x, or across z with `yaw`.
+static func _curtain(parent: Node3D, width: float, height: float, bottom: Vector3, color: Color, yaw := 0.0) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var across := int(width * 7.0)
+	var down := 8
+	var point := func(i: int, j: int) -> Vector3:
+		var u := float(i) / across
+		var y := height * j / down
+		# Wide folds at the hem, gathered at the top.
+		var deep := 0.75 - 0.35 * float(j) / down
+		var wave := sin(u * width * 2.6 + sin(u * 9.0) * 0.7 + 0.15 * sin(y * 0.09))
+		return Vector3((u - 0.5) * width * (1.0 - 0.06 * float(j) / down), y, wave * deep + 0.25 * sin(u * 5.0 + 1.0))
+	for side: float in [1.0, -1.0]:
+		for i in across:
+			for j in down:
+				var corners: Array[Vector2i] = [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
+				if side > 0.0:
+					corners.reverse()
+				for c in corners:
+					var du: Vector3 = point.call(c.x + 1, c.y) - point.call(c.x - 1, c.y)
+					var dv: Vector3 = point.call(c.x, c.y + 1) - point.call(c.x, c.y - 1)
+					var n := du.cross(dv).normalized() * side
+					st.set_normal(n)
+					st.add_vertex((point.call(c.x, c.y) as Vector3) + n * 0.06)
+	st.index()
+	var node := _place(parent, st.commit(), bottom, _mat(color, 0.95), yaw)
+	node.name = "Curtain"
+	return node
 
 ## His drawings on the west wall (ahead when driving into the play corner).
 static func _drawings(room: Node3D) -> void:
@@ -261,8 +296,8 @@ static func _drawings(room: Node3D) -> void:
 	for k in spots.size():
 		var z: float = spots[k]
 		var frame := Vector3(x, 22.0, z)
-		_box(group, Vector3(0.6, 20.0, 26.0), frame, TOY_COLORS[(k + 2) % 6], 0.0, 0.5, 0.4)
-		_box(group, Vector3(0.8, 17.0, 23.0), frame + Vector3(0, 1.5, 0), Color("fffdf5"), 0.0, 0.95)
+		_box(group, Vector3(0.6, 20.0, 26.0), frame, Surf.of(TOY_COLORS[(k + 2) % 6], Surf.PAINTED), 0.0, 0.5, 0.4)
+		_box(group, Vector3(0.8, 17.0, 23.0), frame + Vector3(0, 1.5, 0), Surf.of(Color("fffdf5"), Surf.PAPER), 0.0, 0.8)
 		var face := x + 0.85
 		match k:
 			0:  # the sun and a green hill
@@ -273,8 +308,8 @@ static func _drawings(room: Node3D) -> void:
 				hill.rotation.z = PI * 0.5
 				hill.position = Vector3(face - 0.05, 25.0, z + 3.0)
 			1:  # a red house with a blue door
-				_box(group, Vector3(0.2, 8.0, 10.0), Vector3(face, 25.0, z), Color("e8483f"), 0.0, 0.9)
-				_box(group, Vector3(0.25, 4.0, 2.6), Vector3(face, 25.0, z + 2.0), Color("3b8beb"), 0.0, 0.9)
+				_box(group, Vector3(0.2, 8.0, 10.0), Vector3(face, 25.0, z), Color("e8483f"), 0.0, 0.8)
+				_box(group, Vector3(0.25, 4.0, 2.6), Vector3(face, 25.0, z + 2.0), Color("3b8beb"), 0.0, 0.8)
 				var roof := PrismMesh.new()
 				roof.size = Vector3(13.0, 5.0, 0.2)
 				var r := _place(group, roof, Vector3(face, 35.5, z), _mat(Color("8e44d8"), 0.9), PI * 0.5)
@@ -287,7 +322,7 @@ static func _drawings(room: Node3D) -> void:
 					var eye := _cyl(group, 0.9, 0.9, 0.2, Vector3.ZERO, Color("2a2b33"))
 					eye.rotation.z = PI * 0.5
 					eye.position = Vector3(face + 0.1, 32.5, z + e)
-				var mouth := _box(group, Vector3(0.25, 0.9, 5.0), Vector3(face + 0.1, 28.2, z), Color("e8483f"), 0.0, 0.9)
+				var mouth := _box(group, Vector3(0.25, 0.9, 5.0), Vector3(face + 0.1, 28.2, z), Color("e8483f"), 0.0, 0.8)
 				mouth.name = "Mouth"
 
 # --- Furniture -----------------------------------------------------------------------------
@@ -329,7 +364,7 @@ static func _coffee_table(room: Node3D) -> void:
 			_check(group.position + Vector3(x, 0, z), 0.4, "table leg")  # 0.4 m from the barrier: fine
 	# On the table: a mug, a picture book, crayons, and the police car on patrol.
 	var top := 10.6
-	var mug := _cyl(group, 1.6, 1.4, 3.4, Vector3(-9.0, top, -2.5), Color("3b8beb"))
+	var mug := _cyl(group, 1.6, 1.4, 3.4, Vector3(-9.0, top, -2.5), Surf.of(Color("3b8beb"), Surf.CERAMIC))
 	mug.name = "Mug"
 	_box(group, Vector3(9.0, 0.8, 6.5), Vector3(8.0, top, 2.0), Color("f2b90f"), 0.2, 0.5)
 	for k in 4:
@@ -360,8 +395,8 @@ static func _rug(room: Node3D) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Calm wool colours, like a real round rug (it was a rainbow).
-	var rings: Array[Array] = [[40.0, Color("cfc4b2")], [34.0, Color("b9ad99")], [27.0, Color("d8cfbf")],
-		[20.0, Color("a99c88")], [13.0, Color("cfc4b2")], [6.0, Color("b9ad99")]]
+	var rings: Array[Array] = [[40.0, Surf.of(Color("cfc4b2"), Surf.WOOL)], [34.0, Surf.of(Color("b9ad99"), Surf.WOOL)], [27.0, Surf.of(Color("d8cfbf"), Surf.WOOL)],
+		[20.0, Surf.of(Color("a99c88"), Surf.WOOL)], [13.0, Surf.of(Color("cfc4b2"), Surf.WOOL)], [6.0, Surf.of(Color("b9ad99"), Surf.WOOL)]]
 	var steps := 72
 	for k in rings.size():
 		var outer: float = rings[k][0]
@@ -401,7 +436,7 @@ static func _puzzle_mats(room: Node3D) -> void:
 			var z0 := z + 0.1
 			var z1 := z + size - 0.1
 			for v: Vector3 in [Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1)]:
-				st.set_color(color)
+				st.set_color(Surf.of(color, Surf.FOAM))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(v)
 			z += size
@@ -420,7 +455,7 @@ static func _bookshelf(room: Node3D) -> void:
 	var group := _group(room, "Bookshelf", Vector3(ROOM_HI.x - 4.0, 0, -44.0))
 	var depth := 7.0
 	var width := 50.0
-	var wood := Color("f4f1ea")
+	var wood := Surf.of(Color("f4f1ea"), Surf.PAINTED)
 	_box(group, Vector3(depth, 1.2, width), Vector3(0, 0, 0), wood, 0.0, 0.5)
 	_box(group, Vector3(0.6, 48.0, width), Vector3(depth * 0.5 - 0.3, 0, 0), wood, 0.0, 0.5)
 	for z: float in [-width * 0.5, width * 0.5]:
@@ -434,7 +469,7 @@ static func _bookshelf(room: Node3D) -> void:
 		while z < width * 0.5 - 3.0:
 			var thick := rng.randf_range(1.2, 2.6)
 			var tall := rng.randf_range(6.5, 10.0)
-			var book := _box(group, Vector3(depth - 1.4, tall, thick), Vector3(-0.4, y, z + thick * 0.5), TOY_COLORS[rng.randi_range(0, 5)], 0.0, 0.7)
+			var book := _box(group, Vector3(depth - 1.4, tall, thick), Vector3(-0.4, y, z + thick * 0.5), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
 			if rng.randf() < 0.12:
 				book.rotation.x = 0.22  # one leaning over now and then
 			z += thick + 0.15
@@ -462,14 +497,14 @@ static func _floor_lamp(room: Node3D) -> void:
 ## A big potted plant in the north-east corner.
 static func _plant(room: Node3D) -> void:
 	var group := _group(room, "Plant", Vector3(76.0, 0, -82.0))
-	_cyl(group, 7.0, 5.0, 12.0, Vector3.ZERO, Color("e07a3c"))
+	_cyl(group, 7.0, 5.0, 12.0, Vector3.ZERO, Surf.of(Color("e07a3c"), Surf.CERAMIC))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for k in 9:
 		var angle := k * TAU / 9.0
-		var leaf := _ball(group, rng.randf_range(5.0, 7.0), Vector3(cos(angle) * 5.0, 18.0 + rng.randf_range(0.0, 12.0), sin(angle) * 5.0), Color("2fa84a"), 0.2)
+		var leaf := _ball(group, rng.randf_range(5.0, 7.0), Vector3(cos(angle) * 5.0, 18.0 + rng.randf_range(0.0, 12.0), sin(angle) * 5.0), Surf.of(Color("2fa84a"), Surf.LEAVES), 0.2)
 		leaf.scale = Vector3(0.7, 1.4, 0.7)
-	_ball(group, 7.0, Vector3(0, 30.0, 0), Color("38b552"), 0.2).scale = Vector3(0.8, 1.3, 0.8)
+	_ball(group, 7.0, Vector3(0, 30.0, 0), Surf.of(Color("38b552"), Surf.LEAVES), 0.2).scale = Vector3(0.8, 1.3, 0.8)
 
 ## The toy box in the infield: open lid, balls peeking out.
 static func _toy_box(room: Node3D) -> void:
@@ -496,12 +531,30 @@ static func _blocks(room: Node3D) -> void:
 		_check(base, 4.0, "block stack")
 		for level in int(stack[1]):
 			var yaw: float = stack[2] + level * 0.35
-			var block := _box(group, Vector3(5.0, 5.0, 5.0), base + Vector3(0, level * 5.0, 0), TOY_COLORS[k % 6], yaw, 0.5, 0.3)
+			var block := _box(group, Vector3(5.0, 5.0, 5.0), base + Vector3(0, level * 5.0, 0), Surf.of(TOY_COLORS[k % 6], Surf.PAINTED), yaw, 0.5, 0.3)
 			block.name = "Block%d" % k
 			# A lighter square on each face: the letter plate.
-			_box(group, Vector3(3.4, 3.4, 5.1), base + Vector3(0, level * 5.0 + 0.8, 0), TOY_COLORS[k % 6].lightened(0.35), yaw, 0.6)
-			_box(group, Vector3(5.1, 3.4, 3.4), base + Vector3(0, level * 5.0 + 0.8, 0), TOY_COLORS[k % 6].lightened(0.35), yaw, 0.6)
+			_box(group, Vector3(3.4, 3.4, 5.1), base + Vector3(0, level * 5.0 + 0.8, 0), Surf.of(TOY_COLORS[k % 6].lightened(0.35), Surf.PAINTED), yaw, 0.6)
+			_box(group, Vector3(5.1, 3.4, 3.4), base + Vector3(0, level * 5.0 + 0.8, 0), Surf.of(TOY_COLORS[k % 6].lightened(0.35), Surf.PAINTED), yaw, 0.6)
+			for side in 4:
+				var turned := Basis(Vector3.UP, yaw + side * PI * 0.5)
+				var letter := _place(group, _letter("KOBA123DEFGH"[(k * 5 + side) % 12]), base + Vector3(0, level * 5.0 + 2.5, 0) + turned * Vector3(0, 0, 2.56),
+					_mat(Surf.of(TOY_COLORS[k % 6].darkened(0.25), Surf.PAINTED), 0.45, 0.3), yaw + side * PI * 0.5, false)
+				letter.name = "Letter%d_%d" % [k, side]
 			k += 1
+
+## A raised letter for the wooden blocks.
+static func _letter(text: String) -> Mesh:
+	var key := "letter" + text
+	if not _meshes.has(key):
+		var mesh := TextMesh.new()
+		mesh.text = text
+		mesh.font_size = 64
+		mesh.pixel_size = 0.045
+		mesh.depth = 0.12
+		mesh.curve_step = 2.0
+		_meshes[key] = mesh
+	return _meshes[key]
 
 ## His toys as giants: one landmark per zone, and two planes circling the room.
 static func _giant_toys(room: Node3D) -> void:
@@ -528,7 +581,7 @@ static func crowd(parent: Node3D, bottom: Vector3, yaw: float) -> Node3D:
 	var group := _group(parent, "Crowd", bottom)
 	group.rotation.y = yaw
 	_box(group, Vector3(28.0, 1.2, 5.0), Vector3.ZERO, Color("3fbf5f"), 0.0, 0.6, 0.3)
-	_box(group, Vector3(27.4, 1.0, 4.6), Vector3(0, 1.2, 0), Color("fffdf5"), 0.0, 0.9)
+	_box(group, Vector3(27.4, 1.0, 4.6), Vector3(0, 1.2, 0), Surf.of(Color("fffdf5"), Surf.PAPER), 0.0, 0.8)
 	_box(group, Vector3(28.0, 0.4, 5.0), Vector3(0, 2.2, 0), Color("3fbf5f"), 0.0, 0.6, 0.3)
 	# Our own toys only (owner, 6 Dec 2026: the big-headed Kenney figures are gone).
 	var figures := ["baer", "hase", "elch", "loewenjunges", "katze", "dino", "robbe", "maehnenloewe"]

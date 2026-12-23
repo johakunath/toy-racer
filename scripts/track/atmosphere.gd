@@ -44,9 +44,9 @@ const LOOKS := {
 	Look.LIVING_ROOM: {
 		"sky_top": Color(0.98, 0.97, 0.95), "sky_horizon": Color(0.97, 0.95, 0.91),
 		"ground": Color(0.55, 0.46, 0.36),
-		"sun_elevation": 42.0, "sun_azimuth": 160.0, "sun_color": Color(1.0, 0.95, 0.87), "sun_energy": 1.3,
+		"sun_elevation": 42.0, "sun_azimuth": 160.0, "sun_color": Color(1.0, 0.91, 0.76), "sun_energy": 2.0,
 		"fill_color": Color(0.95, 0.93, 0.9), "fill_energy": 0.25,
-		"ambient_energy": 0.65, "ambient_color": Color(0.98, 0.97, 0.95), "ambient_sky": 0.55,
+		"ambient_energy": 0.55, "ambient_color": Color(0.9, 0.94, 1.0), "ambient_sky": 0.4,
 		"fog_color": Color(0.97, 0.95, 0.92), "fog_density": 0.0005, "fog_sun_scatter": 0.25,
 		"glow": 0.6, "bloom": 0.06, "saturation": 1.15, "contrast": 1.08, "exposure": 0.9, "agx_contrast": 1.5,
 		"volumetric": 0.0,
@@ -60,9 +60,9 @@ const LOOKS := {
 	Look.CHRISTMAS_EVENING: {
 		"sky_top": Color(0.98, 0.9, 0.8), "sky_horizon": Color(0.96, 0.86, 0.74),
 		"ground": Color(0.5, 0.38, 0.28),
-		"sun_elevation": 38.0, "sun_azimuth": 130.0, "sun_color": Color(1.0, 0.8, 0.58), "sun_energy": 1.05,
-		"fill_color": Color(0.75, 0.8, 1.0), "fill_energy": 0.2,
-		"ambient_energy": 0.5, "ambient_color": Color(1.0, 0.88, 0.74), "ambient_sky": 0.45,
+		"sun_elevation": 38.0, "sun_azimuth": 130.0, "sun_color": Color(1.0, 0.74, 0.48), "sun_energy": 0.95,
+		"fill_color": Color(0.7, 0.75, 1.0), "fill_energy": 0.18,
+		"ambient_energy": 0.4, "ambient_color": Color(1.0, 0.85, 0.74), "ambient_sky": 0.35,
 		"fog_color": Color(0.95, 0.84, 0.7), "fog_density": 0.0007, "fog_sun_scatter": 0.3,
 		"glow": 0.95, "bloom": 0.14, "saturation": 1.2, "contrast": 1.08, "exposure": 0.88, "agx_contrast": 1.5,
 		"volumetric": 0.0,
@@ -92,6 +92,71 @@ func _ready() -> void:
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
+		if not _outdoors() and DisplayServer.get_name() != "headless":
+			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
+
+## Indoors: what is outside the windows, mirrored light on floor and toys, and the pattern the
+## window bars throw into the room.
+func _furnish_light(world: Node) -> void:
+	SurfaceLook.dress_windows(world, look == Look.CHRISTMAS_EVENING)
+	var walls := world.find_child("Walls", true, false) as Node3D
+	if walls == null:
+		return
+	var box := AABB()
+	var first := true
+	for node in walls.get_children():
+		var part := node as MeshInstance3D
+		if part:
+			var there := part.global_transform * part.get_aabb()
+			box = there if first else box.merge(there)
+			first = false
+	_add_mirror(box)
+	if look == Look.LIVING_ROOM:
+		_add_window_shadows(box)
+
+func _add_mirror(room: AABB) -> void:
+	var probe := ReflectionProbe.new()
+	probe.name = "RoomMirror"
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.interior = true
+	probe.box_projection = true
+	probe.enable_shadows = false
+	probe.max_distance = 400.0
+	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	probe.blend_distance = 2.0
+	probe.size = room.size + Vector3(4, 4, 4)
+	probe.position = room.get_center()
+	probe.origin_offset = Vector3(0, 14.0 - room.get_center().y, 0)
+	add_child(probe)
+
+## The sun shines in as through a row of tall windows: soft bars of shade lie across the floor,
+## the furniture and every kart that drives through. Only shadows, nothing to see or to hit.
+func _add_window_shadows(room: AABB) -> void:
+	var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.FORWARD
+	var high := 74.0
+	var shift := toward * (high / absf(toward.y))
+	var bars: Array[Rect2] = []
+	var pitch := Vector2(19.0, 27.0)
+	var lo := Vector2(room.position.x, room.position.z)
+	var hi := Vector2(room.end.x, room.end.z)
+	var x := lo.x - 10.0
+	while x < hi.x + 10.0:
+		bars.append(Rect2(x, lo.y - 20.0, 4.5, hi.y - lo.y + 40.0))
+		bars.append(Rect2(x + 4.5 + 6.9, lo.y - 20.0, 0.7, hi.y - lo.y + 40.0))
+		x += pitch.x
+	var z := lo.y - 10.0
+	while z < hi.y + 10.0:
+		bars.append(Rect2(lo.x - 20.0, z, hi.x - lo.x + 40.0, 6.0))
+		bars.append(Rect2(lo.x - 20.0, z + 6.0 + 10.2, hi.x - lo.x + 40.0, 0.7))
+		z += pitch.y
+	for bar in bars:
+		var plate := BoxMesh.new()
+		plate.size = Vector3(bar.size.x, 0.2, bar.size.y)
+		var node := MeshInstance3D.new()
+		node.mesh = plate
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.position = Vector3(bar.get_center().x, high, bar.get_center().y) - Vector3(shift.x, 0.0, shift.z)
+		add_child(node)
 
 ## Leaf colours that go with this look (Foliage.PALETTES).
 func tree_palette() -> String:
@@ -136,6 +201,14 @@ func _build_sky_and_environment() -> void:
 	env.ssil_enabled = true
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.9
+
+	if not _outdoors():
+		# Polished floor and toys mirror what stands on them.
+		env.ssr_enabled = true
+		env.ssr_max_steps = 48
+		env.ssr_fade_in = 0.15
+		env.ssr_fade_out = 2.0
+		env.ssr_depth_tolerance = 0.4
 
 	env.glow_enabled = true
 	env.glow_intensity = _cfg["glow"]
@@ -206,7 +279,7 @@ func _build_lights() -> void:
 	sun.rotation_degrees = Vector3(-float(_cfg["sun_elevation"]), _cfg["sun_azimuth"], 0.0)
 	sun.light_color = _cfg["sun_color"]
 	sun.light_energy = _cfg["sun_energy"]
-	sun.light_angular_distance = 0.9       # soft shadow edges that widen with distance
+	sun.light_angular_distance = 0.9 if _outdoors() else 0.35       # soft shadow edges that widen with distance
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.4

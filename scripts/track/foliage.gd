@@ -23,6 +23,10 @@ const PALETTES := {
 		Kind.SPRUCE: [Color("17492f"), Color("4d9650"), Color("7db35a")],
 		Kind.BUSH: [Color("1f5f26"), Color("7cb83a"), Color("a8cc48")],
 	},
+	"house": {
+		Kind.BUSH: [Color("14502a"), Color("4fae4a"), Color("7cc95a")],
+		Kind.FIR: [Color("0b3a22"), Color("2f8a45"), Color("4ba35a")],
+	},
 	"autumn": {
 		Kind.OAK: [Color("8a3a12"), Color("f0901e"), Color("ffc23a")],
 		Kind.LINDEN: [Color("9a5a10"), Color("ffc02e"), Color("ffe06a")],
@@ -40,7 +44,8 @@ static var _materials := {}
 ## Draws trees at `places` (transforms whose scale is the tree's height) under `parent`.
 ## `mix` lists the kinds they are drawn from.
 ## `far_only`: scenery nobody drives to, always with the simple crowns and without shadows.
-static func plant(parent: Node3D, places: Array[Transform3D], mix: Array, palette: String, far_only := false) -> void:
+## `always_near`: a tree everybody looks at, always with its fine crown.
+static func plant(parent: Node3D, places: Array[Transform3D], mix: Array, palette: String, far_only := false, always_near := false) -> void:
 	var groups := {}  # Vector4i(chunk x, chunk z, kind, variant) -> PackedInt32Array
 	for i in places.size():
 		var p := places[i].origin
@@ -53,7 +58,7 @@ static func plant(parent: Node3D, places: Array[Transform3D], mix: Array, palett
 		(groups[key] as Array).append(i)
 	for key: Vector4i in groups:
 		var ids: Array = groups[key]
-		for level in ([1] if far_only else [0, 1]):
+		for level in ([1] if far_only else ([0] if always_near else [0, 1])):
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D
 			multi.use_custom_data = true
@@ -69,6 +74,8 @@ static func plant(parent: Node3D, places: Array[Transform3D], mix: Array, palett
 			node.extra_cull_margin = 1.5
 			if far_only:
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif always_near:
+				pass
 			elif level == 0:
 				node.visibility_range_end = NEAR_END + CHUNK * 0.5
 				node.visibility_range_end_margin = FADE
