@@ -12,6 +12,7 @@ var _coat := 0.0
 var _parts := {}                  ## Color -> SurfaceTool
 static var _materials := {}       ## "color/rough/coat" -> StandardMaterial3D
 static var _arrays := {}          ## mesh key -> mesh arrays
+var thrifty := false              ## for scenery beside the road: small balls get fewer corners, big ones more
 
 func _init(rough := 0.6, coat := 0.0) -> void:
 	_rough = rough
@@ -19,13 +20,17 @@ func _init(rough := 0.6, coat := 0.0) -> void:
 
 ## A ball (or an egg, with three radii) around `at`, turned by `basis`.
 func ball(at: Vector3, radii: Vector3, color: Color, basis := Basis.IDENTITY, detail := 1) -> void:
-	var key := "ball%d" % detail
+	var sides := 20 * detail
+	if thrifty:
+		var r := radii[radii.max_axis_index()]
+		sides = 12 if r < 0.55 else (16 if r < 1.1 else (20 if r < 4.0 else 40))
+	var key := "ball%d" % sides
 	if not _arrays.has(key):
 		var mesh := SphereMesh.new()
 		mesh.radius = 1.0
 		mesh.height = 2.0
-		mesh.radial_segments = 20 * detail
-		mesh.rings = 10 * detail
+		mesh.radial_segments = sides
+		mesh.rings = sides / 2 - (1 if thrifty and sides < 20 else 0)
 		_arrays[key] = mesh.get_mesh_arrays()
 	add(_arrays[key], Transform3D(basis * Basis.from_scale(radii), at), color)
 

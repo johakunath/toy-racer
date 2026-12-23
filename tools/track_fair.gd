@@ -46,6 +46,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	var f: Dictionary = cfg["fair"]
 	_length = _count * _step
 	_parts = ToyParts.new(0.4, 0.5)
+	_parts.thrifty = true
 	_fair = FairLife.new()
 	_fair.name = "FairLife"
 	var wheel: Vector2 = f["wheel"][0]

@@ -27,7 +27,7 @@ const C_RED := Color("e3241b")
 const C_BLACK := Color("1c1d24")
 static var C_RAIL := Surf.of(Color("c9ced8"), Surf.METAL)
 static var C_SLEEPER := Surf.of(Color("8b5a2b"), Surf.WOOD_X)
-static var C_SOFA := Surf.of(Color("505256"), Surf.LINEN)
+static var C_SOFA := Surf.of(Color("85878c"), Surf.LINEN)   ## our dark grey sofa, in candle light
 static var C_CAT := Surf.of(Color("ff8a2a"), Surf.PLUSH)
 static var C_CAT_LIGHT := Surf.of(Color("ffd29a"), Surf.PLUSH)
 const BAUBLES: Array[Color] = [Color("e3241b"), Color("ffc81e"), Color("2f7fe8"), Color("f4f6fb"), Color("b04de0")]
@@ -74,6 +74,7 @@ func _setup(builder: Object) -> void:
 func _build(root: Node3D, cfg: Dictionary) -> void:
 	var x: Dictionary = cfg["xmas"]
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
 	_root = root
 	_glow.clear()
 	for c in BULBS:
@@ -286,25 +287,37 @@ func _sofa_back(side: float) -> void:
 		return
 	var depth := 4.0
 	var height := 7.0
-	for n in range(0, seat.size() - 1, 2):
-		var i := seat[n]
-		var a := _at(i, side * (_edge + depth * 0.5), 0.0)
-		var b := _at(i + 2, side * (_edge + depth * 0.5), 0.0)
+	var gap := 1.9                    # room for the throw cushions between barrier and backrest
+	var middle := side * (_edge + gap + depth * 0.5)
+	var pads := maxi(1, roundi(seat.size() * _step / 9.0))
+	for n in pads:
+		var i := seat[int(float(n) / pads * (seat.size() - 1))]
+		var i2 := seat[int(float(n + 1) / pads * (seat.size() - 1))]
+		var a := _at(i, middle, 0.0)
+		var b := _at(i2, middle, 0.0)
 		var yaw := atan2(b.x - a.x, b.z - a.z)
-		var length := Vector2(b.x - a.x, b.z - a.z).length() + 0.05
-		var floor_y := _floor
-		var top := a.y + height
-		_box(Vector3((a.x + b.x) * 0.5, (floor_y + top) * 0.5, (a.z + b.z) * 0.5), Vector3(depth, top - floor_y, length), C_SOFA, yaw)
-		_box(Vector3((a.x + b.x) * 0.5, top + 0.4, (a.z + b.z) * 0.5), Vector3(depth * 0.8, 0.8, length), C_SOFA.lightened(0.08), yaw)
-	# Two throw pillows leaning on the back, a red one and a white one with a star.
-	for k in 2:
-		var i := seat[int(seat.size() * (0.3 + 0.4 * k))]
-		var p := _at(i, side * (_edge + 0.6), 2.4)
+		var length := Vector2(b.x - a.x, b.z - a.z).length()
+		var y := minf(a.y, b.y)
+		var turn := Basis(Vector3.UP, yaw)
+		var c := Vector3((a.x + b.x) * 0.5, 0, (a.z + b.z) * 0.5)
+		_box(Vector3(c.x, (_floor + y - 0.3) * 0.5, c.z) - _right[i] * side * gap * 0.5, Vector3(depth + gap, y - 0.3 - _floor, length + 0.1), C_SOFA, yaw)
+		_box(Vector3(c.x, (_floor + y + height) * 0.5, c.z) + _right[i] * side * 0.7, Vector3(depth - 1.4, y + height - _floor, length + 0.1), C_SOFA, yaw)
+		_parts.add(BevelBox.arrays(Vector3(depth, height + 0.6, length - 0.1), 0.9, 4, 0.25), Transform3D(turn, Vector3(c.x, y + height * 0.5 + 0.1, c.z)), C_SOFA)
+	# A knitted blanket hangs over the back, throw cushions lean on it.
+	var cushions: Array = [[Color("d8323a"), Surf.WOOL], [Color("fbf4e6"), Surf.PLUSH], [Color("1f7a46"), Surf.LINEN], [Color("ffc233"), Surf.LINEN], [Color("d8323a"), Surf.LINEN], [Color("fbf4e6"), Surf.WOOL]]
+	for k in cushions.size():
+		var i := seat[int(seat.size() * (0.1 + 0.8 * k / (cushions.size() - 1.0)))]
+		var tall := 4.6 if k % 2 == 0 else 3.8
 		var fwd := _forward(i)
-		var basis := Basis(fwd, -side * 0.35) * Basis(Vector3.UP, atan2(fwd.x, fwd.z))
-		_parts.ball(p, Vector3(0.9, 2.2, 2.4), C_RED if k == 0 else C_WHITE, basis)
-		if k == 1:
-			_parts.ball(p - _right[i] * side * 0.85, Vector3(0.12, 0.7, 0.7), C_GOLD, basis)
+		var turn := Basis(fwd, side * -0.24) * Basis(Vector3.UP, atan2(fwd.x, fwd.z) + 0.12 * (k % 3 - 1))
+		var size := Vector3(1.1, tall, tall)
+		_parts.add(BevelBox.arrays(size, 0.42, 3, 0.5), Transform3D(turn, _at(i, side * (_edge + 0.95), tall * 0.5 - 0.3)), Surf.of(cushions[k][0], cushions[k][1]))
+	for n in range(int(seat.size() * 0.42), int(seat.size() * 0.58)):
+		var i := seat[n]
+		var a := _at(i, middle, 0.0)
+		var stripe: Color = [Color("c22830"), Color("fbf4e6"), Color("c22830"), Color("1f7a46")][n / 2 % 4]
+		var yaw := atan2(_forward(i).x, _forward(i).z)
+		_box(Vector3(a.x, a.y + height - 0.9, a.z), Vector3(depth + 0.75, 4.2, _step + 0.06), Surf.of(stripe, Surf.WOOL), yaw)
 
 # --- Level crossing ------------------------------------------------------------------------
 

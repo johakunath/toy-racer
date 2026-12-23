@@ -48,6 +48,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_dunes.frequency = 0.021
 	_dunes.fractal_octaves = 3
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
 	_toys = Node3D.new()
 	_toys.name = "BeachToys"
 	root.add_child(_toys)

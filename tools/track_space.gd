@@ -26,6 +26,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	var c: Dictionary = cfg["space"]
 	_length = _count * _step
 	_parts = ToyParts.new(0.4, 0.5)
+	_parts.thrifty = true
 	_space = SpaceLife.new()
 	_space.name = "SpaceLife"
 	_space.moon = c["moon"]

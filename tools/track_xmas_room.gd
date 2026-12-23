@@ -41,6 +41,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_node = root
 	_length = _count * _step
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
 	_xmas = XmasLife.new()
 	_xmas.name = "XmasLife"
 	_village(x["village"])

@@ -49,6 +49,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_hills.fractal_octaves = 3
 	_river = _smooth_line(_cfg["river"])
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
 	_toys = Node3D.new()
 	_toys.name = "DinoToys"
 	root.add_child(_toys)

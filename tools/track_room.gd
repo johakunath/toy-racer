@@ -48,6 +48,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_root = root
 	_rng.seed = 2026
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
 	_toys = Node3D.new()
 	_toys.name = "RoomToys"
 	root.add_child(_toys)
