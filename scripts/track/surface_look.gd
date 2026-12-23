@@ -21,6 +21,8 @@ static func dress(root: Node) -> void:
 	var grass := root.get_node_or_null("Grass") as MeshInstance3D
 	if grass:
 		grass.material_override = lawn()
+	if TownLook.fits(root):
+		TownLook.dress(root as Node3D)
 	dress_things(root)
 	var gate := root.get_node_or_null("Gate") as Node3D
 	if gate and root.get_node_or_null("StartGate") == null:

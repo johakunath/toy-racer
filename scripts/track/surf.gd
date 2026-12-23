@@ -26,6 +26,7 @@ enum {
 	PAINTED,      ## painted wood: silky, a hint of grain
 	BOOK,         ## book spines: title bands and gold lines
 	BAUBLE,       ## Christmas tree balls: tinted mirrors
+	STREET,       ## asphalt and the lines painted on it
 }
 
 const STEP := 8

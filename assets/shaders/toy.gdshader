@@ -336,6 +336,22 @@ void fragment() {
 		rough = 0.12 + (patches.g - 0.5) * 0.06;
 		coat = 0.8;
 		rim = 0.0;
+	} else if (k == 28) {
+		// Asphalt; white on it is worn road paint.
+		vec3 t = wrap(p, n, L_ASPHALT, 0.55, -1, bump);
+		vec3 b2 = vec3(0.0);
+		vec3 t2 = wrap(p.zyx, n, L_ASPHALT, 0.13, -1, b2);
+		float paint_white = smoothstep(0.55, 0.75, base.g);
+		vec3 dark = base * 0.62 * (1.0 + (t.r - 0.5) * 1.35 + (t2.r - 0.5) * 0.9 + (patches.r - 0.5) * 0.35);
+		float worn = smoothstep(0.52, 0.8, t.b * 0.55 + patches.b * 0.3 + patches.g * 0.35);
+		vec3 marks = mix(base * (0.93 + (t.r - 0.5) * 0.4), vec3(0.11, 0.115, 0.15), worn * 0.5);
+		base = mix(dark, marks, paint_white);
+		bump *= 0.7;
+		rough = mix(0.62, 0.98, t.g);
+		spec = 0.4;
+		coat = 0.0;
+		rim = 0.0;
+		ao = mix(0.7, 1.0, t.b);
 	} else {
 		// Painted wood: silky, a hint of grain under the paint.
 		vec3 t = wrap(p, n, L_WOOD, 0.14, -1, bump);
