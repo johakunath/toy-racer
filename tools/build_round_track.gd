@@ -25,7 +25,7 @@ extends SceneTree
 ## downhill landing that catches every kart at every speed). Corners bank by themselves.
 const TRACKS := [
 	{
-		"id": "kurvenkurs", "name": "Kurvenkurs", "sort": 10, "laps": 3, "look": Atmosphere.Look.SUNNY_DAY,
+		"id": "kurvenkurs", "name": "Kurvenkurs", "sort": 10, "laps": 5, "look": Atmosphere.Look.SUNNY_DAY,
 		"points": [
 			Vector2(0, 0), Vector2(26, 0), Vector2(44, -5), Vector2(55, -19), Vector2(53, -36),
 			Vector2(40, -47), Vector2(24, -46), Vector2(12, -37), Vector2(0, -33), Vector2(-12, -40),
@@ -42,8 +42,8 @@ const TRACKS := [
 		"fork": {"from": 194.0, "to": 248.0, "side": -1.0, "offset": 9.5, "lane": 2.6, "ease": 17.0},
 	},
 	{
-		# The long one: a big loop with an S, a wide hairpin and a long home straight. Two laps.
-		"id": "riesenrunde", "name": "Riesenrunde", "sort": 30, "laps": 2, "look": Atmosphere.Look.SUNNY_DAY,
+		# The long one: a big loop with an S, a wide hairpin and a long home straight.
+		"id": "riesenrunde", "name": "Riesenrunde", "sort": 30, "laps": 5, "look": Atmosphere.Look.SUNNY_DAY,
 		"points": [
 			Vector2(0, 0), Vector2(30, 0), Vector2(60, 0), Vector2(85, -4), Vector2(100, -18),
 			Vector2(102, -38), Vector2(92, -52), Vector2(75, -56), Vector2(60, -50), Vector2(45, -58),
@@ -69,7 +69,7 @@ const TRACKS := [
 		# Indoors: a toy road through the living room, his toys as giants. Three zones (wooden
 		# floor by the red sofa, the round rug under the coffee table, the play corner), a jump
 		# over a fallen sofa cushion, and a side lane round an island of giant bricks.
-		"id": "wohnzimmer", "name": "Wohnzimmer", "sort": 15, "laps": 3, "look": Atmosphere.Look.LIVING_ROOM,
+		"id": "wohnzimmer", "name": "Wohnzimmer", "sort": 15, "laps": 5, "look": Atmosphere.Look.LIVING_ROOM,
 		"world": "living_room",
 		"points": [
 			Vector2(0, 0), Vector2(24, 0), Vector2(44, -3), Vector2(58, -14), Vector2(62, -30),
@@ -92,7 +92,7 @@ const TRACKS := [
 		# the other half of the 8 on it; that half passes under the bench. Watering-can jump,
 		# puddle, hose and molehill bumps, sprinkler, tulip tunnel, garden gnomes.
 		# Two 24 m loops, straights crossing at the middle (s 16 below, s 186 on the bench).
-		"id": "gartenrunde", "name": "Gartenrunde", "sort": 40, "laps": 3, "look": Atmosphere.Look.SUNNY_DAY,
+		"id": "gartenrunde", "name": "Gartenrunde", "sort": 40, "laps": 5, "look": Atmosphere.Look.SUNNY_DAY,
 		"points": [
 			Vector2(-12.8, -9.6), Vector2(0, 0), Vector2(12.8, 9.6), Vector2(25.6, 19.2), Vector2(34.3, 23.3),
 			Vector2(43.9, 23.7), Vector2(52.8, 20.3), Vector2(59.8, 13.6), Vector2(63.5, 4.8), Vector2(63.5, -4.8),
@@ -122,39 +122,79 @@ const TRACKS := [
 		# The playground: up the climbing net to a 6 m tower, there a choice between the open yellow
 		# slide (left) and the blue tube slide with a looping (right). Seesaw jump, under the swings,
 		# round the big tree, over the wobbly bridge.
-		"id": "spielplatz", "name": "Spielplatz-Runde", "sort": 45, "laps": 2, "look": Atmosphere.Look.SUNNY_DAY,
+		"id": "spielplatz", "name": "Spielplatz-Runde", "sort": 45, "laps": 5, "look": Atmosphere.Look.SUNNY_DAY,
 		"print_points": true,
 		"points": [
-			Vector2(0, 0), Vector2(20, 0), Vector2(40, 0), Vector2(58, 0), Vector2(74, -3), Vector2(87, -11),
-			Vector2(95, -24), Vector2(97, -38), Vector2(97, -51), Vector2(93, -64), Vector2(84, -72), Vector2(72, -75),
-			Vector2(56, -75), Vector2(38, -75), Vector2(20, -75), Vector2(4, -75), Vector2(-11, -73), Vector2(-23, -67),
-			Vector2(-29, -57), Vector2(-24, -46), Vector2(-12, -40), Vector2(4, -39), Vector2(22, -39), Vector2(38, -39), Vector2(51, -39),
-			Vector2(57.0, -39.0), Vector2(62.0, -37.7), Vector2(65.7, -34.0), Vector2(67.0, -29.0), Vector2(65.7, -24.0), Vector2(62.0, -20.3), Vector2(57.0, -19.0), Vector2(51, -19), Vector2(38, -19),
-			Vector2(20, -19), Vector2(2, -19), Vector2(-10, -19), Vector2(-16.0, -19.0), Vector2(-20.8, -17.7), Vector2(-24.2, -14.2), Vector2(-25.5, -9.5), Vector2(-24.2, -4.8), Vector2(-20.8, -1.3), Vector2(-16.0, 0.0), Vector2(-10, 0),
+			Vector2(0.0, 0.0), Vector2(11.0, -0.0), Vector2(22.0, 0.0), Vector2(33.0, 0.0), Vector2(44.0, 0.0), Vector2(55.0, -0.0), Vector2(65.9, -0.7),
+			Vector2(76.3, -3.9), Vector2(84.8, -10.6), Vector2(90.4, -19.7), Vector2(92.6, -30.3), Vector2(90.9, -41.0), Vector2(85.6, -50.4), Vector2(77.4, -57.5),
+			Vector2(67.5, -62.0), Vector2(57.1, -65.7), Vector2(46.6, -68.7), Vector2(35.8, -70.8), Vector2(24.9, -72.4), Vector2(14.0, -73.6), Vector2(3.0, -74.8),
+			Vector2(-7.9, -76.0), Vector2(-18.8, -77.2), Vector2(-29.8, -78.4), Vector2(-40.7, -79.6), Vector2(-51.7, -80.5), Vector2(-62.2, -82.5), Vector2(-70.5, -89.1),
+			Vector2(-74.5, -98.9), Vector2(-73.2, -109.3), Vector2(-66.8, -117.8), Vector2(-57.0, -122.0), Vector2(-46.1, -123.2), Vector2(-35.2, -123.8), Vector2(-23.7, -124.5),
+			Vector2(-12.7, -124.9), Vector2(-1.7, -125.1), Vector2(9.3, -124.6), Vector2(20.2, -123.2), Vector2(30.7, -120.5), Vector2(38.5, -113.6), Vector2(40.8, -103.4),
+			Vector2(38.6, -92.7), Vector2(35.2, -82.3), Vector2(31.5, -71.9), Vector2(29.5, -61.3), Vector2(32.2, -51.4), Vector2(40.9, -45.8), Vector2(51.4, -43.6),
+			Vector2(59.4, -37.5), Vector2(60.7, -27.5), Vector2(54.5, -19.6), Vector2(44.2, -17.3), Vector2(33.3, -18.2), Vector2(22.6, -20.4), Vector2(11.9, -23.2),
+			Vector2(1.3, -26.2), Vector2(-9.3, -28.9), Vector2(-20.2, -30.5), Vector2(-31.2, -31.0), Vector2(-42.0, -30.5), Vector2(-51.4, -25.9), Vector2(-55.7, -16.6),
+			Vector2(-52.8, -6.8), Vector2(-44.3, -1.0), Vector2(-33.5, 0.1), Vector2(-22.5, 0.0), Vector2(-11.5, 0.0),
 		],
-		"stars": [[48.0, [-1.8, 0.0, 1.8]], [142.0, [-1.3, 1.3]], [256.0, [-1.8, 0.0, 1.8]], [394.0, [1.4]], [484.0, [-1.4]]],
-		"pads": [[12.0, [-1.4, 1.4]], [196.0, [0.0]], [292.0, [0.0]], [404.0, [-1.2]]],
-		# Up the net (s 82) onto the tower, down the slide to s 222; the wobbly bridge over the pond.
-		"hills": [[82.0, 222.0, 6.0, 48.0], [410.0, 474.0, 2.0, 20.0]],
-		"jump": 334.0, "jump_height": 1.7, "jump_style": "seesaw",
-		"zones": [[0.0, "gummi"], [82.0, "kletternetz"], [175.0, "rutsche"], [224.0, "gummi_gruen"], [322.0, "wippe"],
-			[334.0, "gummi_gruen"], [408.0, "kletternetz"], [431.0, "wackelbruecke"], [453.0, "kletternetz"], [475.0, "gummi"]],
-		"gaps": [[169.0, 178.0, 1.0], [226.0, 240.0, 1.0]],
-		"tube": {"from": 166.0, "to": 241.0, "side": 1.0, "grab": 0.9, "seconds": 5.6, "view": Vector3(-1.0, 3.4, 8.6)},
-		"grass": true, "water": [[Vector2(20, -19), 8.0, true]],
-		"bare": [[Vector2(30, -57), Vector2(20, 8.6)], [Vector2(-10, -56), 7.4], [Vector2(81, -42), 7.4], [Vector2(82, -24), 6.8],
-			[Vector2(57, -29), 2.2], [Vector2(10, -9.5), 4.0], [Vector2(0, -9.5), 4.0], [Vector2(-10, -9.5), 4.0]],
-		"trees": {"max": 230, "clear": [[Vector2(66, -90), 13.0], [Vector2(48, -94), 14.0], [Vector2(32, -92), 13.0], [Vector2(14, -86), 11.0]]},
+		"stars": [[48.0, [-1.8, 0.0, 1.8]], [172.0, [-1.3, 1.3]], [330.0, [-1.8, 0.0, 1.8]], [462.0, [1.4]], [540.0, [-1.4]], [664.0, [-1.8, 0.0, 1.8]]],
+		"pads": [[12.0, [-1.4, 1.4]], [229.0, [0.0]], [352.0, [0.0]], [572.0, [-1.2]], [694.0, [0.0]]],
+		# Up the net (s 102) onto the tower, over the road that runs out under it, down the slide to
+		# s 255; the wobbly bridge over the pond.
+		"hills": [[102.0, 255.0, 6.0, 48.0], [576.0, 640.0, 2.0, 20.0]],
+		"jump": 392.0, "jump_height": 1.7, "jump_style": "seesaw",
+		"zones": [[0.0, "gummi"], [102.0, "kletternetz"], [208.0, "rutsche"], [257.0, "gummi_gruen"], [380.0, "wippe"],
+			[392.0, "gummi_gruen"], [574.0, "kletternetz"], [597.0, "wackelbruecke"], [619.0, "kletternetz"], [641.0, "gummi"]],
+		"gaps": [[202.0, 211.0, 1.0], [259.0, 273.0, 1.0]],
+		"tube": {"from": 199.0, "to": 274.0, "side": 1.0, "grab": 0.9, "seconds": 5.6, "view": Vector3(-1.0, 3.4, 8.6)},
+		"grass": true, "water": [[Vector2(1.4, -26.2), 8.0, true]],
+		"bare": [[Vector2(-4, -51), Vector2(20, 8.6)], [Vector2(-40, -56), 7.4], [Vector2(62, -51), 7.4], [Vector2(76, -34), 6.8],
+			[Vector2(48, -31), 2.2], [Vector2(6, -112), 4.0], [Vector2(-6, -112), 4.0], [Vector2(-18, -112), 4.0]],
+		"trees": {"max": 230, "clear": [[Vector2(28, -88), 13.0], [Vector2(9, -95), 14.0], [Vector2(-8, -93), 13.0], [Vector2(-24, -88), 11.0]]},
 		"play": {
-			"net": [84.0, 128.0], "roofs": [[132.0, Color("e3241b"), Color("ffc400")], [170.0, Color("1f6fe0"), Color("ff7412")]],
-			"slide": [176.0, 224.0], "swings": 366.0, "bridge": [431.25, 453.0],
-			"tube_way": {"radius": 5.6, "down": [Vector3(64, 5.2, -86), Vector3(47, 2.7, -92)], "out": [Vector3(47, 2.6, -97), Vector3(31, 1.5, -94), Vector3(18, 0.7, -85)]},
-			"sandbox": [Vector2(30, -57), Vector2(20, 8.6)], "tree": Vector2(57, -29), "bench": [Vector2(36, -9.6), 0.0],
-			"dome": Vector2(82, -24), "seesaw": [Vector2(81, -42), 0.5], "carousel": Vector2(-10, -56),
-			"springers": [[Vector2(10, -9.5), 0.6], [Vector2(0, -9.5), 0.2], [Vector2(-10, -9.5), -0.3]],
-			"mats": [[Vector2(-10, -56), 7.2, Color("2f7fe8"), Color("ffc81e")], [Vector2(81, -42), 7.2, Color("2fb84a"), Color("ff7412")],
-				[Vector2(82, -24), 6.6, Color("8e44d8"), Color("ff8fb0")], [Vector2(10, -9.5), 3.8, Color("ff7412"), Color("ffc81e")],
-				[Vector2(0, -9.5), 3.8, Color("2f7fe8"), Color("8fd3ff")], [Vector2(-10, -9.5), 3.8, Color("2fb84a"), Color("ffc81e")]],
+			"net": [104.0, 148.0], "roofs": [[155.0, Color("e3241b"), Color("ffc400")], [203.0, Color("1f6fe0"), Color("ff7412")]],
+			"slide": [209.0, 257.0], "swings": 498.0, "bridge": [597.0, 618.75],
+			"tube_way": {"radius": 5.6, "down": [Vector3(27.2, 5.2, -83.2), Vector3(10.9, 2.7, -91.0)], "out": [Vector3(11.5, 2.6, -96.0), Vector3(-4.7, 1.5, -94.8), Vector3(-18.6, 0.7, -87.2)]},
+			"sandbox": [Vector2(-4, -51), Vector2(20, 8.6)], "tree": Vector2(48, -31), "bench": [Vector2(2, -11), 0.0],
+			"dome": Vector2(76, -34), "seesaw": [Vector2(62, -51), 0.5], "carousel": Vector2(-40, -56),
+			"springers": [[Vector2(6, -112), 0.6], [Vector2(-6, -112), 0.2], [Vector2(-18, -112), -0.3]],
+			"mats": [[Vector2(-40, -56), 7.2, Color("2f7fe8"), Color("ffc81e")], [Vector2(62, -51), 7.2, Color("2fb84a"), Color("ff7412")],
+				[Vector2(76, -34), 6.6, Color("8e44d8"), Color("ff8fb0")], [Vector2(6, -112), 3.8, Color("ff7412"), Color("ffc81e")],
+				[Vector2(-6, -112), 3.8, Color("2f7fe8"), Color("8fd3ff")], [Vector2(-18, -112), 3.8, Color("2fb84a"), Color("ffc81e")]],
+		},
+	},
+	{
+		# The beach: along the waves, out on the pier round the lighthouse, up onto the sandcastle,
+		# round its corner on the wall, off the end over the moat, round the big umbrella, back in
+		# through the gate under the wall road, through the courtyard and out over the drawbridge.
+		# (tools/track_beach.gd)
+		"id": "sandburg_strand", "name": "Sandburg-Strand", "sort": 47, "laps": 5, "look": Atmosphere.Look.BEACH_DAY,
+		"print_points": true,
+		"points": [
+			Vector2(0.0, 0.0), Vector2(11.0, -0.0), Vector2(22.0, 0.2), Vector2(32.9, 1.3), Vector2(43.5, 4.2), Vector2(53.0, 9.5), Vector2(61.6, 16.4),
+			Vector2(69.7, 23.8), Vector2(78.1, 30.9), Vector2(86.6, 37.8), Vector2(95.7, 43.9), Vector2(106.0, 45.7), Vector2(115.6, 41.5), Vector2(121.3, 32.2),
+			Vector2(120.7, 21.8), Vector2(115.0, 12.6), Vector2(107.7, 4.5), Vector2(101.3, -4.4), Vector2(97.7, -14.6), Vector2(95.7, -25.4), Vector2(93.2, -36.1),
+			Vector2(89.7, -46.6), Vector2(86.9, -57.1), Vector2(86.1, -68.1), Vector2(85.9, -79.1), Vector2(83.9, -89.5), Vector2(76.0, -96.6), Vector2(65.4, -98.0),
+			Vector2(54.4, -98.0), Vector2(43.4, -98.0), Vector2(32.4, -98.0), Vector2(21.4, -98.0), Vector2(10.4, -98.0), Vector2(-0.6, -98.0), Vector2(-11.5, -98.6),
+			Vector2(-20.6, -103.5), Vector2(-24.2, -113.1), Vector2(-20.5, -122.5), Vector2(-11.4, -127.4), Vector2(0.0, -128.0), Vector2(11.0, -128.0), Vector2(22.0, -128.0),
+			Vector2(33.0, -128.0), Vector2(43.7, -126.7), Vector2(51.6, -120.3), Vector2(53.9, -110.0), Vector2(54.0, -99.0), Vector2(53.8, -88.0), Vector2(50.5, -78.1),
+			Vector2(41.8, -72.7), Vector2(31.0, -72.0), Vector2(19.9, -72.0), Vector2(8.4, -71.9), Vector2(-2.5, -71.3), Vector2(-13.3, -69.2), Vector2(-23.3, -64.9),
+			Vector2(-31.5, -57.8), Vector2(-37.1, -48.5), Vector2(-40.2, -38.0), Vector2(-40.5, -27.2), Vector2(-37.6, -16.7), Vector2(-31.3, -8.0), Vector2(-22.1, -2.4),
+			Vector2(-11.5, -0.3),
+		],
+		"stars": [[34.0, [-1.8, 0.0, 1.8]], [126.0, [-1.4, 1.4]], [262.0, [1.4]], [402.0, [-1.8, 0.0, 1.8]], [520.0, [-1.4]], [630.0, [-1.8, 0.0, 1.8]]],
+		"pads": [[14.0, [-1.4, 1.4]], [92.0, [0.0]], [296.0, [0.0]], [470.0, [-1.2]], [572.0, [0.0]]],
+		# The pier, a dune, the ramp up to the wall (its way down starts at the lip), dunes behind the
+		# umbrella and in the west, and two drawbridges.
+		"hills": [[50.0, 168.0, 1.2, 16.0], [168.0, 184.0, 0.8], [186.0, 362.0, 4.2, 44.0, 30.0],
+			[422.0, 439.0, 0.75], [439.0, 456.0, 0.8], [481.5, 501.5, 0.8], [541.0, 561.0, 0.8],
+			[584.0, 601.0, 0.75], [601.0, 618.0, 0.8], [618.0, 635.0, 0.75]],
+		"jump": 332.0, "jump_height": 1.75, "jump_style": "wall", "leg_foot": -2.4,
+		"zones": [[0.0, "strand"], [51.0, "steg"], [167.0, "duene"], [187.0, "steg"], [235.0, "mauer"], [332.0, "luft"], [341.0, "steg"],
+			[362.0, "duene"], [482.0, "zugbruecke"], [498.0, "burghof"], [542.0, "zugbruecke"], [560.0, "duene"], [650.0, "strand"]],
+		"beach": {
+			"castle": Rect2(27.0, -103.4, 64.4, 49.4), "moat": 8.6, "island": Vector3(103.5, 27.0, 7.0),
+			"wall": [233.0, 332.0], "keep": Vector2(69, -71), "small_keep": Vector2(38, -85),
+			"umbrella": Vector2(-9, -113), "crab": [Vector2(66, 0), 0.75],
 		},
 	},
 	{
@@ -162,7 +202,7 @@ const TRACKS := [
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
 		# the room and over the toy train's level crossing.
-		"id": "weihnachtsrunde", "name": "Weihnachtsrunde", "sort": 50, "laps": 2, "look": Atmosphere.Look.CHRISTMAS_EVENING,
+		"id": "weihnachtsrunde", "name": "Weihnachtsrunde", "sort": 50, "laps": 5, "look": Atmosphere.Look.CHRISTMAS_EVENING,
 		"world": "xmas", "print_points": true,
 		"points": [
 			Vector2(-20, 6), Vector2(-2, 6), Vector2(16, 6), Vector2(30, 6), Vector2(45, 6), Vector2(52, 4.1),
@@ -228,6 +268,23 @@ const STYLES := {
 		"barrier": Color("8e44d8"), "skirt": Color("3fb44a"), "deck": true, "open": true, "mat": MAT_PLASTIC},
 	"wackelbruecke": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("8a5a2e"), "kerb_b": Color("e7b86a"),
 		"barrier": Color("8a5a2e"), "skirt": Color("3fb44a"), "deck": true, "open": true, "bare_edge": true, "mat": MAT_WOOD},
+	# Beach: damp sand by the water, a loose sand track over the dunes ...
+	"strand": {"road": Color("b07f44"), "line": Color("fff6dc"), "kerb_a": Color("12a5b8"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("ff5a3c"), "skirt": Color("e2b567"), "skirt_mat": MAT_SAND, "mat": MAT_DAMP_SAND},
+	"duene": {"road": Color("c18f4e"), "line": Color("fff6dc"), "kerb_a": Color("ff8a1e"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("12a5b8"), "skirt": Color("e2b567"), "skirt_mat": MAT_SAND, "mat": MAT_SAND},
+	# ... the top of the castle wall and its courtyard (walls: tools/track_beach.gd) ...
+	"mauer": {"road": Color("b98a48"), "line": Color("fff0c8"), "kerb_a": Color("b9853c"), "kerb_b": Color("e9c987"),
+		"barrier": Color("d8a856"), "skirt": Color("d8a856"), "deck": true, "legs": false, "mat": MAT_DAMP_SAND},
+	"burghof": {"road": Color("ad7c40"), "line": Color("fff0c8"), "kerb_a": Color("e3241b"), "kerb_b": Color("ffd23a"),
+		"barrier": Color("d8a856"), "skirt": Color("d8a856"), "skirt_mat": MAT_SAND, "mat": MAT_DAMP_SAND},
+	# ... wooden piers and drawbridges over the moat, and nothing at all under the jump.
+	"steg": {"road": Color("c08d55"), "line": Color("f6e7c8"), "kerb_a": Color("12a5b8"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("e8dcc0"), "skirt": Color("e2b567"), "deck": true, "mat": MAT_WOOD},
+	"zugbruecke": {"road": Color("a8703c"), "line": Color("f6e7c8"), "kerb_a": Color("6b4423"), "kerb_b": Color("c98a4b"),
+		"barrier": Color("8a5a2e"), "skirt": Color("e2b567"), "deck": true, "legs": false, "mat": MAT_WOOD},
+	"luft": {"road": Color("dcab60"), "line": Color("f6e7c8"), "kerb_a": Color("dcab60"), "kerb_b": Color("dcab60"),
+		"barrier": Color("dcab60"), "skirt": Color("e2b567"), "deck": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_SAND},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
@@ -297,6 +354,7 @@ var _curv := PackedFloat32Array()  # smoothed signed curvature per slice, + = be
 var _ramp_from := -1               # slices of the jump ramp (striped)
 var _ramp_to := -1
 var _land_to := -1                 # last slice of the landing slope
+var _leg_foot := 0.0               # how far down the legs of decks go (into water, on the beach)
 var _jump_style := "stripes"       # or "cushion": the whole jump is a sofa cushion
 var _style_of := PackedInt32Array()  # zone style per slice, index into _styles
 var _styles: Array[Dictionary] = []
@@ -334,6 +392,7 @@ func _build(cfg: Dictionary) -> Error:
 	_problems = 0
 	_points = cfg["points"]
 	_gaps = cfg.get("gaps", [])
+	_leg_foot = cfg.get("leg_foot", ROAD_Y - 0.03)
 	_pos = PackedVector3Array()
 	_right = PackedVector3Array()
 	# --- The line ---
@@ -423,6 +482,9 @@ func _build(cfg: Dictionary) -> Error:
 	elif cfg.get("world", "") == "xmas":
 		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear, LivingRoom.SHELL)
 		TrackXmas.add(root, self, cfg)
+	elif cfg.has("beach"):
+		TrackBeach.add(root, self, cfg)
+		_add_life(root, center, size)
 	else:
 		_add_grass(root, center)
 		TrackNature.add(root, self, cfg)
@@ -502,10 +564,10 @@ func _profile(cfg: Dictionary, length: float) -> void:
 			var s1: float = hill[1]
 			if s >= s0 and s <= s1:
 				if hill.size() > 3:
-					# A flat top, climbing over `ramp` metres at each end.
+					# A flat top, climbing over `ramp` metres at each end (a fifth number: another way down).
 					var ramp: float = hill[3]
 					var up := clampf((s - s0) / ramp, 0.0, 1.0)
-					var down := clampf((s1 - s) / ramp, 0.0, 1.0)
+					var down := clampf((s1 - s) / (float(hill[4]) if hill.size() > 4 else ramp), 0.0, 1.0)
 					h += float(hill[2]) * 0.5 * (1.0 - cos(PI * minf(up, down)))
 				else:
 					h += float(hill[2]) * 0.5 * (1.0 - cos(TAU * (s - s0) / (s1 - s0)))
@@ -663,7 +725,10 @@ func _add_world_marks(root: Node3D, cfg: Dictionary, length: float) -> void:
 ## room) and the Duplo plane circling the track high up.
 func _add_life(root: Node3D, center: Vector3, size: Vector3) -> void:
 	var i := posmod(_count - int(14.0 / STEP), _count)
-	for side: float in [1.0, -1.0]:
+	var sides: Array[float] = [1.0, -1.0]
+	if _leg_foot < -1.0:
+		sides.reverse()  # on the beach the right side belongs to the waves
+	for side in sides:
 		var spot := _pos[i] + _right[i] * side * (HALF_WIDTH + 4.6)
 		spot.y = ROAD_Y - 0.03
 		if not _is_clear(spot, 1.6):
@@ -923,7 +988,7 @@ func _add_skirts(st: SurfaceTool) -> void:
 			var v: Array[Vector3] = [a, a_low, b_low, b]
 			var normals: Array[Vector3] = [n, n, n, n]
 			var lawn: bool = _st(i)["skirt"] == C_GRASS and not _on_cushion(i)
-			var out_mat := MAT_BANK if lawn else (MAT_FABRIC_SIDE if _on_cushion(i) else MAT_PLAIN)
+			var out_mat := MAT_BANK if lawn else (MAT_FABRIC_SIDE if _on_cushion(i) else int(_st(i).get("skirt_mat", MAT_PLAIN)))
 			_quad(st, v, normals, C_CUSHION if _on_cushion(i) else _st(i)["skirt"],
 				[Vector2(0, i * STEP), Vector2(1, i * STEP), Vector2(1, (i + 1) * STEP), Vector2(0, (i + 1) * STEP)], out_mat)
 
@@ -1127,12 +1192,12 @@ func _add_decks(st: SurfaceTool) -> void:
 			func(i: int) -> Color: return C_DECK.lightened(0.12) if deck.call(i) else Color.TRANSPARENT)
 	var legs := 0
 	for i in range(0, _count, 4):
-		if not deck.call(i):
+		if not deck.call(i) or not _st(i).get("legs", true):
 			continue
 		for side: float in [-1.0, 1.0]:
 			var top := _at(i, side * (HALF_WIDTH - 0.2), -DECK_THICK)
-			var foot := Vector3(top.x, ROAD_Y - 0.03, top.z)
-			if top.y - foot.y < 0.3 or _road_under(i, top, HALF_WIDTH + 1.4):
+			var foot := Vector3(top.x, _leg_foot, top.z)
+			if top.y - (ROAD_Y - 0.03) < 0.3 or _road_under(i, top, HALF_WIDTH + 1.4):
 				continue
 			_leg(st, foot, top, i)
 			legs += 1

@@ -290,7 +290,10 @@ func _save() -> void:
 func race_laps() -> int:
 	if track == null:
 		return 1
-	return maxi(1, track.laps - 1) if cup else track.laps
+	var laps := track.laps
+	if smoke:
+		laps = int(smoke_args.get("laps", mini(laps, 3)))  # test runs are short unless --laps says so
+	return maxi(1, laps - 1) if cup else laps
 
 func cup_tracks() -> Array[TrackDef]:
 	var out: Array[TrackDef] = []
