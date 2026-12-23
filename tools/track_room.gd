@@ -70,6 +70,8 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_east_side()
 	_south_side()
 	_overhead()
+	_cave()
+	_scatter()
 	var path := "res://scenes/tracks/%s_room.res" % cfg["id"]
 	ResourceSaver.save(_parts.build().mesh, path, ResourceSaver.FLAG_COMPRESS)
 	var body := MeshInstance3D.new()
@@ -494,6 +496,18 @@ func _cushion_heap(lip: float) -> void:
 					n += 1
 				n += 1
 		s += 4.3
+	# Under the flight itself: a pile up to the edge of the landing, so nobody sees the floor.
+	for step in 3:
+		for d: float in [-4.6, -1.6, 1.5, 4.5]:
+			var i := _slice(lip + 8.4 + step * 1.5)
+			var top := _at(i, 0.0, 0.0).y - 1.5 - (2 - step) * 0.35
+			var y := _ground
+			while y < top - 0.5:
+				var p := _at(i, d + _rng.randf_range(-0.2, 0.2), 0.0)
+				var thick := minf(_rng.randf_range(1.3, 1.7), top - y)
+				_cushion(Vector3(p.x, y + thick * 0.42, p.z), Vector3(4.6, thick, 4.6), PILLOWS[n % 6], Basis(Vector3.UP, _rng.randf_range(0.0, TAU)))
+				y += thick * 0.84
+				n += 1
 	print("wohnzimmer: %d cushions" % n)
 
 func _teddy(lip: float) -> void:
@@ -863,7 +877,7 @@ func _infield() -> void:
 	# The robot vacuum cleaner on its rounds, with a passenger.
 	_moving.robot = Vector3(2.0, _ground, -23.0)
 	_need_clear(Vector2(2, -23), 9.6, "robot vacuum")
-	for b: Array in [[-13.0, -9.0, 4.0, 0.3, 0], [-8.2, -10.0, 4.0, -0.2, 1], [-10.6, -9.6, 4.0, 0.6, 2, 4.0], [36.0, -19.0, 3.6, 0.5, 3]]:
+	for b: Array in [[-13.0, -9.0, 4.0, 0.3, 0], [-8.2, -10.0, 4.0, -0.2, 1], [-10.6, -9.6, 4.0, 0.6, 2, 4.0], [28.0, -13.0, 3.6, 0.5, 3]]:
 		var p := Vector2(b[0], b[1])
 		if _b.call("_is_clear", Vector3(p.x, 0, p.y), 2.9):
 			_letter_block(_spot(p.x, p.y, float(b[5]) if b.size() > 5 else 0.0), b[2], b[3], b[4])
@@ -1004,6 +1018,109 @@ func _south_side() -> void:
 	_book(_spot(84.0, 16.0), Vector3(12.0, 1.6, 9.0), 0.3, Color("d9662b"))
 	_book(_spot(84.0, 16.0, 1.6), Vector3(10.0, 1.3, 8.0), 0.1, Color("1f5fa8"))
 	_toy("schnecke", _spot(84.0, 16.0, 2.9), 5.0, PI + 0.5, ToyMotion.Kind.NOD, 0.06, 0.3)
+
+## The camp under the coffee table: sheets hung over two sides, sleeping bags, lanterns.
+func _cave() -> void:
+	var top := _ground + TABLE_TOP - TABLE_THICK
+	for side: Array in [[TABLE.position.x + 0.1, 1.0, Color("7a5bd0"), Color("ffe27a")], [TABLE.end.x - 0.1, -1.0, Color("1f8a92"), Color("ffd6df")]]:
+		var x: float = side[0]
+		var cloth := Surf.of(side[2], Surf.LINEN)
+		# In soft folds, tied up in the middle so one can look in.
+		var folds := 60
+		for k in folds:
+			var u := float(k) / folds
+			var z0 := lerpf(TABLE.position.y + 2.6, TABLE.end.y - 2.6, u)
+			var z1 := lerpf(TABLE.position.y + 2.6, TABLE.end.y - 2.6, float(k + 1) / folds)
+			var open := smoothstep(0.34, 0.1, absf(u - 0.5))
+			var open1 := smoothstep(0.34, 0.1, absf(float(k + 1) / folds - 0.5))
+			var a := Vector3(x + 0.35 * sin(k * 1.1), 0, z0)
+			var b := Vector3(x + 0.35 * sin((k + 1) * 1.1), 0, z1)
+			var low0 := lerpf(_ground + 0.05, top - 0.9, open)
+			var low1 := lerpf(_ground + 0.05, top - 0.9, open1)
+			var n := Vector3(-(z1 - z0), 0, b.x - a.x).normalized()
+			for face: float in [-1.0, 1.0]:
+				_quad_into(_parts, Vector3(a.x, low0, z0), Vector3(b.x, low1, z1), Vector3(b.x, top, z1), Vector3(a.x, top, z0), n * face, cloth)
+		for k in 22:
+			var z := lerpf(TABLE.position.y + 4.0, TABLE.end.y - 4.0, fposmod(k * 0.37, 1.0))
+			var u := (z - TABLE.position.y) / TABLE.size.y
+			if absf(u - 0.5) < 0.33:
+				continue
+			_parts.ball(Vector3(x + float(side[1]) * -0.42, _ground + 0.7 + fposmod(k * 1.7, 2.6), z), Vector3(0.08, 0.3, 0.3), Surf.of(side[3], Surf.LINEN))
+	for bag: Array in [[-7.5, -52.0, 0.5, 1, "baer"], [-9.0, -44.5, 0.1, 2, "loewenjunges"], [31.0, -55.0, 2.6, 4, "robbe"], [38.0, -51.5, 2.9, 3, "katze"]]:
+		var at := _spot(bag[0], bag[1])
+		if not _off_low_road(at, 2.6):
+			push_warning("A sleeping bag at %s left out: too close to the road." % at)
+			continue
+		var turn := Basis(Vector3.UP, bag[2])
+		_cushion(at + Vector3(0, 0.45, 0), Vector3(3.4, 0.9, 6.0), PILLOWS[bag[3]], turn)
+		_cushion(at + turn * Vector3(0, 1.0, -2.0), Vector3(2.6, 0.8, 1.5), Color("fbf3dc"), turn)
+		_toy(bag[4], at + turn * Vector3(0, 0.75, -0.6), 2.5, float(bag[2]), ToyMotion.Kind.ROCK, 0.05, 0.3)
+	for l: Vector2 in [Vector2(-3.0, -48.5), Vector2(34.0, -57.5), Vector2(8.5, -36.0)]:
+		if not _off_low_road(_spot(l.x, l.y), 0.9):
+			continue
+		var at := _spot(l.x, l.y)
+		_parts.cylinder(at + Vector3(0, 0.2, 0), 0.75, 0.85, 0.4, Color("2f3238"), Basis.IDENTITY, 20)
+		_parts.cylinder(at + Vector3(0, 1.7, 0), 0.5, 0.8, 0.4, Color("2f3238"), Basis.IDENTITY, 20)
+		var glass := CylinderMesh.new()
+		glass.top_radius = 0.55
+		glass.bottom_radius = 0.55
+		glass.height = 1.1
+		_shade(at + Vector3(0, 0.95, 0), glass, Color("ffc65a"), 3.0)
+		_light(at + Vector3(0, 1.6, 0), Color(1.0, 0.7, 0.35), 2.2, 13.0)
+
+## Clear of the road on the floor; the one over the table does not count.
+func _off_low_road(p: Vector3, r: float) -> bool:
+	for q in _pos:
+		if q.y < 2.0 and Vector2(p.x - q.x, p.z - q.z).length() < _half + 1.2 + r:
+			return false
+	return true
+
+## What lies about on a playroom floor: bricks, crayons, marbles, wooden rings.
+func _scatter() -> void:
+	var taken: Array[Vector3] = [Vector3(2, -23, 11.5), Vector3(-47, -72, 13.0), Vector3(-55.5, -13.5, 4.0), Vector3(69.5, -31, 9.0),
+		Vector3(118, 2, 6.0), Vector3(119, 21, 7.0), Vector3(-14, 8.6, 15.0), Vector3(-10.6, -9.6, 5.0), Vector3(11, 11.6, 8.0), Vector3(34, 14, 6.0),
+		Vector3(44, 12, 5.0), Vector3(84, 16, 8.0), Vector3(-54, -36.5, 8.0), Vector3(12, -80, 6.0), Vector3(-98, 14, 8.0), Vector3(117, -16, 5.0), Vector3(119, -73, 8.0)]
+	var areas: Array[Rect2] = [Rect2(-60, -88, 50, 34), Rect2(-22, -42, 64, 36), Rect2(-60, -43, 40, 14), Rect2(92, 6, 22, 18), Rect2(48, 7, 44, 14),
+		Rect2(-108, -36, 34, 44), Rect2(-6, -90, 22, 24), Rect2(108, -60, 10, 44)]
+	var placed := 0
+	for attempt in 900:
+		if placed >= 78:
+			break
+		var area := areas[_rng.randi_range(0, areas.size() - 1)]
+		var p := area.position + area.size * Vector2(_rng.randf(), _rng.randf())
+		var r := 1.5
+		var free: bool = _b.call("_is_clear", Vector3(p.x, 0, p.y), r)
+		for q in taken:
+			free = free and p.distance_to(Vector2(q.x, q.y)) > q.z + r
+		if not free:
+			continue
+		taken.append(Vector3(p.x, p.y, r + 0.6))
+		var at := _spot(p.x, p.y)
+		var yaw := _rng.randf_range(0.0, TAU)
+		var color := TOYS[_rng.randi_range(0, 5)]
+		match placed % 6:
+			0, 3:
+				_brick(at, yaw, color, 2 if placed % 4 else 4)
+				if placed % 5 == 0:
+					_brick(at + Vector3(0, 1.2, 0), yaw + 0.05, TOYS[(placed + 2) % 6], 2)
+			1:
+				_crayon(at + Vector3(0, 0.42, 0), yaw, color)
+			2:
+				_parts.ball(at + Vector3(0, 0.62, 0), Vector3.ONE * 0.62, Surf.of(color, Surf.BAUBLE))
+			4:
+				_parts.add(_torus(0.6, 1.5), Transform3D(Basis.IDENTITY, at + Vector3(0, 0.45, 0)), Surf.of(color, Surf.PAINTED))
+			5:
+				_letter_block(at, 2.2, yaw, placed)
+		placed += 1
+	print("wohnzimmer: %d things on the floor" % placed)
+
+## A toy brick with `studs` pairs of studs.
+func _brick(at: Vector3, yaw: float, color: Color, studs: int) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	_parts.box(at + Vector3(0, 0.6, 0), Vector3(studs * 0.95, 1.2, 1.9), color, turn)
+	for x in studs:
+		for z: float in [-0.475, 0.475]:
+			_parts.cylinder(at + turn * Vector3((x - (studs - 1) * 0.5) * 0.95, 1.32, z), 0.3, 0.3, 0.26, color, Basis.IDENTITY, 16)
 
 func _overhead() -> void:
 	# Two paper lanterns, the toy planes, and the lamps' warm light.
