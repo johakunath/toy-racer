@@ -213,12 +213,19 @@ func _draw_skids(delta: float, on: bool) -> void:
 		if line.size() < 2:
 			continue
 		_skid_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		for point: Array in line:
-			var age: float = point[2]
-			_skid_mesh.surface_set_color(Color(1, 1, 1, 0.62 * float(point[3]) * (1.0 - smoothstep(SKID_LIFE * 0.4, SKID_LIFE, age))))
-			_skid_mesh.surface_set_normal(Vector3.UP)
-			_skid_mesh.surface_add_vertex(point[0])
-			_skid_mesh.surface_set_color(Color(1, 1, 1, 0.62 * float(point[3]) * (1.0 - smoothstep(SKID_LIFE * 0.4, SKID_LIFE, age))))
-			_skid_mesh.surface_set_normal(Vector3.UP)
-			_skid_mesh.surface_add_vertex(point[1])
+		for k in line.size():
+			var point: Array = line[k]
+			var fade := 1.0 - smoothstep(SKID_LIFE * 0.4, SKID_LIFE, float(point[2]))
+			var color := Color(1, 1, 1, 0.62 * float(point[3]) * fade)
+			if k > 0 and float(point[3]) == 0.0:
+				# A new drift: two corners used twice cut the strip, so no line joins it to the last one.
+				_skid_corner(line[k - 1][1], Color.TRANSPARENT)
+				_skid_corner(point[0], Color.TRANSPARENT)
+			_skid_corner(point[0], color)
+			_skid_corner(point[1], color)
 		_skid_mesh.surface_end()
+
+func _skid_corner(at: Vector3, color: Color) -> void:
+	_skid_mesh.surface_set_color(color)
+	_skid_mesh.surface_set_normal(Vector3.UP)
+	_skid_mesh.surface_add_vertex(at)
