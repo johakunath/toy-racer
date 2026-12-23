@@ -1,0 +1,205 @@
+shader_type spatial;
+// The whole road of a round track (one mesh, tools/build_round_track.gd). Vertex colour = toy
+// colour (sRGB), UV = metres (across from the centre line, along from the start), UV2.x = what
+// it is made of (the MAT_ numbers in the builder):
+//   0 asphalt  1 wooden planks  2 cushion fabric  3 toy plastic  4 printed play rug  5 garland
+//   10 painted line  11 kerb  12 barrier (UV.x runs 0..1 round its profile)  13 grass bank
+//   14 wood of decks and legs  15 sign  16 fabric side  17 plain plastic
+#define USE_LAWN
+#include "surface.gdshaderinc"
+
+uniform sampler2D asphalt_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wood_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wood_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fabric_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fabric_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 world;
+varying vec3 world_n;
+varying flat float kind;
+
+vec3 to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	kind = UV2.x;
+}
+
+// Soft bell curve, 1 at x = 0.
+float bell(float x, float w) {
+	return exp(-x * x / (w * w));
+}
+
+void fragment() {
+	int mat = int(kind + 0.5);
+	vec3 base = to_linear(COLOR.rgb);
+	vec3 n = normalize(world_n);
+	if (!FRONT_FACING) {
+		n = -n;
+	}
+	float across = UV.x;
+	float along = UV.y;
+	vec2 p = world.xz;
+	vec3 patches = texture(noise_tex, p * 0.021).rgb;
+	float rough = 0.6;
+	float spec = 0.5;
+	float ao = 1.0;
+	float coat = 0.0;
+
+	// Directions on the surface: across the road and along it (world space).
+	vec3 dpx = dFdx(world);
+	vec3 dpy = dFdy(world);
+	vec2 dux = dFdx(UV);
+	vec2 duy = dFdy(UV);
+	vec3 t_across = dpx * duy.y - dpy * dux.y;
+	vec3 t_along = dpy * dux.x - dpx * duy.x;
+	float sign_uv = sign(dux.x * duy.y - duy.x * dux.y);
+	t_across = normalize(t_across * sign_uv + vec3(1e-6));
+	t_along = normalize(t_along * sign_uv + vec3(1e-6));
+
+	if (mat == 0 || mat == 10 || mat == 11) {
+		vec3 fine = texture(asphalt_detail, p * 0.55).rgb;
+		vec3 wide = texture(asphalt_detail, turn(p, 0.9) * 0.13).rgb;
+		vec2 b = unpack_bump(texture(asphalt_normal, p * 0.55));
+		float a = abs(across);
+		// Rubber where everybody drives: two soft wheel tracks and single dark skid lines.
+		float streak = texture(noise_tex, vec2(across * 0.33, along * 0.006)).b;
+		float streak2 = texture(noise_tex, vec2(across * 0.9 + 0.3, along * 0.011)).g;
+		float tracks = bell(a - 0.62, 0.5) * (0.35 + 0.65 * patches.r);
+		float skids = smoothstep(0.78, 0.98, streak2) * smoothstep(0.35, 0.8, patches.g) * (1.0 - smoothstep(1.6, 2.6, a));
+		float rubber = clamp(tracks * 0.42 + tracks * (streak - 0.5) * 0.5 + skids * 0.4, 0.0, 0.75);
+		if (mat == 0) {
+			float light = 1.0 + (fine.r - 0.5) * 1.35 + (wide.r - 0.5) * 0.9 + (patches.r - 0.5) * 0.22;
+			base *= light;
+			base *= 1.0 - rubber * 0.72;
+			// Dust and light sand blown to the edges.
+			float dust = smoothstep(1.9, 3.0, a) * (0.25 + 0.75 * patches.g);
+			base = mix(base, vec3(0.42, 0.37, 0.30) * light, dust * 0.2);
+			rough = mix(0.62, 0.98, fine.g) - rubber * 0.18;
+			n = bump_ground(n, b, 0.95 * (1.0 - rubber * 0.5));
+			spec = 0.4;
+			ao = mix(0.7, 1.0, fine.b);
+		} else if (mat == 10) {
+			// Road paint, worn off where the stones stick out and where tyres roll.
+			float worn = smoothstep(0.52, 0.8, fine.b * 0.55 + patches.b * 0.3 + patches.g * 0.35);
+			base = mix(base * (0.93 + (fine.r - 0.5) * 0.4), vec3(0.11, 0.115, 0.15), worn * 0.55);
+			base *= 1.0 - rubber * 0.35;
+			rough = 0.6;
+			n = bump_ground(n, b, 0.5);
+		} else {
+			// Kerb blocks: painted concrete, a little domed, dark joints, scuffed by tyres.
+			float block = fract(along / 1.5);
+			float joint = smoothstep(0.0, 0.02, block) * smoothstep(0.0, 0.02, 1.0 - block);
+			float chip = smoothstep(0.86, 0.95, fine.b * 0.45 + patches.b * 0.65);
+			base *= 0.96 + (fine.r - 0.5) * 0.35;
+			base = mix(base, vec3(0.36, 0.35, 0.34) * (0.7 + 0.6 * fine.r), chip * 0.6);
+			float scuff = smoothstep(0.62, 0.95, texture(noise_tex, vec2(across * 0.8, along * 0.03)).g) * smoothstep(0.3, 0.7, patches.r);
+			base *= 1.0 - scuff * 0.35;
+			base *= mix(0.3, 1.0, joint);
+			n = normalize(n + t_along * (block - 0.5) * 0.28);
+			n = bump_ground(n, b, 0.3);
+			rough = 0.42 + 0.25 * fine.g;
+			coat = 0.25;
+		}
+		// Shade in the corner under the barrier.
+		ao *= mix(1.0, 0.45, smoothstep(3.25, 3.65, a) * step(float(mat), 11.5));
+	} else if (mat == 1 || mat == 14) {
+		// Planks along the road: grain, a tone per plank, dark gaps between the boards.
+		float w = 0.75;
+		float plank = floor(across / w + 100.0);
+		float cut = fract(sin(plank * 12.9898) * 43758.5453);
+		float board = floor(along / 6.0 + cut);
+		float tone = fract(sin(plank * 78.233 + board * 37.719) * 43758.5453);
+		vec2 q = mat == 1 ? vec2(along * 0.24 + tone * 3.0, across * 0.24 + tone) : vec2(world.y * 0.4 + p.x * 0.3, p.y * 0.3);
+		vec3 grain = texture(wood_detail, q).rgb;
+		vec2 b = unpack_bump(texture(wood_normal, q));
+		base *= 1.0 + (grain.r - 0.5) * 1.6;
+		if (mat == 1) {
+			base *= 0.82 + 0.36 * tone;
+			float edge = min(fract(across / w), 1.0 - fract(across / w)) * w;
+			float end = min(fract(along / 6.0 + cut), 1.0 - fract(along / 6.0 + cut)) * 6.0;
+			float gap = smoothstep(0.012, 0.035, edge) * smoothstep(0.01, 0.03, end);
+			base *= mix(0.22, 1.0, gap);
+			base *= 1.0 - 0.2 * bell(abs(across) - 0.62, 0.45) * patches.r;
+			n = normalize(n + (t_along * b.x + t_across * b.y) * 0.55);
+			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+		}
+		rough = mix(0.38, 0.72, grain.g);
+		coat = 0.15;
+	} else if (mat == 2 || mat == 4 || mat == 16) {
+		vec2 q = mat == 16 ? vec2(along, world.y) : vec2(along, across);
+		q *= mat == 4 ? 0.8 : 0.55;
+		vec3 weave = texture(fabric_detail, q).rgb;
+		vec2 b = unpack_bump(texture(fabric_normal, q));
+		base *= 1.0 + (weave.r - 0.5) * 0.9 + (patches.g - 0.5) * 0.22;
+		n = normalize(n + (t_along * b.x + t_across * b.y) * 0.8);
+		rough = 0.95;
+		spec = 0.25;
+		ao = mix(0.75, 1.0, weave.b);
+		if (mat != 16) {
+			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+		}
+	} else if (mat == 13) {
+		vec3 fine = texture(grass_detail, p * 0.32).rgb;
+		base = lawn_color(p) * (1.0 + (fine.r - 0.5) * 1.2) * 0.92;
+		n = bump_ground(n, unpack_bump(texture(grass_normal, p * 0.32)), 0.8);
+		rough = 0.95;
+		spec = 0.2;
+	} else if (mat == 12) {
+		// Barrier: glossy plastic tubes, 3 m each, plugged together with white collars.
+		float part = fract(along / 3.0);
+		float to_joint = min(part, 1.0 - part) * 3.0;
+		float collar = 1.0 - smoothstep(0.2, 0.212, to_joint);
+		float groove = 1.0 - smoothstep(0.0, 0.022, to_joint);
+		float rim = 1.0 - smoothstep(0.0, 0.03, abs(to_joint - 0.212));
+		base = mix(base, vec3(0.87, 0.88, 0.92), collar);
+		base *= 1.0 - groove * 0.75;
+		base *= 1.0 - rim * 0.3;
+		n = normalize(n + t_along * rim * sign(part - 0.5) * 0.5);
+		// Rubber marks where karts lean on it.
+		float marks = smoothstep(0.7, 0.95, texture(noise_tex, vec2(across * 0.6, along * 0.02)).g) * (1.0 - smoothstep(0.1, 0.45, across));
+		base *= 1.0 - marks * 0.45;
+		vec3 fine = texture(asphalt_detail, vec2(along, across * 0.6) * 0.8).rgb;
+		rough = 0.24 + 0.16 * fine.g + marks * 0.3;
+		coat = 0.8;
+		ao = mix(0.45, 1.0, smoothstep(0.0, 0.22, across));
+	} else if (mat == 5) {
+		// A garland of fir needles.
+		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;
+		base *= 0.55 + fine.r * 1.0;
+		n = bump_ground(n, unpack_bump(texture(grass_normal, p * 0.45)), 1.1);
+		rough = 0.85;
+		ao = mix(0.6, 1.0, fine.b) * mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+	} else {
+		// 3 toy plastic road, 15 signs, 17 anything else: smooth, a little sheen, fine scratches.
+		vec3 fine = texture(asphalt_detail, (mat == 3 ? p : vec2(along, across)) * 0.3).rgb;
+		base *= 1.0 + (fine.r - 0.5) * 0.14 + (patches.r - 0.5) * 0.1;
+		rough = 0.3 + 0.22 * fine.g;
+		coat = 0.35;
+		if (mat == 3) {
+			// Track pieces of 9 m that click together.
+			float part = fract(along / 9.0) * 9.0;
+			float seam = 1.0 - smoothstep(0.0, 0.03, min(part, 9.0 - part));
+			base *= 1.0 - seam * 0.6;
+			float dark = bell(abs(across) - 0.62, 0.42) * smoothstep(0.35, 0.8, patches.g);
+			base *= 1.0 - dark * 0.22;
+			rough += dark * 0.2;
+			n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.3)), 0.1);
+			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+		}
+	}
+	ALBEDO = base;
+	ROUGHNESS = clamp(rough, 0.05, 1.0);
+	SPECULAR = spec;
+	CLEARCOAT = coat;
+	CLEARCOAT_ROUGHNESS = 0.15;
+	AO = ao;
+	AO_LIGHT_AFFECT = 0.35;
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+}

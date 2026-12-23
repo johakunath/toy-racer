@@ -85,6 +85,9 @@ func _ready() -> void:
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
+	var world := get_parent()
+	if world:
+		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
 
 func _process(delta: float) -> void:
 	var half := area_size * 0.5 + Vector3(90, 0, 90)

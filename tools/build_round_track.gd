@@ -154,25 +154,25 @@ const STYLES := {
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a")},
 	# Living room: a blue toy road on the wooden floor ...
 	"holz": {"road": Color("2a6ae0"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
-		"barrier": Color("e3241b"), "skirt": Color("c9874a")},
+		"barrier": Color("e3241b"), "skirt": Color("c9874a"), "mat": MAT_PLASTIC},
 	# ... a printed play-rug road ...
 	"teppich": {"road": Color("4a4c5a"), "line": Color("f3f4f8"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
-		"barrier": Color("2f7fe8"), "skirt": Color("e8483f")},
+		"barrier": Color("2f7fe8"), "skirt": Color("e8483f"), "mat": MAT_RUG},
 	# ... and an orange toy track in the play corner.
 	"spielecke": {"road": Color("ff7412"), "line": Color("fff3c4"), "kerb_a": Color("8e44d8"), "kerb_b": Color("f3f4f8"),
-		"barrier": Color("2fb84a"), "skirt": Color("3b8beb")},
+		"barrier": Color("2fb84a"), "skirt": Color("3b8beb"), "mat": MAT_PLASTIC},
 	# Garden: the wooden garden bench (slats along the road, a deck on legs wherever raised) ...
 	"bank": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("8a5a2e"), "kerb_b": Color("e7b86a"),
-		"barrier": Color("2f9e4a"), "skirt": Color("3fb44a"), "deck": true, "slats": Color("8a5a2e")},
+		"barrier": Color("2f9e4a"), "skirt": Color("3fb44a"), "deck": true, "slats": Color("8a5a2e"), "mat": MAT_WOOD},
 	# Christmas: a green garland road spiralling up the tree, on toy-track legs ...
 	"tanne": {"road": Color("1f8a3e"), "line": Color("ffd23a"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
-		"barrier": Color("ffd23a"), "skirt": Color("1f8a3e"), "deck": true, "lights": true, "flat": true},
+		"barrier": Color("ffd23a"), "skirt": Color("1f8a3e"), "deck": true, "lights": true, "flat": true, "mat": MAT_GARLAND},
 	# ... and the sofa under a red blanket: a solid block down to the floor.
 	"sofa": {"road": Color("c8102e"), "line": Color("f3f4f8"), "kerb_a": Color("f3f4f8"), "kerb_b": Color("c8102e"),
-		"barrier": Color("505256"), "skirt": Color("505256"), "block": true},
+		"barrier": Color("505256"), "skirt": Color("505256"), "block": true, "mat": MAT_FABRIC},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
-		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a")},
+		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
 }
 const C_CUSHION := Color("e0245e")
 const C_PIPING := Color("ffd2e2")
@@ -197,6 +197,21 @@ const DECK_THICK := 0.4          # a deck's underside this far below its road su
 const DECK_LEG := 0.45           # legs: square, this thick
 const C_DECK := Color("9a6532")
 const C_LEG := Color("6b4423")
+
+## What a face of the road mesh is made of (its UV2.x), read by assets/shaders/road.gdshader.
+const MAT_WOOD := 1
+const MAT_FABRIC := 2
+const MAT_PLASTIC := 3
+const MAT_RUG := 4
+const MAT_GARLAND := 5
+const MAT_LINE := 10
+const MAT_KERB := 11
+const MAT_BARRIER := 12
+const MAT_BANK := 13
+const MAT_DECK := 14
+const MAT_SIGN := 15
+const MAT_FABRIC_SIDE := 16
+const MAT_PLAIN := 17
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -231,6 +246,8 @@ var _fork_c := PackedFloat32Array()  # lane centre offset from the line per slic
 var _barrier_normals: Array[Vector2] = []
 var _deck := PackedByteArray()        # 1 = a wooden deck on legs here (raised, no embankment)
 var _base := PackedFloat32Array()     # height of the line from "point_heights" (0 without)
+var _mat := -1                        # what the next faces are made of (MAT_...); -1 = the road's own
+var _uv_across := Vector2(NAN, NAN)   # UV.x of the next ribbon's two edges; NAN = metres from the line
 var _far := 40                        # slices: FAR_ALONG
 ## Layout faults found while building (also counted by TrackNature): the build then fails.
 var _problems := 0
@@ -344,7 +361,7 @@ func _build(cfg: Dictionary) -> Error:
 		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear, LivingRoom.SHELL)
 		TrackXmas.add(root, self, cfg)
 	else:
-		_add_grass(root, center, size)
+		_add_grass(root, center)
 		TrackNature.add(root, self, cfg)
 		TrackGarden.add(root, self, cfg)
 		_add_trees(root, lo, hi, cfg.get("trees", {}))
@@ -612,16 +629,20 @@ func _normal(i: int, sideways: float, up: float) -> Vector3:
 	var k := posmod(i, _count)
 	return (_right[k] * (sideways + up * _bank[k]) + Vector3.UP * up).normalized()
 
-func _quad(st: SurfaceTool, v: Array[Vector3], normals: Array[Vector3], color: Color) -> void:
+func _quad(st: SurfaceTool, v: Array[Vector3], normals: Array[Vector3], color: Color, uv: Array[Vector2] = [], mat := -1) -> void:
 	# Godot shows the side where the corners run clockwise. Flip the order if the face would
 	# otherwise point away from its normals.
 	var facing := (v[2] - v[0]).cross(v[1] - v[0])
 	var order := [0, 1, 2, 0, 2, 3]
 	if facing.dot(normals[0] + normals[1] + normals[2]) < 0.0:
 		order = [0, 2, 1, 0, 3, 2]
+	if uv.is_empty():
+		uv = [Vector2.ZERO, Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	for k: int in order:
 		st.set_color(color)
 		st.set_normal(normals[k])
+		st.set_uv(uv[k])
+		st.set_uv2(Vector2(mat if mat >= 0 else maxi(_mat, 0), 0.0))
 		st.add_vertex(v[k])
 
 ## One ribbon along the whole track between two cross-section points.
@@ -641,17 +662,30 @@ func _ribbon_v(st: SurfaceTool, d0: Callable, h0: float, n0: Vector2, d1: Callab
 		var b1: float = d1.call(i + 1)
 		var v: Array[Vector3] = [_at(i, a0, h0), _at(i, a1, h1), _at(i + 1, b1, h1), _at(i + 1, b0, h0)]
 		var normals: Array[Vector3] = [_normal(i, n0.x, n0.y), _normal(i, n1.x, n1.y), _normal(i + 1, n1.x, n1.y), _normal(i + 1, n0.x, n0.y)]
-		_quad(st, v, normals, color)
+		var u0 := a0 if is_nan(_uv_across.x) else _uv_across.x
+		var u1 := a1 if is_nan(_uv_across.y) else _uv_across.y
+		var w0 := b0 if is_nan(_uv_across.x) else _uv_across.x
+		var w1 := b1 if is_nan(_uv_across.y) else _uv_across.y
+		_quad(st, v, normals, color, [Vector2(u0, i * STEP), Vector2(u1, i * STEP), Vector2(w1, (i + 1) * STEP), Vector2(w0, (i + 1) * STEP)],
+			_mat if _mat >= 0 else _road_mat(i))
+
+## What the road is made of at slice i.
+func _road_mat(i: int) -> int:
+	return MAT_FABRIC if _on_cushion(i) else int(_st(i).get("mat", 0))
 
 ## A rounded barrier on one side: its wall face is `base` metres (at slice i) from the line.
 func _barrier(st: SurfaceTool, side: float, base: Callable, color_at: Callable) -> void:
+	_mat = MAT_BARRIER
 	for k in BARRIER.size() - 1:
+		_uv_across = Vector2(k, k + 1) / (BARRIER.size() - 1.0)
 		var p0 := BARRIER[k]
 		var p1 := BARRIER[k + 1]
 		_ribbon_v(st, func(i: int) -> float: return side * (float(base.call(i)) + p0.x), p0.y,
 			Vector2(side * _barrier_normals[k].x, _barrier_normals[k].y),
 			func(i: int) -> float: return side * (float(base.call(i)) + p1.x), p1.y,
 			Vector2(side * _barrier_normals[k + 1].x, _barrier_normals[k + 1].y), color_at)
+	_mat = -1
+	_uv_across = Vector2(NAN, NAN)
 
 # --- Road, kerbs, barriers -----------------------------------------------------------------
 
@@ -679,15 +713,18 @@ func _add_road(root: Node3D) -> void:
 	var up := Vector2(0, 1)
 	_ribbon(st, -ASPHALT, 0.0, up, ASPHALT, 0.0, up, _road_color)
 	# Edge lines and a dashed centre line.
+	_mat = MAT_LINE
 	for side: float in [-1.0, 1.0]:
 		_ribbon(st, side * (ASPHALT - 0.3), 0.012, up, side * (ASPHALT - 0.14), 0.012, up,
 			func(i: int) -> Color: return C_PIPING if _on_cushion(i) else _st(i)["line"])
 	_ribbon(st, -0.07, 0.012, up, 0.07, 0.012, up,
 		func(i: int) -> Color: return _st(i)["line"] if (i >> 2) % 2 == 0 and not _on_cushion(i) else Color.TRANSPARENT)
 	# Kerbs, slightly raised toward the barrier.
+	_mat = MAT_KERB
 	for side: float in [-1.0, 1.0]:
 		_ribbon(st, side * ASPHALT, 0.01, up, side * HALF_WIDTH, 0.05, up, _kerb_color)
 	# Chequered start line: two rows of squares across the asphalt.
+	_mat = MAT_LINE
 	var squares := int(round(2.0 * ASPHALT / STEP))
 	for row in 2:
 		for col in squares:
@@ -695,7 +732,8 @@ func _add_road(root: Node3D) -> void:
 			var color := C_KERB_WHITE if (row + col) % 2 == 0 else C_BLACK
 			var v: Array[Vector3] = [_at(row - 1, d0, 0.016), _at(row - 1, d0 + STEP, 0.016), _at(row, d0 + STEP, 0.016), _at(row, d0, 0.016)]
 			var normals: Array[Vector3] = [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
-			_quad(st, v, normals, color)
+			_quad(st, v, normals, color, [Vector2(d0, row * STEP), Vector2(d0 + STEP, row * STEP), Vector2(d0 + STEP, (row + 1) * STEP), Vector2(d0, (row + 1) * STEP)])
+	_mat = -1
 	# Rounded barriers on both sides; on a fork's side the barrier runs along the lane's outside.
 	var seg_normals: Array[Vector2] = []
 	for k in BARRIER.size() - 1:
@@ -714,9 +752,11 @@ func _add_road(root: Node3D) -> void:
 	if not _fork.is_empty():
 		_add_lane(st)
 	# A bench's slats: dark gaps along the road.
+	_mat = MAT_LINE
 	for d: float in [-2.25, -0.75, 0.75, 2.25]:
 		_ribbon(st, d - 0.05, 0.008, up, d + 0.05, 0.008, up,
 			func(i: int) -> Color: return _st(i).get("slats", Color.TRANSPARENT))
+	_mat = -1
 	_add_skirts(st)
 	_add_decks(st)
 	_add_chevrons(st)
@@ -748,10 +788,12 @@ func _add_lane(st: SurfaceTool) -> void:
 	_ribbon_v(st, inner, 0.0, up, outer, 0.0, up,
 		func(i: int) -> Color: return _road_color(i) if open.call(i) else Color.TRANSPARENT)
 	# A dashed middle line, so the lane reads as a road of its own.
+	_mat = MAT_LINE
 	_ribbon_v(st, func(i: int) -> float: return sd * _lane_c(i) - 0.07, 0.012, up,
 		func(i: int) -> float: return sd * _lane_c(i) + 0.07, 0.012, up,
 		func(i: int) -> Color: return _st(i)["line"] if _has_island(i) and (i >> 2) % 2 == 0 else Color.TRANSPARENT)
 	# Kerb on the outside of the lane, and on the island side.
+	_mat = MAT_KERB
 	_ribbon_v(st, outer, 0.01, up, func(i: int) -> float: return sd * (_lane_c(i) + _lane_w), 0.05, up,
 		func(i: int) -> Color: return _kerb_color(i) if open.call(i) else Color.TRANSPARENT)
 	var island := func(i: int) -> bool: return _has_island(i) and _has_island(i + 1)
@@ -761,10 +803,12 @@ func _add_lane(st: SurfaceTool) -> void:
 	var island_color := func(i: int) -> Color: return _barrier_color(i) if island.call(i) else Color.TRANSPARENT
 	_barrier(st, sd, func(_i: int) -> float: return HALF_WIDTH, island_color)
 	_barrier(st, -sd, func(i: int) -> float: return -(_lane_c(i) - _lane_w), island_color)
+	_mat = MAT_BANK
 	var back := BARRIER[BARRIER.size() - 2].x
 	_ribbon_v(st, func(_i: int) -> float: return sd * (HALF_WIDTH + back), 0.3, up,
 		func(i: int) -> float: return sd * maxf(HALF_WIDTH + back, _lane_c(i) - _lane_w - back), 0.3, up,
 		func(i: int) -> Color: return C_ISLAND if island.call(i) else Color.TRANSPARENT)
+	_mat = -1
 
 ## Grass embankments from the barriers down to the lawn wherever the road is raised.
 func _add_skirts(st: SurfaceTool) -> void:
@@ -781,7 +825,8 @@ func _add_skirts(st: SurfaceTool) -> void:
 					continue
 				var side_n := _right[posmod(i, _count)] * side
 				_quad(st, [a, Vector3(a.x, ROAD_Y - 0.03, a.z), Vector3(b.x, ROAD_Y - 0.03, b.z), b],
-					[side_n, side_n, side_n, side_n], _st(i)["skirt"])
+					[side_n, side_n, side_n, side_n], _st(i)["skirt"],
+					[Vector2(0, i * STEP), Vector2(1, i * STEP), Vector2(1, (i + 1) * STEP), Vector2(0, (i + 1) * STEP)], MAT_FABRIC_SIDE)
 				continue
 			var rise_a := a.y - (ROAD_Y - 0.03)
 			var rise_b := b.y - (ROAD_Y - 0.03)
@@ -794,12 +839,16 @@ func _add_skirts(st: SurfaceTool) -> void:
 			var n := (_right[ka] * side + Vector3.UP * SKIRT_SLOPE).normalized()
 			var v: Array[Vector3] = [a, a_low, b_low, b]
 			var normals: Array[Vector3] = [n, n, n, n]
-			_quad(st, v, normals, C_CUSHION if _on_cushion(i) else _st(i)["skirt"])
+			var lawn: bool = _st(i)["skirt"] == C_GRASS and not _on_cushion(i)
+			var out_mat := MAT_BANK if lawn else (MAT_FABRIC_SIDE if _on_cushion(i) else MAT_PLAIN)
+			_quad(st, v, normals, C_CUSHION if _on_cushion(i) else _st(i)["skirt"],
+				[Vector2(0, i * STEP), Vector2(1, i * STEP), Vector2(1, (i + 1) * STEP), Vector2(0, (i + 1) * STEP)], out_mat)
 
 ## Red boards with white arrows on the outside of tight corners, pointing the way.
 func _add_chevrons(st: SurfaceTool) -> void:
 	var last := -100
 	var boards := 0
+	_mat = MAT_SIGN
 	for i in _count:
 		if absf(_curv[i]) < CHEVRON_CURVATURE or i - last < 8 or _deck[i]:
 			continue
@@ -827,6 +876,7 @@ func _add_chevrons(st: SurfaceTool) -> void:
 		# Post down to the ground.
 		var foot := Vector3(center.x, ROAD_Y - 0.03, center.z)
 		_quad(st, [foot - across * 0.06, foot + across * 0.06, center + across * 0.06 - Vector3.UP * 0.45, center - across * 0.06 - Vector3.UP * 0.45], normals, C_BLACK)
+	_mat = -1
 	print("arrow boards: %d" % boards)
 
 ## The floor the karts drive on along the road: follows hills, jump and banking. The flat
@@ -985,6 +1035,7 @@ func _wall_top(i: int, d: float) -> float:
 func _add_decks(st: SurfaceTool) -> void:
 	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
 	var down := Vector2(0, -1)
+	_mat = MAT_DECK
 	var deck := func(i: int) -> bool: return _deck[posmod(i, _count)] == 1 and _deck[posmod(i + 1, _count)] == 1
 	_ribbon(st, -edge, -DECK_THICK, down, edge, -DECK_THICK, down,
 		func(i: int) -> Color: return C_DECK if deck.call(i) else Color.TRANSPARENT)
@@ -1024,7 +1075,7 @@ func _distance_to_line(p: Vector3) -> float:
 		best = minf(best, Vector2(p.x - q.x, p.z - q.z).length_squared())
 	return sqrt(best)
 
-func _add_grass(root: Node3D, center: Vector3, size: Vector3) -> void:
+func _add_grass(root: Node3D, center: Vector3) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(4000.0, 4000.0)  # reaches past the haze, so no edge is ever visible
 	var material := StandardMaterial3D.new()
@@ -1037,42 +1088,6 @@ func _add_grass(root: Node3D, center: Vector3, size: Vector3) -> void:
 	grass.position = Vector3(center.x, ROAD_Y - 0.03, center.z)
 	root.add_child(grass)
 	grass.owner = root
-
-	# Lighter and darker patches break up the lawn and make speed visible.
-	var disc := CylinderMesh.new()
-	disc.top_radius = 1.0
-	disc.bottom_radius = 1.0
-	disc.height = 0.02
-	disc.radial_segments = 14
-	disc.rings = 1
-	var patch_material := StandardMaterial3D.new()
-	patch_material.vertex_color_use_as_albedo = true
-	patch_material.vertex_color_is_srgb = true
-	patch_material.roughness = 0.95
-	disc.material = patch_material
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4711
-	var transforms: Array[Transform3D] = []
-	var colors: Array[Color] = []
-	for attempt in 900:
-		var p := Vector3(rng.randf_range(center.x - size.x * 0.5 - 60.0, center.x + size.x * 0.5 + 60.0), 0,
-			rng.randf_range(center.z - size.z * 0.5 - 60.0, center.z + size.z * 0.5 + 60.0))
-		var radius := rng.randf_range(1.6, 5.0)
-		if _distance_to_line(p) < HALF_WIDTH + 0.7 + radius * 1.3:
-			continue
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(radius * rng.randf_range(0.8, 1.3), 1.0, radius))
-		transforms.append(Transform3D(basis, Vector3(p.x, ROAD_Y - 0.02, p.z)))
-		colors.append(C_GRASS.lightened(0.09) if rng.randf() < 0.5 else C_GRASS.darkened(0.08))
-		if transforms.size() >= 170:
-			break
-	var patches := Scatter.new()
-	patches.name = "GrassPatches"
-	patches.source_mesh = disc
-	patches.placements = transforms
-	patches.tints = PackedColorArray(colors)
-	patches.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(patches)
-	patches.owner = root
 
 ## `opts` (a track's "trees"): "max" trees at most, only between "z" = [north, south], none
 ## within "clear" = [[Vector2(x, z), radius], ...], "pines": false for leafy trees only.
