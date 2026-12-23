@@ -86,6 +86,10 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 
 ## From the new maps, 1 Dec 2026
 
+- **Spielzeugstadt, a rare stuck spot** (found 23 Dec 2026, was there before): a kid mashing buttons can get wedged at about
+  (25.8, 22.7) until the helicopter comes after 7 s; 1 of 17 random runs. Replay: `--smoke --mode=explore
+  --world=spielzeugstadt --input=random --speed=0 --seconds=150 --seed=110475`.
+
 | Area | Item | When |
 | --- | --- | --- |
 | Vehicles | The Kart's player colour shows on nose, middle and bumper fronts only: the rest of the Kenney body is a pale grey frame in the same palette as the exhausts. A body material of its own (Blender) would let more of it take the colour | If he wants more colour |
