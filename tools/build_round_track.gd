@@ -66,26 +66,36 @@ const TRACKS := [
 		"fork": {"from": 82.0, "to": 150.0, "side": -1.0, "offset": 10.0, "lane": 2.6, "ease": 22.0},
 	},
 	{
-		# Indoors: a toy road through the living room, his toys as giants. Three zones (wooden
-		# floor by the red sofa, the round rug under the coffee table, the play corner), a jump
-		# over a fallen sofa cushion, and a side lane round an island of giant bricks.
-		"id": "wohnzimmer", "name": "Wohnzimmer", "sort": 15, "laps": 5, "look": Atmosphere.Look.LIVING_ROOM,
-		"world": "living_room",
+		# Over the furniture: up a giant ruler lying on stacks of books, along the sofa, off its
+		# armrest into a heap of cushions, over the play rug, up a wooden bridge onto the coffee
+		# table, off its end, back through the cave under it and under the bridge, round the
+		# jack-in-the-box. (tools/track_room.gd)
+		"id": "wohnzimmer", "name": "Wohnzimmer", "sort": 15, "laps": 3, "look": Atmosphere.Look.COZY_ROOM,
+		"print_points": true,
 		"points": [
-			Vector2(0, 0), Vector2(24, 0), Vector2(44, -3), Vector2(58, -14), Vector2(62, -30),
-			Vector2(56, -45), Vector2(42, -52), Vector2(28, -50), Vector2(14, -56), Vector2(0, -64),
-			Vector2(-18, -66), Vector2(-38, -64), Vector2(-56, -56), Vector2(-68, -42), Vector2(-72, -26),
-			Vector2(-66, -12), Vector2(-52, -3), Vector2(-28, 1),
+			Vector2(0.0, 0.0), Vector2(10.5, 0.0), Vector2(21.5, 0.0), Vector2(32.5, 0.1), Vector2(43.5, -0.1), Vector2(54.5, -0.7), Vector2(65.5, -1.0),
+			Vector2(76.5, -1.1), Vector2(87.4, -1.8), Vector2(96.8, -6.7), Vector2(102.6, -15.6), Vector2(103.8, -26.4), Vector2(103.0, -37.4), Vector2(101.6, -48.3),
+			Vector2(101.5, -59.2), Vector2(102.9, -70.1), Vector2(103.8, -81.1), Vector2(102.4, -91.8), Vector2(96.4, -100.7), Vector2(86.8, -105.3), Vector2(75.9, -105.4),
+			Vector2(65.0, -103.7), Vector2(54.3, -101.3), Vector2(43.4, -100.3), Vector2(32.5, -101.5), Vector2(22.0, -104.8), Vector2(11.3, -106.7), Vector2(0.3, -106.8),
+			Vector2(-10.6, -105.5), Vector2(-21.6, -104.4), Vector2(-32.6, -104.0), Vector2(-43.6, -104.0), Vector2(-54.6, -104.0), Vector2(-65.6, -103.9), Vector2(-75.9, -100.9),
+			Vector2(-83.3, -93.2), Vector2(-85.9, -82.8), Vector2(-86.0, -71.8), Vector2(-85.0, -61.0), Vector2(-79.5, -51.8), Vector2(-70.1, -46.8), Vector2(-59.2, -46.0),
+			Vector2(-48.7, -46.0), Vector2(-37.7, -46.0), Vector2(-26.7, -46.0), Vector2(-15.7, -46.0), Vector2(-4.7, -46.0), Vector2(6.3, -46.0), Vector2(17.3, -46.0),
+			Vector2(28.3, -46.0), Vector2(39.3, -46.0), Vector2(50.3, -46.0), Vector2(61.4, -46.1), Vector2(72.3, -45.4), Vector2(81.3, -40.1), Vector2(84.4, -30.2),
+			Vector2(80.2, -20.7), Vector2(70.7, -16.3), Vector2(59.8, -16.6), Vector2(49.2, -19.4), Vector2(40.1, -25.3), Vector2(32.2, -32.9), Vector2(24.7, -41.0),
+			Vector2(17.2, -49.0), Vector2(9.8, -57.2), Vector2(3.2, -66.0), Vector2(-4.5, -73.3), Vector2(-14.9, -73.8), Vector2(-23.0, -67.3), Vector2(-25.5, -56.9),
+			Vector2(-25.5, -46.0), Vector2(-27.2, -35.3), Vector2(-34.7, -28.1), Vector2(-45.3, -26.9), Vector2(-56.2, -27.0), Vector2(-65.7, -22.5), Vector2(-69.2, -12.9),
+			Vector2(-64.8, -3.6), Vector2(-55.0, 0.1), Vector2(-44.0, 0.1), Vector2(-33.0, -0.0), Vector2(-22.0, -0.0), Vector2(-11.0, -0.0),
 		],
-		"stars": [[56.0, [-1.8, 0.0, 1.8]], [140.0, [-1.4]], [180.0, [-1.8, 0.0, 1.8]], [268.0, [-10.0]],
-			[300.0, [1.6]]],
-		"pads": [[14.0, [-1.4, 1.4]], [128.0, [0.0]], [246.0, [-10.0]], [312.0, [-1.2]]],
-		"hills": [[66.0, 108.0, 2.0]],
-		"jump": 36.0, "jump_height": 1.7, "jump_style": "cushion",
-		"zones": [[0.0, "holz"], [116.0, "teppich"], [196.0, "spielecke"], [300.0, "holz"]],
-		"arch": 192.0,
-		"fork": {"from": 204.0, "to": 292.0, "side": -1.0, "offset": 10.0, "lane": 2.6, "ease": 22.0},
-		"moment": {"kind": "pillows", "at": 36.0, "teddy": [8.0, 10.0]},
+		"stars": [[36.0, [-1.8, 0.0, 1.8]], [150.0, [-1.4, 1.4]], [246.0, [-1.8, 0.0, 1.8]], [408.0, [1.4]], [512.0, [-1.4, 1.4]],
+			[640.0, [-1.8, 0.0, 1.8]], [746.0, [0.0]], [800.0, [-1.4]]],
+		"pads": [[14.0, [-1.4, 1.4]], [104.0, [0.0]], [286.0, [0.0]], [434.0, [-1.2]], [662.0, [0.0]], [866.0, [0.0]]],
+		# Up the ruler to the sofa and down behind its armrest; up the bridge to the table and down behind it.
+		"hills": [[112.0, 362.0, 6.0, 72.0, 33.0], [444.0, 579.0, 5.4, 46.0, 32.0]],
+		"jump": 329.0, "jump_height": 1.7, "jump_style": "plain", "more_jumps": [[547.0, 1.4]],
+		"zones": [[0.0, "holz"], [112.0, "lineal"], [184.0, "decke"], [329.0, "luft"], [340.0, "kissen_gelb"], [348.0, "kissen_blau"],
+			[355.5, "kissen_rot"], [363.0, "teppich"], [440.0, "holzbruecke"], [488.0, "laeufer"], [547.0, "luft"], [556.0, "kissen_blau"],
+			[563.0, "kissen_gelb"], [570.0, "kissen_rot"], [577.5, "spielecke"], [716.0, "holz"]],
+		"room": {"ruler": [112.0, 184.0], "lip": 329.0},
 	},
 	{
 		# Outside in our garden: a figure 8. The road climbs onto the garden bench and crosses
@@ -242,6 +252,22 @@ const STYLES := {
 	# ... and an orange toy track in the play corner.
 	"spielecke": {"road": Color("ff7412"), "line": Color("fff3c4"), "kerb_a": Color("8e44d8"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2fb84a"), "skirt": Color("3b8beb"), "mat": MAT_PLASTIC},
+	# ... a giant ruler, the red blanket on the sofa, cushions to land on ...
+	"lineal": {"road": Color("f0c878"), "line": Color("a8703c"), "kerb_a": Color("d9a04e"), "kerb_b": Color("f0c878"),
+		"barrier": Color("e3241b"), "skirt": Color("c9874a"), "deck": true, "legs": false, "mat": MAT_WOOD},
+	"decke": {"road": Color("b8323a"), "line": Color("ffe9c4"), "kerb_a": Color("f2b632"), "kerb_b": Color("f7efe0"),
+		"barrier": Color("f2b632"), "skirt": Color("505256"), "deck": true, "legs": false, "flat": true, "mat": MAT_FABRIC},
+	"kissen_gelb": {"road": Color("f2a71e"), "line": Color("fff6dc"), "kerb_a": Color("fff1c8"), "kerb_b": Color("f2a71e"),
+		"barrier": Color("ffc84a"), "skirt": Color("d98f12"), "block": true, "mat": MAT_FABRIC},
+	"kissen_blau": {"road": Color("1f93a8"), "line": Color("e8fbff"), "kerb_a": Color("d2f3f5"), "kerb_b": Color("1f93a8"),
+		"barrier": Color("45b6c4"), "skirt": Color("167383"), "block": true, "mat": MAT_FABRIC},
+	"kissen_rot": {"road": Color("dc3f63"), "line": Color("fff0f3"), "kerb_a": Color("ffd6df"), "kerb_b": Color("dc3f63"),
+		"barrier": Color("f2708c"), "skirt": Color("b02c4c"), "block": true, "mat": MAT_FABRIC},
+	# ... the wooden toy-train bridge and the runner on the coffee table.
+	"holzbruecke": {"road": Color("e6b878"), "line": Color("fff1d2"), "kerb_a": Color("2f7fe8"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("2fb84a"), "skirt": Color("c9874a"), "deck": true, "slats": Color("9a6532"), "mat": MAT_WOOD},
+	"laeufer": {"road": Color("23707c"), "line": Color("ffe9c4"), "kerb_a": Color("ffb400"), "kerb_b": Color("f7efe0"),
+		"barrier": Color("ffb400"), "skirt": Color("4a2c1a"), "deck": true, "legs": false, "flat": true, "mat": MAT_FABRIC},
 	# Garden: the wooden garden bench (slats along the road, a deck on legs wherever raised) ...
 	"bank": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("8a5a2e"), "kerb_b": Color("e7b86a"),
 		"barrier": Color("2f9e4a"), "skirt": Color("3fb44a"), "deck": true, "slats": Color("8a5a2e"), "mat": MAT_WOOD},
@@ -476,9 +502,8 @@ func _build(cfg: Dictionary) -> Error:
 	TrackBuildCommon.add_ground_collider(root)
 	_add_walls(root)
 	_add_road(root)
-	if cfg.get("world", "") == "living_room":
-		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear)
-		_add_world_marks(root, cfg, length)
+	if cfg.has("room"):
+		TrackRoom.add(root, self, cfg)
 	elif cfg.get("world", "") == "xmas":
 		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear, LivingRoom.SHELL)
 		TrackXmas.add(root, self, cfg)
@@ -552,6 +577,7 @@ func _profile(cfg: Dictionary, length: float) -> void:
 	var lip: float = cfg.get("jump", -1000.0)
 	var jump_h: float = cfg.get("jump_height", JUMP_HEIGHT)
 	var jump_fall := JUMP_FALL * maxf(1.0, jump_h / JUMP_HEIGHT)  # a higher jump lands on a longer slope
+	var more: Array = cfg.get("more_jumps", [])  # [[s of the lip, height], ...] beside the first one
 	_jump_style = cfg.get("jump_style", "stripes")
 	_ramp_from = -1
 	_ramp_to = -1
@@ -581,11 +607,21 @@ func _profile(cfg: Dictionary, length: float) -> void:
 			var u := (s - lip) / jump_fall
 			h += jump_h * (1.0 - u) * (1.0 - u)
 			_land_to = i
+		var by_a_jump := s > lip - JUMP_RISE - 8.0 and s < lip + jump_fall + 4.0
+		for other: Array in more:
+			var at: float = other[0]
+			var high: float = other[1]
+			var fall := JUMP_FALL * maxf(1.0, high / JUMP_HEIGHT)
+			if s >= at - JUMP_RISE and s <= at:
+				h += high * pow((s - at + JUMP_RISE) / JUMP_RISE, 2.0)
+			elif s > at and s <= at + fall:
+				h += high * pow(1.0 - (s - at) / fall, 2.0)
+			by_a_jump = by_a_jump or (s > at - JUMP_RISE - 8.0 and s < at + fall + 4.0)
 		if h > 0.0 and _fork_c.size() > 0 and _fork_c[i] > 0.0:
 			push_error("A hill or jump runs into the side lane (keep the fork on flat road).")
 			_problems += 1
 		# No banking on the start straight (grid, gate), on the jump and around a fork.
-		var calm := s < 12.0 or s > length - 32.0 or (s > lip - JUMP_RISE - 8.0 and s < lip + jump_fall + 4.0)
+		var calm := s < 12.0 or s > length - 32.0 or by_a_jump
 		if not _fork.is_empty() and s > float(_fork["from"]) - 12.0 and s < float(_fork["to"]) + 12.0:
 			calm = true
 		if _st(i).get("flat", false):

@@ -2,6 +2,32 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: new vehicles (cloud session)
+
+![](img/vehicles-2026-12-23.jpg)
+
+- **Four new ones to sit in:** Buggy, Feuerwehr (honk: blue lights), Rakete (honk: a looping),
+  Badewanne with foam and a rubber duck (honk: it hops). The computer toys drive them too.
+- **Kart, Oldtimer and Motorrad remodelled**; all three, the Buggy, the Rakete and the Badewanne take the player's colour.
+  The racing car is unchanged (local session). The old Kenney models stay in `assets/`.
+- All seven come from `tools/blender/build_open_karts.py` (Blender, no paid tools). A material in the colour of
+  `paint_key` takes the player's colour (`KartPaint` now also handles plain materials).
+
+## 23 Dec 2026: Wohnzimmer rebuilt (cloud session)
+
+![](img/wohnzimmer-2026-12-23.jpg)
+
+- **New route over the furniture** (904 m, 3 laps, about 4 1/2 minutes at Kid speed): up a giant ruler
+  lying on stacks of books, along the sofa, off its armrest into a heap of cushions (teddy cheers),
+  through the play-rug town, up a wooden bridge onto the coffee table, off its end, back through the
+  camp under the table, under the bridge, round the jack-in-the-box. No side lane any more.
+- Still things: `tools/track_room.gd`. Moving things: `RoomLife` (wooden train, television with a
+  cartoon, robot vacuum with Hasi, jack-in-the-box that pops up when a kart comes, fairy lights).
+- Colours follow the decision "Room colours"; new light `Atmosphere.Look.COZY_ROOM`. Entdecken's living
+  room is unchanged.
+- The builder can make several jumps per track now (`"more_jumps": [[s, height], ...]`).
+- **To do on the PC:** `check.ps1`, frame rate with two players on this track, export.
+
 ## 23 Dec 2026: two new tracks and five laps (cloud session, PR #11)
 
 ![](img/new-tracks-2026-12-23.jpg)

@@ -167,6 +167,8 @@ var _normal := Vector3.UP
 var _marker_time := 0.0
 var _placed := false
 
+var _grip: PhysicsMaterial  ## kept while the ball is slippery (set_slippery)
+
 func _ready() -> void:
 	sphere.body_entered.connect(_on_sphere_body_entered)
 	_ground_gravity = sphere.gravity_scale
@@ -238,6 +240,7 @@ func set_marker_color(color: Color) -> void:
 
 ## Put the kart on the ground at a transform (+Z = forward) and stop it.
 func place(xform: Transform3D) -> void:
+	set_slippery(false)
 	if ride:
 		ride = null
 		sphere.freeze = false
@@ -673,6 +676,20 @@ func push(velocity_change: Vector3) -> void:
 ## Gentle steady push in m/s², used for the kid-mode soft walls.
 func nudge(accel: Vector3) -> void:
 	sphere.apply_central_force(accel * sphere.mass)
+
+## The ball without grip, for gliding out of a tight corner: touching two walls and the floor at
+## once, its strong grip holds it so fast that no push moves it.
+func set_slippery(on: bool) -> void:
+	if on == (_grip != null):
+		return
+	if on:
+		_grip = sphere.physics_material_override
+		var smooth := PhysicsMaterial.new()
+		smooth.friction = 0.0
+		sphere.physics_material_override = smooth
+	else:
+		sphere.physics_material_override = _grip
+		_grip = null
 
 # --- Physics -------------------------------------------------------------------------------
 
