@@ -247,6 +247,41 @@ const TRACKS := [
 		},
 	},
 	{
+		# A rainbow road through toy space, laid like a cloverleaf: it crosses over itself three times and
+		# goes round a planet in every leaf (the sleeping moon, Mars, Saturn). Two long jumps, the second
+		# over Saturn's ring. Station, rocket pad and star gates: tools/track_space.gd.
+		"id": "sternenbahn", "name": "Sternenbahn", "sort": 49, "laps": 5, "look": Atmosphere.Look.SPACE,
+		"points": [
+			Vector2(14.2, -1.0), Vector2(25.2, -3.1), Vector2(35.2, -6.3), Vector2(45.5, -10.9), Vector2(55.1, -16.8), Vector2(63.6, -24.1), Vector2(70.8, -32.7),
+			Vector2(76.1, -42.6), Vector2(78.8, -53.5), Vector2(77.9, -64.7), Vector2(73.2, -74.8), Vector2(65.7, -82.0), Vector2(55.5, -86.7), Vector2(44.4, -88.5),
+			Vector2(33.2, -87.6), Vector2(22.3, -84.6), Vector2(12.1, -80.1), Vector2(2.6, -74.1), Vector2(-6.1, -67.0), Vector2(-13.9, -58.9), Vector2(-20.9, -50.0),
+			Vector2(-26.3, -41.0), Vector2(-31.1, -30.9), Vector2(-34.8, -20.2), Vector2(-37.2, -9.3), Vector2(-38.3, 1.9), Vector2(-37.8, 13.2), Vector2(-35.8, 24.2),
+			Vector2(-31.9, 34.7), Vector2(-25.9, 44.2), Vector2(-18.3, 51.5), Vector2(-8.3, 56.5), Vector2(2.8, 57.5), Vector2(13.6, 54.4), Vector2(22.6, 47.8),
+			Vector2(29.6, 39.0), Vector2(34.4, 28.9), Vector2(37.2, 18.0), Vector2(38.3, 6.8), Vector2(37.9, -4.4), Vector2(36.2, -14.8), Vector2(33.1, -25.6),
+			Vector2(28.9, -36.0), Vector2(23.5, -45.9), Vector2(17.1, -55.1), Vector2(9.7, -63.6), Vector2(1.4, -71.1), Vector2(-7.8, -77.6), Vector2(-17.8, -82.8),
+			Vector2(-27.7, -86.3), Vector2(-38.7, -88.2), Vector2(-50.0, -87.9), Vector2(-60.7, -84.8), Vector2(-70.0, -78.5), Vector2(-76.4, -69.4), Vector2(-78.9, -58.5),
+			Vector2(-77.7, -47.3), Vector2(-73.5, -36.9), Vector2(-67.0, -27.7), Vector2(-59.6, -20.4), Vector2(-50.4, -13.8), Vector2(-40.5, -8.5), Vector2(-30.0, -4.5),
+			Vector2(-19.1, -1.8), Vector2(-7.9, -0.3), Vector2(3.0, -0.0),
+		],
+		"point_heights": [0, 0.06, 0.18, 0.74, 2.01, 3.47, 4.63, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+			4.81, 4.22, 3.36, 2.45, 1.49, 0.67, 0.13, 0.04, 0.73, 1.97, 3.4, 4.6, 5.18, 5.26, 5.32, 5.36, 5.39, 5.4,
+			5.32, 5.12, 4.83, 4.5, 4.12, 3.45, 2.61, 1.72, 0.92, 0.3, 0.01, 0.15, 0.69, 1.44, 2.35, 3.27, 4.04, 4.52,
+			4.67, 4.76, 4.8, 4.66, 4.37, 4.2, 4.2, 4.2, 3.74, 2.17, 0.56, 0.03],
+		"stars": [[52.0, [-1.8, 0.0, 1.8]], [118.0, [-1.4, 1.4]], [170.0, [1.4]], [268.0, [-1.8, 0.0, 1.8]], [345.0, [-1.4]], [452.0, [1.4]], [505.0, [-1.8, 0.0, 1.8]], [570.0, [-1.4]], [672.0, [-1.4, 1.4]]],
+		"pads": [[8.0, [-1.4, 1.4]], [92.0, [0.0]], [210.0, [-1.2, 1.2]], [312.0, [0.0]], [374.0, [-1.2, 1.2]], [478.0, [0.0]], [548.0, [1.2]], [609.0, [-1.2, 1.2]], [700.0, [0.0]]],
+		"jump": 391.0, "jump_height": 2.0, "jump_style": "plain", "more_jumps": [[626.0, 1.7]],
+		"zones": [[0.0, "regenbogen"], [391.0, "luft_sterne"], [408.5, "regenbogen"], [626.0, "luft_sterne"], [643.0, "regenbogen"]],
+		"space": {
+			"moon": Vector4(52, 3.5, -56, 1.0), "mars": Vector4(0, 1.0, 30.5, 1.0), "saturn": Vector4(-56, 9.0, -55, 1.0),
+			"rocket": Vector2(2, -34), "station": [-34.0, 14.0], "gates": [[214.0, 0], [228.0, 1], [242.0, 2], [256.0, 3], [486.0, 9]],
+			# Little islands beside the road where the aliens wave: [s, side, metres from the line, who].
+			"islands": [[60.0, 1.0, 8.6, "alien_green"], [84.0, -1.0, 8.4, "alien_blue"], [108.0, 1.0, 8.8, "alien_purple"], [150.0, 1.0, 8.6, "alien_green"],
+				[206.0, 1.0, 9.0, "alien_blue"], [296.0, 1.0, 8.8, "alien_purple"], [330.0, 1.0, 8.6, "alien_green"], [352.0, 1.0, 9.4, "alien_blue"],
+				[368.0, 1.0, 8.6, "alien_purple"], [420.0, 1.0, 9.0, "alien_green"], [470.0, 1.0, 8.8, "alien_blue"], [548.0, 1.0, 8.8, "alien_purple"],
+				[584.0, 1.0, 8.6, "alien_green"], [652.0, 1.0, 9.0, "alien_blue"]],
+		},
+	},
+	{
 		# Christmas in the living room: a present canyon on the start straight, the road spirals
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
@@ -362,6 +397,11 @@ const STYLES := {
 		"barrier": Color("fbf0d8"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "deck_color": Color("a87c4e"), "mat": MAT_WOOD},
 	"furt": {"road": Color("a9683a"), "line": Color("fff0c8"), "kerb_a": Color("ffb21e"), "kerb_b": Color("f6efd8"),
 		"barrier": Color("2f8f4a"), "skirt": Color("3fb44a"), "open": true, "bare_edge": true, "mat": MAT_SAND},
+	# Glowing glass in six colours between neon tubes, floating in space ("float": nothing below it).
+	"regenbogen": {"road": Color("ffffff"), "line": Color("fff6d8"), "kerb_a": Color("ffd23c"), "kerb_b": Color("4a3aa8"),
+		"barrier": Color("1f9dff"), "skirt": Color("2a2060"), "deck": true, "float": true, "legs": false, "deck_color": Color("2c2468"), "mat": MAT_RAINBOW, "barrier_mat": MAT_NEON, "deck_mat": MAT_RAINBOW},
+	"luft_sterne": {"road": Color("ffffff"), "line": Color("fff6d8"), "kerb_a": Color("ffd23c"), "kerb_b": Color("4a3aa8"),
+		"barrier": Color("38c8ff"), "skirt": Color("2a2060"), "deck": true, "float": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_RAINBOW},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
@@ -408,6 +448,8 @@ const MAT_RUBBER := 20
 const MAT_SAND := 21
 const MAT_DAMP_SAND := 22
 const MAT_BASALT := 23
+const MAT_RAINBOW := 24
+const MAT_NEON := 25
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -561,6 +603,9 @@ func _build(cfg: Dictionary) -> Error:
 		TrackXmas.add(root, self, cfg)
 	elif cfg.has("beach"):
 		TrackBeach.add(root, self, cfg)
+		_add_life(root, center, size)
+	elif cfg.has("space"):
+		TrackSpace.add(root, self, cfg)
 		_add_life(root, center, size)
 	elif cfg.has("dino"):
 		TrackDino.add(root, self, cfg)
@@ -887,7 +932,15 @@ func _ribbon_v(st: SurfaceTool, d0: Callable, h0: float, n0: Vector2, d1: Callab
 		var w0 := b0 if is_nan(_uv_across.x) else _uv_across.x
 		var w1 := b1 if is_nan(_uv_across.y) else _uv_across.y
 		_quad(st, v, normals, color, [Vector2(u0, i * STEP), Vector2(u1, i * STEP), Vector2(w1, (i + 1) * STEP), Vector2(w0, (i + 1) * STEP)],
-			_mat if _mat >= 0 else _road_mat(i))
+			_style_mat(i))
+
+## What the ribbon being drawn is made of at slice i: a style can bring its own barrier and deck.
+func _style_mat(i: int) -> int:
+	if _mat == MAT_BARRIER:
+		return _st(i).get("barrier_mat", MAT_BARRIER)
+	if _mat == MAT_DECK:
+		return _st(i).get("deck_mat", MAT_DECK)
+	return _mat if _mat >= 0 else _road_mat(i)
 
 ## What the road is made of at slice i.
 func _road_mat(i: int) -> int:
@@ -1233,7 +1286,7 @@ func _find_decks() -> void:
 	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
 	for i in _count:
 		var rise := _h[i]
-		if rise < 0.25:
+		if rise < 0.25 and not _st(i).get("float", false):
 			continue
 		if _st(i).get("deck", false):
 			_deck[i] = 1

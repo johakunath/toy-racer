@@ -168,6 +168,25 @@ RACE_SONGS = {
         D5 ~ A5 ~ D6 ~ . .
         """,
     ),
+    # Starts with "Twinkle, twinkle, little star" (traditional) and flies off from there.
+    "sternenbahn": Song(
+        "Twinkle Rocket", 134, 4, "tines", "flute", "glide",
+        "G2 C3 C3 D3 G2 Em2 C3 D3 Em2 C3 Am2 G2",
+        """
+        G4 . G4 B4 D5 . D5 B4
+        E5 . E5 G5 D5 ~ . B4
+        C5 . C5 E5 B4 . B4 D5
+        A4 . A4 C5 F#4 ~ A4 D5
+        G5 ~ D5 . B4 D5 G5 .
+        B5 ~ G5 . E5 G5 B5 .
+        C6 . B5 G5 E5 . G5 ~
+        A5 ~ F#5 D5 A5 ~ . .
+        B5 . G5 E5 B5 ~ D6 ~
+        C6 . G5 E5 C6 ~ E6 ~
+        E6 D6 C6 A5 E5 . A5 C6
+        B5 ~ D6 ~ G5 ~ . .
+        """,
+    ),
 }
 
 WORLD_SONGS = {
@@ -221,6 +240,7 @@ GROOVES = {
     "waltz": ((0,), (2, 4), (4,), .20),
     "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
     "stomp": ((0, 2, 4, 6), (3, 7), (2, 6), 1.15),
+    "glide": ((0, 3, 4, 6), (1, 2, 5, 6), (2, 6), .8),
     "stroll": ((0, 4, 7), (1, 3, 5), (2, 6), .48),
 }
 
@@ -296,7 +316,7 @@ def render(song, bpm):
                     color = toys.tines if song.feel == "tinsel" else toys.string
                     add(color(toys.hz(note), toys.clock(.25)), step + .05 * i, .064, .33 - .09 * i)
             add(toys.kick(toys.clock(.22)), 0, .18 * drums)
-            if song.feel in {"sprint", "stomp"}:
+            if song.feel in {"sprint", "stomp", "glide"}:
                 add(toys.kick(toys.clock(.19)), 4, .14 * drums)
             for step in backbeat:
                 hit = toys.hand_drum if song.feel in {"trail", "stomp"} else toys.rim

@@ -375,6 +375,11 @@ void fragment() {
 		spec = 0.35;
 		coat = 0.0;
 		rim = 0.05;
+	} else if (k == 31) {
+		// Lamps and neon tubes: they breathe a little.
+		EMISSION = base * (1.7 + 0.35 * sin(TIME * 2.2 + world.x * 0.7 + world.z * 0.5));
+		base *= 0.25;
+		rough = 0.35;
 	} else {
 		// Painted wood: silky, a hint of grain under the paint.
 		vec3 t = wrap(p, n, L_WOOD, 0.14, -1, bump);

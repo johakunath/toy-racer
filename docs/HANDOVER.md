@@ -2,6 +2,21 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: Sternenbahn (cloud session)
+
+![](img/sternenbahn-2026-12-23.jpg)
+
+- **New track** (738 m, 5 laps, about 6 minutes at Kid speed): a glowing rainbow road through toy space, laid like a
+  cloverleaf. It crosses itself three times and goes round a planet in each leaf. Two long jumps, the
+  second over Saturn's ring; coloured hoops and a star gate to drive through. Nobody can fall off.
+- **Space toys** (`assets/models/space/`, built by `tools/make_space_toys.py`, no paid tools): sleeping moon, Mars,
+  Saturn, Earth, three aliens, teddy astronaut, rocket, flying saucer, smiling stars. `SpaceLife` moves
+  them: planets look after the nearest kart, aliens hop and wave, the rocket takes off when karts pass
+  the start, flies a round and lands.
+- Station, landing pad, gates, islands: `tools/track_space.gd` (config key `"space"`). Road: style `regenbogen`
+  (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`). Light `Atmosphere.Look.SPACE`, sky `space.gdshader`. New toy
+  colour kind `Surf.GLOW` (lamps, neon). Music "Twinkle Rocket" (starts with "Twinkle, twinkle, little star").
+
 ## 23 Dec 2026: Dino-Vulkan (cloud session)
 
 ![](img/dino-vulkan-2026-12-23.jpg)

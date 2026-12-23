@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -68,6 +68,22 @@ const LOOKS := {
 		"mote_color": Color(1.0, 0.72, 0.36, 0.9),
 		"leaf_colors": [Color(1.0, 0.55, 0.16), Color(1.0, 0.8, 0.3), Color(0.55, 0.75, 0.25)],
 		"leaf_amount": 14,
+	},
+	# Sternenbahn: toy space. A white key light with real shadows, violet light from the other side, and
+	# enough light in the shade that every toy keeps its colours. Sky: space.gdshader.
+	Look.SPACE: {
+		"sky_top": Color(0.03, 0.02, 0.12), "sky_horizon": Color(0.1, 0.05, 0.28),
+		"ground": Color(0.05, 0.02, 0.16),
+		"sun_elevation": 44.0, "sun_azimuth": 210.0, "sun_color": Color(1.0, 0.96, 0.9), "sun_energy": 1.55,
+		"fill_color": Color(0.62, 0.42, 1.0), "fill_energy": 0.75,
+		"ambient_energy": 0.62, "ambient_color": Color(0.55, 0.55, 0.95), "ambient_sky": 0.2,
+		"fog_color": Color(0.22, 0.14, 0.5), "fog_density": 0.0008, "fog_sun_scatter": 0.0,
+		"glow": 0.9, "bloom": 0.06, "saturation": 1.3, "contrast": 1.08, "exposure": 1.0, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(1.0, 1.0, 1.0), "cloud_count": 0,
+		"mote_color": Color(0.85, 0.92, 1.0, 0.95),
+		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
 	},
 	# Indoors: afternoon sun through the window, a soft fill, dust glittering in the light.
 	# Close to our real room: neutral daylight and only a little extra saturation (the walls
@@ -140,7 +156,7 @@ func _ready() -> void:
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
-		if not outdoors() and DisplayServer.get_name() != "headless":
+		if not outdoors() and look != Look.SPACE and DisplayServer.get_name() != "headless":
 			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
 
 ## Indoors: what is outside the windows, mirrored light on floor and toys, and the pattern the
@@ -226,7 +242,7 @@ func _process(delta: float) -> void:
 
 func _build_sky_and_environment() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _outdoor_sky() if outdoors() else _indoor_sky()
+	sky.sky_material = _space_sky() if look == Look.SPACE else (_outdoor_sky() if outdoors() else _indoor_sky())
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -250,7 +266,7 @@ func _build_sky_and_environment() -> void:
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.9
 
-	if not outdoors():
+	if not outdoors() and look != Look.SPACE:
 		# Polished floor and toys mirror what stands on them.
 		env.ssr_enabled = true
 		env.ssr_max_steps = 48
@@ -305,6 +321,12 @@ func _outdoor_sky() -> ShaderMaterial:
 	mat.set_shader_parameter("clouds", SurfaceLook.texture(_cfg["clouds"]))
 	var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.BACK
 	mat.set_shader_parameter("to_sun", toward)
+	return mat
+
+## Stars, a milky way and coloured clouds of gas all round, below the road too.
+func _space_sky() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/space.gdshader")
 	return mat
 
 func _indoor_sky() -> ProceduralSkyMaterial:

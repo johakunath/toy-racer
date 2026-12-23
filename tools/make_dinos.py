@@ -653,7 +653,7 @@ def nearest(ps, vs, cols):
 SIZES = {"brachio": 1536, "skull": 1024, "ptera": 768, "baby_green": 768, "baby_pink": 768, "baby_blue": 768}
 
 
-def write(name, parts):
+def write(name, parts, folder=OUT):
     from trimesh.visual.material import PBRMaterial
     scene = trimesh.Scene()
     pieces, count = [], []
@@ -675,8 +675,8 @@ def write(name, parts):
         at = np.eye(4)
         at[:3, 3] = p.pivot - (pivots[p.parent] if p.parent else 0)
         scene.add_geometry(m, node_name=p.name, geom_name=p.name, parent_node_name=p.parent, transform=at)
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + ".glb")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, name + ".glb")
     scene.export(path)
     print("%-12s %6d triangles, %d parts, picture %d x %d, %d KB" % (name, total, len(parts), *image.size, os.path.getsize(path) // 1024))
 

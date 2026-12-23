@@ -60,18 +60,18 @@ static func dress_things(root: Node) -> void:
 			var plain := mi.material_override as StandardMaterial3D
 			if _is_plain(plain):
 				_round_box(mi, _kind(plain))
-				mi.material_override = _toy(plain)
+				mi.material_override = toy(plain)
 			continue
 		for k in mi.mesh.get_surface_count():
 			var plain := mi.get_active_material(k) as StandardMaterial3D
 			if _is_plain(plain):
 				if k == 0:
 					_round_box(mi, _kind(plain))
-				mi.set_surface_override_material(k, _toy(plain))
+				mi.set_surface_override_material(k, toy(plain))
 	for node in root.find_children("*", "MultiMeshInstance3D", true, false):
 		var multi := node as MultiMeshInstance3D
 		if _is_plain(multi.material_override as StandardMaterial3D) and not multi.is_in_group(KEEP_GROUP):
-			multi.material_override = _toy(multi.material_override as StandardMaterial3D)
+			multi.material_override = toy(multi.material_override as StandardMaterial3D)
 
 ## Leaf-green balls (pot plants, small bushes) become real leaves of the same size.
 static func _grow_leaves(root: Node) -> void:
@@ -134,7 +134,7 @@ static func _kind(mat: StandardMaterial3D) -> int:
 		return Surf.PAINTED
 	return kind
 
-static func _toy(plain: StandardMaterial3D) -> ShaderMaterial:
+static func toy(plain: StandardMaterial3D) -> ShaderMaterial:
 	var by_vertex := plain.vertex_color_use_as_albedo
 	var kind := _kind(plain)
 	var key := "toy/%s/%s/%d/%.2f/%.2f/%d" % [plain.albedo_color.to_html(), by_vertex, kind, plain.roughness,
