@@ -11,7 +11,6 @@ class_name GardenLife extends Node3D
 
 const C_WATER := Color(0.55, 0.8, 1.0, 0.75)
 const DROPS := 72
-const SPLASH_DROPS := 40
 const SPRINKLER_RATE := 30.0      ## drops per second
 const SPRINKLER_SWEEP := 1.1      ## radians to each side of its middle direction
 const SPRINKLER_SPEED := 0.45     ## sweeps per second (radians of phase)

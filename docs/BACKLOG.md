@@ -157,7 +157,6 @@ builds. What is left:
 | Sound | Volume slider instead of only music on/off | If needed |
 | UI | Mouse support on the player selection page | If needed |
 | UI | 3D podium on the finish screen | Later |
-| Karts | More vehicles already in `assets/` and not wired up yet: future racer, speedster, two racers, drag racer | When he wants more |
 | Look | More weather: rain with a wet road, snow, night with headlights | Later |
 | Look | A weather or time-of-day choice per track instead of one fixed mood | Later |
 | Tracks | Hills and banked curves on the generated track (needs a sloped floor collider) | Later |

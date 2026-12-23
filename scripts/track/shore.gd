@@ -4,7 +4,6 @@ class_name Shore extends RefCounted
 
 const SEA_Y := -0.5
 const SLOPE := 0.06            ## metres down per metre toward the sea
-const CAPE := Vector2(212.0, 48.0)
 
 ## z of the water's edge at x (calm water).
 static func z_at(x: float) -> float:

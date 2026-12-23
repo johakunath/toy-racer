@@ -45,7 +45,6 @@ static var C_BOOT := Surf.of(Color("6b3a1c"), Surf.CERAMIC)
 static var C_WOOD := Surf.of(Color("c98a4b"), Surf.WOOD_X)
 static var C_WOOD_DARK := Surf.of(Color("9a6532"), Surf.WOOD_X)
 static var C_HEDGE := Surf.of(Color("2a8a36"), Surf.LEAVES)
-static var C_HEDGE_LIGHT := Surf.of(Color("3fae46"), Surf.LEAVES)
 const C_WATER := Color("59b7f0")
 static var C_POT := Surf.of(Color("d0602e"), Surf.PAINTED)
 

@@ -20,7 +20,6 @@ KITS = {
     "car_kit": "assets/kenney_car_kit/Textures/colormap.png",
     "racing": "assets/kenney_racing/models/Textures/colormap.png",
     "toy_car_kit": "assets/kenney_toy_car_kit/Textures/colormap.png",
-    "mini_characters": "assets/characters/kenney_mini/Textures/colormap.png",
 }
 
 

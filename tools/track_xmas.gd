@@ -19,7 +19,6 @@ const TREE_RADIUS := 8.4        ## at the bottom tier; the spiral's inner barrie
 const TIERS := 6
 const PORTAL := 15.0            ## level crossing: metres from the road centre to each tunnel box
 static var C_NEEDLES := Surf.of(Color("16793a"), Surf.NEEDLES)
-static var C_NEEDLES_LIGHT := Surf.of(Color("23a04c"), Surf.NEEDLES)
 static var C_TRUNK := Surf.of(Color("7a4a26"), Surf.BARK)
 static var C_POT := Surf.of(Color("c8102e"), Surf.CERAMIC)
 static var C_GOLD := Surf.of(Color("ffc81e"), Surf.BAUBLE)

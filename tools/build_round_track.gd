@@ -505,7 +505,7 @@ func _build(cfg: Dictionary) -> Error:
 	if cfg.has("room"):
 		TrackRoom.add(root, self, cfg)
 	elif cfg.get("world", "") == "xmas":
-		LivingRoom.build(root, ROAD_Y - 0.03, _is_clear, LivingRoom.SHELL)
+		LivingRoom.build(root, ROAD_Y - 0.03)
 		TrackXmas.add(root, self, cfg)
 	elif cfg.has("beach"):
 		TrackBeach.add(root, self, cfg)
