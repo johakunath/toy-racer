@@ -207,7 +207,8 @@ func _build_options_page() -> void:
 	var world_row := _option_row(column, "Welt")
 	_world_block = world_row.get_parent() as Control
 	for def in Game.worlds:
-		var button := _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
+		var button := _picture_button(def.picture, def.display_name, world_group) if def.picture \
+				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
 		button.pressed.connect(func() -> void: Game.world = def)
 		world_row.add_child(button)
 		_world_buttons.append(button)
@@ -300,7 +301,7 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 	button.toggle_mode = true
 	button.button_group = group
 	button.custom_minimum_size = min_size
-	var content := HBoxContainer.new()
+	var content := BoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_theme_constant_override("separation", 4)
 	content.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -316,6 +317,20 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 		content.move_child(gap, content.get_child_count() - 2)
 	button.add_child(content)
 	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
+## An option with a big picture and the name under it: he picks by what he sees.
+func _picture_button(texture: Texture2D, text: String, group: ButtonGroup) -> Button:
+	var button := _option_button([], text, group, Vector2(500, 330))
+	var content := button.get_child(0) as BoxContainer
+	content.vertical = true
+	var picture := UiKit.rounded_picture(256, 20)
+	picture.custom_minimum_size = Vector2(456, 256)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	(picture.get_child(0) as TextureRect).texture = texture
+	content.add_child(picture)
+	content.move_child(picture, 0)
+	(content.get_child(1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return button
 
 # --- Page 3: players -----------------------------------------------------------------------

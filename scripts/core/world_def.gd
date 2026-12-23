@@ -8,3 +8,5 @@ class_name WorldDef extends Resource
 @export_file("*.tscn") var scene_path := ""
 ## Icon name in assets/icons/ for the menu button.
 @export var icon := "home"
+## Picture of the world for the menu button (16:9, made with tools/look_shot.tscn).
+@export var picture: Texture2D
