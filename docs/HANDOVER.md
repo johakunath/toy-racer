@@ -19,6 +19,16 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Garden gnomes** of the Gartenrunde are new models (`tools/make_garden_toys.py`); their heads follow the karts.
 - Scenery moves every drawn frame now (physics interpolation is off below the track, on for karts).
 
+## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
+
+![](img/riesenrunde-2026-12-23.jpg)
+
+- **Same road, new surroundings:** a Ferris wheel (his toys ride in it), a carousel with jumping horses, a swing
+  carousel, a dragon roller coaster that waits in its station and then crosses over the road twice, a circus
+  tent, booths with giant ice cream and popcorn, garlands over the road, hot-air balloons.
+- Still parts: `tools/track_fair.gd` (config key `"fair"`); what moves: `scripts/track/fair_life.gd`; horses, dragon
+  and sweets: `tools/make_fair_toys.py` -> `assets/models/fair/` (no paid tools). No colliders anywhere.
+
 ## 23 Dec 2026: Dino-Vulkan (cloud session)
 
 ![](img/dino-vulkan-2026-12-23.jpg)

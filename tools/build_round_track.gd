@@ -62,6 +62,18 @@ const TRACKS := [
 		"jump": 46.0,
 		"grass": true, "water": [[Vector2(-3, -93), 13.0]],  # tools/track_nature.gd
 		"moment": {"kind": "tunnel", "from": 404.0, "to": 440.0},
+		# A fairground on the big meadows, beside and over the road (tools/track_fair.gd).
+		"bare": [[Vector2(62, -27), 12.0], [Vector2(34, -23), 9.6], [Vector2(57, -133), 7.6], [Vector2(-45, -100), 15.0]],
+		"fair": {
+			"wheel": [Vector2(62, -27), -1.17], "carousel": Vector2(34, -23), "chairs": Vector2(57, -133), "tent": [Vector2(-45, -100), 0.2],
+			"coaster": [Vector3(-18, 1.6, -20), Vector3(-6, 1.6, -18.5), Vector3(6, 3.0, -20), Vector3(13, 8.5, -28), Vector3(11, 13.5, -42), Vector3(4, 10.5, -55), Vector3(3, 5.0, -68),
+				Vector3(12, 7.8, -78), Vector3(26, 9.6, -81), Vector3(41, 7.0, -85), Vector3(53, 4.5, -78), Vector3(51, 7.6, -67), Vector3(38, 9.6, -61), Vector3(24, 6.5, -53), Vector3(8, 4.2, -49),
+				Vector3(-8, 6.4, -48), Vector3(-24, 8.4, -52), Vector3(-34, 6.0, -44), Vector3(-35, 3.0, -32), Vector3(-29, 1.7, -23)],
+			"booths": [[66.0, 1.0, 5.0, "popcorn"], [176.0, 1.0, 4.6, "balls"], [250.0, -1.0, 4.6, "ice_cream"], [356.0, 1.0, 4.6, "popcorn"], [474.0, 1.0, 4.8, "ice_cream"], [508.0, -1.0, 4.8, "balls"]],
+			"garlands": [66.0, 78.0, 160.0, 172.0, 262.0, 274.0, 372.0, 384.0, 470.0, 482.0, 494.0],
+			"props": [["ice_cream", Vector2(112, -10), 1.0, 2.6], ["popcorn", Vector2(-70, -46), 1.0, 1.2]],
+			"balloons": [Vector4(20, 34, -120, 1.3), Vector4(120, 26, -70, 1.2), Vector4(-90, 30, -60, 1.35), Vector4(-20, 40, 50, 1.4), Vector4(95, 38, 30, 1.2)],
+		},
 		# A side lane on the inside of the long left bend after the jump, round brick towers.
 		"fork": {"from": 82.0, "to": 150.0, "side": -1.0, "offset": 10.0, "lane": 2.6, "ease": 22.0},
 	},
@@ -615,7 +627,8 @@ func _build(cfg: Dictionary) -> Error:
 		TrackNature.add(root, self, cfg)
 		TrackGarden.add(root, self, cfg)
 		TrackPlay.add(root, self, cfg)
-		_add_trees(root, lo, hi, cfg.get("trees", {}), cfg.get("bare", []))
+		TrackFair.add(root, self, cfg)
+		_add_trees(root, lo, hi, cfg.get("trees", {}), cfg.get("bare", []) + TrackFair.no_trees(cfg))
 		_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
 		_add_life(root, center, size)
 	_add_gate(root)
