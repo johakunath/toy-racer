@@ -16,6 +16,8 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - Station, landing pad, gates, islands: `tools/track_space.gd` (config key `"space"`). Road: style `regenbogen`
   (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`). Light `Atmosphere.Look.SPACE`, sky `space.gdshader`. New toy
   colour kind `Surf.GLOW` (lamps, neon). Music "Twinkle Rocket" (starts with "Twinkle, twinkle, little star").
+- **Garden gnomes** of the Gartenrunde are new models (`tools/make_garden_toys.py`); their heads follow the karts.
+- Scenery moves every drawn frame now (physics interpolation is off below the track, on for karts).
 
 ## 23 Dec 2026: Dino-Vulkan (cloud session)
 

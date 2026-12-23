@@ -15,6 +15,8 @@ static var _shared := {}      ## key -> material, so equal surfaces share one
 static func dress(root: Node) -> void:
 	if DisplayServer.get_name() == "headless":
 		return  # checks draw nothing
+	# Scenery moves every drawn frame (_process), only karts move in physics steps.
+	(root as Node3D).physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var road := root.get_node_or_null("Road") as MeshInstance3D
 	if road and road.mesh and road.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2:
 		road.material_override = _road()
