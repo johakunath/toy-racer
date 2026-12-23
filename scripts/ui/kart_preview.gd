@@ -13,6 +13,7 @@ var shown_paint := Color(0, 0, 0, 0)
 var _viewport: SubViewport
 var _visual: KartVisual
 var _camera: Camera3D
+var _table: Node3D
 var _time := 0.0
 
 func _init() -> void:
@@ -24,19 +25,66 @@ func _init() -> void:
 	_viewport.msaa_3d = Viewport.MSAA_4X
 	add_child(_viewport)
 
+	# Studio light: a bright "soft box" sky that mirrors in the paint, a warm key light with a
+	# shadow, a cool light from behind that draws the edges.
+	var studio := ProceduralSkyMaterial.new()
+	studio.sky_top_color = Color(0.95, 0.97, 1.0)
+	studio.sky_horizon_color = Color(0.5, 0.62, 0.82)
+	studio.ground_horizon_color = Color(0.45, 0.5, 0.6)
+	studio.ground_bottom_color = Color(0.3, 0.3, 0.34)
+	studio.sky_curve = 0.35
+	studio.sun_angle_max = 0.0
+	var sky := Sky.new()
+	sky.sky_material = studio
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(1, 1, 1)
-	env.ambient_light_energy = 0.75
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_agx_contrast = 1.5
+	env.tonemap_exposure = 0.95
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.4
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	_viewport.add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-45, -35, 0)
-	sun.light_energy = 1.1
+	sun.rotation_degrees = Vector3(-48, 32, 0)
+	sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.light_energy = 1.9
+	sun.light_angular_distance = 1.5
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 8.0
 	_viewport.add_child(sun)
+	var edge := DirectionalLight3D.new()
+	edge.rotation_degrees = Vector3(-25, 200, 0)
+	edge.light_color = Color(0.7, 0.85, 1.0)
+	edge.light_energy = 0.9
+	edge.light_specular = 0.15
+	_viewport.add_child(edge)
+
+	# The turntable: turns with the kart.
+	_table = Node3D.new()
+	_viewport.add_child(_table)
+	for part: Array in [[1.36, 0.1, -0.06, Color("48506a")], [1.44, 0.06, -0.1, Color("ffc81e")]]:
+		var disc := CylinderMesh.new()
+		disc.top_radius = part[0]
+		disc.bottom_radius = part[0]
+		disc.height = part[1]
+		disc.radial_segments = 64
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = part[3]
+		paint.roughness = 0.6
+		disc.material = paint
+		var node := MeshInstance3D.new()
+		node.mesh = disc
+		node.position.y = part[2]
+		_table.add_child(node)
 
 	_camera = Camera3D.new()
 	_camera.fov = 30.0

@@ -90,7 +90,11 @@ func _apply() -> void:
 
 func _thin_turf(share: float) -> void:
 	for field in get_tree().get_nodes_in_group(&"turf"):
-		for node in field.get_children():
-			var layer := node as MultiMeshInstance3D
-			if layer:
-				layer.multimesh.visible_instance_count = int(layer.multimesh.instance_count * share)
+		thin(field, share)
+
+## Draws only a share of a TurfField's tufts (they are stored in mixed order).
+static func thin(field: Node, share: float) -> void:
+	for node in field.get_children():
+		var layer := node as MultiMeshInstance3D
+		if layer:
+			layer.multimesh.visible_instance_count = int(layer.multimesh.instance_count * share)

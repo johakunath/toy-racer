@@ -418,7 +418,7 @@ func _build_flames() -> void:
 	shrink_tex.curve = shrink
 	process.scale_curve = shrink_tex
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.85, 0.2, 1.0))
+	ramp.set_color(0, Color(1.0, 0.7, 0.12, 0.7))
 	ramp.add_point(0.35, Color(1.0, 0.4, 0.05, 0.95))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.5, 1.0, 0.0))
 	var ramp_tex := GradientTexture1D.new()

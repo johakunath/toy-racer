@@ -1,6 +1,23 @@
 # Handover
 
-Updated 12 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 23 Dec 2026: Graphics round (cloud session, PR #10)
+
+![](img/graphics-2026-12-23.jpg)
+
+- **Everything you see is redrawn, nothing you drive on is changed:** real materials (asphalt, wood,
+  cloth, plush, stone), deep grass, leafy trees and hedges, far mountains and woods, new skies, clear
+  water, rounded toy bricks, a new start gate. How it works: [GRAPHICS.md](GRAPHICS.md).
+- **Waldkurs** is an autumn forest with an earth track, logs and campfires. Its old tiles stay
+  underneath, invisible, as the driving surface.
+- **Spielzeugstadt:** lawn, streets, bridges, trees and hedges are dressed at load. `build_town.gd`, its
+  scene, the houses and the racing car were not touched (local session).
+- **Effects:** boost jets, tyre smoke and dust, skid lines, soap-bubble shield, golden stars, moving turbo arrows.
+- **Exit hang fixed:** leaving the game while shaders still compile could hang (engine bug).
+- **To do on the PC:** `check.ps1`, the export, and the frame rate with two players on the projector
+  (`--perf=1`, read `quality_step`). It could not be measured in the cloud (no graphics card there);
+  `SmoothPlay` lowers the quality by itself if it is too slow.
 
 ## 12 Dec 2026: Map themes and gameplay cues
 

@@ -78,13 +78,13 @@ func _build_jets() -> void:
 		var jet := MeshInstance3D.new()
 		jet.mesh = _jet_mesh()
 		jet.material_override = _jet_material
-		jet.position = Vector3(0.19 * side, 0.36, -0.52)
+		jet.position = Vector3(0.19 * side, 0.41, -0.52)
 		jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		jet.extra_cull_margin = 1.0
 		jet.visible = false
 		add_child(jet)
 		_jets.append(jet)
-	_light = _lamp(Color(1.0, 0.5, 0.16), Vector3(0, 0.6, -1.1), 5.0)
+	_light = _lamp(Color(1.0, 0.5, 0.16), Vector3(0, 0.45, -1.7), 4.0)
 	_glow = _lamp(Color.WHITE, Vector3(0, 0.25, -0.75), 2.6)
 
 func _lamp(color: Color, at: Vector3, reach: float) -> OmniLight3D:
@@ -108,10 +108,10 @@ static func _jet_mesh() -> ArrayMesh:
 			for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
 				var v := float(r + c.x) / rings
 				var a := TAU * (s + c.y) / sides
-				var wide := 0.12 * (1.0 + 0.55 * sin(v * 2.4)) * (1.0 - pow(v, 2.2))
+				var wide := 0.12 * (1.0 + 0.7 * sin(v * 2.6)) * (1.0 - pow(v, 1.5))
 				st.set_uv(Vector2(float(s + c.y) / sides, v))
 				st.set_normal(Vector3(cos(a), sin(a), 0.0))
-				st.add_vertex(Vector3(cos(a) * wide, sin(a) * wide, -v * 1.35))
+				st.add_vertex(Vector3(cos(a) * wide, sin(a) * wide, -v * 1.6))
 	st.index()
 	return st.commit()
 
@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 	_light.visible = _power > 0.02
 	if _power > 0.02:
 		_jet_material.set_shader_parameter("power", _power)
-		_light.light_energy = _power * (2.6 + 0.6 * sin(Time.get_ticks_msec() * 0.045))
+		_light.light_energy = _power * (1.7 + 0.4 * sin(Time.get_ticks_msec() * 0.045))
 	var tier := kart.spark_tier if demo == "" else (3 if demo == "drift" else 0)
 	_glow.visible = tier > 0
 	if tier > 0:

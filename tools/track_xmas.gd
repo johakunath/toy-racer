@@ -146,8 +146,8 @@ func _bulb(at: Vector3, r: float, k: int) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 2.0
-	sphere.radial_segments = 8
-	sphere.rings = 4
+	sphere.radial_segments = 14
+	sphere.rings = 7
 	var arrays := sphere.get_mesh_arrays()
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
