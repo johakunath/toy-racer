@@ -19,6 +19,19 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Garden gnomes** of the Gartenrunde are new models (`tools/make_garden_toys.py`); their heads follow the karts.
 - Scenery moves every drawn frame now (physics interpolation is off below the track, on for karts).
 
+## 23 Dec 2026: the Christmas room (cloud session)
+
+![](img/weihnachtsrunde-2026-12-23.jpg)
+
+- **Weihnachtsrunde, same road, a full room:** gingerbread village on cotton-wool snow with his toys skating on the
+  pond, gingerbread castle, brick fireplace with stockings, snow globe, Advent wreath, candle arches and stars in
+  the windows, nutcrackers and snowmen that look after the karts, a rocking horse, and Santa's sleigh that
+  flies round the room.
+- Still parts: `tools/track_xmas_room.gd` (config key `"xmas_room"`); what moves: `scripts/track/xmas_life.gd`;
+  figures: `tools/make_xmas_toys.py` -> `assets/models/xmas/` (no paid tools). `LivingRoom.build` takes wallpaper colours.
+- **Fairer co-op check:** the magic rope's pull is now measured on the same stretches of road with and without it.
+  Before, one seed in about ten failed by bad luck. 16 seeds: the kid is up to 13 % faster on the rope.
+
 ## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
 
 ![](img/riesenrunde-2026-12-23.jpg)

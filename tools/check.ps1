@@ -71,7 +71,7 @@ if (-not $Quick) {
         @{ Name = 'Riesenrunde: 2 kids (hands off) + 3 AI, Kid speed'; Args = @('--track=riesenrunde', '--input=none', '--speed=0', '--laps=2') },
         @{ Name = 'Kurvenkurs: kid + full-mode driver, Fast speed';   Args = @('--track=kurvenkurs', '--control=mixed', '--input=right', '--speed=2') },
         @{ Name = 'Riesenrunde: team race, kid + full-mode driver, Kid speed'; Args = @('--track=riesenrunde', '--control=mixed', '--input=none', '--speed=0', '--team=1', '--laps=2') },
-        @{ Name = 'Kurvenkurs: co-op, dad ahead tows the kid (magic rope) and gives him items, Kid speed'; Args = @('--track=kurvenkurs', '--control=mixed', '--input=none', '--speed=0', '--coop=1') },
+        @{ Name = 'Kurvenkurs: co-op, dad ahead tows the kid (magic rope) and gives him items, Kid speed'; Args = @('--track=kurvenkurs', '--control=mixed', '--input=none', '--speed=0', '--coop=1', '--laps=5') },
         @{ Name = 'Riesenrunde: co-op team race, kid mashing buttons on the rope, Kid speed'; Args = @('--track=riesenrunde', '--control=mixed', '--input=random', '--speed=0', '--coop=1', '--team=1', '--laps=2') },
         @{ Name = 'Kurvenkurs: a whole race of 5 laps, kid + full-mode driver, Normal speed'; Args = @('--track=kurvenkurs', '--control=mixed', '--input=none', '--speed=1', '--laps=5', '--seconds=400') },
         @{ Name = 'Waldkurs: 1 full-mode driver, no AI';             Args = @('--track=waldkurs', '--players=1', '--control=full', '--ai=0', '--speed=1') },

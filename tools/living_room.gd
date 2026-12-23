@@ -20,11 +20,18 @@ const TOY_COLORS: Array[Color] = [Color("e8483f"), Color("3b8beb"), Color("f2b90
 	Color("a55de0"), Color("f08a24")]
 
 static var _root: Node3D
+static var _wall := C_WALL
+static var _stripe := C_WALL
+static var _side_stripes := false
 static var _materials := {}
 static var _meshes := {}
 
-## The room itself: floor, walls, windows, drawings. `floor_y` is the height of the floor.
-static func build(root: Node3D, floor_y: float) -> void:
+## The room itself: floor, walls, windows, drawings. `floor_y` is the height of the floor;
+## `wallpaper` = [wall, stripe] colours instead of the white ones, `drawings` = which of the three hang there.
+static func build(root: Node3D, floor_y: float, wallpaper: Array = [], drawings: Array = [0, 1, 2]) -> void:
+	_wall = Surf.of(wallpaper[0], Surf.PLASTER) if wallpaper else C_WALL
+	_stripe = Surf.of(wallpaper[1] if wallpaper else Color("dcdcd6"), Surf.PLASTER)
+	_side_stripes = not wallpaper.is_empty()
 	_root = root
 	_materials.clear()
 	_meshes.clear()
@@ -32,7 +39,7 @@ static func build(root: Node3D, floor_y: float) -> void:
 	_floor(room)
 	_walls(room)
 	_windows(room)
-	_drawings(room)
+	_drawings(room, drawings)
 
 # --- Building blocks -----------------------------------------------------------------------
 
@@ -193,7 +200,7 @@ static func _walls(room: Node3D) -> void:
 		[Vector3(t, WALL_HEIGHT, d), Vector3(ROOM_HI.x + t * 0.5, 0, cz)],
 	]
 	for side: Array in sides:
-		var wall := _box(walls, side[0], side[1], C_WALL, 0.0, 0.9)
+		var wall := _box(walls, side[0], side[1], _wall, 0.0, 0.9)
 		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# White skirting board along the bottom.
 		var size: Vector3 = side[0]
@@ -204,8 +211,13 @@ static func _walls(room: Node3D) -> void:
 	for k in 13:
 		var x := ROOM_LO.x + 7.0 + k * 14.0
 		for z: float in [ROOM_LO.y + 0.05, ROOM_HI.y - 0.05]:
-			var stripe := _box(walls, Vector3(5.0, WALL_HEIGHT - 6.0, 0.2), Vector3(x, 3.2, z), Surf.of(Color("dcdcd6"), Surf.PLASTER), 0.0, 0.9)
+			var stripe := _box(walls, Vector3(5.0, WALL_HEIGHT - 6.0, 0.2), Vector3(x, 3.2, z), _stripe, 0.0, 0.9)
 			stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _side_stripes:
+		for k in 9:
+			for x: float in [ROOM_LO.x + 0.05, ROOM_HI.x - 0.05]:
+				var stripe := _box(walls, Vector3(0.2, WALL_HEIGHT - 6.0, 5.0), Vector3(x, 3.2, ROOM_LO.y + 9.0 + k * 14.0), _stripe, 0.0, 0.9)
+				stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Two big windows on the north wall: bright sky in the panes, white frames, dark teal curtains.
 static func _windows(room: Node3D) -> void:
@@ -260,11 +272,11 @@ static func _curtain(parent: Node3D, width: float, height: float, bottom: Vector
 	return node
 
 ## His drawings on the west wall (ahead when driving into the play corner).
-static func _drawings(room: Node3D) -> void:
+static func _drawings(room: Node3D, which: Array) -> void:
 	var group := _group(room, "Drawings")
 	var x := ROOM_LO.x + 0.3
 	var spots := [-64.0, -32.0, 0.0]
-	for k in spots.size():
+	for k: int in which:
 		var z: float = spots[k]
 		var frame := Vector3(x, 22.0, z)
 		_box(group, Vector3(0.6, 20.0, 26.0), frame, Surf.of(TOY_COLORS[(k + 2) % 6], Surf.PAINTED), 0.0, 0.5, 0.4)

@@ -320,7 +320,13 @@ const TRACKS := [
 		"zones": [[0.0, "holz"], [52.0, "tanne"], [188.0, "sofa"], [228.0, "teppich"], [330.0, "holz"]],
 		"xmas": {
 			"tree": Vector2(45, -8), "presents": [6.0, 40.0], "sofa": 1.0, "crossing": 345.0,
-			"cookies": Vector2(10, -45), "cat": Vector2(-8, -52),
+			"cookies": Vector2(13, -58), "cat": Vector2(-76, -60),
+		},
+		"xmas_room": {   # tools/track_xmas_room.gd
+			"village": Vector2(1, -25), "castle": Vector2(39, -50), "fire": -66.0, "globe": Vector2(-72, -17), "wreath": Vector2(-37, 24),
+			"snowmen": Vector2(75, 6), "horse": Vector2(-64, -58),
+			"guards": [[Vector2(-49, -74), 1.2], [Vector2(-52, -66), 1.4], [Vector2(-49, -27), 1.4], [Vector2(-49, -33), 1.4], [Vector2(18, -72), 0.2], [Vector2(-8, -72), 0.0]],
+			"stars": [Vector3(-14, 27, -58), Vector3(22, 24, -40), Vector3(-68, 25, 8), Vector3(72, 24, -30), Vector3(8, 23, 24), Vector3(70, 28, -70)],
 		},
 	},
 ]
@@ -611,8 +617,9 @@ func _build(cfg: Dictionary) -> Error:
 	if cfg.has("room"):
 		TrackRoom.add(root, self, cfg)
 	elif cfg.get("world", "") == "xmas":
-		LivingRoom.build(root, ROAD_Y - 0.03)
+		LivingRoom.build(root, ROAD_Y - 0.03, [Color("efd9b4"), Color("d3a583")], [1, 2])
 		TrackXmas.add(root, self, cfg)
+		TrackXmasRoom.add(root, self, cfg)
 	elif cfg.has("beach"):
 		TrackBeach.add(root, self, cfg)
 		_add_life(root, center, size)
