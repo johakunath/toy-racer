@@ -86,13 +86,11 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 
 ## From the new maps, 1 Dec 2026
 
-- **Spielzeugstadt, a rare stuck spot** (found 23 Dec 2026, was there before): a kid mashing buttons can get wedged at about
-  (25.8, 22.7) until the helicopter comes after 7 s; 1 of 17 random runs. Replay: `--smoke --mode=explore
-  --world=spielzeugstadt --input=random --speed=0 --seconds=150 --seed=110475`.
+- **Spielzeugstadt, rare stuck spots:** fixed 23 Dec 2026. In a tight corner the ball touched two walls and the floor; its grip held it
+  until the helicopter came. `OpenAssist` now glides out toward a spot with a clear way, and the ball is slippery meanwhile (`Kart.set_slippery`).
 
 | Area | Item | When |
 | --- | --- | --- |
-| Vehicles | The Kart's player colour shows on nose, middle and bumper fronts only: the rest of the Kenney body is a pale grey frame in the same palette as the exhausts. A body material of its own (Blender) would let more of it take the colour | If he wants more colour |
 | Weihnachtsrunde | A hands-off kid touches the spiral's soft wall up to 3 times a race (radius 14 m, the race checks allow it); a wider spiral would need a bigger room | If it bothers him |
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
 | Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |

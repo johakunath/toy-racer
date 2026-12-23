@@ -61,6 +61,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	_out.use = false
 	_out.gift = false
 	_watch(raw, kart, delta)
+	kart.set_slippery(_escape_left > 0.0)
 	if _escape_left > 0.0:
 		_escape_left -= delta
 		kart.nudge(_escape_dir * ESCAPE_PUSH)
@@ -185,7 +186,13 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_stuck = 0.0
 		if _recent >= AGAIN and map and map.is_ready():
 			# Stuck again right after backing out: glide toward open floor.
-			var to := map.open_spot(pos) - pos
+			# The nearest spot may lie behind a wall (the gap between a bridge and the river bank):
+			# first look for one with a clear way.
+			var clear_way := func(spot: Vector3) -> bool: return _clear_way(kart, spot)
+			var spot := map.open_spot(pos, clear_way)
+			if spot.is_equal_approx(pos):
+				spot = map.open_spot(pos)
+			var to := spot - pos
 			to.y = 0.0
 			if to.length() < 0.5:
 				to = -_flat(kart.forward())
@@ -209,6 +216,12 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_no_progress += delta
 	if _no_progress >= RESCUE_SECONDS and trying:
 		wants_reset = true
+
+## Nothing solid between the kart and `spot`, at the height of the kart's ball.
+func _clear_way(kart: Kart, spot: Vector3) -> bool:
+	var from := kart.sphere.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, Vector3(spot.x, from.y, spot.z), 1, [kart.sphere.get_rid()])
+	return kart.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 static func _flat(v: Vector3) -> Vector3:
 	v.y = 0.0

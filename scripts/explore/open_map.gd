@@ -253,15 +253,16 @@ func nearest_free_cell(p: Vector3, radius: int, field := PackedInt32Array()) -> 
 ## A spot with room all around (for putting a stuck kart back), near `p`. On the kart's own
 ## floor first (a kart on the spiral ramp is never sent toward the lawn below it), any floor
 ## only if its own has no such spot nearby.
-func open_spot(p: Vector3) -> Vector3:
+func open_spot(p: Vector3, reachable := Callable()) -> Vector3:
 	var cx := int(floor((p.x - origin.x) / CELL))
 	var cz := int(floor((p.z - origin.y) / CELL))
 	for same_floor: bool in [true, false]:
 		for radius in range(1, 12):
-			var best := -1
-			var best_d := INF
+			var found: Array[Array] = []  # [distance², cell]
 			for dz in range(-radius, radius + 1):
 				for dx in range(-radius, radius + 1):
+					if reachable.is_valid() and maxi(absi(dx), absi(dz)) < radius:
+						continue  # tried with the smaller squares
 					var x := cx + dx
 					var z := cz + dz
 					if x < 1 or z < 1 or x >= nx - 1 or z >= nz - 1:
@@ -273,10 +274,10 @@ func open_spot(p: Vector3) -> Vector3:
 						var at := center(i)
 						if same_floor and absf(at.y - p.y) > SAME_FLOOR:
 							continue
-						var d := _d2(at, p)
-						if d < best_d:
-							best_d = d
-							best = i
-			if best >= 0:
-				return center(best)
+						found.append([_d2(at, p), i])
+			found.sort()
+			for spot in found:
+				var at := center(spot[1])
+				if not reachable.is_valid() or reachable.call(at):
+					return at
 	return Vector3(p.x, p.y, p.z)
