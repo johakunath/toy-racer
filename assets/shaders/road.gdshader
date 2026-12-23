@@ -6,6 +6,7 @@ shader_type spatial;
 //   10 painted line  11 kerb  12 barrier (UV.x runs 0..1 round its profile)  13 grass bank
 //   14 wood of decks and legs  15 sign  16 fabric side  17 plain plastic
 //   18 log (UV.x 0..1 round it)  19 trodden earth (Waldkurs, tools/tile_road.gd)
+//   20 playground rubber  21 sand track  22 damp packed sand (castle walls, UV = metres)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 
@@ -216,6 +217,38 @@ void fragment() {
 		rough = 0.88;
 		spec = 0.3;
 		ao = mix(0.5, 1.0, smoothstep(0.0, 0.25, across)) * mix(0.7, 1.0, fine.b);
+	} else if (mat == 20) {
+		// Soft playground floor, with a trace of tyre rubber where everybody drives.
+		vec3 fine = texture(asphalt_detail, p * 0.5).rgb;
+		base = rubber_granules(p, base) * (1.0 + (patches.r - 0.5) * 0.22);
+		float track = bell(abs(across) - 0.62, 0.5) * (0.35 + 0.65 * patches.g);
+		base *= 1.0 - track * 0.24;
+		n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.5)), 0.45);
+		rough = 0.85 - track * 0.1;
+		spec = 0.35;
+		ao = mix(0.8, 1.0, fine.b) * mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 21 || mat == 22) {
+		vec2 q = mat == 21 ? p : UV;
+		vec3 fine = texture(asphalt_detail, q * 0.9).rgb;
+		vec3 wide = texture(soil_detail, turn(q, 0.7) * 0.1).rgb;
+		vec3 waves = sand_ripples(p, mat == 21 ? smoothstep(1.2, 2.6, abs(across)) : 0.0);
+		base *= waves.x * (1.0 + (fine.r - 0.5) * 0.5 + (wide.r - 0.5) * 0.35 + (patches.r - 0.5) * 0.18);
+		if (mat == 21) {
+			// Two pressed wheel tracks, darker and damp, with a tread pattern.
+			float wob = (texture(noise_tex, vec2(along * 0.012, 0.3)).r - 0.5) * 0.4;
+			float lane = max(bell(across - 0.95 - wob, 0.4), bell(across + 0.95 - wob, 0.4));
+			float near_by = 1.0 / (1.0 + fwidth(along) * 12.0);
+			float tread = smoothstep(0.1, 0.5, sin(along * 13.0 + abs(fract(across * 2.6) - 0.5) * 7.0)) * near_by;
+			base *= 1.0 - lane * (0.2 + 0.14 * tread);
+			n = normalize(n + (t_across * waves.y + t_along * waves.z) * 0.3);
+			n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.9)), 0.4);
+			ao = mix(1.0, 0.65, smoothstep(3.1, 3.6, abs(across)));
+		} else {
+			vec2 b = unpack_bump(texture(asphalt_normal, q * 0.9)) + unpack_bump(texture(soil_normal, q * 0.22)) * 0.8;
+			n = normalize(n + (t_across * b.x + t_along * b.y) * 0.4);
+		}
+		rough = 0.95;
+		spec = 0.3;
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;
@@ -238,6 +271,10 @@ void fragment() {
 			base *= 1.0 - dark * 0.22;
 			rough += dark * 0.2;
 			n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.3)), 0.1);
+			// Bright toy colours stay strong in the sun instead of mirroring the pale sky.
+			coat = 0.16;
+			spec = 0.35;
+			rough = max(rough, 0.42);
 			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
 		}
 	}

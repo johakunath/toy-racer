@@ -5,6 +5,8 @@ class_name TrackNature extends RefCounted
 ## Grass grows thick along the barriers, on the embankments of raised road and in clumps and
 ## flower patches on the lawn near the road, never on the road. Ponds must lie on flat lawn
 ## clear of the road and its embankments; otherwise the builder reports an error and leaves them out.
+## A third value true puts the pond under a bridge ("deck"). "bare": [[middle, radius or half size
+## (Vector2)], ...] keeps grass and trees off sandboxes and rubber mats.
 
 const CELL := 8.0             # grid size of the nearest-slice lookup
 const SEEN := 40.0            # grass further than this from the road is never seen up close
@@ -25,6 +27,7 @@ var _grid := {}       # Vector2i cell -> PackedInt32Array of slices
 var _near_d2 := 0.0
 var _ponds: Array[Vector3] = []  # x, z, radius
 var _deck := PackedByteArray()   # 1 = the road is a deck on legs here (no embankment)
+var _bare: Array = []            # [middle, radius] or [middle, half size]: sandboxes, mats; nothing grows
 var _pond_seeds := PackedInt32Array()
 var _spots := PackedVector4Array()
 var _kinds := PackedByteArray()
@@ -48,6 +51,7 @@ func _setup(builder: Object, cfg: Dictionary) -> void:
 	_right = builder.get("_right")
 	_count = builder.get("_count")
 	_deck = builder.get("_deck")
+	_bare = cfg.get("bare", [])
 	var consts := (builder.get_script() as Script).get_script_constant_map()
 	var barrier: Array = consts["BARRIER"]
 	_edge = float(consts["HALF_WIDTH"]) + (barrier[barrier.size() - 1] as Vector2).x
@@ -110,10 +114,24 @@ func _ground(x: float, z: float) -> float:
 	return top.y - (ad - _edge) / _slope - 0.04
 
 func _in_pond(x: float, z: float, margin: float) -> bool:
+	if is_bare(_bare, x, z, margin):
+		return true
 	for j in _ponds.size():
 		var p := _ponds[j]
 		var off := Vector2(x - p.x, z - p.y)
 		if off.length() < Pond.shore_radius(off.angle(), p.z, _pond_seeds[j]) + Pond.SHORE + margin:
+			return true
+	return false
+
+## Is (x, z) on (or within `margin` of) one of a track's "bare" spots?
+static func is_bare(spots: Array, x: float, z: float, margin: float) -> bool:
+	for spot: Array in spots:
+		var off := Vector2(x, z) - (spot[0] as Vector2)
+		if spot[1] is Vector2:
+			var half: Vector2 = spot[1]
+			if absf(off.x) < half.x + margin and absf(off.y) < half.y + margin:
+				return true
+		elif off.length() < float(spot[1]) + margin:
 			return true
 	return false
 
@@ -190,6 +208,9 @@ func _add_ponds(root: Node3D, water: Array) -> void:
 			var a := TAU * s / 36.0
 			if _ground(mid.x + cos(a) * (reach + 0.5), mid.y + sin(a) * (reach + 0.5)) != _ground_y:
 				flat = false
+		if entry.size() > 2 and entry[2]:
+			clear = 1.0  # under a bridge on purpose
+			flat = true
 		if clear < 1.0 or not flat:
 			push_error("%s: the pond at %s is too close to the road (%.1f m of lawn) or on an embankment (%s); left out." % [
 				_id, mid, clear, not flat])

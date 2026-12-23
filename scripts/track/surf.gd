@@ -27,6 +27,8 @@ enum {
 	BOOK,         ## book spines: title bands and gold lines
 	BAUBLE,       ## Christmas tree balls: tinted mirrors
 	STREET,       ## asphalt and the lines painted on it
+	SAND,         ## damp sand: sandbox, castles, beach
+	RUBBER,       ## soft playground floor, pressed from granules
 }
 
 const STEP := 8

@@ -19,6 +19,8 @@ extends SceneTree
 ## Bridges: the road may cross itself where one part is at least BRIDGE_CLEARANCE higher than the
 ## other. The raised part becomes a wooden deck on legs (no embankment), the walls under it stay
 ## low, and the legs keep off the road below. Zones with "deck": true are decks wherever raised.
+## Tube slide ("tube", tools/track_play.gd): karts on its side of the road at "from" are swallowed
+## and come out at "to" (Track.tubes, TubeRide).
 ## Jump: metres after the start line where the ramp's lip is (a striped ramp, then a long
 ## downhill landing that catches every kart at every speed). Corners bank by themselves.
 const TRACKS := [
@@ -117,6 +119,45 @@ const TRACKS := [
 		},
 	},
 	{
+		# The playground: up the climbing net to a 6 m tower, there a choice between the open yellow
+		# slide (left) and the blue tube slide with a looping (right). Seesaw jump, under the swings,
+		# round the big tree, over the wobbly bridge.
+		"id": "spielplatz", "name": "Spielplatz-Runde", "sort": 45, "laps": 2, "look": Atmosphere.Look.SUNNY_DAY,
+		"print_points": true,
+		"points": [
+			Vector2(0, 0), Vector2(20, 0), Vector2(40, 0), Vector2(58, 0), Vector2(74, -3), Vector2(87, -11),
+			Vector2(95, -24), Vector2(97, -38), Vector2(97, -51), Vector2(93, -64), Vector2(84, -72), Vector2(72, -75),
+			Vector2(56, -75), Vector2(38, -75), Vector2(20, -75), Vector2(4, -75), Vector2(-11, -73), Vector2(-23, -67),
+			Vector2(-29, -57), Vector2(-24, -46), Vector2(-12, -40), Vector2(4, -39), Vector2(22, -39), Vector2(38, -39), Vector2(51, -39),
+			Vector2(57.0, -39.0), Vector2(62.0, -37.7), Vector2(65.7, -34.0), Vector2(67.0, -29.0), Vector2(65.7, -24.0), Vector2(62.0, -20.3), Vector2(57.0, -19.0), Vector2(51, -19), Vector2(38, -19),
+			Vector2(20, -19), Vector2(2, -19), Vector2(-10, -19), Vector2(-16.0, -19.0), Vector2(-20.8, -17.7), Vector2(-24.2, -14.2), Vector2(-25.5, -9.5), Vector2(-24.2, -4.8), Vector2(-20.8, -1.3), Vector2(-16.0, 0.0), Vector2(-10, 0),
+		],
+		"stars": [[48.0, [-1.8, 0.0, 1.8]], [142.0, [-1.3, 1.3]], [256.0, [-1.8, 0.0, 1.8]], [394.0, [1.4]], [484.0, [-1.4]]],
+		"pads": [[12.0, [-1.4, 1.4]], [196.0, [0.0]], [292.0, [0.0]], [404.0, [-1.2]]],
+		# Up the net (s 82) onto the tower, down the slide to s 222; the wobbly bridge over the pond.
+		"hills": [[82.0, 222.0, 6.0, 48.0], [410.0, 474.0, 2.0, 20.0]],
+		"jump": 334.0, "jump_height": 1.7, "jump_style": "seesaw",
+		"zones": [[0.0, "gummi"], [82.0, "kletternetz"], [175.0, "rutsche"], [224.0, "gummi_gruen"], [322.0, "wippe"],
+			[334.0, "gummi_gruen"], [408.0, "kletternetz"], [431.0, "wackelbruecke"], [453.0, "kletternetz"], [475.0, "gummi"]],
+		"gaps": [[169.0, 178.0, 1.0], [226.0, 240.0, 1.0]],
+		"tube": {"from": 166.0, "to": 241.0, "side": 1.0, "grab": 0.9, "seconds": 5.6, "view": Vector3(-1.0, 3.4, 8.6)},
+		"grass": true, "water": [[Vector2(20, -19), 8.0, true]],
+		"bare": [[Vector2(30, -57), Vector2(20, 8.6)], [Vector2(-10, -56), 7.4], [Vector2(81, -42), 7.4], [Vector2(82, -24), 6.8],
+			[Vector2(57, -29), 2.2], [Vector2(10, -9.5), 4.0], [Vector2(0, -9.5), 4.0], [Vector2(-10, -9.5), 4.0]],
+		"trees": {"max": 230, "clear": [[Vector2(66, -90), 13.0], [Vector2(48, -94), 14.0], [Vector2(32, -92), 13.0], [Vector2(14, -86), 11.0]]},
+		"play": {
+			"net": [84.0, 128.0], "roofs": [[132.0, Color("e3241b"), Color("ffc400")], [170.0, Color("1f6fe0"), Color("ff7412")]],
+			"slide": [176.0, 224.0], "swings": 366.0, "bridge": [431.25, 453.0],
+			"tube_way": {"radius": 5.6, "down": [Vector3(64, 5.2, -86), Vector3(47, 2.7, -92)], "out": [Vector3(47, 2.6, -97), Vector3(31, 1.5, -94), Vector3(18, 0.7, -85)]},
+			"sandbox": [Vector2(30, -57), Vector2(20, 8.6)], "tree": Vector2(57, -29), "bench": [Vector2(36, -9.6), 0.0],
+			"dome": Vector2(82, -24), "seesaw": [Vector2(81, -42), 0.5], "carousel": Vector2(-10, -56),
+			"springers": [[Vector2(10, -9.5), 0.6], [Vector2(0, -9.5), 0.2], [Vector2(-10, -9.5), -0.3]],
+			"mats": [[Vector2(-10, -56), 7.2, Color("2f7fe8"), Color("ffc81e")], [Vector2(81, -42), 7.2, Color("2fb84a"), Color("ff7412")],
+				[Vector2(82, -24), 6.6, Color("8e44d8"), Color("ff8fb0")], [Vector2(10, -9.5), 3.8, Color("ff7412"), Color("ffc81e")],
+				[Vector2(0, -9.5), 3.8, Color("2f7fe8"), Color("8fd3ff")], [Vector2(-10, -9.5), 3.8, Color("2fb84a"), Color("ffc81e")]],
+		},
+	},
+	{
 		# Christmas in the living room: a present canyon on the start straight, the road spirals
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
@@ -170,6 +211,23 @@ const STYLES := {
 	# ... and the sofa under a red blanket: a solid block down to the floor.
 	"sofa": {"road": Color("c8102e"), "line": Color("f3f4f8"), "kerb_a": Color("f3f4f8"), "kerb_b": Color("c8102e"),
 		"barrier": Color("505256"), "skirt": Color("505256"), "block": true, "mat": MAT_FABRIC},
+	# Playground: soft red rubber with white lines ...
+	"gummi": {"road": Color("b03a30"), "line": Color("f6f2e6"), "kerb_a": Color("2f7fe8"), "kerb_b": Color("ffc81e"),
+		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a"), "mat": MAT_RUBBER},
+	"gummi_gruen": {"road": Color("2f8f7a"), "line": Color("f6f2e6"), "kerb_a": Color("ff7412"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("ff7412"), "skirt": Color("3fb44a"), "mat": MAT_RUBBER},
+	# ... wooden boards under the climbing net and on the tower ...
+	"kletternetz": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("e3241b"), "skirt": Color("3fb44a"), "deck": true, "mat": MAT_WOOD},
+	# ... the big yellow slide ...
+	"rutsche": {"road": Color("f0a400"), "line": Color("ffe28a"), "kerb_a": Color("f7ad0c"), "kerb_b": Color("ee8a00"),
+		"barrier": Color("ff7a00"), "skirt": Color("3fb44a"), "deck": true, "mat": MAT_PLASTIC},
+	# ... and the parts whose floor comes from tools/track_play.gd: the seesaw's plank and the
+	# loose boards of the wobbly bridge ("open" leaves the road out; karts still roll on it).
+	"wippe": {"road": Color("ff7412"), "line": Color("f6f2e6"), "kerb_a": Color("ff7412"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("8e44d8"), "skirt": Color("3fb44a"), "deck": true, "open": true, "mat": MAT_PLASTIC},
+	"wackelbruecke": {"road": Color("c98a4b"), "line": Color("f6e7c8"), "kerb_a": Color("8a5a2e"), "kerb_b": Color("e7b86a"),
+		"barrier": Color("8a5a2e"), "skirt": Color("3fb44a"), "deck": true, "open": true, "bare_edge": true, "mat": MAT_WOOD},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
@@ -212,6 +270,9 @@ const MAT_DECK := 14
 const MAT_SIGN := 15
 const MAT_FABRIC_SIDE := 16
 const MAT_PLAIN := 17
+const MAT_RUBBER := 20
+const MAT_SAND := 21
+const MAT_DAMP_SAND := 22
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -244,6 +305,7 @@ var _fork_side := 0.0
 var _lane_w := 0.0
 var _fork_c := PackedFloat32Array()  # lane centre offset from the line per slice (0 = no lane)
 var _barrier_normals: Array[Vector2] = []
+var _gaps: Array = []                 # barrier gaps ("gaps" in the track's config)
 var _deck := PackedByteArray()        # 1 = a wooden deck on legs here (raised, no embankment)
 var _base := PackedFloat32Array()     # height of the line from "point_heights" (0 without)
 var _mat := -1                        # what the next faces are made of (MAT_...); -1 = the road's own
@@ -271,6 +333,7 @@ func _build(cfg: Dictionary) -> Error:
 	_id = cfg["id"]
 	_problems = 0
 	_points = cfg["points"]
+	_gaps = cfg.get("gaps", [])
 	_pos = PackedVector3Array()
 	_right = PackedVector3Array()
 	# --- The line ---
@@ -364,7 +427,8 @@ func _build(cfg: Dictionary) -> Error:
 		_add_grass(root, center)
 		TrackNature.add(root, self, cfg)
 		TrackGarden.add(root, self, cfg)
-		_add_trees(root, lo, hi, cfg.get("trees", {}))
+		TrackPlay.add(root, self, cfg)
+		_add_trees(root, lo, hi, cfg.get("trees", {}), cfg.get("bare", []))
 		_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
 		_add_life(root, center, size)
 	_add_gate(root)
@@ -692,14 +756,32 @@ func _barrier(st: SurfaceTool, side: float, base: Callable, color_at: Callable) 
 func _on_cushion(i: int) -> bool:
 	return _jump_style == "cushion" and _ramp_from >= 0 and i >= _ramp_from and i <= _land_to
 
+## Slices whose floor is built by the track's own things (seesaw plank, bridge boards).
+func _open(i: int) -> bool:
+	return _st(i).get("open", false)
+
+## "gaps": [[from, to, side], ...] where the barrier is left out (a tube slide's mouth).
+func _gap(i: int, side: float) -> bool:
+	if _st(i).get("bare_edge", false):
+		return true
+	for gap: Array in _gaps:
+		var s := posmod(i, _count) * STEP
+		if side == float(gap[2]) and s >= float(gap[0]) and s <= float(gap[1]):
+			return true
+	return false
+
 func _road_color(i: int) -> Color:
+	if _open(i):
+		return Color.TRANSPARENT
 	if _on_cushion(i):
 		return C_CUSHION if (i >> 2) % 3 != 0 else C_CUSHION.darkened(0.14)  # quilted
-	if _jump_style != "cushion" and _ramp_from >= 0 and i >= _ramp_from and i <= _ramp_to:
+	if _jump_style == "stripes" and _ramp_from >= 0 and i >= _ramp_from and i <= _ramp_to:
 		return C_RAMP if (i >> 1) % 2 == 0 else C_BLACK
 	return _st(i)["road"]
 
 func _kerb_color(i: int) -> Color:
+	if _open(i):
+		return Color.TRANSPARENT
 	if _on_cushion(i):
 		return C_PIPING if (i >> 1) % 2 == 0 else C_CUSHION.lightened(0.25)
 	return _st(i)["kerb_a"] if (i >> 1) % 2 == 0 else _st(i)["kerb_b"]
@@ -716,9 +798,9 @@ func _add_road(root: Node3D) -> void:
 	_mat = MAT_LINE
 	for side: float in [-1.0, 1.0]:
 		_ribbon(st, side * (ASPHALT - 0.3), 0.012, up, side * (ASPHALT - 0.14), 0.012, up,
-			func(i: int) -> Color: return C_PIPING if _on_cushion(i) else _st(i)["line"])
+			func(i: int) -> Color: return Color.TRANSPARENT if _open(i) else (C_PIPING if _on_cushion(i) else _st(i)["line"]))
 	_ribbon(st, -0.07, 0.012, up, 0.07, 0.012, up,
-		func(i: int) -> Color: return _st(i)["line"] if (i >> 2) % 2 == 0 and not _on_cushion(i) else Color.TRANSPARENT)
+		func(i: int) -> Color: return _st(i)["line"] if (i >> 2) % 2 == 0 and not _on_cushion(i) and not _open(i) else Color.TRANSPARENT)
 	# Kerbs, slightly raised toward the barrier.
 	_mat = MAT_KERB
 	for side: float in [-1.0, 1.0]:
@@ -748,7 +830,8 @@ func _add_road(root: Node3D) -> void:
 		if not _fork.is_empty() and side == _fork_side:
 			_barrier(st, side, _lane_outer, _barrier_color)
 		else:
-			_barrier(st, side, func(_i: int) -> float: return HALF_WIDTH, _barrier_color)
+			_barrier(st, side, func(_i: int) -> float: return HALF_WIDTH,
+				func(i: int) -> Color: return Color.TRANSPARENT if _gap(i, side) else _barrier_color(i))
 	if not _fork.is_empty():
 		_add_lane(st)
 	# A bench's slats: dark gaps along the road.
@@ -1036,7 +1119,7 @@ func _add_decks(st: SurfaceTool) -> void:
 	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
 	var down := Vector2(0, -1)
 	_mat = MAT_DECK
-	var deck := func(i: int) -> bool: return _deck[posmod(i, _count)] == 1 and _deck[posmod(i + 1, _count)] == 1
+	var deck := func(i: int) -> bool: return _deck[posmod(i, _count)] == 1 and _deck[posmod(i + 1, _count)] == 1 and not _open(i)
 	_ribbon(st, -edge, -DECK_THICK, down, edge, -DECK_THICK, down,
 		func(i: int) -> Color: return C_DECK if deck.call(i) else Color.TRANSPARENT)
 	for side: float in [-1.0, 1.0]:
@@ -1091,7 +1174,7 @@ func _add_grass(root: Node3D, center: Vector3) -> void:
 
 ## `opts` (a track's "trees"): "max" trees at most, only between "z" = [north, south], none
 ## within "clear" = [[Vector2(x, z), radius], ...], "pines": false for leafy trees only.
-func _add_trees(root: Node3D, lo: Vector3, hi: Vector3, opts: Dictionary) -> void:
+func _add_trees(root: Node3D, lo: Vector3, hi: Vector3, opts: Dictionary, bare: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261122
 	var noise := FastNoiseLite.new()
@@ -1110,7 +1193,7 @@ func _add_trees(root: Node3D, lo: Vector3, hi: Vector3, opts: Dictionary) -> voi
 			var c: Vector2 = spot[0]
 			if Vector2(p.x - c.x, p.z - c.y).length() < float(spot[1]):
 				blocked = true
-		if blocked:
+		if blocked or TrackNature.is_bare(bare, p.x, p.z, 4.0):
 			continue
 		# Woods in clumps, with clearings in between; thicker far from the road.
 		var wooded := noise.get_noise_2d(p.x, p.z) * 0.5 + 0.5

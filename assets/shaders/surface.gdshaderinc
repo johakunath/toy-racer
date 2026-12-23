@@ -62,3 +62,40 @@ vec4 leaf_litter(vec2 p, float much) {
 	}
 	return found;
 }
+
+// Playground rubber: small granules pressed together, most in the colour of the mat, some light,
+// dark and cream ones. Multiply the colour by rgb; far away the granules melt together.
+vec3 rubber_granules(vec2 p, vec3 base) {
+	vec2 q = p * 19.0;
+	float blur = clamp((fwidth(q.x) + fwidth(q.y)) * 0.9, 0.0, 1.0);
+	vec2 cell = floor(q);
+	vec2 f = fract(q);
+	float best = 9.0;
+	float pick = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 c = cell + vec2(float(x), float(y));
+			vec2 h = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453);
+			float d = length(vec2(float(x), float(y)) + h - f);
+			if (d < best) {
+				best = d;
+				pick = fract(h.x * 17.0 + h.y * 31.0);
+			}
+		}
+	}
+	vec3 c = base * (0.86 + 0.28 * fract(pick * 7.0));
+	c = mix(c, base * 0.42, step(0.86, pick));
+	c = mix(c, mix(base, vec3(0.85, 0.74, 0.5), 0.5), step(pick, 0.07));
+	c *= mix(1.0, 0.72, smoothstep(0.35, 0.8, best));
+	return mix(c, base * 0.94, blur);
+}
+
+// Dry sand: soft wind ripples, dark and glittering grains. x = light, yz = slope of the ripples.
+vec3 sand_ripples(vec2 p, float strength) {
+	float bend = textureLod(noise_tex, p * 0.012, 1.0).r * 9.0 + textureLod(noise_tex, turn(p, 1.0) * 0.05, 1.0).g * 2.0;
+	vec2 dir = normalize(vec2(0.86, 0.5));
+	float phase = dot(p, dir) * 5.2 + bend;
+	float calm = 1.0 / (1.0 + fwidth(phase) * 2.5);
+	float where = smoothstep(0.35, 0.65, textureLod(noise_tex, p * 0.02 + 0.4, 1.0).b) * strength * calm;
+	return vec3(1.0 + sin(phase) * 0.055 * where, dir * cos(phase) * where);
+}

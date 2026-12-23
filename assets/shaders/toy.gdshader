@@ -352,6 +352,29 @@ void fragment() {
 		coat = 0.0;
 		rim = 0.0;
 		ao = mix(0.7, 1.0, t.b);
+	} else if (k == 29) {
+		// Sand, damp enough to build with: grains, crumbs and small dents.
+		vec3 t = wrap(p, n, L_ASPHALT, 0.9, -1, bump);
+		vec3 b2;
+		vec3 t2 = wrap(p, n, L_ROCK, 0.16, -1, b2);
+		vec3 waves = sand_ripples(world.xz, smoothstep(0.9, 0.99, n.y));
+		base *= waves.x * (1.0 + (t.r - 0.5) * 0.55 + (t2.r - 0.5) * 0.3 + (patches.r - 0.5) * 0.2);
+		bump = bump * 0.45 + b2 * 0.3 + vec3(waves.y, 0.0, waves.z) * 0.3;
+		rough = 0.95;
+		spec = 0.3;
+		coat = 0.0;
+		rim = 0.05;
+		ao = mix(0.75, 1.0, t2.b);
+	} else if (k == 30) {
+		// Soft playground rubber.
+		vec3 t = wrap(p, n, L_ASPHALT, 0.5, -1, bump);
+		vec2 q = abs(n.y) > 0.6 ? p.xz : vec2(p.x + p.z, p.y);
+		base = rubber_granules(q, base) * (1.0 + (patches.r - 0.5) * 0.2);
+		bump *= 0.45;
+		rough = 0.85;
+		spec = 0.35;
+		coat = 0.0;
+		rim = 0.05;
 	} else {
 		// Painted wood: silky, a hint of grain under the paint.
 		vec3 t = wrap(p, n, L_WOOD, 0.14, -1, bump);

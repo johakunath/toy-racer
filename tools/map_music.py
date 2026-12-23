@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from imageio_ffmpeg import get_ffmpeg_exe
 import numpy as np
@@ -113,6 +114,42 @@ RACE_SONGS = {
         Bb5 ~ ~ F5 D5 .
         """,
     ),
+    "spielplatz": Song(
+        "Slide and Swing", 134, 4, "mallet", "flute", "skip",
+        "C3 F2 G2 C3 Am2 F2 Dm3 G2 F2 G2 Em2 C3",
+        """
+        G4 . C5 E5 . G5 E5 C5
+        A5 ~ F5 . C5 D5 F5 .
+        G5 F5 D5 . B4 ~ D5 F5
+        E5 ~ C5 . G5 ~ . .
+        C5 E5 A5 . G5 E5 C5 .
+        A5 . C6 A5 F5 ~ C5 .
+        D5 F5 A5 . F5 D5 A4 .
+        B4 D5 G5 . F5 E5 D5 .
+        F5 ~ A5 C6 . A5 F5 .
+        G5 ~ B5 D6 . B5 G5 .
+        G5 B5 E6 . D6 B5 G5 E5
+        C6 ~ G5 . E5 . C5 .
+        """,
+    ),
+    "sandburg_strand": Song(
+        "Sandcastle Samba", 124, 4, "tines", "reed", "calypso",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 A2 F#m2 D3",
+        """
+        A4 . D5 F#5 . A5 ~ F#5
+        B5 . G5 D5 . G5 ~ .
+        A5 . E5 C#5 . E5 G5 E5
+        F#5 ~ . D5 ~ . A4 .
+        B4 . D5 F#5 . B5 ~ A5
+        G5 . B5 G5 . D5 ~ .
+        E5 . G5 B5 . A5 G5 E5
+        C#5 ~ . E5 ~ . A5 .
+        G5 . B5 D6 ~ B5 . G5
+        A5 . C#6 E6 ~ C#6 . A5
+        F#5 . A5 C#6 . B5 A5 F#5
+        D6 ~ . A5 ~ . D5 .
+        """,
+    ),
 }
 
 WORLD_SONGS = {
@@ -164,6 +201,7 @@ GROOVES = {
     "sprint": ((0, 2, 4, 6), (1, 3, 5, 7), (2, 6), .88),
     "tinsel": ((0, 3), (1, 4), (2, 5), .62),
     "waltz": ((0,), (2, 4), (4,), .20),
+    "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
     "stroll": ((0, 4, 7), (1, 3, 5), (2, 6), .48),
 }
 
@@ -267,8 +305,11 @@ def save_ogg(path, signal, title, peak_db):
     )
 
 
-def write_tracks(out: Path):
+def write_tracks(out: Path, only=""):
+    """All themes, or only the race themes of one track."""
     for track_id, song in RACE_SONGS.items():
+        if only and only != track_id:
+            continue
         name = f"race_{track_id}"
         save_ogg(out / f"{name}.ogg", render(song, song.bpm), song.title, -3.5)
         save_ogg(
@@ -277,9 +318,12 @@ def write_tracks(out: Path):
         )
         print(f"{track_id}: {song.title} + final lap", flush=True)
     for world_id, song in WORLD_SONGS.items():
+        if only:
+            continue
         save_ogg(out / f"explore_{world_id}.ogg", render(song, song.bpm), song.title, -6.0)
         print(f"{world_id}: {song.title}", flush=True)
 
 
 if __name__ == "__main__":
-    write_tracks(Path(__file__).resolve().parents[1] / "assets" / "music")
+    # `python tools/map_music.py <track id>` writes only that track's two files.
+    write_tracks(Path(__file__).resolve().parents[1] / "assets" / "music", "".join(sys.argv[1:2]))
