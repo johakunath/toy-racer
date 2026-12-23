@@ -1,4 +1,4 @@
-"""Build the open toy vehicles a driver sits in: kart, oldtimer, buggy, feuerwehr, rakete, badewanne.
+"""Build the open toy vehicles a driver sits in: motorrad, kart, oldtimer, buggy, feuerwehr, rakete, badewanne.
 
     blender -b --python tools/blender/build_open_karts.py -- --out assets/models/karts [--only buggy]
 
@@ -666,7 +666,93 @@ def oldtimer():
             join("wheel-%s-%s" % (name, label), (side * 0.385, r, z))
 
 
-VEHICLES = {"kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne}
+def motorrad():
+    # A friendly cruiser. The game leans "motorcycle", steers "fork" (origin on the front axle).
+    axle_f, axle_b = Vector((0, 0.20, 0.47)), Vector((0, 0.205, -0.42))
+    tank = loft([(-0.08, 0.475, 0.05, 0.045), (0.0, 0.485, 0.095, 0.075), (0.12, 0.50, 0.125, 0.092), (0.22, 0.505, 0.10, 0.08), (0.29, 0.50, 0.045, 0.045)], "paint", 2.4)
+    for s in (-1, 1):
+        d = Vector((s, 0.25, 0.0)).normalized()
+        c = Vector((s * 0.112, 0.52, 0.12))
+        lathe(c - d * 0.012, d, [(0, 0.044), (0.014, 0.043), (0.018, 0.034), (0.019, 0.0)], "white", 28)
+    lathe((0, 0.578, 0.13), (0, 1, 0.1), [(0, 0.03), (0.018, 0.03), (0.024, 0.02), (0.025, 0.0)], "chrome", 20)
+    # Saddle in two steps, rear mudguard, tail light, rack with a rolled blanket.
+    loft([(-0.42, 0.47, 0.10, 0.03), (-0.36, 0.465, 0.135, 0.045), (-0.20, 0.45, 0.14, 0.05), (-0.06, 0.45, 0.10, 0.05), (0.0, 0.455, 0.06, 0.035)], "seat", 3)
+    rows = []
+    for k in range(15):
+        a = math.radians(38 + 150 * k / 14)
+        out = Vector((0, math.sin(a), math.cos(a)))
+        c = axle_b + out * 0.235
+        x = Vector((1, 0, 0))
+        rows.append([c - x * 0.095 - out * 0.02, c - x * 0.09 + out * 0.008, c - x * 0.04 + out * 0.024, c + x * 0.04 + out * 0.024, c + x * 0.09 + out * 0.008, c + x * 0.095 - out * 0.02, c + x * 0.08 - out * 0.012, c - x * 0.08 - out * 0.012])
+    loops(rows, "paint", angle=50)
+    lathe((0, 0.30, -0.672), (0, 0.1, -1), [(0, 0.036), (0.02, 0.034), (0.03, 0.02), (0.032, 0.0)], "tail", 22, 60)
+    cyl((-0.15, 0.535, -0.47), (0.15, 0.535, -0.47), 0.052, "red", bevel=0.014)
+    for x in (-0.08, 0.08):
+        cyl((x - 0.012, 0.535, -0.47), (x + 0.012, 0.535, -0.47), 0.056, "yellow")
+        tube([(x, 0.46, -0.40), (x, 0.478, -0.47), (x, 0.47, -0.55)], 0.011, "chrome", 8)
+    # Side bags with buckles.
+    for s in (-1, 1):
+        box((s * 0.155, 0.345, -0.43), (0.085, 0.16, 0.24), "seat", 0.03)
+        box((s * 0.165, 0.405, -0.43), (0.085, 0.07, 0.25), "seat", 0.025)
+        for z in (-0.49, -0.37):
+            box((s * 0.211, 0.375, z), (0.01, 0.06, 0.024), "gold", 0.004)
+    # Frame, engine with two finned cylinders, pipes.
+    for s in (-1, 1):
+        tube([(s * 0.04, 0.50, 0.24), (s * 0.075, 0.30, 0.22), (s * 0.085, 0.15, 0.12), (s * 0.085, 0.14, -0.12), (s * 0.075, 0.205, -0.42)], 0.017, "dark", 10)
+        tube([(s * 0.05, 0.43, -0.20), (s * 0.085, 0.30, -0.32), (s * 0.08, 0.205, -0.42)], 0.018, "chrome", 10)
+        cyl((s * 0.10, 0.155, -0.02), (s * 0.20, 0.155, -0.02), 0.018, "black")
+        lathe((s * 0.075, 0.235, -0.03), (s, 0, 0), [(0, 0.085), (0.03, 0.082), (0.045, 0.06), (0.05, 0.02), (0.052, 0.0)], "chrome", 30)
+    box((0, 0.235, 0.0), (0.16, 0.16, 0.25), "grey", 0.04)
+    for z, lean in ((0.085, 26), (-0.075, -26)):
+        r = turn(rx=lean)
+        for k in range(6):
+            c = Vector((0, 0.315, z)) + r @ Vector((0, k * 0.02, 0))
+            u, v = r @ Vector((1, 0, 0)), r @ Vector((0, 0, 1))
+            n = r @ Vector((0, 1, 0))
+            loops([ring(c - n * 0.005, u, v, 0.066, 28), ring(c + n * 0.005, u, v, 0.066, 28)], "chrome", bevel=0.002)
+    tube([(0.07, 0.36, 0.13), (0.125, 0.30, 0.17), (0.135, 0.19, 0.08), (0.14, 0.165, -0.15), (0.15, 0.175, -0.40), (0.155, 0.20, -0.66)], 0.028, "chrome", 16)
+    tube([(0.07, 0.36, -0.05), (0.13, 0.30, -0.02), (0.145, 0.235, -0.13), (0.15, 0.225, -0.30), (0.155, 0.255, -0.62)], 0.026, "chrome", 16)
+    body = join("body", (0, 0.10, 0))
+    # The fork turns with the handlebars: legs, lamp, bars, front mudguard.
+    head = Vector((0, 0.60, 0.27))
+    for s in (-1, 1):
+        a = axle_f + Vector((s * 0.085, 0, 0))
+        b = head + Vector((s * 0.07, 0, 0))
+        tube([a, a.lerp(b, 0.5)], 0.024, "chrome", 14, smooth=False)
+        tube([a.lerp(b, 0.42), b], 0.018, "chrome", 14, smooth=False)
+        tube([(s * 0.02, 0.62, 0.27), (s * 0.10, 0.68, 0.27), (s * 0.19, 0.73, 0.20), (s * 0.26, 0.70, 0.09)], 0.014, "chrome", 12)
+        tube([(s * 0.225, 0.717, 0.147), (s * 0.268, 0.694, 0.075)], 0.022, "black", 12, smooth=False)
+        tube([(s * 0.18, 0.73, 0.21), (s * 0.23, 0.80, 0.21)], 0.007, "chrome", 8, smooth=False)
+        lathe((s * 0.235, 0.81, 0.215), (0, 0, -1), [(0, 0.02), (0.012, 0.036), (0.02, 0.036), (0.022, 0.03), (0.022, 0.0)], "chrome", 22)
+        headlight((s * 0.125, 0.545, 0.33), 0.035, "chrome")
+    cyl(head - Vector((0.085, 0, 0)), head + Vector((0.085, 0, 0)), 0.024, "chrome")
+    headlight((0, 0.57, 0.385), 0.078)
+    rows = []
+    for k in range(12):
+        a = math.radians(25 + 125 * k / 11)
+        out = Vector((0, math.sin(a), math.cos(a)))
+        c = axle_f + out * 0.226
+        x = Vector((1, 0, 0))
+        rows.append([c - x * 0.07 - out * 0.016, c - x * 0.066 + out * 0.006, c + x * 0.066 + out * 0.006, c + x * 0.07 - out * 0.016, c + x * 0.058 - out * 0.01, c - x * 0.058 - out * 0.01])
+    loops(rows, "white", angle=50)
+    cyl(axle_f - Vector((0.105, 0, 0)), axle_f + Vector((0.105, 0, 0)), 0.02, "gold")
+    fork = join("fork", tuple(axle_f))
+    front = None
+    for name, at, r, w in (("wheel-front", axle_f, 0.20, 0.11), ("wheel-back", axle_b, 0.205, 0.145)):
+        for s in (-1, 1):
+            wire_wheel(tuple(at), r, w, s)
+        wheel = join(name, tuple(at))
+    lean = bpy.data.objects.new("motorcycle", None)
+    bpy.context.scene.collection.objects.link(lean)
+    bpy.context.view_layer.update()
+    for o in list(bpy.data.objects):
+        if o != lean and o != fork:
+            o.parent = lean
+    fork.parent = body
+    fork.matrix_parent_inverse = Matrix.Translation(-body.location)
+
+
+VEHICLES = {"motorrad": motorrad, "kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne}
 for name, make in VEHICLES.items():
     if args.only and args.only != name:
         continue
@@ -676,8 +762,9 @@ for name, make in VEHICLES.items():
     make()
     tris = 0
     for o in bpy.data.objects:
-        o.data.calc_loop_triangles()
-        tris += len(o.data.loop_triangles)
+        if o.type == "MESH":
+            o.data.calc_loop_triangles()
+            tris += len(o.data.loop_triangles)
         o.select_set(True)
     path = os.path.join(os.path.abspath(args.out), name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=True, export_animations=False)
