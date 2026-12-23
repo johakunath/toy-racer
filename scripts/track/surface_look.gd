@@ -68,6 +68,8 @@ static func dress_things(root: Node) -> void:
 ## Leaf-green balls (pot plants, small bushes) become real leaves of the same size.
 static func _grow_leaves(root: Node) -> void:
 	var by_parent := {}
+	var air := root.get_node_or_null("Atmosphere") as Atmosphere
+	var palette := air.tree_palette() if air and air.outdoors() else "house"
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		var ball := mi.mesh as SphereMesh
@@ -104,7 +106,7 @@ static func _grow_leaves(root: Node) -> void:
 			glow.light_specular = 0.3
 			spot.add_child(glow)
 	for parent: Node3D in by_parent:
-		Foliage.plant(parent, by_parent[parent], [Foliage.Kind.BUSH], "house")
+		Foliage.plant(parent, by_parent[parent], [Foliage.Kind.BUSH], palette)
 
 ## Nodes in this group keep the material they have.
 const KEEP_GROUP := "keep_material"
@@ -208,4 +210,6 @@ static func hills(palette: String) -> ShaderMaterial:
 	if palette == "autumn":
 		mat.set_shader_parameter("wood_dark", Color("6b3416"))
 		mat.set_shader_parameter("wood_light", Color("e08a2c"))
+		mat.set_shader_parameter("haze_near", Color("f0b890"))
+		mat.set_shader_parameter("haze_far", Color("c08aa8"))
 	return mat

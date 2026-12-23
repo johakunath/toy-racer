@@ -10,8 +10,11 @@ uniform sampler2D rock_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 wood_dark : source_color = vec3(0.07, 0.27, 0.12);
 uniform vec3 wood_light : source_color = vec3(0.24, 0.5, 0.17);
-uniform vec3 rock_color : source_color = vec3(0.45, 0.47, 0.54);
-uniform float snow_line = 78.0;
+uniform vec3 rock_color : source_color = vec3(0.42, 0.43, 0.5);
+uniform float snow_line = 104.0;
+uniform vec3 haze_near : source_color = vec3(0.62, 0.8, 0.9);
+uniform vec3 haze_far : source_color = vec3(0.46, 0.66, 0.95);
+uniform float haze = 0.0013;
 
 varying vec3 world;
 varying vec3 world_n;
@@ -38,14 +41,17 @@ void fragment() {
 	float mountain = COLOR.r;
 	if (mountain > 0.01) {
 		vec3 rock = texture(rock_detail, vec2(p.x + p.y, world.y * 1.6) * 0.012).rgb;
-		vec3 stone = rock_color * (0.65 + rock.r * 0.8);
+		vec3 stone = rock_color * (0.35 + rock.r * 1.15);
 		float ledge = smoothstep(0.62, 0.86, n.y + (rock.r - 0.5) * 0.3);
 		vec3 m = mix(stone, mix(crowns, c, 0.4), ledge * (1.0 - smoothstep(snow_line * 0.45, snow_line * 0.8, world.y)));
-		float snow = smoothstep(snow_line - 8.0, snow_line + 10.0, world.y + (rock.r - 0.5) * 46.0 + n.y * 14.0);
-		m = mix(m, vec3(0.86, 0.9, 0.98), snow);
+		float snow = smoothstep(snow_line - 8.0, snow_line + 10.0, world.y + (rock.r - 0.5) * 60.0 + (n.y - 0.7) * 60.0);
+		m = mix(m, vec3(0.9, 0.94, 1.0), snow);
 		c = mix(c, m, mountain);
 	}
 	ALBEDO = c;
+	// Its own air: blue with distance, so the mountains stay mountains.
+	float away = length(world - CAMERA_POSITION_WORLD);
+	FOG = vec4(mix(haze_near, haze_far, smoothstep(150.0, 600.0, away)), 1.0 - exp(-away * haze));
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.15;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

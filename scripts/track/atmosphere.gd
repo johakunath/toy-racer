@@ -87,12 +87,12 @@ func _ready() -> void:
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
-	if _outdoors() and DisplayServer.get_name() != "headless":
+	if outdoors() and DisplayServer.get_name() != "headless":
 		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette()))
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
-		if not _outdoors() and DisplayServer.get_name() != "headless":
+		if not outdoors() and DisplayServer.get_name() != "headless":
 			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
 
 ## Indoors: what is outside the windows, mirrored light on floor and toys, and the pattern the
@@ -162,8 +162,8 @@ func _add_window_shadows(room: AABB) -> void:
 func tree_palette() -> String:
 	return "autumn" if look == Look.GOLDEN_EVENING else "summer"
 
-func _outdoors() -> bool:
-	return int(_cfg["cloud_count"]) > 0
+func outdoors() -> bool:
+	return int(LOOKS[look]["cloud_count"]) > 0
 
 func _process(delta: float) -> void:
 	var half := area_size * 0.5 + Vector3(90, 0, 90)
@@ -178,7 +178,7 @@ func _process(delta: float) -> void:
 
 func _build_sky_and_environment() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _outdoor_sky() if _outdoors() else _indoor_sky()
+	sky.sky_material = _outdoor_sky() if outdoors() else _indoor_sky()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -202,7 +202,7 @@ func _build_sky_and_environment() -> void:
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.9
 
-	if not _outdoors():
+	if not outdoors():
 		# Polished floor and toys mirror what stands on them.
 		env.ssr_enabled = true
 		env.ssr_max_steps = 48
@@ -279,7 +279,7 @@ func _build_lights() -> void:
 	sun.rotation_degrees = Vector3(-float(_cfg["sun_elevation"]), _cfg["sun_azimuth"], 0.0)
 	sun.light_color = _cfg["sun_color"]
 	sun.light_energy = _cfg["sun_energy"]
-	sun.light_angular_distance = 0.9 if _outdoors() else 0.35       # soft shadow edges that widen with distance
+	sun.light_angular_distance = 0.9 if outdoors() else 0.35       # soft shadow edges that widen with distance
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.4

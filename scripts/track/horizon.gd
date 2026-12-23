@@ -3,8 +3,8 @@ class_name Horizon extends Node3D
 ## meadows, woods and single trees, and blue mountains with snow far behind. Only to look at:
 ## no collision, no shadows, built when the track loads (Atmosphere).
 
-const RINGS := 34
-const SPOKES := 176
+const RINGS := 58
+const SPOKES := 300
 const FAR := 1150.0              ## metres from the middle to the last mountains
 const TREES := 620
 
@@ -25,9 +25,12 @@ func _init(middle: Vector3, size: Vector3, ground_y: float, palette: String, hei
 	_hills.frequency = 0.0075
 	_hills.fractal_octaves = 3
 	_ridge.seed = 5
-	_ridge.frequency = 0.0042
+	_ridge.frequency = 0.0029
 	_ridge.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	_ridge.fractal_octaves = 4
+	_ridge.fractal_octaves = 5
+	_ridge.domain_warp_enabled = true
+	_ridge.domain_warp_amplitude = 40.0
+	_ridge.domain_warp_frequency = 0.006
 
 func _ready() -> void:
 	_build_ground()
@@ -47,7 +50,8 @@ func _land(x: float, z: float) -> Vector2:
 	var hill := smoothstep(0.0, 130.0, out) * (4.0 + 30.0 * n * n + 10.0 * smoothstep(100.0, 400.0, out))
 	var share := smoothstep(300.0, 520.0, out)
 	var peak := (_ridge.get_noise_2d(x, z) * 0.5 + 0.5)
-	var mountain := share * (18.0 + 130.0 * peak * peak)
+	var massif := 0.45 + 0.9 * smoothstep(-0.35, 0.4, _hills.get_noise_2d(x * 0.33 + 900.0, z * 0.33))
+	var mountain := share * (16.0 + 128.0 * massif * pow(peak, 1.45))
 	mountain *= 1.0 - 0.75 * smoothstep(700.0, 1000.0, out)
 	return Vector2((hill * (1.0 - share * 0.5) + mountain) * _height - 0.6 * (1.0 - smoothstep(0.0, 12.0, out)), share)
 

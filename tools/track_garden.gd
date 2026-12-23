@@ -28,26 +28,26 @@ const TULIP_COLORS: Array[Color] = [Color("e8282a"), Color("ffc81e"), Color("ff6
 
 const C_STEM := Color("2f9e3c")
 const C_LEAF := Color("45b83e")
-const C_CAN := Color("2f7fe8")
-const C_CAN_DARK := Color("1f5fc0")
+static var C_CAN := Surf.of(Color("2f7fe8"), Surf.PAINTED)
+static var C_CAN_DARK := Surf.of(Color("1f5fc0"), Surf.PAINTED)
 const C_HOSE := Color("2fc04a")
 const C_REEL := Color("ffc81e")
-const C_SOIL := Color("7a4a26")
-const C_SOIL_DARK := Color("5e3518")
-const C_MOLE := Color("3b3640")
+static var C_SOIL := Surf.of(Color("7a4a26"), Surf.SOIL)
+static var C_SOIL_DARK := Surf.of(Color("5e3518"), Surf.SOIL)
+static var C_MOLE := Surf.of(Color("3b3640"), Surf.PLUSH)
 const C_PINK := Color("ff8fb0")
 const C_WHITE := Color("f4f6fb")
-const C_SKIN := Color("ffc9a0")
-const C_HAT := Color("e3241b")
-const C_COAT := Color("2f7fe8")
-const C_COAT_2 := Color("3fb44a")
-const C_BOOT := Color("6b3a1c")
-const C_WOOD := Color("c98a4b")
-const C_WOOD_DARK := Color("9a6532")
-const C_HEDGE := Color("2a8a36")
-const C_HEDGE_LIGHT := Color("3fae46")
+static var C_SKIN := Surf.of(Color("ffc9a0"), Surf.CERAMIC)
+static var C_HAT := Surf.of(Color("e3241b"), Surf.CERAMIC)
+static var C_COAT := Surf.of(Color("2f7fe8"), Surf.CERAMIC)
+static var C_COAT_2 := Surf.of(Color("3fb44a"), Surf.CERAMIC)
+static var C_BOOT := Surf.of(Color("6b3a1c"), Surf.CERAMIC)
+static var C_WOOD := Surf.of(Color("c98a4b"), Surf.WOOD_X)
+static var C_WOOD_DARK := Surf.of(Color("9a6532"), Surf.WOOD_X)
+static var C_HEDGE := Surf.of(Color("2a8a36"), Surf.LEAVES)
+static var C_HEDGE_LIGHT := Surf.of(Color("3fae46"), Surf.LEAVES)
 const C_WATER := Color("59b7f0")
-const C_POT := Color("d0602e")
+static var C_POT := Surf.of(Color("d0602e"), Surf.PAINTED)
 
 var _b: Object
 var _pos := PackedVector3Array()
@@ -60,6 +60,7 @@ var _ground := -0.18
 var _half := 3.6
 var _parts: ToyParts
 var _water: ToyParts
+var _leaves: Node3D   ## holds the leaf balls: they become real leaves when the track loads (SurfaceLook)
 
 static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
 	if not cfg.has("garden"):
@@ -85,6 +86,10 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	var id: String = cfg["id"]
 	_parts = ToyParts.new(0.55, 0.25)
 	_water = ToyParts.new(0.05, 1.0)
+	_leaves = Node3D.new()
+	_leaves.name = "GardenLeaves"
+	root.add_child(_leaves)
+	_leaves.owner = root
 	var life := GardenLife.new()
 	life.name = "GardenLife"
 	if g.has("can"):
@@ -167,9 +172,22 @@ func _tube(parts: ToyParts, a: Vector3, b: Vector3, r: float, color: Color) -> v
 	parts.ball(b, Vector3.ONE * r, color)
 
 func _box(parts: ToyParts, center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	parts.add(box.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), center), color)
+	parts.box(center, size, color, Basis(Vector3.UP, yaw))
+
+func _leaf_ball(at: Vector3, radii: Vector3) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	var ball := MeshInstance3D.new()
+	ball.name = "Leaves%d" % _leaves.get_child_count()
+	ball.mesh = mesh
+	ball.position = at
+	ball.scale = radii
+	ball.material_override = ToyParts.material(C_HEDGE, 0.8)
+	_leaves.add_child(ball)
+	ball.owner = _leaves.owner
 
 # --- Things --------------------------------------------------------------------------------
 
@@ -404,7 +422,7 @@ func _terrace(t: Array) -> void:
 		var x := lerpf(x0 + 12.0, x1 - 12.0, k / 4.0)
 		var pot := Vector3(x, _ground + 1.2, z - 4.0)
 		_parts.cylinder(pot + Vector3(0, 1.3, 0), 1.6, 1.15, 2.6, C_POT, Basis.IDENTITY, 16)
-		_parts.ball(pot + Vector3(0, 3.4, 0), Vector3(2.0, 1.6, 2.0), C_HEDGE_LIGHT)
+		_leaf_ball(pot + Vector3(0, 3.4, 0), Vector3(2.0, 1.6, 2.0))
 		_parts.ball(pot + Vector3(0.6, 4.4, 0.3), Vector3(0.7, 0.7, 0.7), TULIP_COLORS[k % TULIP_COLORS.size()])
 
 ## A round-topped hedge along the bottom edge.
@@ -412,9 +430,7 @@ func _hedge(t: Array) -> void:
 	var z: float = t[0]
 	var x0: float = t[1]
 	var x1: float = t[2]
-	var n := int((x1 - x0) / 5.0)
+	var n := int((x1 - x0) / 3.2)
 	for k in n + 1:
 		var x := lerpf(x0, x1, float(k) / n)
-		var c := Vector3(x, _ground + 2.4, z + 2.0)
-		_parts.ball(c, Vector3(3.6, 3.2, 3.0), C_HEDGE if k % 2 == 0 else C_HEDGE_LIGHT)
-		_parts.ball(c + Vector3(1.5, 1.6, -0.6), Vector3(2.0, 1.8, 1.8), C_HEDGE_LIGHT)
+		_leaf_ball(Vector3(x, _ground + 2.5 + 0.25 * sin(k * 1.9), z + 2.0), Vector3(3.0, 2.9, 2.6))
