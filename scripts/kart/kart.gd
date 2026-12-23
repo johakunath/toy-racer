@@ -206,6 +206,7 @@ func _ready() -> void:
 	_rumble.volume_db = -80.0
 	_rumble.max_distance = 30.0
 	container.add_child(_rumble)
+	KartFx.attach(self)
 
 # --- Setup ---------------------------------------------------------------------------------
 
@@ -394,7 +395,7 @@ func _set_spark_tier(tier: int) -> void:
 func _build_flames() -> void:
 	_flames = GPUParticles3D.new()
 	_flames.name = "BoostFlames"
-	_flames.amount = 48
+	_flames.amount = 30  # embers round the two jets (KartFx)
 	_flames.lifetime = 0.35
 	_flames.fixed_fps = 60
 	_flames.emitting = false
@@ -402,14 +403,14 @@ func _build_flames() -> void:
 	_flames.position = Vector3(0, 0.35, -0.55)
 	var process := ParticleProcessMaterial.new()
 	process.direction = Vector3(0, 0.15, -1)
-	process.spread = 12.0
+	process.spread = 16.0
 	process.initial_velocity_min = 3.0
 	process.initial_velocity_max = 5.0
 	process.gravity = Vector3.ZERO
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	process.emission_sphere_radius = 0.12
-	process.scale_min = 0.6
-	process.scale_max = 1.0
+	process.scale_min = 0.25
+	process.scale_max = 0.55
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0.15))
@@ -417,7 +418,7 @@ func _build_flames() -> void:
 	shrink_tex.curve = shrink
 	process.scale_curve = shrink_tex
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.85, 0.2, 1.0))
+	ramp.set_color(0, Color(1.0, 0.7, 0.12, 0.7))
 	ramp.add_point(0.35, Color(1.0, 0.4, 0.05, 0.95))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.5, 1.0, 0.0))
 	var ramp_tex := GradientTexture1D.new()
@@ -638,15 +639,9 @@ func _build_shield() -> void:
 	var sphere_mesh := SphereMesh.new()
 	sphere_mesh.radius = 1.1
 	sphere_mesh.height = 2.0
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.55, 0.8, 1.0, 0.25)
-	mat.rim_enabled = true
-	mat.rim = 1.0
-	mat.emission_enabled = true
-	mat.emission = Color(0.4, 0.7, 1.0)
-	mat.emission_energy_multiplier = 0.4
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/bubble.gdshader")
+	mat.set_shader_parameter("noise_tex", preload("res://assets/surfaces/noise.webp"))
 	sphere_mesh.material = mat
 	_shield.mesh = sphere_mesh
 	_shield.position = Vector3(0, 0.6, 0)

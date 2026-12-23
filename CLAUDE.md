@@ -18,17 +18,17 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 | --- | --- |
 | `scripts/core/` | `game.gd` (autoload `Game`: mode, speed, track, players, catalog, settings), `music.gd` (autoload `Music`), `DriverDef`, `KartDef`, `TrackDef`, `WorldDef` (Entdecken worlds) |
 | `scripts/input/` | `Intent`, `InputSource` (keyboard, pad, AI, test, `ExploreBot`), `Assist` (kid/full), `OpenAssist` (no racing line), `LineFollow` |
-| `scripts/kart/` | `Kart` (rolling-ball arcade physics, items, tricks), `KartVisual`, `DriverRig` (3D model or paper card), `Items` (item set and odds), `ToyLook` (rim light, clear coat), `KartPaint` (Kart body in the player's colour), `LoopRide` (auto looping) |
-| `scripts/track/` | `Track` (racing line lookups), `TrackProgress` (laps), `BoostStar`, `BoostPad` (turbo arrows), `Brick` (toy bricks, placed by the race), `Atmosphere` (light, sky, weather), `Scatter` (trees), `GrassField`, `Pond`, `ToyMotion` (background life), `Roadside` (props, watching toys), moments (`ToyTrain`, `Tunnel`, `PillowFort`, `ForestFriends`, `GardenLife`, `LevelCrossing`) |
-| `scripts/explore/` | `explore.gd` (mode Entdecken: open living room, 8 lost things, friends, bedtime), `ExploreSmoke` (its checks), `Explorer`, `LostThing`, `ToyFriend`, `OpenMap` (floor grid with ground heights, ways round furniture), `TownLife` (fountain, car wash, paint shop), `TownTrain` |
-| `scripts/race/` | `race.gd` (builds the race at runtime), `RaceSmoke` (its headless checks), `SplitScreen` (player halves, shared with Entdecken), `Racer`, `ChaseCamera`, `CoopHelp` + `MagicRope` (rope and gifts from dad) |
+| `scripts/kart/` | `Kart` (rolling-ball arcade physics, items, tricks), `KartVisual`, `DriverRig` (3D model or paper card), `Items` (item set and odds), `ToyLook` (rim light, clear coat), `KartPaint` (Kart body in the player's colour), `LoopRide` (auto looping), `KartFx` (boost jets, smoke, skid lines) |
+| `scripts/track/` | `Track` (racing line lookups), `TrackProgress` (laps), `BoostStar`, `BoostPad` (turbo arrows), `Brick` (toy bricks, placed by the race), `Atmosphere` (light, sky, weather), `SurfaceLook` + `Surf` (materials put on at load), `Foliage`, `TurfField`, `Horizon`, `StartGate`, `Scatter` (trees), `GrassField`, `Pond`, `ToyMotion` (background life), `Roadside` (props, watching toys), moments (`ToyTrain`, `Tunnel`, `PillowFort`, `ForestFriends`, `GardenLife`, `LevelCrossing`) |
+| `scripts/explore/` | `explore.gd` (mode Entdecken: open living room, 8 lost things, friends, bedtime), `ExploreSmoke` (its checks), `Explorer`, `LostThing`, `ToyFriend`, `OpenMap` (floor grid with ground heights, ways round furniture), `TownLife` (fountain, car wash, paint shop), `TownTrain`, `TownLook` (town's lawn, trees, streets at load) |
+| `scripts/race/` | `race.gd` (builds the race at runtime), `RaceSmoke` (its headless checks), `SplitScreen` (player halves, shared with Entdecken), `Racer`, `ChaseCamera`, `SmoothPlay` (quality steps when the frame rate drops), `CoopHelp` + `MagicRope` (rope and gifts from dad) |
 | `scripts/ui/` | `menu.gd`, `MenuStyle` (console look), `MenuBackdrop` (track flyover), `KeyHints` (key pictures), `PlayerSlot`, `PlayerHud`, `FinishScreen`, `PauseMenu`, `KartPreview`, `UiKit` |
 | `scenes/` | `menu.tscn` (main), `race.tscn`, `kart.tscn`, `boost_star.tscn`, `tracks/kurvenkurs.tscn`, `tracks/waldkurs.tscn`, `tracks/riesenrunde.tscn`, `tracks/wohnzimmer.tscn`, `tracks/gartenrunde.tscn`, `tracks/weihnachtsrunde.tscn`, `explore.tscn` + `worlds/wohnzimmer_offen.tscn`, `worlds/spielzeugstadt.tscn` |
 | `data/drivers/`, `data/karts/`, `data/tracks/`, `data/worlds/` | one `.tres` per driver / kart / track / Entdecken world; the game lists these folders at start |
-| `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `kenney_racing/`, `kenney_car_kit/`, `kenney_toy_car_kit/`, `characters/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/` |
+| `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `kenney_racing/`, `kenney_car_kit/`, `kenney_toy_car_kit/`, `characters/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/`, `surfaces/` + `shaders/` |
 | `photos/toys/` | toy photos + `pairs.json` (which photo is front/back). Not imported by Godot |
 | `art/toys/` | drawn toy pictures (Codex); win over the photos. Brief: `docs/ART_BRIEF.md`. Not imported |
-| `tools/` | check, export, `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_garden.gd`, `track_xmas.gd`, `track_overview.gd` top view), `build_town.gd` (Spielzeugstadt), `vehicle_sheet.tscn`, cut-out and sound generators |
+| `tools/` | check (`check_linux.py` in the cloud), export, `look_shot.tscn` (pictures without driving), `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_garden.gd`, `track_xmas.gd`, `tile_road.gd`, `track_overview.gd` top view), `build_town.gd` (Spielzeugstadt), `vehicle_sheet.tscn`, cut-out and sound generators |
 | `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER; `mockups/` (track sketches, 1 Dec 2026) |
 | `builds/` | exported game (not in git) |
 
@@ -84,7 +84,7 @@ powershell -ExecutionPolicy Bypass -File tools\export.ps1       # builds\ToyRace
 - Open living room (Entdecken): `godot --headless --path . --script res://tools/build_open_room.gd` (layout in
   `tools/open_room.gd`, hiding spots and friends at the top of the builder). Smoke: `--mode=explore`.
   Its 8 lost things: `blender -b --python tools/blender/build_lost_things.py -- --out assets/models/finds`.
-- Light, sky, clouds and weather per track: the looks in `scripts/track/atmosphere.gd`.
+- Graphics (materials, grass, trees, effects): docs/GRAPHICS.md. Light, sky, weather per track: `scripts/track/atmosphere.gd`.
 - Regenerate sounds / music: `tools\.venv\Scripts\python.exe tools\make_sfx.py` / `make_music.py`.
   Audio buses (Music, Effects, Engines) in `default_bus_layout.tres`; split screen adds Player1/Player2 at runtime.
 - Horn tricks per vehicle: `horn_trick` in the driver or kart `.tres` (`scripts/kart/horn_trick.gd`).

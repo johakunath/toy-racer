@@ -1,0 +1,115 @@
+extends Node
+## Pictures of a track or an Entdecken world without driving there: the world is loaded, a few
+## karts are set on the road and the camera stands where the chase camera would be. Made for
+## judging graphics, also on a PC without a graphics card (a race run renders every frame).
+##
+##   godot --path . --resolution 1280x720 res://tools/look_shot.tscn -- --track=<id> --at=8,60,140 --out=<folder>
+##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
+##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
+##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
+
+var _track: Track
+var _camera: Camera3D
+var _weather: Node3D
+var _karts: Array[Kart] = []
+
+func _ready() -> void:
+	Game.save_enabled = false
+	var args := {}
+	for arg in OS.get_cmdline_user_args():
+		var parts := arg.trim_prefix("--").split("=", true, 1)
+		args[parts[0]] = parts[1] if parts.size() > 1 else "1"
+	var out: String = args.get("out", "user://")
+	var scene := ""
+	var id: String = args.get("track", args.get("world", "kurvenkurs"))
+	if args.has("world"):
+		scene = (load("res://data/worlds/%s.tres" % id) as WorldDef).scene_path
+	else:
+		scene = "res://scenes/tracks/%s.tscn" % id
+	var world := (load(scene) as PackedScene).instantiate() as Node3D
+	add_child(world)
+	_track = world as Track
+	_camera = Camera3D.new()
+	_camera.fov = 62.0
+	_camera.near = 0.2
+	_camera.far = 1500.0
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_camera)
+	_camera.current = true
+	var atmosphere := world.get_node_or_null("Atmosphere") as Atmosphere
+	if atmosphere:
+		_camera.add_child(atmosphere.make_camera_weather())
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	if _track and args.get("karts", "1") == "1":
+		_spawn_karts()
+		if args.get("fx", "0") == "1":
+			_show_effects()
+		add_child(Roadside.new(_track, []))
+	var frames := int(args.get("frames", "6"))
+	var shots: Array = []
+	if args.has("at") and _track:
+		for s in str(args["at"]).split(","):
+			shots.append(float(s))
+	for cam in str(args.get("cams", "")).split(";", false):
+		var ends := cam.split(">")
+		shots.append([_vec(ends[0]), _vec(ends[1])])
+	for shot: Variant in shots:
+		var label := ""
+		if shot is float:
+			label = "s%03d" % int(shot)
+			_place_karts(shot)
+			_chase(shot)
+		else:
+			label = "cam%d" % shots.find(shot)
+			_camera.look_at_from_position(shot[0], shot[1], Vector3.UP)
+		for i in frames:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var path := "%s/%s_%s.png" % [out, id, label]
+		get_viewport().get_texture().get_image().save_png(path)
+		print("LOOK SHOT ", path)
+	Game.quit_clean()
+
+func _vec(text: String) -> Vector3:
+	var p := text.split_floats(",")
+	return Vector3(p[0], p[1], p[2])
+
+func _spawn_karts() -> void:
+	for i in 4:
+		var kart := (load("res://scenes/kart.tscn") as PackedScene).instantiate() as Kart
+		add_child(kart)
+		kart.setup(Game.karts[i % Game.karts.size()], Game.drivers[(i * 3) % Game.drivers.size()], Game.PLAYER_COLORS[i])
+		kart.frozen = true
+		_karts.append(kart)
+
+func _place_karts(s: float) -> void:
+	var spots: Array[Vector2] = [Vector2(0, 0), Vector2(6, -1.7), Vector2(9, 1.4), Vector2(16, -0.4)]
+	for i in _karts.size():
+		_karts[i].place(_track.transform_at(s + spots[i].x, spots[i].y))
+
+## The spot of ChaseCamera behind a kart at `s` (one player).
+func _chase(s: float) -> void:
+	var at := _track.transform_at(s)
+	var focus := at.origin + Vector3(0, 0.9, 0)
+	var ahead := at.basis.z
+	_camera.look_at_from_position(focus - ahead * 6.2 + Vector3(0, 1.8, 0), focus + ahead * 2.5, Vector3.UP)
+
+## Boost on the first and fourth kart, drift sparks on the second, the shield on the third.
+func _show_effects() -> void:
+	for i in 4:
+		var brick := Brick.new()
+		brick.name = "Brick%d" % i
+		add_child(brick)
+		brick.global_position = _karts[0].container.global_position + Vector3((i - 1.5) * 0.9, 0.1, 3.5)
+	for i in _karts.size():
+		var kart := _karts[i]
+		var fx := kart.container.get_node("Fx") as KartFx
+		fx.demo = ["boost", "drift", "", "boost"][i]
+		if fx.demo == "boost":
+			kart._flames.emitting = true
+		elif fx.demo == "drift":
+			kart._set_spark_tier(3)
+			kart.trail_left.emitting = true
+			kart.trail_right.emitting = true
+		else:
+			kart._shield.visible = true

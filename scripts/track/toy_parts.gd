@@ -24,8 +24,8 @@ func ball(at: Vector3, radii: Vector3, color: Color, basis := Basis.IDENTITY, de
 		var mesh := SphereMesh.new()
 		mesh.radius = 1.0
 		mesh.height = 2.0
-		mesh.radial_segments = 14 * detail
-		mesh.rings = 7 * detail
+		mesh.radial_segments = 20 * detail
+		mesh.rings = 10 * detail
 		_arrays[key] = mesh.get_mesh_arrays()
 	add(_arrays[key], Transform3D(basis * Basis.from_scale(radii), at), color)
 
@@ -34,14 +34,12 @@ func cylinder(at: Vector3, top: float, bottom: float, height: float, color: Colo
 	var key := "cyl%.3f/%.3f/%d" % [top / maxf(bottom, 0.001), height / maxf(bottom, 0.001), sides]
 	var scale := maxf(bottom, 0.001)
 	if not _arrays.has(key):
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = top / scale
-		mesh.bottom_radius = 1.0
-		mesh.height = height / scale
-		mesh.radial_segments = sides
-		mesh.rings = 1
-		_arrays[key] = mesh.get_mesh_arrays()
+		_arrays[key] = BevelBox.cylinder_arrays(top / scale, 1.0, height / scale, sides)
 	add(_arrays[key], Transform3D(basis * Basis.from_scale(Vector3.ONE * scale), at), color)
+
+## A box with rounded edges, centred on `at`.
+func box(at: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> void:
+	add(BevelBox.arrays(size), Transform3D(basis, at), Surf.of(color, Surf.along(Surf.kind_of(color), size)))
 
 ## Adds mesh arrays moved by `xform` (no mirroring). Normals use the inverse transpose, so
 ## squashed balls still shade like eggs.
@@ -54,8 +52,12 @@ func add(arrays: Array, xform: Transform3D, color: Color) -> void:
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var uvs := PackedVector2Array()
+	if arrays[Mesh.ARRAY_TEX_UV] != null:
+		uvs = arrays[Mesh.ARRAY_TEX_UV]
 	var nb := xform.basis.inverse().transposed()
 	for k in indices:
+		st.set_uv(uvs[k] if k < uvs.size() else Vector2.ZERO)
 		st.set_normal((nb * normals[k]).normalized())
 		st.add_vertex(xform * verts[k])
 

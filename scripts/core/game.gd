@@ -74,6 +74,7 @@ var _track_before_cup: TrackDef
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false  # see _notification
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN  # until the mouse moves (see mouse_active)
 	_settings.load(SETTINGS_PATH)
 	_parse_cmdline()
@@ -356,7 +357,17 @@ func quit_clean(exit_code := 0) -> void:
 		scene.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if exit_code == 0 and DisplayServer.get_name() != "headless":
+		# Godot 4.7 can hang forever at exit while shaders still compile in the background (it waits
+		# for jobs that nobody starts any more). Everything is saved by now, so just end the process.
+		OS.kill(OS.get_process_id())
+		return
 	get_tree().quit(exit_code)
+
+## The window's close button and Alt+F4 take the same way out.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_clean()
 
 # --- Devices -------------------------------------------------------------------------------
 

@@ -39,7 +39,7 @@ static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
 	nature._add_ponds(root, water)
 	if grass:
 		nature._add_plants(root)
-	return
+		nature._add_turf(root)
 
 func _setup(builder: Object, cfg: Dictionary) -> void:
 	_b = builder
@@ -127,6 +127,55 @@ func _plant(x: float, z: float, size: float, kind: int) -> bool:
 func _put(x: float, y: float, z: float, size: float, kind: int) -> void:
 	_spots.append(Vector4(snappedf(x, 0.01), snappedf(y, 0.01), snappedf(z, 0.01), snappedf(size, 0.01)))
 	_kinds.append(kind)
+
+# --- Turf --------------------------------------------------------------------------------------
+
+const TURF_CELL := 0.5        # metres per pixel of the turf map
+const TURF_REACH := 48.0      # metres of lawn round the road that get turf
+
+## The small picture that tells TurfField where grass grows, how high the ground is and how tall
+## it gets: thick and tall along the barriers and in the meadows, mown elsewhere.
+func _add_turf(root: Node3D) -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in _pos:
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	lo = (lo - Vector2.ONE * TURF_REACH).floor()
+	hi = (hi + Vector2.ONE * TURF_REACH).ceil()
+	var size := Vector2i((hi - lo) / TURF_CELL)
+	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 21
+	noise.frequency = 0.035
+	for y in size.y:
+		for x in size.x:
+			var p := lo + (Vector2(x, y) + Vector2(0.5, 0.5)) * TURF_CELL
+			var h := _ground(p.x, p.y)
+			var grows := h > BLOCKED and not _in_pond(p.x, p.y, 0.15)
+			var tall := 0.0
+			if h > _ground_y + 0.01:
+				h += 0.07  # up on the embankment's surface
+				tall = 0.45
+			if grows:
+				var out := sqrt(_near_d2) - _edge if _near_d2 < INF else 50.0
+				tall = maxf(maxf(tall, 1.0 - smoothstep(0.4, 1.8, out)), smoothstep(0.18, 0.42, noise.get_noise_2d(p.x, p.y)))
+			else:
+				# Under the barrier the height runs on, so the grass beside it does not sink in.
+				var k := _nearest(p.x, p.y) if h <= BLOCKED else -1
+				h = _pos[k].y + _ground_y if k >= 0 and _deck[k] == 0 else _ground_y
+			image.set_pixel(x, y, Color(clampf((h - _ground_y) / TurfField.HEIGHT_RANGE, 0.0, 1.0), 1.0 if grows else 0.0, tall))
+	var path := "res://scenes/tracks/%s_turf.res" % _id
+	ResourceSaver.save(image, path, ResourceSaver.FLAG_COMPRESS)
+	var turf := TurfField.new()
+	turf.name = "Turf"
+	turf.map = load(path)
+	turf.origin = lo
+	turf.cell = TURF_CELL
+	turf.ground_y = _ground_y
+	root.add_child(turf)
+	turf.owner = root
+	print("%s turf map: %d x %d" % [_id, size.x, size.y])
 
 # --- Ponds -------------------------------------------------------------------------------------
 

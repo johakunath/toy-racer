@@ -218,6 +218,12 @@ func _lighten(root: Node) -> void:
 		if sun.shadow_enabled:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 			sun.directional_shadow_max_distance = 60.0
+	for node in root.find_children("*", "WorldEnvironment", true, false):
+		var env := (node as WorldEnvironment).environment
+		env.ssil_enabled = false
+		env.ssr_enabled = false
+	for node in root.find_children("*", "TurfField", true, false):
+		SmoothPlay.thin(node, 0.4)
 
 ## Three toy karts with drivers, built once and moved to each new track.
 func _add_karts() -> void:

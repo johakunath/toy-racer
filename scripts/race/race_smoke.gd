@@ -77,8 +77,8 @@ static func print_perf(frames: Array[float], window_size: Vector2i, players: int
 	for f in frames:
 		total += f
 	var worst := frames[int(frames.size() * 0.99)]
-	print("PERF %s  %dx%d  players=%d  avg=%.0f fps  1%%-low=%.0f fps  frames=%d" % [
-		RenderingServer.get_video_adapter_name(), window_size.x, window_size.y, players,
+	print("PERF %s  %dx%d  players=%d  quality_step=%d  avg=%.0f fps  1%%-low=%.0f fps  frames=%d" % [
+		RenderingServer.get_video_adapter_name(), window_size.x, window_size.y, players, SmoothPlay.step,
 		frames.size() / total, 1.0 / worst, frames.size()])
 
 func _process(delta: float) -> void:

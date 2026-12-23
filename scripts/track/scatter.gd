@@ -15,7 +15,21 @@ const KEEP_OUT_GROUP := &"scatter_keep_out"
 ## Optional colour per copy (the mesh material must use vertex colours).
 @export var tints := PackedColorArray()
 
+## The simple tree models that Foliage replaces by trees with real crowns, and with which kinds.
+const TREES := {
+	"tree.glb": [Foliage.Kind.OAK, Foliage.Kind.OAK, Foliage.Kind.LINDEN, Foliage.Kind.BIRCH, Foliage.Kind.LINDEN, Foliage.Kind.BLOSSOM],
+	"tree-pine.glb": [Foliage.Kind.FIR, Foliage.Kind.SPRUCE],
+}
+const TREE_HEIGHT := 1.18        ## the new trees stand a little taller than the models
+
+var _foliage: Node3D
+var _kinds: Array = []
+var _trees: Array[Transform3D] = []
+
 func _ready() -> void:
+	if source_scene and TREES.has(source_scene.resource_path.get_file()) and DisplayServer.get_name() != "headless":
+		_plant_trees()
+		return
 	var mesh := source_mesh
 	if mesh == null and source_scene:
 		var inst := source_scene.instantiate()
@@ -41,6 +55,14 @@ func _ready() -> void:
 ## Removes the copies standing within `radius` (on the ground) of `center` (world space), e.g.
 ## trees where a roadside building is placed after the track has loaded.
 func clear_circle(center: Vector3, radius: float) -> void:
+	if _foliage:
+		var standing := _trees.filter(func(t: Transform3D) -> bool:
+			var p := global_transform * t.origin
+			return Vector2(p.x - center.x, p.z - center.z).length() >= radius)
+		if standing.size() < _trees.size():
+			_trees.assign(standing)
+			_draw_trees()
+		return
 	if multimesh == null or multimesh.mesh == null:
 		return
 	var keep: Array[Transform3D] = []
@@ -64,6 +86,27 @@ func clear_circle(center: Vector3, radius: float) -> void:
 		if multi.use_colors:
 			multi.set_instance_color(j, colours[j])
 	multimesh = multi
+
+## Trees with crowns in the place of the simple models, as tall as those.
+func _plant_trees() -> void:
+	_kinds = TREES[source_scene.resource_path.get_file()]
+	var inst := source_scene.instantiate()
+	var model := inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var tall := model.mesh.get_aabb().size.y * TREE_HEIGHT
+	inst.free()
+	for i in _free_copies():
+		_trees.append(placements[i] * Transform3D(Basis.from_scale(Vector3.ONE * tall), Vector3.ZERO))
+	_draw_trees()
+
+func _draw_trees() -> void:
+	if _foliage:
+		_foliage.hide()
+		_foliage.queue_free()
+	_foliage = Node3D.new()
+	_foliage.name = "Foliage"
+	add_child(_foliage)
+	var sky := get_parent().get_node_or_null("Atmosphere") as Atmosphere
+	Foliage.plant(_foliage, _trees, _kinds, sky.tree_palette() if sky else "summer")
 
 ## Indices of the placements that no keep-out sibling covers.
 func _free_copies() -> PackedInt32Array:

@@ -23,20 +23,20 @@ const FLOOR_Y := -0.15        ## kart models sit 0.15 m below the physics floor 
 const VIEW_TEXTURE := "res://assets/textures/room/window_view.png"
 const DRAWINGS_TEXTURE := "res://assets/textures/room/photo_wall.png"
 
-const C_WALL_OPEN := Color("e3e3e0")
-const C_OAK := Color("cfa56e")
-const C_PLANK: Array[Color] = [Color("8d4a28"), Color("7f4224"), Color("98532f"), Color("884626")]  ## reddish-brown laminate (photos/room)
-const C_SOFA_GREY := Color("505256")
-const C_SOFA_DARK := Color("3c3e42")
-const C_BLACK := Color("26272e")
-const C_WHITE := Color("f6f4ee")
-const C_PLANT := Color("2fa84a")
-const C_PLANT_DARK := Color("1f7d3a")
-const C_POT := Color("2e3033")  ## dark pots, as in the photos (terracotta vanished on the red floor)
-const C_VELVET := Color("7d1a35")
-const C_TEAL := Color("1f5254")
-const C_SAGE := Color("a8c2a8")
-const C_CARDBOARD := Color("c99a5e")
+static var C_WALL_OPEN := Surf.of(Color("e3e3e0"), Surf.PLASTER)
+static var C_OAK := Surf.of(Color("cfa56e"), Surf.VENEER_X)
+static var C_PLANK: Array[Color] = [Surf.of(Color("8d4a28"), Surf.VENEER_Z), Surf.of(Color("7f4224"), Surf.VENEER_Z), Surf.of(Color("98532f"), Surf.VENEER_Z), Surf.of(Color("884626"), Surf.VENEER_Z)]  ## reddish-brown laminate (photos/room)
+static var C_SOFA_GREY := Surf.of(Color("505256"), Surf.LINEN)
+static var C_SOFA_DARK := Surf.of(Color("3c3e42"), Surf.LINEN)
+static var C_BLACK := Color("26272e")
+static var C_WHITE := Color("f6f4ee")
+static var C_PLANT := Surf.of(Color("2fa84a"), Surf.LEAVES)
+static var C_PLANT_DARK := Surf.of(Color("1f7d3a"), Surf.LEAVES)
+static var C_POT := Surf.of(Color("2e3033"), Surf.CERAMIC)  ## dark pots, as in the photos (terracotta vanished on the red floor)
+static var C_VELVET := Surf.of(Color("7d1a35"), Surf.LINEN)
+static var C_TEAL := Surf.of(Color("1f5254"), Surf.LINEN)
+static var C_SAGE := Surf.of(Color("a8c2a8"), Surf.LINEN)
+static var C_CARDBOARD := Surf.of(Color("c99a5e"), Surf.PAPER)
 
 static var _solids: Node3D
 
@@ -107,7 +107,7 @@ static func _glass_mat() -> StandardMaterial3D:
 	mat.albedo_color = Color(0.75, 0.9, 1.0, 0.18)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness = 0.05
-	mat.metallic_specular = 0.9
+	mat.metallic_specular = 0.55
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_materials[key] = mat
 	return mat
@@ -125,7 +125,7 @@ static func _legs(parent: Node3D, x0: float, x1: float, z0: float, z1: float, he
 static func _plant_pot(parent: Node3D, at: Vector3, pot_r: float, tall: float, seed_value: int, leaf_r := 5.0) -> void:
 	_cyl(parent, pot_r, pot_r * 0.8, pot_r * 1.6, at, C_POT)
 	_solid(Vector3(pot_r * 1.8, pot_r * 1.6, pot_r * 1.8), at)
-	_cyl(parent, 0.5, 0.6, tall * 0.8, at + Vector3(0, pot_r * 1.6, 0), Color("6b4a2a"), 8)
+	_cyl(parent, 0.5, 0.6, tall * 0.8, at + Vector3(0, pot_r * 1.6, 0), Surf.of(Color("6b4a2a"), Surf.WOOD_Y), 8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for k in 9:
@@ -174,7 +174,7 @@ static func _floor_planks(room: Node3D) -> void:
 	planks.name = "Floor"
 	var under := PlaneMesh.new()
 	under.size = Vector2(X1 - X0 + 4, Z1 - Z0 + 4)
-	_place(room, under, Vector3(0, -0.01, 0), _mat(Color("3e2214"), 0.9), 0.0, false).name = "Joints"
+	_place(room, under, Vector3(0, -0.01, 0), _mat(Surf.of(Color("1c0f08"), Surf.SOIL), 0.9), 0.0, false).name = "Joints"
 
 ## Walls (seen, no shadows: the room is lit softly), white skirting, and solid edges.
 static func _room_walls(room: Node3D) -> void:
@@ -209,8 +209,8 @@ static func _room_walls(room: Node3D) -> void:
 	var hall := _group(room, "Hall")
 	_no_shadow(_box(hall, Vector3(HALL_DOOR.y - HALL_DOOR.x + 4.0, 0.2, 30.0), Vector3((HALL_DOOR.x + HALL_DOOR.y) * 0.5, -0.1, Z1 + 16.0), C_PLANK[0].darkened(0.25), 0.0, 0.6))
 	for side: float in [HALL_DOOR.x - 1.0, HALL_DOOR.y + 1.0]:
-		_no_shadow(_box(hall, Vector3(1.0, HEIGHT, 30.0), Vector3(side, 0, Z1 + 16.0), Color("e6e2d8"), 0.0, 0.9))
-	_no_shadow(_box(hall, Vector3(HALL_DOOR.y - HALL_DOOR.x + 4.0, HEIGHT, 1.0), Vector3((HALL_DOOR.x + HALL_DOOR.y) * 0.5, 0, Z1 + 31.0), Color("c8c2b6"), 0.0, 0.9))
+		_no_shadow(_box(hall, Vector3(1.0, HEIGHT, 30.0), Vector3(side, 0, Z1 + 16.0), Surf.of(Color("e6e2d8"), Surf.PLASTER), 0.0, 0.9))
+	_no_shadow(_box(hall, Vector3(HALL_DOOR.y - HALL_DOOR.x + 4.0, HEIGHT, 1.0), Vector3((HALL_DOOR.x + HALL_DOOR.y) * 0.5, 0, Z1 + 31.0), Surf.of(Color("c8c2b6"), Surf.PLASTER), 0.0, 0.9))
 	# Door frame.
 	for side: float in [HALL_DOOR.x, HALL_DOOR.y]:
 		_no_shadow(_box(hall, Vector3(1.0, 40.0, 1.6), Vector3(side, 0, Z1), C_WHITE, 0.0, 0.4, 0.4))
@@ -255,7 +255,7 @@ static func _window_wall(room: Node3D) -> void:
 		_no_shadow(_box(group, Vector3(0.35, 18.0, 0.35), Vector3(bar, 0, z - 0.1), C_WHITE, 0.0, 0.4))
 		bar += 2.6
 	# Grey curtain at the west end.
-	_box(group, Vector3(5.0, HEIGHT - 3.0, 2.0), Vector3(X0 + 20.0, 0, Z0 + 1.6), Color("3d4246"), 0.0, 0.95)
+	_curtain(group, 6.0, HEIGHT - 3.0, Vector3(X0 + 20.0, 0, Z0 + 1.6), Surf.of(Color("3d4246"), Surf.LINEN))
 
 ## The glass sliding wall: frames and glass at both ends, wide open in the middle.
 static func _glass_wall(room: Node3D) -> void:
@@ -286,7 +286,7 @@ static func _veranda(room: Node3D) -> void:
 	var group := _group(room, "Veranda")
 	# The wooden garden bench with the big moving box on it. Drive under the seat.
 	var bench := _group(group, "Bench")
-	var wood := Color("8a4b2a")
+	var wood := Surf.of(Color("8a4b2a"), Surf.WOOD_X)
 	var bx0 := -15.0
 	var bx1 := 20.0
 	var bz0 := -56.0
@@ -416,7 +416,7 @@ static func _play_corner(room: Node3D) -> void:
 				var color := colors[(gx + gz * 2) % 4]
 				for v: Vector3 in [Vector3(x + 0.08, 0, z + 0.08), Vector3(x + size - 0.08, 0, z + 0.08), Vector3(x + size - 0.08, 0, z + size - 0.08),
 						Vector3(x + 0.08, 0, z + 0.08), Vector3(x + size - 0.08, 0, z + size - 0.08), Vector3(x + 0.08, 0, z + size - 0.08)]:
-					st.set_color(color)
+					st.set_color(Surf.of(color, Surf.FOAM))
 					st.set_normal(Vector3.UP)
 					st.add_vertex(v)
 			z += size
@@ -452,7 +452,7 @@ static func _tent(room: Node3D) -> void:
 	var top := 17.0
 	for x: float in [-half.x, half.x]:
 		for z: float in [-half.y, half.y]:
-			_block(group, Vector3(0.8, top, 0.8), Vector3(x, 0, z), Color("6b4a2a"), 0.5)
+			_block(group, Vector3(0.8, top, 0.8), Vector3(x, 0, z), Surf.of(Color("6b4a2a"), Surf.WOOD_Y), 0.5)
 	_box(group, Vector3(half.x * 2.0 + 2.0, 0.5, half.y * 2.0 + 2.0), Vector3(0, top, 0), C_SAGE, 0.0, 0.95)
 	# North and west sides hang to the floor; the east side stops above a kart; the south side
 	# is the door with two flaps.
@@ -509,7 +509,7 @@ static func _coffee_table_and_lamp(room: Node3D) -> void:
 	var z := Vector2(-12.0, 0.0)
 	_legs(group, x.x, x.y, z.x, z.y, 8.4, 0.7, C_BLACK, 0.2)
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5), Color("3b2416"), 0.0, 0.4, 0.5)
-	_box(group, Vector3(5.0, 0.3, 7.0), Vector3(15.0, 9.4, -8.0), Color("f3f0e6"), 0.2, 0.9)  # newspaper
+	_box(group, Vector3(5.0, 0.3, 7.0), Vector3(15.0, 9.4, -8.0), Surf.of(Color("f3f0e6"), Surf.PAPER), 0.2, 0.9)  # newspaper
 	_box(group, Vector3(3.6, 0.3, 4.6), Vector3(16.0, 9.7, -4.0), Color("3b8beb"), -0.2, 0.4)  # picture book
 	var projector := _block(group, Vector3(4.4, 2.2, 3.6), Vector3(15.5, 0, -10.0), C_WHITE, 0.4, 0.5)
 	projector.name = "Projector"
@@ -542,7 +542,7 @@ static func _coffee_table_and_lamp(room: Node3D) -> void:
 
 ## The purple yoga mat in the middle of the room (the builder puts turbo arrows on it).
 static func _yoga_mat(room: Node3D) -> void:
-	_no_shadow(_box(room, Vector3(12.0, 0.12, 36.0), Vector3(2.0, 0.02, 20.0), Color("6b2a3c"), 0.0, 0.9))
+	_no_shadow(_box(room, Vector3(12.0, 0.12, 36.0), Vector3(2.0, 0.02, 20.0), Surf.of(Color("6b2a3c"), Surf.FOAM), 0.0, 0.9))
 
 ## Dad's desk on the west wall: drive under it between the black legs. The chair on its mat.
 static func _desk(room: Node3D) -> void:
@@ -639,7 +639,7 @@ static func _south_wall(room: Node3D) -> void:
 		var z := sz.x + 1.0
 		while z < sz.y - 1.2:
 			var thick := rng.randf_range(0.6, 1.2)
-			_box(group, Vector3(0.4, rng.randf_range(3.0, 4.4), thick), Vector3(sx.y + 0.1, y, z + thick * 0.5), TOY_COLORS[rng.randi_range(0, 5)], 0.0, 0.7)
+			_box(group, Vector3(0.4, rng.randf_range(3.0, 4.4), thick), Vector3(sx.y + 0.1, y, z + thick * 0.5), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
 			z += thick + 0.1
 	# His drawings taped to the wall (a FLUX picture, art/room/photo_wall_*.png).
 	var wall_pic := QuadMesh.new()
@@ -661,13 +661,13 @@ static func _south_wall(room: Node3D) -> void:
 		var x := tall.x + 1.0
 		while x < tall.y - 1.0:
 			var thick := rng.randf_range(0.6, 1.3)
-			_box(group, Vector3(thick, rng.randf_range(4.0, 6.0), 4.0), Vector3(x + thick * 0.5, y, bz.x + 2.6), TOY_COLORS[rng.randi_range(0, 5)], 0.0, 0.7)
+			_box(group, Vector3(thick, rng.randf_range(4.0, 6.0), 4.0), Vector3(x + thick * 0.5, y, bz.x + 2.6), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
 			x += thick + 0.1
 	for row in 2:
 		var x := low.x + 1.0
 		while x < low.y - 1.0:
 			var thick := rng.randf_range(0.6, 1.3)
-			_box(group, Vector3(thick, rng.randf_range(3.5, 5.5), 4.0), Vector3(x + thick * 0.5, 2.0 + row * 9.5, bz.x + 2.6), TOY_COLORS[rng.randi_range(0, 5)], 0.0, 0.7)
+			_box(group, Vector3(thick, rng.randf_range(3.5, 5.5), 4.0), Vector3(x + thick * 0.5, 2.0 + row * 9.5, bz.x + 2.6), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
 			x += thick + 0.1
 	var gy := 40.0
 	for k in 5:
@@ -684,13 +684,13 @@ static func _east_door(room: Node3D) -> void:
 		_no_shadow(_box(group, Vector3(1.0, 44.0, 1.2), Vector3(X1 + 0.3, 0, z), C_WHITE, 0.0, 0.4, 0.4))
 	_no_shadow(_box(group, Vector3(1.0, 1.0, EAST_DOOR.y - EAST_DOOR.x), Vector3(X1 + 0.3, 32.0, mid), C_WHITE, 0.0, 0.4, 0.4))
 	for z: float in [EAST_DOOR.x - 1.0, EAST_DOOR.y + 1.0]:
-		_box(group, Vector3(1.4, HEIGHT - 3.0, 4.0), Vector3(X1 - 0.8, 0, z), C_TEAL, 0.0, 0.95)
+		_curtain(group, 5.0, HEIGHT - 3.0, Vector3(X1 - 1.1, 0, z), C_TEAL, PI * 0.5)
 
 ## The rattan pendant over the sofa corner and the bare bulb over the dining table.
 static func _pendants(room: Node3D) -> void:
 	var group := _group(room, "Pendants")
 	_cyl(group, 0.15, 0.15, 8.0, Vector3(17.0, HEIGHT - 8.0, -6.0), C_WHITE, 6)
-	var shade := _ball(group, 6.0, Vector3(17.0, HEIGHT - 13.0, -6.0), Color("c8915a"), 0.0)
+	var shade := _ball(group, 6.0, Vector3(17.0, HEIGHT - 13.0, -6.0), Surf.of(Color("c8915a"), Surf.WOOL), 0.0)
 	shade.scale = Vector3(1.0, 0.9, 1.0)
 	_cyl(group, 0.15, 0.15, 14.0, Vector3(22.0, HEIGHT - 14.0, 54.0), C_BLACK, 6)
 	var bulb := _ball(group, 1.6, Vector3(22.0, HEIGHT - 15.6, 54.0), Color("ffe7a8"), 0.0)
@@ -716,6 +716,8 @@ static func merge(room: Node3D) -> int:
 		if not (mi.mesh is PrimitiveMesh) or mi.material_override == null or _under_motion(mi, room):
 			continue
 		var mat := mi.material_override
+		if mi.mesh is SphereMesh and mat is StandardMaterial3D and Surf.kind_of((mat as StandardMaterial3D).albedo_color) == Surf.LEAVES:
+			continue  # they turn into real leaves when the room loads (SurfaceLook)
 		if mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			continue
 		var key := "%d/%d" % [mat.get_instance_id(), mi.cast_shadow]
@@ -728,7 +730,7 @@ static func merge(room: Node3D) -> int:
 		while parent != room:
 			xform = (parent as Node3D).transform * xform
 			parent = parent.get_parent()
-		(groups[key][0] as SurfaceTool).append_from(mi.mesh, 0, xform)
+		(groups[key][0] as SurfaceTool).append_from(_soft_mesh(mi, mat), 0, xform)
 		removed.append(mi)
 	for mi in removed:
 		mi.get_parent().remove_child(mi)
@@ -749,6 +751,13 @@ static func merge(room: Node3D) -> int:
 		inst.owner = _root
 		n += 1
 	return removed.size()
+
+## The same shape with rounded edges (SurfaceLook does this at load for shapes that stay alone).
+static func _soft_mesh(mi: MeshInstance3D, mat: Material) -> Mesh:
+	var plain := mat as StandardMaterial3D
+	if plain == null or plain.emission_enabled:
+		return mi.mesh
+	return SurfaceLook.soft_mesh(mi.mesh, Surf.kind_of(plain.albedo_color))
 
 static func _under_motion(node: Node, room: Node3D) -> bool:
 	var p := node.get_parent()

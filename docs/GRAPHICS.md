@@ -1,0 +1,33 @@
+# Graphics
+
+How the picture is made since the graphics round (Dec 2026). Scenes keep plain, light materials; the
+rich look is put on when a world loads, so the track and town builders stay simple and headless
+checks never pay for it.
+
+| Piece | File | What |
+| --- | --- | --- |
+| `SurfaceLook.dress(world)` | `scripts/track/surface_look.gd` | Runs at load (not headless): swaps plain materials for the shaders below, plants leaves, puts up the `StartGate`, calls `TownLook` for Spielzeugstadt |
+| `Surf.of(color, Surf.KIND)` | `scripts/track/surf.gd` | Says what a toy colour is made of (wood, linen, plush, street ...). The kind travels in the colour's alpha; `assets/shaders/toy.gdshader` draws all kinds. New material = one enum entry + one branch in the shader |
+| Road | `assets/shaders/road.gdshader` | Asphalt, kerbs, plastic and wooden barriers, trodden earth, ramps, start line |
+| Lawn, turf | `lawn.gdshader`, `TurfField`, `turf.gdshader` | The lawn's ground, and tufts that always stand round each camera. A small map (`*_turf.res`) from the track builder says where grass grows |
+| Trees, hedges, bushes | `Foliage`, `foliage.gdshader` | Leaf cards on real branches; palettes summer, autumn, house |
+| Far view | `Horizon`, `hills.gdshader`, `sky.gdshader` | Woods, meadows, snowy mountains, clouds |
+| Rounded boxes | `BevelBox` | Every built box catches light on its edges |
+| Waldkurs road | `tools/tile_road.gd` | Earth track along the old tile line. The Kenney tiles stay in the scene, invisible, for collision only, so driving is unchanged |
+| Kart effects | `KartFx`, `jet.gdshader`, `bubble.gdshader` | Boost jets, tyre smoke and dust, skid lines, shield bubble |
+| Frame rate | `SmoothPlay` | Under about 55 fps it removes one extra after the other: 1 soft bounce light, 2 reflections and 40 % of the turf, 3 less edge smoothing, 4 more turf, 5 and 6 lower resolution. Stays there until the game is closed |
+
+## Looking at it
+- `tools/look_shot.tscn`: pictures of any place without driving, also on a PC without a graphics card
+  (usage at the top of `look_shot.gd`; `--fx=1` shows boost, drift and shield).
+- On the real PC: `--smoke --perf=1` prints `PERF ... quality_step=N`; 0 means everything is on.
+- `python3 tools/check_linux.py [--quick] [--only TEXT] [--jobs N]`: the scenarios of `check.ps1` on Linux.
+
+## Textures
+`make_surface_textures.py` (ambientCG, CC0), `make_foliage_textures.py`, `make_clouds.py` (Blender),
+`make_puffs.py`. They carry no colour of their own; the game's toy colours tint them.
+
+## Good to know
+- `Game.quit_clean()` ends the process directly on a PC with a screen: Godot 4.7 can hang at exit while
+  it still compiles shaders in the background.
+- The houses in Spielzeugstadt and the racing car were left alone in this round.

@@ -9,7 +9,7 @@ const BOOST_STRENGTH := 0.45      ## share of extra top speed
 const KART_LAYER := 8             ## the kart balls' collision layer (scenes/kart.tscn)
 
 static var _mesh: ArrayMesh
-static var _material: StandardMaterial3D
+static var _material: ShaderMaterial
 
 var _arrows: MeshInstance3D
 var _time := 0.0
@@ -30,12 +30,10 @@ func _ready() -> void:
 	add_child(collision)
 	if _mesh == null:
 		_mesh = _build_mesh()
-		_material = StandardMaterial3D.new()
-		_material.vertex_color_use_as_albedo = true
-		# The colours below are meant as written (sRGB); read as linear they look washed out.
-		_material.vertex_color_is_srgb = true
-		_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_material = ShaderMaterial.new()
+		_material.shader = preload("res://assets/shaders/boost_pad.gdshader")
+		_material.set_shader_parameter("half_size", SIZE * 0.5)
+		_material.set_shader_parameter("noise_tex", preload("res://assets/surfaces/noise.webp"))
 	_arrows = MeshInstance3D.new()
 	_arrows.mesh = _mesh
 	_arrows.material_override = _material
@@ -46,9 +44,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# A pulse so the pad reads as "something happens here": above 1.0 the colours glow (bloom).
-	var glow := 1.0 + 0.25 * (0.5 + 0.5 * sin(_time * 6.0))
-	_material.albedo_color = Color(glow, glow, glow)
 
 func _on_body_entered(body: Node) -> void:
 	# Not typed as Kart: track builder tools load this script before the Game autoload exists.
@@ -61,27 +56,14 @@ func _on_body_entered(body: Node) -> void:
 	_last_hit[kart.get_instance_id()] = now
 	kart.call("pad_boost", BOOST_SECONDS, BOOST_STRENGTH)
 
-## Three chevrons pointing forward (+Z) on a dark plate.
+## A flat plate; the arrows running over it toward +Z come from the shader.
 static func _build_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var hw := SIZE.x * 0.5
-	var hl := SIZE.y * 0.5
-	_quad(st, Vector3(-hw, 0.0, -hl), Vector3(hw, 0.0, -hl), Vector3(hw, 0.0, hl), Vector3(-hw, 0.0, hl), Color(0.15, 0.55, 1.0))
-	var colors := [Color(1.0, 0.95, 0.3), Color(1.0, 0.8, 0.15), Color(1.0, 0.6, 0.1)]
-	for k in 3:
-		var tip := -hl + 0.6 + k * 1.0 + 0.6
-		var back := tip - 0.6
-		var w := hw - 0.25
-		var t := 0.38
-		var y := 0.02
-		# Left and right arm of the chevron.
-		_quad(st, Vector3(-w, y, back), Vector3(-w, y, back + t), Vector3(0, y, tip + t), Vector3(0, y, tip), colors[k])
-		_quad(st, Vector3(0, y, tip), Vector3(0, y, tip + t), Vector3(w, y, back + t), Vector3(w, y, back), colors[k])
-	return st.commit()
-
-static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:
-	for v: Vector3 in [a, b, c, a, c, d]:
-		st.set_color(color)
+	var half := SIZE * 0.5
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		st.set_normal(Vector3.UP)
-		st.add_vertex(v)
+		st.set_uv(corner * half)
+		st.add_vertex(Vector3(corner.x * half.x, 0.0, corner.y * half.y))
+	st.generate_tangents()
+	return st.commit()

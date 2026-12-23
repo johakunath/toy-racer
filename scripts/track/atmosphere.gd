@@ -8,7 +8,8 @@ enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
-		"sky_top": Color(0.14, 0.38, 0.86), "sky_horizon": Color(0.68, 0.84, 0.98),
+		"sky_top": Color(0.07, 0.29, 0.8), "sky_middle": Color(0.24, 0.55, 0.96), "sky_horizon": Color(0.68, 0.84, 0.98),
+		"clouds": "clouds_day", "sun_glow_size": 1.0,
 		"ground": Color(0.32, 0.55, 0.42),
 		"sun_elevation": 47.0, "sun_azimuth": 215.0, "sun_color": Color(1.0, 0.95, 0.85), "sun_energy": 1.5,
 		"fill_color": Color(0.62, 0.76, 1.0), "fill_energy": 0.28,
@@ -22,13 +23,14 @@ const LOOKS := {
 		"leaf_amount": 26,
 	},
 	Look.GOLDEN_EVENING: {
-		"sky_top": Color(0.2, 0.27, 0.6), "sky_horizon": Color(1.0, 0.68, 0.4),
+		"sky_top": Color(0.13, 0.3, 0.7), "sky_middle": Color(0.6, 0.56, 0.74), "sky_horizon": Color(1.0, 0.72, 0.44),
+		"clouds": "clouds_evening", "sun_glow_size": 2.2,
 		"ground": Color(0.4, 0.32, 0.3),
-		"sun_elevation": 25.0, "sun_azimuth": 248.0, "sun_color": Color(1.0, 0.76, 0.5), "sun_energy": 2.1,
+		"sun_elevation": 25.0, "sun_azimuth": 248.0, "sun_color": Color(1.0, 0.8, 0.56), "sun_energy": 2.1,
 		"fill_color": Color(0.62, 0.66, 1.0), "fill_energy": 0.55,
-		"ambient_energy": 1.25, "ambient_color": Color(1.0, 0.88, 0.84), "ambient_sky": 0.5,
-		"fog_color": Color(1.0, 0.78, 0.6), "fog_density": 0.0028, "fog_sun_scatter": 0.4,
-		"glow": 0.75, "bloom": 0.08, "saturation": 1.4, "contrast": 1.06, "exposure": 1.25, "agx_contrast": 1.5,
+		"ambient_energy": 1.15, "ambient_color": Color(0.94, 0.9, 0.96), "ambient_sky": 0.5,
+		"fog_color": Color(0.98, 0.8, 0.68), "fog_density": 0.0024, "fog_sun_scatter": 0.22,
+		"glow": 0.75, "bloom": 0.08, "saturation": 1.32, "contrast": 1.06, "exposure": 1.12, "agx_contrast": 1.5,
 		"volumetric": 0.005,
 		"cloud_color": Color(1.0, 0.82, 0.74), "cloud_glow": Color(0.9, 0.5, 0.45), "cloud_count": 12,
 		"mote_color": Color(1.0, 0.82, 0.5, 0.8),
@@ -42,9 +44,9 @@ const LOOKS := {
 	Look.LIVING_ROOM: {
 		"sky_top": Color(0.98, 0.97, 0.95), "sky_horizon": Color(0.97, 0.95, 0.91),
 		"ground": Color(0.55, 0.46, 0.36),
-		"sun_elevation": 42.0, "sun_azimuth": 160.0, "sun_color": Color(1.0, 0.95, 0.87), "sun_energy": 1.3,
+		"sun_elevation": 42.0, "sun_azimuth": 160.0, "sun_color": Color(1.0, 0.91, 0.76), "sun_energy": 2.0,
 		"fill_color": Color(0.95, 0.93, 0.9), "fill_energy": 0.25,
-		"ambient_energy": 0.65, "ambient_color": Color(0.98, 0.97, 0.95), "ambient_sky": 0.55,
+		"ambient_energy": 0.55, "ambient_color": Color(0.9, 0.94, 1.0), "ambient_sky": 0.4,
 		"fog_color": Color(0.97, 0.95, 0.92), "fog_density": 0.0005, "fog_sun_scatter": 0.25,
 		"glow": 0.6, "bloom": 0.06, "saturation": 1.15, "contrast": 1.08, "exposure": 0.9, "agx_contrast": 1.5,
 		"volumetric": 0.0,
@@ -58,9 +60,9 @@ const LOOKS := {
 	Look.CHRISTMAS_EVENING: {
 		"sky_top": Color(0.98, 0.9, 0.8), "sky_horizon": Color(0.96, 0.86, 0.74),
 		"ground": Color(0.5, 0.38, 0.28),
-		"sun_elevation": 38.0, "sun_azimuth": 130.0, "sun_color": Color(1.0, 0.8, 0.58), "sun_energy": 1.05,
-		"fill_color": Color(0.75, 0.8, 1.0), "fill_energy": 0.2,
-		"ambient_energy": 0.5, "ambient_color": Color(1.0, 0.88, 0.74), "ambient_sky": 0.45,
+		"sun_elevation": 38.0, "sun_azimuth": 130.0, "sun_color": Color(1.0, 0.74, 0.48), "sun_energy": 0.95,
+		"fill_color": Color(0.7, 0.75, 1.0), "fill_energy": 0.18,
+		"ambient_energy": 0.4, "ambient_color": Color(1.0, 0.85, 0.74), "ambient_sky": 0.35,
 		"fog_color": Color(0.95, 0.84, 0.7), "fog_density": 0.0007, "fog_sun_scatter": 0.3,
 		"glow": 0.95, "bloom": 0.14, "saturation": 1.2, "contrast": 1.08, "exposure": 0.88, "agx_contrast": 1.5,
 		"volumetric": 0.0,
@@ -81,10 +83,88 @@ var _wind := Vector3(1.6, 0.0, 0.7)
 var _cfg: Dictionary
 
 func _ready() -> void:
+	add_to_group(&"atmosphere")
 	_cfg = LOOKS[look]
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
+	if outdoors() and DisplayServer.get_name() != "headless":
+		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette()))
+	var world := get_parent()
+	if world:
+		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
+		if not outdoors() and DisplayServer.get_name() != "headless":
+			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
+
+## Indoors: what is outside the windows, mirrored light on floor and toys, and the pattern the
+## window bars throw into the room.
+func _furnish_light(world: Node) -> void:
+	SurfaceLook.dress_windows(world, look == Look.CHRISTMAS_EVENING)
+	var walls := world.find_child("Walls", true, false) as Node3D
+	if walls == null:
+		return
+	var box := AABB()
+	var first := true
+	for node in walls.get_children():
+		var part := node as MeshInstance3D
+		if part:
+			var there := part.global_transform * part.get_aabb()
+			box = there if first else box.merge(there)
+			first = false
+	_add_mirror(box)
+	if look == Look.LIVING_ROOM:
+		_add_window_shadows(box)
+
+func _add_mirror(room: AABB) -> void:
+	var probe := ReflectionProbe.new()
+	probe.name = "RoomMirror"
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.interior = true
+	probe.box_projection = true
+	probe.enable_shadows = false
+	probe.max_distance = 400.0
+	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	probe.blend_distance = 2.0
+	probe.size = room.size + Vector3(4, 4, 4)
+	probe.position = room.get_center()
+	probe.origin_offset = Vector3(0, 14.0 - room.get_center().y, 0)
+	add_child(probe)
+
+## The sun shines in as through a row of tall windows: soft bars of shade lie across the floor,
+## the furniture and every kart that drives through. Only shadows, nothing to see or to hit.
+func _add_window_shadows(room: AABB) -> void:
+	var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.FORWARD
+	var high := 74.0
+	var shift := toward * (high / absf(toward.y))
+	var bars: Array[Rect2] = []
+	var pitch := Vector2(19.0, 27.0)
+	var lo := Vector2(room.position.x, room.position.z)
+	var hi := Vector2(room.end.x, room.end.z)
+	var x := lo.x - 10.0
+	while x < hi.x + 10.0:
+		bars.append(Rect2(x, lo.y - 20.0, 4.5, hi.y - lo.y + 40.0))
+		bars.append(Rect2(x + 4.5 + 6.9, lo.y - 20.0, 0.7, hi.y - lo.y + 40.0))
+		x += pitch.x
+	var z := lo.y - 10.0
+	while z < hi.y + 10.0:
+		bars.append(Rect2(lo.x - 20.0, z, hi.x - lo.x + 40.0, 6.0))
+		bars.append(Rect2(lo.x - 20.0, z + 6.0 + 10.2, hi.x - lo.x + 40.0, 0.7))
+		z += pitch.y
+	for bar in bars:
+		var plate := BoxMesh.new()
+		plate.size = Vector3(bar.size.x, 0.2, bar.size.y)
+		var node := MeshInstance3D.new()
+		node.mesh = plate
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.position = Vector3(bar.get_center().x, high, bar.get_center().y) - Vector3(shift.x, 0.0, shift.z)
+		add_child(node)
+
+## Leaf colours that go with this look (Foliage.PALETTES).
+func tree_palette() -> String:
+	return "autumn" if look == Look.GOLDEN_EVENING else "summer"
+
+func outdoors() -> bool:
+	return int(LOOKS[look]["cloud_count"]) > 0
 
 func _process(delta: float) -> void:
 	var half := area_size * 0.5 + Vector3(90, 0, 90)
@@ -98,18 +178,8 @@ func _process(delta: float) -> void:
 # --- Sky, haze, bloom ----------------------------------------------------------------------
 
 func _build_sky_and_environment() -> void:
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = _cfg["sky_top"]
-	sky_material.sky_horizon_color = _cfg["sky_horizon"]
-	sky_material.sky_curve = 0.11
-	sky_material.ground_bottom_color = _cfg["ground"]
-	sky_material.ground_horizon_color = _cfg["sky_horizon"]
-	sky_material.ground_curve = 0.06
-	sky_material.sun_angle_max = 22.0
-	sky_material.sun_curve = 0.12
 	var sky := Sky.new()
-	sky.sky_material = sky_material
-
+	sky.sky_material = _outdoor_sky() if outdoors() else _indoor_sky()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -132,6 +202,14 @@ func _build_sky_and_environment() -> void:
 	env.ssil_enabled = true
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.9
+
+	if not outdoors():
+		# Polished floor and toys mirror what stands on them.
+		env.ssr_enabled = true
+		env.ssr_max_steps = 48
+		env.ssr_fade_in = 0.15
+		env.ssr_fade_out = 2.0
+		env.ssr_depth_tolerance = 0.4
 
 	env.glow_enabled = true
 	env.glow_intensity = _cfg["glow"]
@@ -165,6 +243,35 @@ func _build_sky_and_environment() -> void:
 	world_env.environment = env
 	add_child(world_env)
 
+## Clouds from a rendered panorama over a deep blue (or evening) sky.
+func _outdoor_sky() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/sky.gdshader")
+	mat.set_shader_parameter("top", _cfg["sky_top"])
+	mat.set_shader_parameter("middle", _cfg["sky_middle"])
+	mat.set_shader_parameter("horizon", _cfg["sky_horizon"])
+	mat.set_shader_parameter("ground", _cfg["ground"])
+	mat.set_shader_parameter("cloud_sun", _cfg["cloud_color"])
+	mat.set_shader_parameter("cloud_shade", _cfg["cloud_glow"])
+	mat.set_shader_parameter("sun_glow", _cfg["sun_color"])
+	mat.set_shader_parameter("glow_size", _cfg["sun_glow_size"])
+	mat.set_shader_parameter("clouds", SurfaceLook.texture(_cfg["clouds"]))
+	var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.BACK
+	mat.set_shader_parameter("to_sun", toward)
+	return mat
+
+func _indoor_sky() -> ProceduralSkyMaterial:
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = _cfg["sky_top"]
+	sky_material.sky_horizon_color = _cfg["sky_horizon"]
+	sky_material.sky_curve = 0.11
+	sky_material.ground_bottom_color = _cfg["ground"]
+	sky_material.ground_horizon_color = _cfg["sky_horizon"]
+	sky_material.ground_curve = 0.06
+	sky_material.sun_angle_max = 22.0
+	sky_material.sun_curve = 0.12
+	return sky_material
+
 # --- Sun and fill light --------------------------------------------------------------------
 
 func _build_lights() -> void:
@@ -173,7 +280,7 @@ func _build_lights() -> void:
 	sun.rotation_degrees = Vector3(-float(_cfg["sun_elevation"]), _cfg["sun_azimuth"], 0.0)
 	sun.light_color = _cfg["sun_color"]
 	sun.light_energy = _cfg["sun_energy"]
-	sun.light_angular_distance = 0.9       # soft shadow edges that widen with distance
+	sun.light_angular_distance = 0.9 if outdoors() else 0.35       # soft shadow edges that widen with distance
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.4
@@ -197,6 +304,9 @@ func _build_lights() -> void:
 	add_child(fill)
 
 # --- Clouds --------------------------------------------------------------------------------
+
+## Drifting balls nobody sees: they only throw the cloud shadows that wander over the track. The
+## clouds in the sky are part of the sky picture.
 
 func _build_clouds() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -225,7 +335,7 @@ func _build_clouds() -> void:
 			blob.mesh = puff
 			blob.position = Vector3((k - 2.5) * 3.6 * size, rng.randf_range(-0.6, 1.2), rng.randf_range(-2.2, 2.2))
 			blob.scale = Vector3(rng.randf_range(3.5, 6.0), rng.randf_range(2.0, 3.3), rng.randf_range(3.2, 5.2)) * size
-			blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			cloud.add_child(blob)
 		add_child(cloud)
 		_clouds.append(cloud)

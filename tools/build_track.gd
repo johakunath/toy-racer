@@ -1,6 +1,7 @@
 extends SceneTree
 ## Builds a track scene from a short description: Kenney tiles in a GridMap plus the racing line.
-## Tiles and line come from the same list of moves, so they always match.
+## Tiles and line come from the same list of moves, so they always match. The tiles are only the walls
+## the karts touch (unseen); the forest road and everything round it comes from tools/tile_road.gd.
 ##
 ##   godot --headless --path . --script res://tools/build_track.gd
 ##
@@ -10,9 +11,6 @@ extends SceneTree
 const CELL := 9.99          # GridMap cell size in tile units (as in the Kenney kit)
 const SCALE := 0.75         # GridMap scale (as in the Kenney kit)
 const TILE_HALF := 5.0      # tiles are 10 units wide
-const ITEM_EMPTY := 0
-const ITEM_FOREST := 1
-const ITEM_TENTS := 2
 const ITEM_CORNER := 3
 const ITEM_FINISH := 4
 const ITEM_STRAIGHT := 6
@@ -81,6 +79,7 @@ func _build(def: Dictionary) -> Error:
 	wall_material.friction = 0.0
 	wall_material.bounce = 0.1
 	grid.physics_material = wall_material
+	grid.visible = false
 	root.add_child(grid)
 
 	var cell: Vector2i = def["start"]
@@ -117,8 +116,6 @@ func _build(def: Dictionary) -> Error:
 		else:
 			grid.set_cell_item(Vector3i(c.x, 0, c.y), ITEM_CORNER, _yaw_index(grid, _corner_turns(-d_in, d_out)))
 
-	# The moment's trees stand on the tiles beside its tile: keep those free.
-	var keep_free := {}
 	var moment_tile := {}
 	if def.has("moment"):
 		moment_tile = tiles[int(def["moment"]["tile"])]
@@ -127,42 +124,9 @@ func _build(def: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 		var d_in: Vector2i = moment_tile["dir_in"]
 		for side: Vector2i in [Vector2i(d_in.y, -d_in.x), Vector2i(-d_in.y, d_in.x)]:
-			var c: Vector2i = moment_tile["cell"] + side
-			if used.has(c):
-				push_error("The moment's trees would stand on the road at %s." % c)
+			if used.has(moment_tile["cell"] + side):
+				push_error("The moment's trees would stand on the road at %s." % (moment_tile["cell"] + side))
 				return ERR_INVALID_DATA
-			keep_free[c] = true
-
-	# Scenery around the track: grass next to the road, forest and a few tents further out.
-	var min_c := Vector2i(999, 999)
-	var max_c := Vector2i(-999, -999)
-	for c: Vector2i in used:
-		min_c = Vector2i(mini(min_c.x, c.x), mini(min_c.y, c.y))
-		max_c = Vector2i(maxi(max_c.x, c.x), maxi(max_c.y, c.y))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261121
-	for x in range(min_c.x - 4, max_c.x + 5):
-		for z in range(min_c.y - 4, max_c.y + 5):
-			var c := Vector2i(x, z)
-			if used.has(c):
-				continue
-			var near_track := false
-			for dx in range(-1, 2):
-				for dz in range(-1, 2):
-					if used.has(c + Vector2i(dx, dz)):
-						near_track = true
-			var item := ITEM_FOREST
-			var roll := rng.randf()
-			if keep_free.has(c):
-				grid.set_cell_item(Vector3i(x, 0, z), ITEM_EMPTY)
-				continue
-			if near_track:
-				item = ITEM_EMPTY if roll < 0.8 else ITEM_TENTS
-			elif roll < 0.12:
-				item = ITEM_EMPTY
-			elif roll < 0.18:
-				item = ITEM_TENTS
-			grid.set_cell_item(Vector3i(x, 0, z), item, _yaw_index(grid, rng.randi_range(0, 3)))
 
 	# --- Racing line: one point per tile border, along the middle of the road ---
 	var curve := Curve3D.new()
@@ -213,10 +177,18 @@ func _build(def: Dictionary) -> Error:
 	if def.has("moment"):
 		_add_moment(root, def, curve, _cell_center(moment_tile["cell"]))
 
+	# What one sees: the forest road, lawn, trees, camps and gate.
+	var corners := PackedVector3Array()
+	for tile in tiles:
+		if tile["dir_in"] != tile["dir_out"]:
+			corners.append(_cell_center(tile["cell"]) + (_dir3(tile["dir_out"]) - _dir3(tile["dir_in"])) * TILE_HALF * SCALE)
+	var woods := TileRoad.new(def["name"], curve, corners)
+	woods.build(root, _cell_center(moment_tile["cell"]) if def.has("moment") else Vector3.INF)
+
 	# Warm evening light with long tree shadows across the road.
-	var area_lo := _cell_center(min_c)
-	var area_hi := _cell_center(max_c)
-	TrackBuildCommon.add_atmosphere(root, Atmosphere.Look.GOLDEN_EVENING, (area_lo + area_hi) * 0.5, area_hi - area_lo)
+	var area := woods._bounds()
+	TrackBuildCommon.add_atmosphere(root, Atmosphere.Look.GOLDEN_EVENING,
+		Vector3(area.get_center().x, 0, area.get_center().y), Vector3(area.size.x, 0, area.size.y))
 
 	var err := TrackBuildCommon.save_scene(root, def["name"])
 	if err == OK:

@@ -31,19 +31,16 @@ const C_PURPLE := Color("9b4de0")
 const C_PINK := Color("ff5c8a")
 const C_WHITE := Color("f4f6fb")
 const C_BLACK := Color("1c1d24")
-const C_WOOD := Color("e7b86a")
-const C_SLEEPER := Color("8b5a2b")
-const C_RAIL := Color("c9ced8")
-const C_STONE := Color("a3a8b6")
-const C_STONE_DARK := Color("7d8392")
-const C_HILL := Color("2f9e3c")
-const C_HILL_LIGHT := Color("4cc456")
-const C_ROCK := Color("8f8478")
-const C_BARK := Color("8b4f24")
-const C_BARK_LIGHT := Color("b06a32")
-const C_LEAF := Color("2fa83c")
-const C_LEAF_LIGHT := Color("5fd04a")
-const PILLOW_COLORS: Array[Color] = [C_YELLOW, C_BLUE, C_GREEN, C_PURPLE, C_ORANGE, C_PINK]
+static var C_WOOD := Surf.of(Color("e7b86a"), Surf.WOOD_X)
+static var C_SLEEPER := Surf.of(Color("8b5a2b"), Surf.WOOD_X)
+static var C_RAIL := Surf.of(Color("c9ced8"), Surf.METAL)
+static var C_STONE := Surf.of(Color("a3a8b6"), Surf.COBBLE)
+static var C_STONE_DARK := Surf.of(Color("7d8392"), Surf.COBBLE)
+static var C_BARK := Surf.of(Color("8b4f24"), Surf.BARK)
+static var C_BARK_LIGHT := Surf.of(Color("b06a32"), Surf.BARK)
+static var C_LEAF := Surf.of(Color("2fa83c"), Surf.LEAVES)
+static var C_LEAF_LIGHT := Surf.of(Color("5fd04a"), Surf.LEAVES)
+const PILLOW_COLORS: Array[Color] = [C_YELLOW, C_BLUE, C_GREEN, C_PURPLE, C_ORANGE, C_PINK]  ## linen (Surf)
 const RAINBOW: Array[Color] = [C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE, C_PURPLE]
 const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), Color("7dff5a"), Color("ff8a1e")]
 
@@ -88,6 +85,7 @@ var _road_y := -0.15
 var _half_width := 3.6
 
 var _st: SurfaceTool
+var _leaves: Node3D          ## holds the leaf balls of the owl trees
 var _glow: Array[SurfaceTool] = []
 
 func _init(pos: PackedVector3Array, right: PackedVector3Array, bank: PackedFloat32Array, curv: PackedFloat32Array,
@@ -261,45 +259,56 @@ func _portal(rail: Callable, portal: float, side: float, across: Vector3, along:
 			var color := C_YELLOW if (k % 2 == 0) == (w > 0.0) else C_RED
 			_face([pt.call(w * hole_r, y0, 0.02), pt.call(w * (hole_r + 0.6), y0, 0.02), pt.call(w * (hole_r + 0.6), y1, 0.02), pt.call(w * hole_r, y1, 0.02)], n, color)
 
-## A round toy mountain: green felt with darker patches, rock higher up and a snow cap.
+## A round mountain like on a model railway: ridges and gullies, grass below, rock on the steep
+## parts, snow on top. The colour carries the height (0..1); toy.gdshader paints it (Surf.HILL).
 func _mountain(center: Vector3, radius: float, height: float, seed_value: int) -> void:
-	var rings := 12
-	var segs := 36
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var phase := rng.randf() * TAU
-	var grid: Array[PackedVector3Array] = []
-	for r in rings + 1:
-		var row := PackedVector3Array()
-		var f := float(r) / rings  # 0 at the foot, 1 at the top
-		for s in segs:
-			var a := TAU * s / segs
-			var wobble := 1.0 + 0.09 * sin(3.0 * a + phase) + 0.05 * sin(7.0 * a + phase * 2.0)
-			var rho := radius * (1.0 - f) * wobble
-			var h := height * pow(1.0 - (1.0 - f) * (1.0 - f), 0.8)
-			if r > 0 and r < rings:
-				h += rng.randf_range(-0.25, 0.25) * height * 0.04
-			row.append(center + Vector3(cos(a) * rho, h, sin(a) * rho))
-		grid.append(row)
+	var rings := 30
+	var segs := 84
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 0.16
+	noise.fractal_octaves = 3
+	var ridges := FastNoiseLite.new()
+	ridges.seed = seed_value + 3
+	ridges.frequency = 0.1
+	ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	ridges.fractal_octaves = 3
+	var phase := noise.get_noise_1d(3.0) * 6.0
+	var spot := func(r: float, s: int) -> Vector3:
+		var f := r / rings
+		var a := TAU * s / segs
+		var wobble := 1.0 + 0.07 * sin(3.0 * a + phase) + 0.05 * sin(7.0 * a + phase * 2.0)
+		var rho := radius * (1.0 - f) * wobble
+		var h := height * pow(1.0 - (1.0 - f) * (1.0 - f), 0.8)
+		var p := Vector3(cos(a) * rho, h, sin(a) * rho)
+		var free := smoothstep(0.0, 0.2, f) * smoothstep(1.0, 0.85, f)
+		var out := Vector3(cos(a), 0.35, sin(a))
+		return p + out * free * (noise.get_noise_3dv(p) * 1.3 + (ridges.get_noise_3dv(p) - 0.2) * 1.5)
 	for r in rings:
 		for s in segs:
-			var a := grid[r][s]
-			var b := grid[r][(s + 1) % segs]
-			var c := grid[r + 1][(s + 1) % segs]
-			var d := grid[r + 1][s]
-			for tri: Array in [[a, b, c], [a, c, d]]:
-				var v: Array[Vector3] = [tri[0], tri[1], tri[2]]
-				var n := (v[1] - v[0]).cross(v[2] - v[0]).normalized()
-				if n.y < 0.0:
+			var v: Array[Vector3] = []
+			var normals: Array[Vector3] = []
+			var shades: Array[Color] = []
+			for c: Vector2i in [Vector2i(r, s), Vector2i(r, s + 1), Vector2i(r + 1, s + 1), Vector2i(r + 1, s)]:
+				var p: Vector3 = spot.call(c.x, c.y)
+				var up: Vector3 = spot.call(minf(c.x + 0.5, rings), c.y) - spot.call(maxf(c.x - 0.5, 0.0), c.y)
+				var side: Vector3 = spot.call(c.x, c.y + 1) - spot.call(c.x, c.y - 1)
+				var n := up.cross(side).normalized()
+				if c.x == rings or n.length() < 0.5:
+					n = Vector3.UP
+				elif n.dot(Vector3(p.x, 2.0, p.z)) < 0.0:
 					n = -n
-				var y := (v[0].y + v[1].y + v[2].y) / 3.0 - center.y
-				var f := y / height + rng.randf_range(-0.06, 0.06)
-				var color := C_HILL if (r + s) % 3 != 0 else C_HILL_LIGHT
-				if f > 0.8:
-					color = C_WHITE
-				elif f > 0.6:
-					color = C_ROCK if rng.randf() < 0.7 else C_HILL
-				_face(v, n, color)
+				v.append(center + p)
+				normals.append(n)
+				shades.append(Surf.of(Color(clampf(p.y / height, 0.0, 1.0), 0.6, 0.3), Surf.HILL))
+			for tri: Array in ([[0, 1, 2], [0, 2, 3]] if r < rings - 1 else [[0, 1, 2]]):
+				var facing := (v[tri[2]] - v[tri[0]]).cross(v[tri[1]] - v[tri[0]])
+				if facing.dot(normals[tri[0]]) < 0.0:
+					tri = [tri[0], tri[2], tri[1]]
+				for k: int in tri:
+					_st.set_color(shades[k])
+					_st.set_normal(normals[k])
+					_st.add_vertex(v[k])
 
 # --- Caterpillar tunnel ----------------------------------------------------------------------
 
@@ -535,7 +544,7 @@ func _build_pillows(root: Node3D, m: Dictionary) -> Node3D:
 		for k in PILLOW_LAYERS:
 			var half := Vector3(2.7 - k * 0.16, 0.95, 2.5 - k * 0.12)
 			var yaw := rng.randf_range(-0.4, 0.4) + atan2(fwd.x, fwd.z)
-			var color := PILLOW_COLORS[(k * 2 + (0 if side < 0.0 else 3)) % PILLOW_COLORS.size()]
+			var color := Surf.of(PILLOW_COLORS[(k * 2 + (0 if side < 0.0 else 3)) % PILLOW_COLORS.size()], Surf.LINEN)
 			var c := base + Vector3(rng.randf_range(-0.3, 0.3), y + half.y * 0.82, rng.randf_range(-0.3, 0.3))
 			_pillow(c, Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, rng.randf_range(-0.05, 0.05)), half, color)
 			y += half.y * 1.6
@@ -600,8 +609,8 @@ func _build_pillows(root: Node3D, m: Dictionary) -> Node3D:
 ## A fat cushion: square seen from above with round corners, thick in the middle and thin at
 ## the edges, with a gold tassel on each corner.
 func _pillow(c: Vector3, basis: Basis, half: Vector3, color: Color) -> void:
-	var rings := 8
-	var segs := 24
+	var rings := 12
+	var segs := 36
 	var shape := func(eta: float, om: float) -> Vector3:
 		var ce := _spow(cos(eta), 0.9)
 		return Vector3(half.x * ce * _spow(cos(om), 0.28), half.y * _spow(sin(eta), 0.9), half.z * ce * _spow(sin(om), 0.28))
@@ -650,6 +659,10 @@ func _build_owl(root: Node3D, m: Dictionary) -> Node3D:
 	var branch_y := _road_y + OWL_BRANCH_HEIGHT
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7007
+	_leaves = Node3D.new()
+	_leaves.name = "OwlLeaves"
+	root.add_child(_leaves)
+	_leaves.owner = root
 	var holes: Array[Vector3] = []
 	for side: float in [-1.0, 1.0]:
 		var foot := _flat(i, side * OWL_TRUNK_OUT, ground - 0.4)
@@ -673,8 +686,8 @@ func _build_owl(root: Node3D, m: Dictionary) -> Node3D:
 			var a := TAU * k / 7.0 + rng.randf() * 0.5
 			var r := rng.randf_range(2.4, 3.3)
 			var c := top + (across * cos(a) + along * sin(a)) * rng.randf_range(1.8, 2.8) + Vector3.UP * rng.randf_range(-0.6, 1.6)
-			_ball(c, Vector3(r, r * 0.9, r), C_LEAF if k % 2 == 0 else C_LEAF_LIGHT, null, 6, 12)
-		_ball(top + Vector3.UP * 2.8, Vector3(3.0, 2.6, 3.0), C_LEAF_LIGHT, null, 6, 12)
+			_leaf_ball(c, Vector3(r, r * 0.9, r))
+		_leaf_ball(top + Vector3.UP * 2.8, Vector3(3.0, 2.6, 3.0))
 		for k in 9:
 			var a := TAU * k / 9.0 + rng.randf() * 0.4
 			var c := top + (across * cos(a) + along * sin(a)) * 4.3 + Vector3.UP * rng.randf_range(-0.8, 2.2)
@@ -703,7 +716,7 @@ func _build_owl(root: Node3D, m: Dictionary) -> Node3D:
 	for side: float in [-1.0, 1.0]:
 		var at := _flat(i, side * (OWL_TRUNK_OUT - 2.6), branch_y - 0.2) + along * 0.3
 		_tube(at, at + Vector3.DOWN * 1.1 + along * 0.4, 0.12, 0.08, C_BARK, 6)
-		_ball(at + Vector3.DOWN * 1.4 + along * 0.5, Vector3(0.7, 0.55, 0.7), C_LEAF_LIGHT, null, 4, 10)
+		_leaf_ball(at + Vector3.DOWN * 1.4 + along * 0.5, Vector3(0.9, 0.7, 0.9))
 
 	var friends := ForestFriends.new()
 	friends.name = "ForestFriends"
@@ -777,6 +790,22 @@ func _poly(v: Array[Vector3], normals: Array[Vector3], color: Color, st: Surface
 
 ## A box from its centre and three half-size vectors (at right angles to each other).
 func _box(c: Vector3, ax: Vector3, ay: Vector3, az: Vector3, color: Color, st: SurfaceTool = null) -> void:
+	var size := Vector3(ax.length(), ay.length(), az.length()) * 2.0
+	color = Surf.of(color, Surf.along(Surf.kind_of(color), Vector3((ax + ay + az).abs())))
+	if size[size.min_axis_index()] > 0.2:   # rounded edges on everything that is not a thin strip
+		var shape := BevelBox.arrays(size)
+		var turned := Basis(ax.normalized(), ay.normalized(), az.normalized())
+		var verts: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
+		var order: PackedInt32Array = shape[Mesh.ARRAY_INDEX]
+		if turned.determinant() < 0.0:
+			order.reverse()
+		var target := st if st else _st
+		for k in order:
+			target.set_color(color)
+			target.set_normal(turned * normals[k])
+			target.add_vertex(c + turned * verts[k])
+		return
 	for axes: Array in [[ax, ay, az], [ay, az, ax], [az, ax, ay]]:
 		var a: Vector3 = axes[0]
 		var b: Vector3 = axes[1]
@@ -792,8 +821,24 @@ func _beam(p0: Vector3, p1: Vector3, side: Vector3, half: float, color: Color) -
 	var up := axis.cross(across).normalized() * half
 	_box((p0 + p1) * 0.5, axis, up, across, color)
 
+## A ball of leaves as its own node: it turns into real leaves when the track loads (SurfaceLook).
+func _leaf_ball(c: Vector3, r: Vector3) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	var ball := MeshInstance3D.new()
+	ball.name = "Leaves%d" % _leaves.get_child_count()
+	ball.mesh = mesh
+	ball.position = c
+	ball.scale = r
+	ball.material_override = _material(C_LEAF, 0.8)
+	_leaves.add_child(ball)
+	ball.owner = _leaves.owner
+
 ## A smooth ball (or egg, with three radii).
-func _ball(c: Vector3, r: Vector3, color: Color, st: SurfaceTool = null, rings := 6, segs := 12) -> void:
+func _ball(c: Vector3, r: Vector3, color: Color, st: SurfaceTool = null, rings := 9, segs := 18) -> void:
 	var point := func(lat: float, lon: float) -> Vector3:
 		return Vector3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon))
 	for ri in rings:

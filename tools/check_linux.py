@@ -1,0 +1,84 @@
+"""tools/check.ps1 for Linux (cloud sessions): the same checks, with the scenarios read from it.
+
+Run:  python3 tools/check_linux.py [--quick] [--jobs N] [--only TEXT]
+"""
+import argparse
+import concurrent.futures
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+GODOT = os.environ.get("GODOT", shutil.which("godot") or "godot")
+SHEET = (ROOT / "tools" / "check.ps1").read_text(encoding="utf-8")
+
+
+def run(args: list, limit: int = 1500) -> tuple:
+    try:
+        done = subprocess.run([GODOT, "--path", str(ROOT), "--headless", *args], capture_output=True, text=True, timeout=limit)
+        return done.returncode, done.stdout + done.stderr
+    except subprocess.TimeoutExpired:
+        return 1, "ERROR: timed out"
+
+
+def script_errors(text: str) -> list:
+    return [line for line in text.splitlines() if re.search(r"SCRIPT ERROR|Parse Error|Compile Error|Failed to load script", line)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--only", default="")
+    opts = parser.parse_args()
+    failed = []
+
+    def report(name: str, ok: bool, detail: str = "") -> None:
+        print(("  PASS  " if ok else "  FAIL  ") + name, flush=True)
+        if not ok:
+            failed.append(name)
+            print("\n".join("        " + line for line in detail.splitlines()[:25] if line.strip()), flush=True)
+
+    pattern = re.compile(re.search(r"\$godot3 = '(.*)'", SHEET).group(1), re.I)
+    hits = []
+    for folder in ("scripts", "tools"):
+        for file in (ROOT / folder).rglob("*.gd"):
+            for n, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+                if pattern.search(re.sub(r"#.*$", "", line)):
+                    hits.append(f"{file.name}:{n}: {line.strip()}")
+    report("Godot 4.7 names only (no Godot 3 API)", not hits, "\n".join(hits))
+
+    if not opts.only:
+        _, out = run(["--import"])
+        report("Import project", not script_errors(out), "\n".join(script_errors(out)))
+        for script, word in (("parse_check", "PARSE CHECK"), ("input_check", "INPUT CHECK"), ("menu_check", "MENU CHECK")):
+            _, out = run(["--fixed-fps", "60", "--script", f"res://tools/{script}.gd"])
+            report(word, f"{word}: PASS" in out and not script_errors(out),
+                   "\n".join(line for line in out.splitlines() if word in line or "ERROR" in line))
+
+    scenarios = [(name, re.findall(r"'([^']*)'", args)) for name, args in
+                 re.findall(r"@\{ Name = ['\"](.*?)['\"];\s*Args = @\((.*?)\) \}", SHEET) if "${id}" not in name]
+    for track in sorted((ROOT / "data" / "tracks").glob("*.tres")):
+        wanted = {f"--track={track.stem}", "--input=none", "--speed=0"}
+        if not any(wanted <= set(args) for _, args in scenarios):
+            scenarios.append((f"{track.stem}: 2 kids (hands off) + 3 AI, Kid speed", sorted(wanted)))
+    if opts.quick:
+        scenarios = scenarios[:1]
+    scenarios = [s for s in scenarios if opts.only.lower() in s[0].lower()]
+
+    def race(scenario: tuple) -> tuple:
+        code, out = run(["--fixed-fps", "60", "res://scenes/race.tscn", "--", "--smoke", *scenario[1]])
+        return scenario[0], code == 0 and "SMOKE RESULT: PASS" in out and not script_errors(out), out
+
+    with concurrent.futures.ThreadPoolExecutor(opts.jobs) as pool:
+        for name, ok, out in pool.map(race, scenarios):
+            report(name, ok, "\n".join(line for line in out.splitlines() if re.search("SMOKE|ERROR", line)))
+    print("ALL CHECKS PASSED" if not failed else "CHECKS FAILED: " + "; ".join(failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

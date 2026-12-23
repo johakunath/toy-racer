@@ -20,6 +20,7 @@ static func make_row(parent: Node) -> HBoxContainer:
 	screens.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screens.add_theme_constant_override("separation", 0)
 	parent.add_child(screens)
+	SmoothPlay.watch(screens)
 	return screens
 
 ## Adds one player's half: its own viewport and a chase camera on his kart. `calm` is the
