@@ -5,6 +5,7 @@ shader_type spatial;
 //   0 asphalt  1 wooden planks  2 cushion fabric  3 toy plastic  4 printed play rug  5 garland
 //   10 painted line  11 kerb  12 barrier (UV.x runs 0..1 round its profile)  13 grass bank
 //   14 wood of decks and legs  15 sign  16 fabric side  17 plain plastic
+//   18 log (UV.x 0..1 round it)  19 trodden earth (Waldkurs, tools/tile_road.gd)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 
@@ -14,6 +15,10 @@ uniform sampler2D grass_detail : filter_linear_mipmap_anisotropic, repeat_enable
 uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wood_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wood_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bark_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fabric_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fabric_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -169,6 +174,48 @@ void fragment() {
 		rough = 0.24 + 0.16 * fine.g + marks * 0.3;
 		coat = 0.8;
 		ao = mix(0.45, 1.0, smoothstep(0.0, 0.22, across));
+	} else if (mat == 19) {
+		// Trodden earth: two smooth tracks, stones and crumbs between and beside them, fallen leaves
+		// blown to the edges.
+		vec3 fine = texture(soil_detail, p * 0.75).rgb;
+		vec3 wide = texture(soil_detail, turn(p, 0.8) * 0.12).rgb;
+		vec2 b = unpack_bump(texture(soil_normal, p * 0.75));
+		float a = abs(across);
+		float wob = (texture(noise_tex, vec2(along * 0.012, 0.3)).r - 0.5) * 0.5;
+		float tracks = max(bell(across - 0.95 - wob, 0.42), bell(across + 0.95 - wob, 0.42)) * (0.6 + 0.4 * patches.r);
+		base *= 1.0 + (fine.r - 0.5) * mix(1.5, 0.6, tracks) + (wide.r - 0.5) * 0.55 + (patches.g - 0.5) * 0.4;
+		base = mix(base, base * vec3(1.2, 1.16, 1.08), tracks);
+		float damp = smoothstep(0.62, 0.85, patches.b);
+		base *= 1.0 - damp * 0.32;
+		// Grass creeps in at the edges and in the middle.
+		float weeds = smoothstep(0.55, 0.8, fine.b * 0.5 + patches.r * 0.35 + smoothstep(2.1, 2.9, a) * 0.42 + bell(across, 0.3) * 0.16);
+		vec3 grass = texture(grass_detail, p * 0.32).rgb;
+		base = mix(base, lawn_color(p) * (0.75 + grass.r * 0.5), weeds * 0.75);
+		n = bump_ground(n, b, mix(0.75, 0.3, tracks));
+		rough = mix(0.92, 0.75, damp);
+		spec = 0.25;
+		ao = mix(0.65, 1.0, fine.b) * mix(1.0, 0.6, smoothstep(2.6, 2.85, a));
+		vec4 leaf = leaf_litter(p, (0.03 + 0.4 * smoothstep(1.5, 2.9, a)) * (0.3 + patches.g));
+		base = mix(base, leaf.rgb, leaf.a);
+	} else if (mat == 18) {
+		// Logs laid end to end, 3 m each, with pale sawn ends.
+		float part = fract(along / 3.0);
+		float tone = fract(sin(floor(along / 3.0) * 12.9898 + floor(p.x * 0.05)) * 43758.5453);
+		float to_joint = min(part, 1.0 - part) * 3.0;
+		vec2 q = vec2(across * 0.5 + tone, along * 0.42);
+		vec3 fine = texture(bark_detail, q).rgb;
+		vec2 b = unpack_bump(texture(bark_normal, q));
+		base *= (0.8 + 0.4 * tone) * (1.0 + (fine.r - 0.5) * 1.7);
+		n = normalize(n + (t_across * b.x + t_along * b.y) * 0.9);
+		float sawn = 1.0 - smoothstep(0.07, 0.085, to_joint);
+		base = mix(base, vec3(0.75, 0.5, 0.25) * (0.8 + 0.3 * fine.r), sawn);
+		base *= 1.0 - 0.8 * (1.0 - smoothstep(0.0, 0.03, to_joint));
+		// Moss on top.
+		float moss = smoothstep(0.55, 0.75, fine.b * 0.35 + patches.g * 0.55 + world_n.y * 0.18) * (1.0 - sawn);
+		base = mix(base, vec3(0.16, 0.3, 0.05) * (0.7 + fine.r), moss * 0.7);
+		rough = 0.88;
+		spec = 0.3;
+		ao = mix(0.5, 1.0, smoothstep(0.0, 0.25, across)) * mix(0.7, 1.0, fine.b);
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;

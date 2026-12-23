@@ -34,7 +34,7 @@ void fragment() {
 	vec3 c = lawn_color(p) * (0.9 + 0.35 * (tex.r - 0.5));
 	// Woods: soft dark crowns with lit tops.
 	float wood = smoothstep(0.5, 0.56, big.g * 0.72 + mid.g * 0.28 + (fine.g - 0.5) * 0.08);
-	vec3 crowns = mix(wood_dark, wood_light, smoothstep(0.3, 0.8, fine.g * 0.55 + fine.b * 0.45));
+	vec3 crowns = mix(wood_dark, wood_light, smoothstep(0.2, 0.95, fine.g * 0.4 + fine.b * 0.3 + mid.b * 0.3));
 	c = mix(c, crowns, wood);
 	vec2 bump = vec2(texture(noise_tex, p * 0.055 + vec2(0.004, 0.0)).g - fine.g, texture(noise_tex, p * 0.055 + vec2(0.0, 0.004)).g - fine.g);
 	n = normalize(n - vec3(bump.x, 0.0, bump.y) * wood * 4.0);

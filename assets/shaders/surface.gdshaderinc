@@ -37,3 +37,28 @@ vec3 lawn_color(vec2 p) {
 	return c;
 }
 #endif
+
+
+// Fallen leaves lying about: rgb = leaf colour, a = 1 on a leaf. `much` 0..1.
+vec4 leaf_litter(vec2 p, float much) {
+	vec4 found = vec4(0.0);
+	for (int layer = 0; layer < 2; layer++) {
+		vec2 q = turn(p, 0.6 + float(layer) * 1.1) * (layer == 0 ? 3.4 : 4.6) + float(layer) * 17.3;
+		vec2 cell = floor(q);
+		vec4 h = fract(sin(vec4(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(419.2, 371.9)), dot(cell, vec2(57.3, 97.1)))) * 43758.5453);
+		if (h.x > much) {
+			continue;
+		}
+		vec2 f = turn(fract(q) - 0.5 - (h.yz - 0.5) * 0.4, h.w * 6.28);
+		float half_w = 0.17 * (1.0 - pow(abs(f.x) / 0.32, 2.0)) * (1.0 + 0.25 * sin(f.x * 40.0));
+		float blade = step(abs(f.x), 0.32) * smoothstep(0.0, 0.03, half_w - abs(f.y));
+		if (blade > found.a) {
+			vec3 c = mix(vec3(0.72, 0.2, 0.03), vec3(0.85, 0.5, 0.06), h.y);
+			c = mix(c, vec3(0.42, 0.13, 0.03), step(0.75, h.z));
+			c *= 0.75 + 0.4 * h.w;
+			c *= 1.0 - 0.35 * smoothstep(0.018, 0.0, abs(f.y));
+			found = vec4(c, blade);
+		}
+	}
+	return found;
+}

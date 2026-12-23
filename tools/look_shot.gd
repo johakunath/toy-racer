@@ -65,7 +65,7 @@ func _ready() -> void:
 		var path := "%s/%s_%s.png" % [out, id, label]
 		get_viewport().get_texture().get_image().save_png(path)
 		print("LOOK SHOT ", path)
-	get_tree().quit()
+	Game.quit_clean()
 
 func _vec(text: String) -> Vector3:
 	var p := text.split_floats(",")

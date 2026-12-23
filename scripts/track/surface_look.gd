@@ -22,6 +22,12 @@ static func dress(root: Node) -> void:
 	if grass:
 		grass.material_override = lawn()
 	dress_things(root)
+	var gate := root.get_node_or_null("Gate") as Node3D
+	if gate and root.get_node_or_null("StartGate") == null:
+		gate.hide()
+		var arch := StartGate.new()
+		arch.transform = Transform3D(gate.basis.orthonormalized(), gate.position)
+		root.add_child(arch)
 
 ## The panes of the living room's windows show the garden, or a snowy evening street.
 static func dress_windows(root: Node, evening: bool) -> void:
@@ -198,7 +204,7 @@ static func _shader_material(key: String, shader: Shader, surfaces: Array[String
 	return mat
 
 static func _road() -> ShaderMaterial:
-	return _shader_material("road", preload("res://assets/shaders/road.gdshader"), ["asphalt", "grass", "wood", "fabric"])
+	return _shader_material("road", preload("res://assets/shaders/road.gdshader"), ["asphalt", "grass", "wood", "fabric", "bark", "soil"])
 
 static func lawn() -> ShaderMaterial:
 	return _shader_material("lawn", preload("res://assets/shaders/lawn.gdshader"), ["grass"])
@@ -208,8 +214,8 @@ static func hills(palette: String) -> ShaderMaterial:
 	var mat := _shader_material("hills/" + palette, preload("res://assets/shaders/hills.gdshader"), ["grass", "rock"])
 	mat.set_shader_parameter("lawn_stripes", 0.0)
 	if palette == "autumn":
-		mat.set_shader_parameter("wood_dark", Color("6b3416"))
-		mat.set_shader_parameter("wood_light", Color("e08a2c"))
+		mat.set_shader_parameter("wood_dark", Color("7d3f1c"))
+		mat.set_shader_parameter("wood_light", Color("c9812f"))
 		mat.set_shader_parameter("haze_near", Color("f0b890"))
 		mat.set_shader_parameter("haze_far", Color("c08aa8"))
 	return mat
