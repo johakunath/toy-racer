@@ -72,6 +72,8 @@ def pack(name: str, asset: str, contrast: float, flatten: float, size: int) -> N
     rgb = np.clip(np.dstack([light, rough, height]), 0.0, 1.0)
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray((rgb * 255).astype(np.uint8)).save(OUT / f"{name}_detail.webp", quality=88, method=6)
+    if name == "bark":  # trunks use an ordinary material: the light and dark alone as a picture
+        Image.fromarray((np.clip(light * 1.5, 0.0, 1.0) * 255).astype(np.uint8)).save(OUT / "bark_grey.webp", quality=88)
     normal = maps["NormalGL"].convert("RGB").resize((size, size), Image.LANCZOS)
     normal.save(OUT / f"{name}_normal.webp", quality=90, method=6)
     print(name, asset, f"roughness {rough.mean():.2f}")

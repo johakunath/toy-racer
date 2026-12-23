@@ -154,9 +154,12 @@ func _add_turf(root: Node3D) -> void:
 			var h := _ground(p.x, p.y)
 			var grows := h > BLOCKED and not _in_pond(p.x, p.y, 0.15)
 			var tall := 0.0
+			if h > _ground_y + 0.01:
+				h += 0.07  # up on the embankment's surface
+				tall = 0.45
 			if grows:
 				var out := sqrt(_near_d2) - _edge if _near_d2 < INF else 50.0
-				tall = maxf(1.0 - smoothstep(0.4, 1.8, out), smoothstep(0.18, 0.42, noise.get_noise_2d(p.x, p.y)))
+				tall = maxf(maxf(tall, 1.0 - smoothstep(0.4, 1.8, out)), smoothstep(0.18, 0.42, noise.get_noise_2d(p.x, p.y)))
 			else:
 				# Under the barrier the height runs on, so the grass beside it does not sink in.
 				var k := _nearest(p.x, p.y) if h <= BLOCKED else -1

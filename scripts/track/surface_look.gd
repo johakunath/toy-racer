@@ -42,3 +42,12 @@ static func _road() -> ShaderMaterial:
 
 static func lawn() -> ShaderMaterial:
 	return _shader_material("lawn", preload("res://assets/shaders/lawn.gdshader"), ["grass"])
+
+## Meadows, woods and mountains round the track (Horizon).
+static func hills(palette: String) -> ShaderMaterial:
+	var mat := _shader_material("hills/" + palette, preload("res://assets/shaders/hills.gdshader"), ["grass", "rock"])
+	mat.set_shader_parameter("lawn_stripes", 0.0)
+	if palette == "autumn":
+		mat.set_shader_parameter("wood_dark", Color("6b3416"))
+		mat.set_shader_parameter("wood_light", Color("e08a2c"))
+	return mat

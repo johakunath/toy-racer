@@ -50,7 +50,7 @@ void vertex() {
 	float gust = 0.5 + 0.5 * sin(dot(at, wd) * 0.16 - t);
 	float flutter = sin(t * 2.8 + INSTANCE_CUSTOM.r * 6.28) * 0.35;
 	local.xz += wd * (gust * gust + flutter * (0.3 + gust)) * 0.32 * UV.y * local.y;
-	VERTEX = vec3(at.x, ground_y + info.r * height_range - 0.01, at.y) + local;
+	VERTEX = vec3(at.x, ground_y + info.r * height_range, at.y) + local;
 	tip = UV.y;
 	tint = lawn_color(at) * (0.88 + 0.26 * INSTANCE_CUSTOM.g);
 	// Single dry and very fresh blades.
