@@ -2,6 +2,17 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: new vehicles (cloud session)
+
+![](img/vehicles-2026-12-23.jpg)
+
+- **Four new ones to sit in:** Buggy, Feuerwehr (honk: blue lights), Rakete (honk: a looping),
+  Badewanne with foam and a rubber duck (honk: it hops). The computer toys drive them too.
+- **Kart and Oldtimer remodelled**; both, the Buggy, the Rakete and the Badewanne take the player's colour.
+  The racing car is unchanged (local session). The old Kenney models stay in `assets/`.
+- All six come from `tools/blender/build_open_karts.py` (Blender, no paid tools). A material in the colour of
+  `paint_key` takes the player's colour (`KartPaint` now also handles plain materials).
+
 ## 23 Dec 2026: Wohnzimmer rebuilt (cloud session)
 
 ![](img/wohnzimmer-2026-12-23.jpg)

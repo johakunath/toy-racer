@@ -31,7 +31,18 @@ static func apply(mesh: MeshInstance3D, key: Color, color: Color) -> void:
 				mesh.set_surface_override_material(i, again)
 			continue
 		var original := mesh.get_active_material(i) as BaseMaterial3D
-		if original == null or original.albedo_texture == null:
+		if original == null:
+			continue
+		if original.albedo_texture == null:
+			# Our own models have one plain material per colour: the one in the key colour is painted.
+			if mesh.has_meta(meta + "_plain") or _same(original.albedo_color, key):
+				mesh.set_meta(meta + "_plain", true)
+				var plain_key := "%d:%s" % [original.get_instance_id(), color.to_html()]
+				if not _materials.has(plain_key):
+					var plain := original.duplicate() as BaseMaterial3D
+					plain.albedo_color = color
+					_materials[plain_key] = plain
+				mesh.set_surface_override_material(i, _materials[plain_key])
 			continue
 		mesh.set_meta(meta, original)
 		var cache_key := "%d:%s" % [original.get_instance_id(), color.to_html()]
@@ -40,6 +51,9 @@ static func apply(mesh: MeshInstance3D, key: Color, color: Color) -> void:
 			mat.albedo_texture = _painted(original.albedo_texture, key, color)
 			_materials[cache_key] = mat
 		mesh.set_surface_override_material(i, _materials[cache_key])
+
+static func _same(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.06
 
 static func _painted(texture: Texture2D, key: Color, color: Color) -> Texture2D:
 	var tex_key := "%d:%s:%s" % [texture.get_instance_id(), key.to_html(), color.to_html()]
