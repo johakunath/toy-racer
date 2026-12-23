@@ -7,8 +7,10 @@ shader_type spatial;
 //   14 wood of decks and legs  15 sign  16 fabric side  17 plain plastic
 //   18 log (UV.x 0..1 round it)  19 trodden earth (Waldkurs, tools/tile_road.gd)
 //   20 playground rubber  21 sand track  22 damp packed sand (castle walls, UV = metres)
+//   23 lava rock with glowing cracks (Dino-Vulkan)
 #define USE_LAWN
 #include "surface.gdshaderinc"
+#include "lava.gdshaderinc"
 
 uniform sampler2D asphalt_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,6 +59,7 @@ void fragment() {
 	float spec = 0.5;
 	float ao = 1.0;
 	float coat = 0.0;
+	vec3 glow = vec3(0.0);
 
 	// Directions on the surface: across the road and along it (world space).
 	vec3 dpx = dFdx(world);
@@ -249,6 +252,22 @@ void fragment() {
 		}
 		rough = 0.95;
 		spec = 0.3;
+	} else if (mat == 23) {
+		// Plates of black lava rock, worn smooth in the middle; it still glows between them outside.
+		vec3 fine = texture(asphalt_detail, p * 0.5).rgb;
+		vec3 wide = texture(soil_detail, turn(p, 0.7) * 0.12).rgb;
+		vec2 cell = plates(p * 0.62 + (patches.rg - 0.5) * 1.4);
+		float crack = 1.0 - smoothstep(0.02, 0.09, cell.x);
+		base *= (0.72 + 0.5 * cell.y) * (1.0 + (fine.r - 0.5) * 0.8 + (wide.r - 0.5) * 0.5);
+		base *= 1.0 - crack * 0.75;
+		float track = max(bell(across - 0.95, 0.45), bell(across + 0.95, 0.45));
+		base = mix(base, base * 1.35 + 0.012, track * 0.6);
+		float outer = smoothstep(1.3, 2.7, abs(across) + (patches.b - 0.5) * 1.6);
+		glow = heat(0.5 + 0.22 * sin(TIME * 0.9 + cell.y * 6.28)) * crack * outer * 2.6;
+		n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.5)) + unpack_bump(texture(soil_normal, p * 0.2)), 0.5);
+		rough = 0.86;
+		spec = 0.35;
+		ao = mix(0.75, 1.0, fine.b) * mix(1.0, 0.6, smoothstep(3.25, 3.65, abs(across)));
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;
@@ -279,6 +298,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = base;
+	EMISSION = glow;
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	SPECULAR = spec;
 	CLEARCOAT = coat;

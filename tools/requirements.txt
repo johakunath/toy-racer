@@ -2,6 +2,7 @@
 # Rebuild: uv venv tools/.venv --python 3.12
 #          uv pip install --python tools/.venv/Scripts/python.exe -r tools/requirements.txt
 # Asked for by name: rembg[cpu], pillow, numpy, scipy. The rest came with them.
+# tools/make_dinos.py also needs: trimesh, fast-simplification, xatlas (not in this list).
 equirements.txt
 attrs==26.1.0
 certifi==2026.11.20

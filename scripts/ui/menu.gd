@@ -163,14 +163,25 @@ func _build_options_page() -> void:
 	var track_row := _option_row(column, "Strecke")
 	_track_block = track_row.get_parent() as Control
 	# Four or more tracks share the row: narrower buttons, smaller outlines. From five tracks on
-	# the name goes under the outline (a long name next to it would not fit any more).
+	# the name goes under the outline (a long name next to it would not fit any more). From nine
+	# tracks on there are two rows of flat buttons, again with the name beside the outline.
 	var track_count := Game.tracks.size()
-	var track_width := minf(500.0, (1820.0 - 24.0 * (track_count - 1)) / maxf(1.0, track_count))
-	var stacked := track_count >= 5
-	var outline_size := 140.0 if track_width >= 480.0 else (96.0 if stacked else 104.0)
+	var two_rows := track_count >= 9
+	var per_row := ceili(track_count / 2.0) if two_rows else track_count
+	var second_row: HBoxContainer = null
+	if two_rows:
+		second_row = HBoxContainer.new()
+		second_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		track_row.add_theme_constant_override("separation", 18)
+		second_row.add_theme_constant_override("separation", 18)
+		track_row.get_parent().add_theme_constant_override("separation", 12)
+		track_row.get_parent().add_child(second_row)
+	var track_width := minf(500.0, (1820.0 - 24.0 * (per_row - 1)) / maxf(1.0, per_row))
+	var stacked := track_count >= 5 and not two_rows
+	var outline_size := 86.0 if two_rows else (140.0 if track_width >= 480.0 else (96.0 if stacked else 104.0))
 	for i in track_count:
 		var def := Game.tracks[i]
-		var button := _option_button([], def.display_name, track_group, Vector2(track_width, 170))
+		var button := _option_button([], def.display_name, track_group, Vector2(track_width, 112 if two_rows else 170))
 		var content := button.get_child(0) as BoxContainer
 		var name_label := content.get_child(0) as Label
 		if stacked:
@@ -191,15 +202,15 @@ func _build_options_page() -> void:
 			name_label.custom_minimum_size.x = track_width - 16.0
 		elif track_width < 480.0:
 			# Long names ("Wohnzimmer", "Riesenrunde") must stay inside the narrower button.
-			name_label.add_theme_font_size_override("font_size", 36)
+			name_label.add_theme_font_size_override("font_size", 25 if two_rows else 36)
 		var icon := TrackIcon.new(def.outline)
 		icon.custom_minimum_size = Vector2(outline_size, outline_size)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		content.add_child(icon)
 		content.move_child(icon, 0)
-		content.add_theme_constant_override("separation", 4 if stacked else 18)
+		content.add_theme_constant_override("separation", 4 if stacked else (10 if two_rows else 18))
 		button.pressed.connect(func() -> void: Game.track = def)
-		track_row.add_child(button)
+		(second_row if i >= per_row else track_row).add_child(button)
 		_track_buttons.append(button)
 
 	# Welt (Entdecken only): the living room or the toy town, a picture and the name.

@@ -95,7 +95,6 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
 | Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
 | Spielzeugstadt | The hill over the tunnel is not in the floor map (its roof is not "drive"; it could be a `deck` now) | If the guide ever needs it |
-| Spielzeugstadt | World buttons show a small icon (house, town); a picture of each world would read better for him | Small |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |
 

@@ -208,6 +208,45 @@ const TRACKS := [
 		},
 	},
 	{
+		# Dinosaur country. A smoking volcano: the road winds 1 1/4 times up round it (12 m), along the
+		# rim above the lava, and jumps off over its own road. Then down through a dinosaur's skeleton
+		# (tail first, out between its teeth), past the nest with the giant eggs, through the river and
+		# between the legs of a long-neck. Land, skeleton and nest: tools/track_dino.gd.
+		"id": "dino_vulkan", "name": "Dino-Vulkan", "sort": 48, "laps": 4, "look": Atmosphere.Look.JUNGLE,
+		"print_points": true,
+		"points": [
+			Vector2(-18.0, 0.0), Vector2(-7.0, -0.0), Vector2(4.0, -0.0), Vector2(15.0, -0.0), Vector2(26.0, 0.0), Vector2(37.0, 0.0), Vector2(48.0, -0.5),
+			Vector2(58.9, -1.8), Vector2(70.1, -4.3), Vector2(80.4, -8.2), Vector2(89.7, -14.0), Vector2(97.0, -22.0), Vector2(102.0, -31.7), Vector2(104.8, -42.3),
+			Vector2(106.2, -53.2), Vector2(104.9, -64.0), Vector2(100.4, -74.4), Vector2(93.1, -82.4), Vector2(83.7, -87.8), Vector2(73.0, -89.7), Vector2(62.3, -88.0),
+			Vector2(52.9, -82.8), Vector2(45.9, -74.5), Vector2(42.4, -64.3), Vector2(43.1, -53.1), Vector2(48.0, -43.5), Vector2(56.2, -36.7), Vector2(66.6, -33.9),
+			Vector2(77.1, -35.8), Vector2(85.6, -42.1), Vector2(90.3, -51.7), Vector2(91.8, -62.6), Vector2(92.6, -74.0), Vector2(92.9, -85.0), Vector2(91.4, -95.8),
+			Vector2(86.3, -105.1), Vector2(77.4, -111.1), Vector2(66.8, -113.2), Vector2(55.8, -113.0), Vector2(44.9, -111.6), Vector2(33.6, -109.4), Vector2(22.9, -106.8),
+			Vector2(12.2, -104.2), Vector2(1.4, -102.1), Vector2(-9.5, -100.4), Vector2(-20.4, -99.1), Vector2(-31.2, -97.1), Vector2(-41.4, -93.4), Vector2(-49.9, -86.0),
+			Vector2(-54.6, -76.4), Vector2(-55.4, -65.6), Vector2(-51.5, -55.8), Vector2(-43.0, -49.6), Vector2(-32.3, -48.0), Vector2(-21.4, -49.0), Vector2(-10.6, -50.7),
+			Vector2(0.9, -51.3), Vector2(11.1, -48.5), Vector2(17.4, -40.6), Vector2(15.8, -30.8), Vector2(7.5, -24.8), Vector2(-3.2, -23.3), Vector2(-14.1, -24.2),
+			Vector2(-24.9, -26.4), Vector2(-36.1, -28.9), Vector2(-46.7, -28.1), Vector2(-55.0, -22.0), Vector2(-56.5, -12.2), Vector2(-50.5, -3.9), Vector2(-40.5, -0.4),
+			Vector2(-29.5, 0.0),
+		],
+		"point_heights": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13, 0.42, 0.74, 1.1, 1.53, 2.02, 2.54, 3.12, 3.67,
+			4.25, 4.88, 5.54, 6.21, 6.89, 7.57, 8.36, 9.19, 10, 10.73, 11.3, 11.64, 11.88, 12, 12, 12, 12, 11.79,
+			11.29, 10.61, 9.8, 8.94, 8.08, 7.29, 6.46, 5.64, 4.83, 4.08, 3.41, 2.8, 2.21, 1.69, 1.21, 0.82, 0.44, 0.11,
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		"stars": [[46.0, [-1.8, 0.0, 1.8]], [150.0, [-1.4, 1.4]], [290.0, [1.4]], [400.0, [-1.8, 0.0, 1.8]], [540.0, [-1.4]], [650.0, [-1.8, 0.0, 1.8]], [735.0, [1.4]]],
+		"pads": [[8.0, [-1.4, 1.4]], [98.0, [0.0]], [232.0, [0.0]], [335.0, [-1.2, 1.2]], [450.0, [0.0]], [572.0, [1.2]], [712.0, [0.0]]],
+		# Two small bridges over the river.
+		"hills": [[17.0, 39.0, 1.0], [656.0, 678.0, 1.0]],
+		"jump": 352.0, "jump_height": 1.5, "jump_style": "plain",
+		"zones": [[0.0, "dschungel"], [18.0, "zugbruecke"], [38.0, "dschungel"], [104.0, "vulkan"], [352.0, "luft_vulkan"], [369.5, "vulkan"],
+			[386.0, "knochen"], [518.0, "dschungel"], [588.0, "furt"], [612.0, "dschungel"], [657.0, "zugbruecke"], [677.0, "dschungel"]],
+		"dino": {
+			"volcano": Vector2(69.5, -61.0), "lava": 7.2, "climb": [95.0, 384.0], "bones": [386.0, 518.0], "ford": [588.0, 612.0],
+			"river": [Vector2(26, -185), Vector2(22, -150), Vector2(15, -120), Vector2(13, -98), Vector2(8, -78), Vector2(-6, -65), Vector2(-13, -51), Vector2(-12, -37),
+				Vector2(-4, -23), Vector2(4, -11), Vector2(10, 0), Vector2(12, 14), Vector2(8, 32), Vector2(9, 52)],
+			"lake": Vector3(9, 48, 15), "stream": [Vector2(67.5, -28.5), Vector2(66.5, -23.0), Vector2(62.5, -18.0), Vector2(60.5, -12.5)],
+			"nest": Vector2(-37.5, -73.0),
+		},
+	},
+	{
 		# Christmas in the living room: a present canyon on the start straight, the road spirals
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
@@ -311,6 +350,18 @@ const STYLES := {
 		"barrier": Color("8a5a2e"), "skirt": Color("e2b567"), "deck": true, "legs": false, "mat": MAT_WOOD},
 	"luft": {"road": Color("dcab60"), "line": Color("f6e7c8"), "kerb_a": Color("dcab60"), "kerb_b": Color("dcab60"),
 		"barrier": Color("dcab60"), "skirt": Color("e2b567"), "deck": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_SAND},
+	# Dinosaur country: a trodden clay path, black lava rock with glowing cracks on the volcano ...
+	"dschungel": {"road": Color("a9683a"), "line": Color("fff0c8"), "kerb_a": Color("ffb21e"), "kerb_b": Color("f6efd8"),
+		"barrier": Color("2f8f4a"), "skirt": Color("3fb44a"), "mat": MAT_SAND},
+	"vulkan": {"road": Color("4a4852"), "line": Color("ffc07a"), "kerb_a": Color("ff6a1e"), "kerb_b": Color("35323c"),
+		"barrier": Color("e8481c"), "skirt": Color("3a3640"), "deck": true, "legs": false, "deck_color": Color("3a3640"), "solid": true, "mat": MAT_BASALT},
+	"luft_vulkan": {"road": Color("4a4852"), "line": Color("ffc07a"), "kerb_a": Color("ff6a1e"), "kerb_b": Color("35323c"),
+		"barrier": Color("e8481c"), "skirt": Color("3a3640"), "deck": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_BASALT},
+	# ... boards laid over old bones, and a ford where the river (tools/track_dino.gd) runs over the road.
+	"knochen": {"road": Color("d9b98a"), "line": Color("fffaf0"), "kerb_a": Color("fff6e2"), "kerb_b": Color("c79a66"),
+		"barrier": Color("fbf0d8"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "deck_color": Color("a87c4e"), "mat": MAT_WOOD},
+	"furt": {"road": Color("a9683a"), "line": Color("fff0c8"), "kerb_a": Color("ffb21e"), "kerb_b": Color("f6efd8"),
+		"barrier": Color("2f8f4a"), "skirt": Color("3fb44a"), "open": true, "bare_edge": true, "mat": MAT_SAND},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
@@ -356,6 +407,7 @@ const MAT_PLAIN := 17
 const MAT_RUBBER := 20
 const MAT_SAND := 21
 const MAT_DAMP_SAND := 22
+const MAT_BASALT := 23
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -509,6 +561,9 @@ func _build(cfg: Dictionary) -> Error:
 		TrackXmas.add(root, self, cfg)
 	elif cfg.has("beach"):
 		TrackBeach.add(root, self, cfg)
+		_add_life(root, center, size)
+	elif cfg.has("dino"):
+		TrackDino.add(root, self, cfg)
 		_add_life(root, center, size)
 	else:
 		_add_grass(root, center)
@@ -1222,10 +1277,10 @@ func _add_decks(st: SurfaceTool) -> void:
 	_mat = MAT_DECK
 	var deck := func(i: int) -> bool: return _deck[posmod(i, _count)] == 1 and _deck[posmod(i + 1, _count)] == 1 and not _open(i)
 	_ribbon(st, -edge, -DECK_THICK, down, edge, -DECK_THICK, down,
-		func(i: int) -> Color: return C_DECK if deck.call(i) else Color.TRANSPARENT)
+		func(i: int) -> Color: return _st(i).get("deck_color", C_DECK) if deck.call(i) else Color.TRANSPARENT)
 	for side: float in [-1.0, 1.0]:
 		_ribbon(st, side * edge, -0.1, Vector2(side, 0), side * edge, -DECK_THICK, Vector2(side, 0),
-			func(i: int) -> Color: return C_DECK.lightened(0.12) if deck.call(i) else Color.TRANSPARENT)
+			func(i: int) -> Color: return (_st(i).get("deck_color", C_DECK) as Color).lightened(0.12) if deck.call(i) else Color.TRANSPARENT)
 	var legs := 0
 	for i in range(0, _count, 4):
 		if not deck.call(i) or not _st(i).get("legs", true):

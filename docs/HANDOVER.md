@@ -2,6 +2,22 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: Dino-Vulkan (cloud session)
+
+![](img/dino-vulkan-2026-12-23.jpg)
+
+- **New track** (776 m, 4 laps, about 5 minutes at Kid speed): over the river, once and a half round the
+  volcano up to its rim, jump over your own road, down the back of a giant skeleton and out through its
+  jaws, past the nest, through the river, under a brachiosaurus.
+- **Dinosaurs** (`assets/models/dinos/`, built by `tools/make_dinos.py`, no paid tools): brachiosaurus, T-rex
+  (roars when a kart comes near), triceratops, stegosaurus, pteranodons that fly, hatchlings that pop out
+  of their eggs. `DinoLife` moves them; also lava lake, smoke, an eruption every 13 seconds or so.
+- Landscape, river, bones and nests: `tools/track_dino.gd` (its config key `"dino"` in `build_round_track.gd`).
+  Shaders: `lava.gdshader`, `jungle.gdshader`; light `Atmosphere.Look.JUNGLE`; music "Dinosaur Stomp".
+- **Menu:** from nine tracks on there are two rows of track buttons. The Entdecken buttons show a picture of each world.
+- **Cleaned up** (owner: "delete everything unused"): the Kenney mini characters, old kart models, unused
+  Kenney track parts and icons. Kept: `kenney_car_kit/race*.glb` with its textures (the racing car's source).
+
 ## 23 Dec 2026: new vehicles (cloud session)
 
 ![](img/vehicles-2026-12-23.jpg)
@@ -9,7 +25,7 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Four new ones to sit in:** Buggy, Feuerwehr (honk: blue lights), Rakete (honk: a looping),
   Badewanne with foam and a rubber duck (honk: it hops). The computer toys drive them too.
 - **Kart, Oldtimer and Motorrad remodelled**; all three, the Buggy, the Rakete and the Badewanne take the player's colour.
-  The racing car is unchanged (local session). The old Kenney models stay in `assets/`.
+  The racing car is unchanged (local session).
 - All seven come from `tools/blender/build_open_karts.py` (Blender, no paid tools). A material in the colour of
   `paint_key` takes the player's colour (`KartPaint` now also handles plain materials).
 

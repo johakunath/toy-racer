@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -52,6 +52,22 @@ const LOOKS := {
 		"mote_color": Color(1.0, 0.98, 0.88, 0.7),
 		"leaf_colors": [Color(1.0, 1.0, 1.0)],
 		"leaf_amount": 0,
+	},
+	# Dino-Vulkan: a warm, misty morning in the jungle; embers from the volcano float in the air.
+	Look.JUNGLE: {
+		"sky_top": Color(0.05, 0.3, 0.66), "sky_middle": Color(0.3, 0.6, 0.82), "sky_horizon": Color(0.98, 0.84, 0.62),
+		"clouds": "clouds_evening", "sun_glow_size": 1.7,
+		"ground": Color(0.3, 0.42, 0.26),
+		"sun_elevation": 38.0, "sun_azimuth": 218.0, "sun_color": Color(1.0, 0.89, 0.68), "sun_energy": 1.75,
+		"fill_color": Color(0.55, 0.78, 1.0), "fill_energy": 0.34,
+		"ambient_energy": 0.85, "ambient_color": Color(0.9, 0.95, 0.94), "ambient_sky": 0.6,
+		"fog_color": Color(0.8, 0.88, 0.84), "fog_density": 0.0024, "fog_sun_scatter": 0.2,
+		"glow": 0.75, "bloom": 0.07, "saturation": 1.3, "contrast": 1.08, "exposure": 1.0, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 0.95, 0.88), "cloud_glow": Color(0.86, 0.72, 0.62), "cloud_count": 10,
+		"mote_color": Color(1.0, 0.72, 0.36, 0.9),
+		"leaf_colors": [Color(1.0, 0.55, 0.16), Color(1.0, 0.8, 0.3), Color(0.55, 0.75, 0.25)],
+		"leaf_amount": 14,
 	},
 	# Indoors: afternoon sun through the window, a soft fill, dust glittering in the light.
 	# Close to our real room: neutral daylight and only a little extra saturation (the walls
@@ -192,7 +208,7 @@ func _add_window_shadows(room: AABB) -> void:
 
 ## Leaf colours that go with this look (Foliage.PALETTES).
 func tree_palette() -> String:
-	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach"}.get(look, "summer")
+	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach", Look.JUNGLE: "jungle"}.get(look, "summer")
 
 func outdoors() -> bool:
 	return int(LOOKS[look]["cloud_count"]) > 0

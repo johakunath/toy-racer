@@ -33,6 +33,16 @@ const PALETTES := {
 		Kind.SPRUCE: [Color("1c4a32"), Color("549452"), Color("86ae58")],
 		Kind.BUSH: [Color("3a5f2a"), Color("8cae48"), Color("b8c058")],
 	},
+	# Dinosaur country: deep, wet greens; the odd tree in flower.
+	"jungle": {
+		Kind.OAK: [Color("0f4a26"), Color("4f9c2c"), Color("86b83a")],
+		Kind.LINDEN: [Color("1a5a22"), Color("74b834"), Color("a8d048")],
+		Kind.BIRCH: [Color("2c6a28"), Color("90c040"), Color("cfd850")],
+		Kind.BLOSSOM: [Color("b02a2a"), Color("ff6a3a"), Color("ffb040")],
+		Kind.FIR: [Color("0c3c2a"), Color("35824a"), Color("569a52")],
+		Kind.SPRUCE: [Color("124630"), Color("428e4a"), Color("6cac50")],
+		Kind.BUSH: [Color("12501f"), Color("5fae30"), Color("9aca40")],
+	},
 	"house": {
 		Kind.BUSH: [Color("14502a"), Color("4fae4a"), Color("7cc95a")],
 		Kind.FIR: [Color("0b3a22"), Color("2f8a45"), Color("4ba35a")],

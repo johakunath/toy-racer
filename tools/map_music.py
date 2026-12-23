@@ -150,6 +150,24 @@ RACE_SONGS = {
         D6 ~ . A5 ~ . D5 .
         """,
     ),
+    "dino_vulkan": Song(
+        "Dinosaur Stomp", 116, 4, "reed", "mallet", "stomp",
+        "Dm3 Dm3 Bb2 C3 F2 Gm2 Bb2 A2 Bb2 C3 Gm2 Dm3",
+        """
+        D5 . D5 F5 . D5 A4 .
+        D5 . F5 A5 ~ G5 F5 .
+        D5 . D5 F5 . Bb5 ~ .
+        G5 E5 C5 . E5 ~ G5 .
+        A5 . A5 C6 . A5 F5 .
+        G5 ~ Bb5 . D6 ~ Bb5 G5
+        F5 . D5 F5 Bb5 ~ A5 G5
+        E5 ~ C#5 . A4 ~ . .
+        D5 F5 Bb5 ~ A5 . F5 .
+        E5 G5 C6 ~ Bb5 . G5 .
+        Bb5 . A5 G5 . F5 E5 G5
+        D5 ~ A5 ~ D6 ~ . .
+        """,
+    ),
 }
 
 WORLD_SONGS = {
@@ -202,6 +220,7 @@ GROOVES = {
     "tinsel": ((0, 3), (1, 4), (2, 5), .62),
     "waltz": ((0,), (2, 4), (4,), .20),
     "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
+    "stomp": ((0, 2, 4, 6), (3, 7), (2, 6), 1.15),
     "stroll": ((0, 4, 7), (1, 3, 5), (2, 6), .48),
 }
 
@@ -277,10 +296,10 @@ def render(song, bpm):
                     color = toys.tines if song.feel == "tinsel" else toys.string
                     add(color(toys.hz(note), toys.clock(.25)), step + .05 * i, .064, .33 - .09 * i)
             add(toys.kick(toys.clock(.22)), 0, .18 * drums)
-            if song.feel == "sprint":
+            if song.feel in {"sprint", "stomp"}:
                 add(toys.kick(toys.clock(.19)), 4, .14 * drums)
             for step in backbeat:
-                hit = toys.hand_drum if song.feel == "trail" else toys.rim
+                hit = toys.hand_drum if song.feel in {"trail", "stomp"} else toys.rim
                 add(hit(toys.clock(.14)), step + .03, .107 * drums, -.24)
             for step in range(1, meter, 2):
                 texture = sleigh if song.feel == "tinsel" else toys.brush

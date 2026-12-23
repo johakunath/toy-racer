@@ -34,6 +34,8 @@ const TRACK_TUNING := {
 	"wohnzimmer": {"prop_scale": 1.5},
 	# On the beach both stand on the land side, clear of the huts and the waves.
 	"sandburg_strand": {"polizeiwache": {"s": 52.0, "side": -1.0, "lateral": 15.0}, "duplo_laden": {"s": 634.0, "side": -1.0, "lateral": 13.0}},
+	# In dinosaur country they stand past the river and the triceratops.
+	"dino_vulkan": {"polizeiwache": {"s": 58.0, "lateral": 14.5}, "duplo_laden": {"s": 73.0, "lateral": 13.5}},
 }
 ## Track scenery props must not stand inside (node names; the fan stand and living-room
 ## furniture), and groups whose children each count as one obstacle.
