@@ -144,7 +144,7 @@ builds. What is left:
 | Play | "Catch Papa", bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows) | When he wants more to do |
 | Play | A cushion ramp up onto the sofa (in the brief; left out of the first version) | Next Entdecken round |
 | Tuning | Pull toward the next thing: 22 % now; hands off he finds about 5 of 8 in 90 s. Lower it if it feels like autopilot | After he plays it |
-| World | The race track "Wohnzimmer" still uses the older, made-up room; rebuild it after the photos too | If wanted |
+| World | The race track "Wohnzimmer" was rebuilt on 23 Dec 2026 (over the sofa and the coffee table) in our room's colours; its layout is made up for the race | Done |
 | Tech | Once on 24 Nov windowed runs quit silently with Vulkan for a while (D3D12 worked, later Vulkan too) | If it comes back |
 
 ## Found while building milestone 1

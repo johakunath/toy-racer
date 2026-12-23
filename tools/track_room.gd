@@ -19,13 +19,15 @@ const TABLE_THICK := 1.0
 const TOYS: Array[Color] = [Color("e8483f"), Color("3b8beb"), Color("f2b90f"), Color("3fbf5f"), Color("a55de0"), Color("f08a24")]
 const PILLOWS: Array[Color] = [Color("ffb400"), Color("1f9ea8"), Color("e8476a"), Color("6a4fc8"), Color("ff7a2a"), Color("4aa84a")]
 
-static var C_WALL := Surf.of(Color("f0dcb4"), Surf.PLASTER)
-static var C_STRIPE := Surf.of(Color("e8cf9f"), Surf.PLASTER)
-static var C_PANEL := Surf.of(Color("3f8088"), Surf.PAINTED)
-static var C_PANEL_LIGHT := Surf.of(Color("4f949b"), Surf.PAINTED)
+static var C_WALL := Surf.of(Color("f6ecd8"), Surf.PLASTER)
+static var C_STRIPE := Surf.of(Color("f1e4cb"), Surf.PLASTER)
+static var C_PANEL := Surf.of(Color("ece3d2"), Surf.PAINTED)
+static var C_PANEL_LIGHT := Surf.of(Color("f5eee0"), Surf.PAINTED)
 static var C_TRIM := Surf.of(Color("fbf7ee"), Surf.PAINTED)
 static var C_SOFA := Surf.of(Color("505256"), Surf.LINEN)      ## our dark grey sofa
 static var C_SOFA_LIGHT := Surf.of(Color("5e6166"), Surf.LINEN)
+static var C_CURTAIN := Surf.of(Color("1f5a62"), Surf.LINEN)   ## our dark teal curtains
+static var C_OAK := Surf.of(Color("d8b183"), Surf.VENEER_X)      ## light oak shelves
 static var C_TABLE := Surf.of(Color("4a2c1a"), Surf.VENEER_X)
 static var C_PAPER := Surf.of(Color("fbf3dc"), Surf.PAPER)
 static var C_BEECH := Surf.of(Color("e6b878"), Surf.WOOD_X)
@@ -273,7 +275,7 @@ func _window(title: String, foot: Vector3, yaw: float) -> void:
 		_slab(g, "Bar", Vector3(x, low + tall * 0.5, 0.5), Vector3(1.2 if x == 0.0 else 1.8, tall, 1.0), C_TRIM)
 	_slab(g, "Sill", Vector3(0, low - 0.8, 1.8), Vector3(wide + 6.0, 1.1, 4.0), C_TRIM)
 	for side: float in [-1.0, 1.0]:
-		LivingRoom._curtain(g, 9.0, low + tall + 4.0, Vector3(side * (wide * 0.5 + 3.4), 0.3, 2.6), Surf.of(Color("e8862e"), Surf.LINEN))
+		LivingRoom._curtain(g, 9.0, low + tall + 4.0, Vector3(side * (wide * 0.5 + 3.4), 0.3, 2.6), C_CURTAIN)
 	var rail := LivingRoom._cyl(g, 0.45, 0.45, wide + 20.0, Vector3.ZERO, C_GOLD, 12)
 	rail.rotation.z = PI * 0.5
 	rail.position = Vector3(0, low + tall + 4.4, 2.6)
@@ -937,12 +939,12 @@ func _shelf(at: Vector3, long: float, yaw: float) -> void:
 	var levels := 4
 	var step := 11.4
 	var place := func(x: float, y: float, z: float) -> Vector3: return at + turn * Vector3(x, y, z)
-	_parts.box(place.call(0.0, levels * step * 0.5, -deep * 0.5 + 0.2), Vector3(long, levels * step, 0.5), Surf.of(Color("dfe9e4"), Surf.PAINTED), turn)
+	_parts.box(place.call(0.0, levels * step * 0.5, -deep * 0.5 + 0.2), Vector3(long, levels * step, 0.5), Surf.of(Color("c79f70"), Surf.VENEER_X), turn)
 	for k in levels + 1:
-		_parts.box(place.call(0.0, k * step + 0.5, 0.0), Vector3(long + 1.0, 1.0, deep), C_TRIM, turn)
+		_parts.box(place.call(0.0, k * step + 0.5, 0.0), Vector3(long + 1.0, 1.0, deep), C_OAK, turn)
 	var bays := 5
 	for k in bays + 1:
-		_parts.box(place.call((float(k) / bays - 0.5) * long, levels * step * 0.5, 0.0), Vector3(1.0, levels * step, deep), C_TRIM, turn)
+		_parts.box(place.call((float(k) / bays - 0.5) * long, levels * step * 0.5, 0.0), Vector3(1.0, levels * step, deep), C_OAK, turn)
 	for level in levels:
 		for bay in bays:
 			var x := (float(bay) / bays - 0.5) * long + 1.0
@@ -979,8 +981,8 @@ func _floor_lamp(at: Vector3) -> void:
 	_light(at + Vector3(0, 38.0, 0), Color(1.0, 0.76, 0.42), 6.0, 62.0)
 
 func _big_plant(at: Vector3) -> void:
-	_parts.cylinder(at + Vector3(0, 5.0, 0), 6.0, 4.4, 10.0, Surf.of(Color("e8862e"), Surf.CERAMIC), Basis.IDENTITY, 40)
-	_parts.cylinder(at + Vector3(0, 9.7, 0), 6.5, 6.5, 1.4, Surf.of(Color("e8862e"), Surf.CERAMIC), Basis.IDENTITY, 40)
+	_parts.cylinder(at + Vector3(0, 5.0, 0), 6.0, 4.4, 10.0, Surf.of(Color("e9e2d4"), Surf.CERAMIC), Basis.IDENTITY, 40)
+	_parts.cylinder(at + Vector3(0, 9.7, 0), 6.5, 6.5, 1.4, Surf.of(Color("e9e2d4"), Surf.CERAMIC), Basis.IDENTITY, 40)
 	_parts.cylinder(at + Vector3(0, 10.2, 0), 5.6, 5.6, 0.6, Surf.of(Color("4a2c18"), Surf.SOIL), Basis.IDENTITY, 30)
 	for k in 9:
 		var a := k * TAU / 9.0
@@ -990,7 +992,7 @@ func _big_plant(at: Vector3) -> void:
 func _south_side() -> void:
 	# The television on its sideboard: it runs a cartoon (RoomLife).
 	var tv := _spot(-24.0, 22.5)
-	var wood := Surf.of(Color("c98a4b"), Surf.VENEER_X)
+	var wood := C_OAK
 	_parts.box(tv + Vector3(0, 5.4, 0), Vector3(62.0, 8.4, 10.0), wood)
 	_parts.box(tv + Vector3(0, 9.8, 0), Vector3(63.0, 0.8, 10.8), wood)
 	for k in 4:

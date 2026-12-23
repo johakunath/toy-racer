@@ -95,7 +95,7 @@ const LOOKS := {
 		"fill_color": Color(0.66, 0.76, 1.0), "fill_energy": 0.3,
 		"ambient_energy": 0.55, "ambient_color": Color(0.96, 0.92, 0.94), "ambient_sky": 0.4,
 		"fog_color": Color(0.98, 0.88, 0.72), "fog_density": 0.0008, "fog_sun_scatter": 0.3,
-		"glow": 0.7, "bloom": 0.08, "saturation": 1.22, "contrast": 1.08, "exposure": 0.92, "agx_contrast": 1.5,
+		"glow": 0.7, "bloom": 0.08, "saturation": 1.15, "contrast": 1.08, "exposure": 0.92, "agx_contrast": 1.5,
 		"volumetric": 0.0,
 		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(1.0, 1.0, 1.0), "cloud_count": 0,
 		"mote_color": Color(1.0, 0.88, 0.6, 0.9),

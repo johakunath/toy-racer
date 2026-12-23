@@ -19,7 +19,7 @@ const TRAIN_SPEED := 7.0
 const TRAIN_SCALE := 1.35
 const ROBOT_ROUND := 7.0
 const JACK_NEAR := 24.0           ## a kart closer than this makes the lid fly open
-const COILS := 7
+const COILS := 15
 
 var _time := 0.0
 var _cars: Array[Node3D] = []
@@ -177,7 +177,7 @@ func _make_jack() -> void:
 		torus.rings = 24
 		torus.ring_segments = 8
 		ring.mesh = torus
-		ring.material_override = ToyParts.material(Color("dfe3ea") if k % 2 else Color("ff7412"), 0.3, 0.5)
+		ring.material_override = ToyParts.material(Color("dfe3ea") if k % 4 > 1 else Color("ff7412"), 0.3, 0.5)
 		_box.add_child(ring)
 		_coils.append(ring)
 	_clown = Node3D.new()
