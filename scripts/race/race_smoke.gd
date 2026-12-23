@@ -225,6 +225,11 @@ func _track_features() -> bool:
 			if racer.kart.loops_ridden < racer.laps:
 				print("SMOKE   %s missed the looping" % racer.display_name)
 				ok = false
+	if not track.tubes.is_empty():
+		var rides := PackedStringArray()
+		for racer in race.racers:
+			rides.append("%s %d" % [racer.display_name, racer.kart.tubes_ridden])
+		print("SMOKE   tube slide rides: %s" % ", ".join(rides))
 	if track.has_node(Race.PADS_NODE) and pads == 0:
 		print("SMOKE   nobody got a boost from the turbo arrows")
 		ok = false

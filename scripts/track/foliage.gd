@@ -23,6 +23,16 @@ const PALETTES := {
 		Kind.SPRUCE: [Color("17492f"), Color("4d9650"), Color("7db35a")],
 		Kind.BUSH: [Color("1f5f26"), Color("7cb83a"), Color("a8cc48")],
 	},
+	# Woods behind a sunny beach: greyer greens, dark pines.
+	"beach": {
+		Kind.OAK: [Color("2c5a2a"), Color("7fa848"), Color("b0b850")],
+		Kind.LINDEN: [Color("3a6a30"), Color("9cbc52"), Color("c8cc60")],
+		Kind.BIRCH: [Color("4a7a34"), Color("b0c858"), Color("dcd868")],
+		Kind.BLOSSOM: [Color("b03a78"), Color("ff7ab8"), Color("ffc0e0")],
+		Kind.FIR: [Color("14402e"), Color("468a4c"), Color("6a9c58")],
+		Kind.SPRUCE: [Color("1c4a32"), Color("549452"), Color("86ae58")],
+		Kind.BUSH: [Color("3a5f2a"), Color("8cae48"), Color("b8c058")],
+	},
 	"house": {
 		Kind.BUSH: [Color("14502a"), Color("4fae4a"), Color("7cc95a")],
 		Kind.FIR: [Color("0b3a22"), Color("2f8a45"), Color("4ba35a")],

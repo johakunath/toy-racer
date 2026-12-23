@@ -43,6 +43,25 @@ func _outside(x: float, z: float) -> float:
 
 ## x = height over the lawn, y = how much of it is mountain.
 func _land(x: float, z: float) -> Vector2:
+	var land := _hill_at(x, z)
+	if _palette != "beach":
+		return land
+	# By the sea: gentle country that slopes down under the water.
+	var wx := x + _middle.x
+	var wz := z + _middle.z
+	var inland := Shore.z_at(wx) - wz
+	land.x *= smoothstep(8.0, 150.0, inland)
+	land.x = minf(land.x, Shore.bed(wx, wz) - _middle.y)
+	return Vector2(land.x, land.y * smoothstep(60.0, 220.0, inland))
+
+## How sandy the land is there (0..1).
+func _sand(x: float, z: float) -> float:
+	if _palette != "beach":
+		return 0.0
+	var inland := Shore.z_at(x + _middle.x) - (z + _middle.z) + 14.0 * _hills.get_noise_2d(x * 3.0, z * 3.0)
+	return maxf(1.0 - smoothstep(22.0, 70.0, _outside(x, z) + 30.0 * _hills.get_noise_2d(x * 2.0, z * 2.0)), 1.0 - smoothstep(16.0, 46.0, inland))
+
+func _hill_at(x: float, z: float) -> Vector2:
 	var out := _outside(x, z)
 	if out <= 0.0:
 		return Vector2(-0.6, 0.0)
@@ -75,7 +94,7 @@ func _build_ground() -> void:
 			var dx := _land(p.x + e, p.y).x - _land(p.x - e, p.y).x
 			var dz := _land(p.x, p.y + e).x - _land(p.x, p.y - e).x
 			normals.append(Vector3(-dx, 2.0 * e, -dz).normalized())
-			colors.append(Color(land.y, 0, 0))
+			colors.append(Color(land.y, _sand(p.x, p.y), 0))
 	for r in RINGS - 1:
 		for s in SPOKES:
 			var i := r * (SPOKES + 1) + s
@@ -110,6 +129,8 @@ func _build_trees() -> void:
 		var p := dir * (edge + 6.0 + 210.0 * pow(rng.randf(), 1.5))
 		# In groves, with open meadows between.
 		if _hills.get_noise_2d(p.x * 3.0 + 500.0, p.y * 3.0) < 0.05 and rng.randf() < 0.85:
+			continue
+		if _palette == "beach" and _sand(p.x, p.y) > 0.35:
 			continue
 		var tall := rng.randf_range(7.0, 11.5)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(tall, tall, tall))

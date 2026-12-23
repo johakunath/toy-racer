@@ -65,8 +65,11 @@ func _ready() -> void:
 ## Dust colour and whether the road is earth: from the world the kart drives in.
 func _look_around() -> void:
 	var air := get_tree().get_first_node_in_group(&"atmosphere") as Atmosphere
-	_earthy = air != null and air.look == Atmosphere.Look.GOLDEN_EVENING
+	var sandy := air != null and air.look == Atmosphere.Look.BEACH_DAY
+	_earthy = sandy or (air != null and air.look == Atmosphere.Look.GOLDEN_EVENING)
 	var smoke := Color(0.72, 0.5, 0.33, 0.55) if _earthy else Color(0.93, 0.94, 0.97, 0.5)
+	if sandy:
+		smoke = Color(0.95, 0.82, 0.58, 0.5)
 	for p: GPUParticles3D in [kart.trail_left, kart.trail_right] + _dust:
 		(p.process_material as ParticleProcessMaterial).color = smoke
 

@@ -16,6 +16,12 @@ class_name Track extends Node3D
 ## exit is ahead of the entry, "view_side": 1 (cameras watch from the right) or -1}.
 @export var loops: Array[Dictionary] = []
 
+## Tube slides (rides, TubeRide): karts on the tube's side of the road at "from" slide down it and
+## come out at "to". Each: {"from": s, "to": s, "side": -1 (left) or 1 (right), "grab": metres off
+## the line a kart must be, "seconds": one ride, "points" and "ups": the rail (evenly spaced),
+## "top": share of the ride where the driver cheers, "view": the cameras' place beside the rail}.
+@export var tubes: Array[Dictionary] = []
+
 ## Gap between the main road's wall and the lane's wall before the island counts as one.
 const ISLAND_GAP := 0.4
 ## Jump ramps are found on the racing line: a crest where a steep climb turns into a fall at

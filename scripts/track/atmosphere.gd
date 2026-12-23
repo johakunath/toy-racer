@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -36,6 +36,22 @@ const LOOKS := {
 		"mote_color": Color(1.0, 0.82, 0.5, 0.8),
 		"leaf_colors": [Color(0.95, 0.55, 0.15), Color(0.9, 0.3, 0.12), Color(0.98, 0.78, 0.2), Color(0.6, 0.35, 0.15)],
 		"leaf_amount": 44,
+	},
+	# Sandburg-Strand: a clear summer morning by the sea, light thrown back by the pale sand.
+	Look.BEACH_DAY: {
+		"sky_top": Color(0.04, 0.33, 0.84), "sky_middle": Color(0.2, 0.62, 0.96), "sky_horizon": Color(0.7, 0.9, 0.98),
+		"clouds": "clouds_day", "sun_glow_size": 1.1,
+		"ground": Color(0.72, 0.62, 0.42),
+		"sun_elevation": 50.0, "sun_azimuth": 205.0, "sun_color": Color(1.0, 0.94, 0.82), "sun_energy": 1.4,
+		"fill_color": Color(0.6, 0.82, 1.0), "fill_energy": 0.24,
+		"ambient_energy": 0.78, "ambient_color": Color(0.94, 0.93, 0.92), "ambient_sky": 0.65,
+		"fog_color": Color(0.76, 0.9, 0.98), "fog_density": 0.002, "fog_sun_scatter": 0.12,
+		"glow": 0.55, "bloom": 0.05, "saturation": 1.3, "contrast": 1.08, "exposure": 0.95, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(0.75, 0.84, 0.95), "cloud_count": 9,
+		"mote_color": Color(1.0, 0.98, 0.88, 0.7),
+		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
 	},
 	# Indoors: afternoon sun through the window, a soft fill, dust glittering in the light.
 	# Close to our real room: neutral daylight and only a little extra saturation (the walls
@@ -89,7 +105,7 @@ func _ready() -> void:
 	_build_lights()
 	_build_clouds()
 	if outdoors() and DisplayServer.get_name() != "headless":
-		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette()))
+		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette(), 0.5 if look == Look.BEACH_DAY else 1.0))
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
@@ -161,7 +177,7 @@ func _add_window_shadows(room: AABB) -> void:
 
 ## Leaf colours that go with this look (Foliage.PALETTES).
 func tree_palette() -> String:
-	return "autumn" if look == Look.GOLDEN_EVENING else "summer"
+	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach"}.get(look, "summer")
 
 func outdoors() -> bool:
 	return int(LOOKS[look]["cloud_count"]) > 0

@@ -138,6 +138,20 @@ func _fork_lane(speed: float) -> float:
 		if _fork_plan[i]:
 			var side: float = fork["side"]
 			return side * Track.fork_offset(fork, s + 2.0 + speed * 0.35)
+	# Tube slides: over to the mouth's side in time, or well clear of it.
+	for i in track.tubes.size():
+		var tube: Dictionary = track.tubes[i]
+		var key := 100 + i
+		var to_mouth: float = float(tube["from"]) - s
+		if to_mouth < 0.0 or to_mouth > 32.0:
+			_fork_plan.erase(key)
+			continue
+		if not _fork_plan.has(key):
+			var chance := persona.ai_brave if persona else 0.4
+			_fork_plan[key] = randf() < chance
+			if _fork_plan[key]:
+				stats["lanes"] += 1
+		return float(tube["side"]) * ((float(tube["grab"]) + 0.9) if _fork_plan[key] else -0.8)
 	return NAN
 
 # --- Personality ---------------------------------------------------------------------------
@@ -291,6 +305,9 @@ func _calm(speed: float) -> bool:
 	if track.max_curvature(progress.s(), 12.0 + speed) > 0.03:
 		return false
 	var s := progress.s()
+	for tube in track.tubes:
+		if s > float(tube["from"]) - 35.0 and s < float(tube["to"]) + 5.0:
+			return false
 	for fork in track.forks:
 		if s > float(fork["from"]) - 30.0 and s < float(fork["to"]) + 5.0:
 			return false

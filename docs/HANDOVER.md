@@ -2,6 +2,29 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: two new tracks and five laps (cloud session, PR #11)
+
+![](img/new-tracks-2026-12-23.jpg)
+
+- **Every race has 5 laps now** (owner: races were over too fast); a Pokal race has one less, so 4.
+  Default in `TrackDef.laps`; a single track can have its own `laps` in its builder config. At Kid
+  speed that is about 2 minutes on Kurvenkurs and 5 to 6 on the long tracks (Riesenrunde,
+  Spielplatz, Sandburg). Test runs race at most 3 laps unless `--laps=N` says so.
+- **Spielplatz-Runde** (738 m): up the climbing net onto the tower, over the road that later comes
+  back out under it, then the open slide or the **tube slide with a looping** (right side; a ride like
+  `LoopRide`: `TubeRide`), seesaw jump, swings over the road, once round the big tree, wobbly bridge
+  over the pond. Still things: `tools/track_play.gd`; moving things: `PlayLife`.
+- **Sandburg-Strand** (697 m): along the waves, out on the pier round the lighthouse, up onto the
+  giant sandcastle and round its corner on the wall, jump off the wall over the moat, round the beach
+  umbrella, back in through the gate under the wall road, through the courtyard, over the drawbridge
+  and the dunes. Builder: `tools/track_beach.gd`; sea, palms, crab, gulls, boats, duck: `BeachLife`;
+  the coast line is one formula in `Shore` and `shore.gdshaderinc` (keep both the same).
+- Both have their own music (Slide and Swing, Sandcastle Samba) in `tools/map_music.py`.
+- **Fixed on the way:** tiny black dots with a white haze in grass (colours a little below zero in
+  the shaders).
+- **To do on the PC:** the same as for the graphics round below: `check.ps1`, frame rate with two
+  players (also on Sandburg-Strand), export.
+
 ## 23 Dec 2026: Graphics round (cloud session, PR #10)
 
 ![](img/graphics-2026-12-23.jpg)

@@ -6,6 +6,7 @@ extends Node
 ##   godot --path . --resolution 1280x720 res://tools/look_shot.tscn -- --track=<id> --at=8,60,140 --out=<folder>
 ##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
 ##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
+##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -53,12 +54,17 @@ func _ready() -> void:
 	for cam in str(args.get("cams", "")).split(";", false):
 		var ends := cam.split(">")
 		shots.append([_vec(ends[0]), _vec(ends[1])])
+	for u in str(args.get("ride", "")).split(",", false):
+		shots.append("ride" + u)
 	for shot: Variant in shots:
 		var label := ""
 		if shot is float:
 			label = "s%03d" % int(shot)
 			_place_karts(shot)
 			_chase(shot)
+		elif shot is String:
+			label = "ride%02d" % int(float((shot as String).substr(4)) * 100.0)
+			_ride(float((shot as String).substr(4)))
 		else:
 			label = "cam%d" % shots.find(shot)
 			_camera.look_at_from_position(shot[0], shot[1], Vector3.UP)
@@ -113,3 +119,12 @@ func _show_effects() -> void:
 			kart.trail_right.emitting = true
 		else:
 			kart._shield.visible = true
+
+## The first kart inside the tube slide, seen from where the chase camera watches.
+func _ride(u: float) -> void:
+	var ride := TubeRide.from_tube(_track.tubes[0])
+	_karts[0].set_physics_process(false)
+	_karts[0].container.global_transform = ride.pose(u)
+	_karts[0].reset_physics_interpolation()
+	var view := ride.view(u)
+	_camera.look_at_from_position(view[0], view[1], Vector3.UP)

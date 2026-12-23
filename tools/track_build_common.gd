@@ -84,7 +84,7 @@ static func add_ground_collider(root: Node3D) -> void:
 	shape.owner = root
 
 ## Writes data/tracks/<id>.tres: name, scene and the outline shown on the menu button.
-static func write_track_def(id: String, display_name: String, sort_order: int, curve: Curve3D, laps := 3) -> Error:
+static func write_track_def(id: String, display_name: String, sort_order: int, curve: Curve3D, laps := 5) -> Error:
 	var points := PackedVector2Array()
 	var length := curve.get_baked_length()
 	var count := 72

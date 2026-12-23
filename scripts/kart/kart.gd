@@ -109,6 +109,7 @@ var auto_trick := false
 var tricks := 0                  ## landed tricks (the checks report them)
 var ramp_jumps := 0              ## launches off a jump ramp (the checks report them)
 var loops_ridden := 0            ## auto loopings ridden (the checks report them)
+var tubes_ridden := 0            ## tube slides ridden (TubeRide)
 var ride: LoopRide               ## riding a looping right now (no physics, no steering)
 var best_air := 0.0              ## longest time in the air, seconds (the checks report it)
 var items_got := 0               ## items picked up from stars (the checks report them)
@@ -477,7 +478,10 @@ func start_ride(p_ride: LoopRide) -> void:
 	drifting = false
 	_drift_time = 0.0
 	_set_spark_tier(0)
-	loops_ridden += 1
+	if ride is TubeRide:
+		tubes_ridden += 1
+	else:
+		loops_ridden += 1
 	rumble_requested.emit(0.2, 0.4, 0.15)
 	UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
 
@@ -495,7 +499,7 @@ func _ride_step(delta: float) -> void:
 	raycast.position = sphere.position
 	linear_velocity = (container.position - _prev_position) / delta
 	_prev_position = container.position
-	var top := ride.lead_share() + 0.4 * (1.0 - ride.lead_share())
+	var top := ride.cheer_at()
 	if visual.driver and u > top and u - delta / ride.seconds <= top:
 		visual.driver.hop(1.2)  # upside down at the top: hooray
 	_effect_engine(delta)

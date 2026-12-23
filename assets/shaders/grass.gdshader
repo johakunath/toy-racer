@@ -17,7 +17,7 @@ varying vec3 petal;
 varying float shade;
 
 vec3 to_linear(vec3 c) {
-	return pow(c, vec3(2.2));
+	return pow(max(c, vec3(0.0)), vec3(2.2));  // edge pixels can be a little below 0
 }
 
 void vertex() {

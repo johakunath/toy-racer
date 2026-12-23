@@ -1,6 +1,7 @@
 shader_type spatial;
 // The country round a track (Horizon): meadows, woods and fields on rolling hills, rock and snow on
-// the mountains behind them. Fine detail fades into the haze. COLOR.r = share of mountain.
+// the mountains behind them. Fine detail fades into the haze. COLOR.r = share of mountain,
+// COLOR.g = share of sand (behind a beach).
 #define USE_LAWN
 #include "surface.gdshaderinc"
 
@@ -11,6 +12,7 @@ uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, r
 uniform vec3 wood_dark : source_color = vec3(0.07, 0.27, 0.12);
 uniform vec3 wood_light : source_color = vec3(0.24, 0.5, 0.17);
 uniform vec3 rock_color : source_color = vec3(0.42, 0.43, 0.5);
+uniform vec3 sand_color : source_color = vec3(0.92, 0.77, 0.5);
 uniform float snow_line = 104.0;
 uniform vec3 haze_near : source_color = vec3(0.62, 0.8, 0.9);
 uniform vec3 haze_far : source_color = vec3(0.46, 0.66, 0.95);
@@ -33,11 +35,12 @@ void fragment() {
 	vec3 tex = texture(grass_detail, p * 0.09).rgb;
 	vec3 c = lawn_color(p) * (0.9 + 0.35 * (tex.r - 0.5));
 	// Woods: soft dark crowns with lit tops.
-	float wood = smoothstep(0.5, 0.56, big.g * 0.72 + mid.g * 0.28 + (fine.g - 0.5) * 0.08);
+	float wood = (1.0 - COLOR.g) * smoothstep(0.5, 0.56, big.g * 0.72 + mid.g * 0.28 + (fine.g - 0.5) * 0.08);
 	vec3 crowns = mix(wood_dark, wood_light, smoothstep(0.2, 0.95, fine.g * 0.4 + fine.b * 0.3 + mid.b * 0.3));
 	c = mix(c, crowns, wood);
 	vec2 bump = vec2(texture(noise_tex, p * 0.055 + vec2(0.004, 0.0)).g - fine.g, texture(noise_tex, p * 0.055 + vec2(0.0, 0.004)).g - fine.g);
 	n = normalize(n - vec3(bump.x, 0.0, bump.y) * wood * 4.0);
+	c = mix(c, sand_color * (0.86 + 0.3 * mid.r + 0.12 * tex.r), COLOR.g);
 	float mountain = COLOR.r;
 	if (mountain > 0.01) {
 		vec3 rock = texture(rock_detail, vec2(p.x + p.y, world.y * 1.6) * 0.012).rgb;

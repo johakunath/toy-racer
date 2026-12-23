@@ -39,6 +39,10 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 	# behind the entry, and that must not make it look like it fell back (places, catch-up).
 	if not kart.riding():
 		progress.update(kart.ground_position(), kart.forward())
+	elif kart.ride is TubeRide:
+		# Down a tube slide the place moves on along the road beside it.
+		progress.index = track.index_at((kart.ride as TubeRide).line_s())
+		progress.lateral = 0.0
 	# Over a jump ramp's lip: the kart takes off.
 	var s := progress.s()
 	if racing:
@@ -57,6 +61,14 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 				var ride := LoopRide.from_track(track, loop, clampf(progress.lateral, -track.half_width, track.half_width))
 				_loop_wait = ride.seconds + 1.5
 				kart.start_ride(ride)
+				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
+					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
+		# At a tube slide's mouth: whoever drives on its side slides down inside.
+		for tube in track.tubes:
+			var ahead := fposmod(s - float(tube["from"]), track.length)
+			var before := fposmod(_last_s - float(tube["from"]), track.length)
+			if ahead < 5.0 and before > track.length - 5.0 and not kart.riding() and TubeRide.takes(tube, progress.lateral):
+				kart.start_ride(TubeRide.from_tube(tube))
 				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
 					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
 		if kart.in_ramp_air():

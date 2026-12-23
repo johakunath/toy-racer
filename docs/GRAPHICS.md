@@ -10,10 +10,12 @@ checks never pay for it.
 | `Surf.of(color, Surf.KIND)` | `scripts/track/surf.gd` | Says what a toy colour is made of (wood, linen, plush, street ...). The kind travels in the colour's alpha; `assets/shaders/toy.gdshader` draws all kinds. New material = one enum entry + one branch in the shader |
 | Road | `assets/shaders/road.gdshader` | Asphalt, kerbs, plastic and wooden barriers, trodden earth, ramps, start line |
 | Lawn, turf | `lawn.gdshader`, `TurfField`, `turf.gdshader` | The lawn's ground, and tufts that always stand round each camera. A small map (`*_turf.res`) from the track builder says where grass grows |
-| Trees, hedges, bushes | `Foliage`, `foliage.gdshader` | Leaf cards on real branches; palettes summer, autumn, house |
+| Trees, hedges, bushes | `Foliage`, `foliage.gdshader` | Leaf cards on real branches; palettes summer, autumn, beach, house |
 | Far view | `Horizon`, `hills.gdshader`, `sky.gdshader` | Woods, meadows, snowy mountains, clouds |
 | Rounded boxes | `BevelBox` | Every built box catches light on its edges |
 | Waldkurs road | `tools/tile_road.gd` | Earth track along the old tile line. The Kenney tiles stay in the scene, invisible, for collision only, so driving is unchanged |
+| Playground | `tools/track_play.gd`, `PlayLife` | Net, tower, slides, seesaw, bridge; what swings and bounces |
+| Sea and beach | `BeachLife`, `sea.gdshader`, `beach.gdshader`, `Shore` | Waves that run up the sand and wet it, dunes, palms, dune grass, flags. `Shore` (GDScript) and `shore.gdshaderinc` hold the same coast line |
 | Kart effects | `KartFx`, `jet.gdshader`, `bubble.gdshader` | Boost jets, tyre smoke and dust, skid lines, shield bubble |
 | Frame rate | `SmoothPlay` | Under about 55 fps it removes one extra after the other: 1 soft bounce light, 2 reflections and 40 % of the turf, 3 less edge smoothing, 4 more turf, 5 and 6 lower resolution. Stays there until the game is closed |
 
@@ -28,6 +30,8 @@ checks never pay for it.
 `make_puffs.py`. They carry no colour of their own; the game's toy colours tint them.
 
 ## Good to know
+- In shaders never use `pow()` on something that can be negative (vertex colours at edges too): the PC draws
+  black dots with a white haze round them. Clamp with `max(x, 0.0)` or multiply.
 - `Game.quit_clean()` ends the process directly on a PC with a screen: Godot 4.7 can hang at exit while
   it still compiles shaders in the background.
 - The houses in Spielzeugstadt and the racing car were left alone in this round.

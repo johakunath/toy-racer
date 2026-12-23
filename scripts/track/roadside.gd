@@ -32,6 +32,8 @@ const PROPS: Array[Dictionary] = [
 ## "prop_scale" makes all buildings bigger (in the living room the toys are giants).
 const TRACK_TUNING := {
 	"wohnzimmer": {"prop_scale": 1.5},
+	# On the beach both stand on the land side, clear of the huts and the waves.
+	"sandburg_strand": {"polizeiwache": {"s": 52.0, "side": -1.0, "lateral": 15.0}, "duplo_laden": {"s": 634.0, "side": -1.0, "lateral": 13.0}},
 }
 ## Track scenery props must not stand inside (node names; the fan stand and living-room
 ## furniture), and groups whose children each count as one obstacle.
