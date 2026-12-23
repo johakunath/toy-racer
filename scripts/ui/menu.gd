@@ -186,7 +186,7 @@ func _build_options_page() -> void:
 			column_box.add_child(name_label)
 			content = column_box
 			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			name_label.add_theme_font_size_override("font_size", 30 if track_count <= 6 else 24)
+			name_label.add_theme_font_size_override("font_size", 30 if track_count <= 6 else (24 if track_count <= 7 else 22))
 			name_label.clip_text = true  # a very long name is cut rather than pushing the row wider
 			name_label.custom_minimum_size.x = track_width - 16.0
 		elif track_width < 480.0:

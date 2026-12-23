@@ -34,7 +34,7 @@ varying flat float what;
 varying flat vec3 paint;  // the vertex colour without blending, a steady seed for patterns
 
 vec3 to_linear(vec3 c) {
-	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	return mix(c / 12.92, pow(max((c + 0.055) / 1.055, vec3(0.0)), vec3(2.4)), step(0.04045, c));
 }
 
 void vertex() {
