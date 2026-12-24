@@ -533,7 +533,176 @@ def balloon():
     join("balloon")
 
 
-TOYS = {"front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
+# --- The ladder, the jump sheet, the police paddle, the toothbrush --------------------------------
+
+LADDER = 4.4       # length of one ladder part
+
+
+def ladder():
+    """A turntable ladder, looking along +z: the turntable, and three parts that slide out of each other
+    (each starts at z = 0 of its own node; the game moves them)."""
+    lathe((0, 0, 0), UP, [(0, 0.95), (0.16, 0.95), (0.2, 0.9), (0.24, 0.72), (0.34, 0.7)], "slat", 48)
+    for q in range(12):
+        a = math.radians(30 * q)
+        ball((math.cos(a) * 0.83, 0.21, math.sin(a) * 0.83), 0.045, "ink", 10)
+    for side in (-1, 1):
+        box((side * 0.52, 0.62, -0.05), (0.14, 0.66, 0.8), "red", 0.05)
+        cyl((side * 0.44, 0.78, 0), (side * 0.62, 0.78, 0), 0.17, "yellow", bevel=0.03)
+    box((0.98, 0.5, -0.3), (0.62, 0.34, 0.6), "red", 0.07)
+    box((0.98, 0.86, -0.52), (0.6, 0.5, 0.14), "ink", 0.06)
+    ball((0.98, 0.76, -0.1), 0.09, "yellow", 14)
+    cyl((0.98, 0.6, -0.1), (0.98, 0.76, -0.1), 0.035, "slat")
+    join("table")
+    for part, (half, colour, step) in enumerate(((0.44, "red", 0.0), (0.36, "white", 0.03), (0.28, "red", 0.06))):
+        rail = 0.075
+        for side in (-1, 1):
+            box((side * half, step, LADDER * 0.5), (rail, 0.15, LADDER), colour, 0.02)
+            box((side * half, 0.36 + step * 0.5, LADDER * 0.5), (rail * 0.8, 0.07, LADDER), colour, 0.02)
+            n = 8
+            for q in range(n):
+                z0, z1 = LADDER * q / n + 0.06, LADDER * (q + 1) / n - 0.06
+                a, b = ((step, 0.36) if q % 2 == 0 else (0.36, step))
+                cyl((side * half, a, z0), (side * half, b, z1), 0.025, "slat", n=10)
+        for q in range(11):
+            z = LADDER * (q + 0.5) / 11
+            cyl((-half, step + 0.02, z), (half, step + 0.02, z), 0.042, "slat", n=14)
+        if part == 2:
+            box((0, 0.02, LADDER + 0.34), (0.98, 0.09, 0.78), "yellow", 0.03)
+            tube([(-0.46, 0.06, LADDER - 0.02), (-0.46, 0.62, LADDER), (-0.46, 0.62, LADDER + 0.7), (0.46, 0.62, LADDER + 0.7), (0.46, 0.62, LADDER), (0.46, 0.06, LADDER - 0.02)], 0.045, "yellow", 10, 4)
+            for side in (-1, 1):
+                cyl((side * 0.44, 0.05, LADDER + 0.68), (side * 0.44, 0.62, LADDER + 0.68), 0.04, "yellow", n=10)
+            ball((0, 0.7, LADDER + 0.72), 0.1, "fire2", 14)
+        join(("arm-a", "arm-b", "arm-c")[part])
+
+
+def jumpsheet():
+    """The firemen's jump sheet, 6 m wide: a red rim with handles, a white cloth with a red star."""
+    r = 3.0
+    pts = [(math.cos(2 * math.pi * q / 24) * r, 0, math.sin(2 * math.pi * q / 24) * r) for q in range(24)]
+    tube(pts, 0.17, "red", 14, 3, True)
+    for q in range(16):
+        a = 2 * math.pi * q / 16
+        c, s = math.cos(a), math.sin(a)
+        cyl((c * (r - 0.02) - s * 0.2, 0, s * (r - 0.02) + c * 0.2), (c * (r - 0.02) + s * 0.2, 0, s * (r - 0.02) - c * 0.2), 0.185, "white", n=16)
+    for q in range(8):
+        a = 2 * math.pi * (q + 0.5) / 8
+        c, s = math.cos(a), math.sin(a)
+        tube([(c * r - s * 0.3, 0, s * r + c * 0.3), (c * (r + 0.36) - s * 0.2, 0.02, s * (r + 0.36) + c * 0.2), (c * (r + 0.36) + s * 0.2, 0.02, s * (r + 0.36) - c * 0.2), (c * r + s * 0.3, 0, s * r - c * 0.3)], 0.055, "yellow", 10, 5)
+    join("rim")
+    rings = [[Vector((math.cos(2 * math.pi * q / 48) * d, -0.42 * (1 - (d / 2.9) ** 2), math.sin(2 * math.pi * q / 48) * d)) for q in range(48)] for d in (2.9, 2.5, 2.0, 1.5, 1.0, 0.5, 0.01)]
+    loops(rings, "sheet", caps=False, angle=80)
+    low = [[p - Vector((0, 0.06, 0)) for p in ring_] for ring_ in rings]
+    loops(low[::-1], "sheet", caps=False, angle=80)
+    star = []
+    for q in range(10):
+        a = math.pi * 0.5 + math.pi * q / 5
+        d = 1.75 if q % 2 == 0 else 0.78
+        star.append((math.cos(a) * d, math.sin(a) * d))
+    tri = [Vector((0, -0.38, 0))]
+    faces = []
+    for q in range(10):
+        (x0, z0), (x1, z1) = star[q], star[(q + 1) % 10]
+        m = 6
+        base = len(tri)
+        for j in range(1, m + 1):
+            for x, z in ((x0 * j / m, z0 * j / m), (x1 * j / m, z1 * j / m)):
+                tri.append(Vector((x, -0.42 * (1 - (x * x + z * z) / 2.9 ** 2) + 0.04, z)))
+        faces.append((0, base, base + 1))
+        for j in range(m - 1):
+            o = base + j * 2
+            faces.append((o, o + 2, o + 3, o + 1))
+    add(tri, faces, "red", 0.0, angle=80)
+    join("cloth")
+
+
+def paddle():
+    """The police's stop paddle, 3 m tall: white with a red ring and a red middle, on a handle. Origin at its foot."""
+    cyl((0, 0, 0), (0, 1.75, 0), 0.085, "ink", bevel=0.02)
+    cyl((0, 0.05, 0), (0, 0.75, 0), 0.12, "blue", bevel=0.03)
+    for q in range(4):
+        cyl((0, 0.14 + q * 0.16, 0), (0, 0.19 + q * 0.16, 0), 0.128, "ink")
+    c = Vector((0, 2.35, 0))
+    lathe(c - Vector((0, 0, 0.09)), F, [(0, 0.0), (0.0, 0.74), (0.03, 0.8), (0.15, 0.8), (0.18, 0.74), (0.18, 0.0)], "white", 56)
+    for way in (1, -1):
+        out = Vector((0, 0, way))
+        lathe(c + out * 0.08, out, [(0, 0.7), (0.03, 0.69), (0.03, 0.52), (0.0, 0.51)], "red", 56, caps=False)
+        lathe(c + out * 0.08, out, [(0, 0.33), (0.05, 0.32), (0.06, 0.26), (0.06, 0.0)], "red", 48)
+    join("paddle")
+
+
+def toothbrush():
+    """A toothbrush as long as a car: the head at the origin, the bristles toward -z, the handle along +x."""
+    loft_pts = [(-0.95, 0.26), (-0.8, 0.38), (0.0, 0.42), (0.7, 0.38), (1.0, 0.24), (1.7, 0.15), (2.6, 0.17), (3.6, 0.26), (4.8, 0.3), (5.8, 0.26), (6.1, 0.14)]
+    rings = []
+    path = k.smooth_path([(x, h, 0) for x, h in loft_pts], 5)
+    for p in path:
+        lift = 0.0 if p.x < 1.0 else 0.22 * math.sin(min(1.0, (p.x - 1.0) / 2.6) * math.pi * 0.5)
+        rings.append([Vector((p.x, math.cos(2 * math.pi * q / 24) * p.y, 0.16 + lift + math.sin(2 * math.pi * q / 24) * min(0.17, p.y))) for q in range(24)])
+    loops(rings, "phone", angle=70)
+    for q in range(5):
+        x = 3.7 + q * 0.42
+        ball((x, 0.0, 0.52), (0.12, 0.2, 0.06), "white", 16)
+    for ix in range(7):
+        for iy in range(3):
+            x, y = -0.72 + ix * 0.24, (iy - 1) * 0.24
+            colour = "bay_blue" if ix in (0, 6) else ("white" if (ix + iy) % 2 else "clinic2")
+            long = 0.62 if ix in (0, 6) else 0.52
+            cyl((x, y, 0.05), (x * 1.04, y * 1.1, -long), 0.085, colour, r2=0.115, n=14, bevel=0.02)
+    join("toothbrush")
+
+
+def paste():
+    """A tube of toothpaste standing on its cap, 3.4 m tall."""
+    cyl((0, 0, 0), (0, 0.55, 0), 0.42, "red", bevel=0.05)
+    for q in range(18):
+        a = 2 * math.pi * q / 18
+        box((math.cos(a) * 0.42, 0.28, math.sin(a) * 0.42), (0.06, 0.4, 0.06), "red", 0.02, turn(ry=-math.degrees(a)))
+    rings = []
+    for j in range(15):
+        t = j / 14
+        w, d = 0.42 + 0.42 * min(1.0, t * 3.0) + 0.06 * t, max(0.05, (0.42 + 0.34 * min(1.0, t * 3.0)) * (1 - t ** 1.7) + 0.05)
+        rings.append([Vector((math.cos(2 * math.pi * q / 40) * w, 0.55 + t * 2.7, math.sin(2 * math.pi * q / 40) * d)) for q in range(40)])
+    loops(rings, "sheet", angle=60)
+    box((0, 3.32, 0), (1.86, 0.3, 0.14), "slat", 0.03)
+    text("MINZE", (0, 2.2, 0.68), R, (0, 1, -0.24), 0.5, "blue", 0.05)
+    tooth_at((0, 1.42, 0.9), 0.5)
+    join("paste")
+
+
+def tooth_at(at, s):
+    x, y, z = at
+    ball((x, y + 0.2 * s, z), (0.62 * s, 0.5 * s, 0.22 * s), "white", 24)
+    for side in (-1, 1):
+        ball((x + side * 0.3 * s, y - 0.3 * s, z), (0.24 * s, 0.46 * s, 0.17 * s), "white", 18)
+    face((x, y + 0.24 * s, z + 0.2 * s), 0.95 * s)
+
+
+def crumb():
+    """What sticks on the T-Rex's teeth: a chocolate crumb with a cheeky face."""
+    for at, r in (((0, 0, 0), 0.42), ((-0.26, 0.14, -0.05), 0.26), ((0.28, 0.1, -0.05), 0.27), ((0.06, 0.3, -0.05), 0.24), ((-0.12, -0.24, -0.02), 0.25), ((0.2, -0.22, -0.02), 0.22)):
+        ball(at, (r, r * 0.92, r * 0.75), "crust" if r < 0.3 else "inside", 20)
+    for x, y, c in ((-0.34, 0.26, "pink"), (0.36, 0.2, "yellow"), (0.1, 0.46, "blue"), (0.34, -0.2, "red"), (-0.26, -0.3, "trim")):
+        ball((x, y, 0.13), (0.06, 0.06, 0.05), c, 12)
+    for side in (-1, 1):
+        ball((side * 0.15, 0.08, 0.31), (0.105, 0.12, 0.06), "white", 16)
+        ball((side * 0.13, 0.06, 0.365), (0.05, 0.06, 0.03), "ink", 12)
+    tube([(-0.14, -0.13, 0.31), (-0.03, -0.19, 0.335), (0.1, -0.15, 0.325), (0.16, -0.08, 0.3)], 0.024, "white", 8, 4)
+    join("crumb")
+
+
+def lolly():
+    """A lollipop as big as a road sign, 3.6 m tall."""
+    cyl((0, 0, 0), (0, 2.4, 0), 0.075, "white", bevel=0.02)
+    c = Vector((0, 2.7, 0))
+    lathe(c - Vector((0, 0, 0.17)), F, [(0, 0.0), (0, 0.7), (0.08, 0.86), (0.17, 0.92), (0.26, 0.86), (0.34, 0.7), (0.34, 0.0)], "pink", 48)
+    for way in (1, -1):
+        pts = [(math.cos(a) * (0.06 + a * 0.052), 2.7 + math.sin(a) * (0.06 + a * 0.052), way * 0.17) for a in (q * 0.35 for q in range(44))]
+        tube(pts, 0.05, "white", 8, 1)
+    join("lolly")
+
+
+TOYS = {"ladder": ladder, "jumpsheet": jumpsheet, "paddle": paddle, "toothbrush": toothbrush, "paste": paste, "crumb": crumb, "lolly": lolly,
+        "front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
         "roll": roll, "cupcake": cupcake, "hospital": hospital, "museum": museum, "swing": swing, "plaster": plaster, "bed": bed, "balloon": balloon,
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
         "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart")}

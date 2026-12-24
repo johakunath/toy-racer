@@ -13,6 +13,9 @@ const SHOTS := {
 		["plasters", 4.0], ["jump", 2.2], ["jump", 4.2], ["home", 3.0]],
 	"follow": [["tell", 1.2], ["garage", 7.6], ["drive", 5.0], ["lure", 0.8], ["lure", 4.2], ["way2", 3.0], ["way2", 12.0], ["reunion", 1.4],
 		["reunion", 4.5], ["dance", 1.5], ["dance", 4.0], ["home", 3.0]],
+	"ladder": [["tell", 1.2], ["drive", 6.0], ["tree", 2.0], ["tree", 4.6], ["slide", 0.5], ["slide", 1.8], ["slide", 3.2], ["party", 2.4], ["home", 3.0]],
+	"ducks": [["tell", 1.2], ["drive", 6.0], ["waiting", 1.8], ["waiting", 5.2], ["crossing", 2.6], ["crossing", 6.6], ["ballet", 1.0], ["ballet", 3.0], ["ballet", 6.0], ["home", 3.0]],
+	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 
 var rescue: Rescue

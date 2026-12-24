@@ -6,7 +6,8 @@ class_name RescueJob extends Node3D
 
 ## job id in MissionDef -> script
 const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
-const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd"}
+const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd",
+	"ladder": "res://scripts/rescue/ladder_job.gd", "ducks": "res://scripts/rescue/ducks_job.gd", "brush": "res://scripts/rescue/brush_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef
@@ -18,6 +19,9 @@ var stop := 0                      ## which place we are at, or on the way to (0
 var _tints := {}
 var _holding := PackedFloat32Array()   ## seconds each player has held the same direction
 var _holding_way := PackedInt32Array()
+var _resting := PackedFloat32Array()   ## seconds each player has held nothing
+var _confetti: Array[Dictionary] = []
+var _flutter := 0.0
 var there: Node3D                  ## the second place's own space (null without one)
 
 static func make(def: MissionDef) -> RescueJob:
@@ -134,6 +138,58 @@ func press(was: Array[bool]) -> bool:
 		pressed = pressed or (on and not was[i])
 		was[i] = on
 	return pressed
+
+## How player i's thing moves (-1 .. +1): his key, and a gentle pull to the goal once he lets go.
+## `off`: how far away the goal is (1 = full pull); `dry`: seconds since anything went right.
+func helped(i: int, off: float, dry: float, delta: float) -> float:
+	var hold := hand(i, delta)
+	_resting.resize(steer.size())
+	_resting[i] = 0.0 if absf(hold) > 0.15 else _resting[i] + delta
+	var help := 0.5 if _resting[i] > 0.6 else 0.0
+	if dry > 3.0:
+		help = minf(1.6, 0.4 + (dry - 3.0) * 0.4)
+	return hold + clampf(off, -1.0, 1.0) * help
+
+## Coloured paper falls over the scene; call flutter() every frame.
+func rain_confetti(into: Node3D, count := 90, seed_value := 8) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for k in count:
+		var bit := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.42, 0.42, 0.05)
+		bit.mesh = box
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Game.PLAYER_COLORS[k % Game.PLAYER_COLORS.size()]
+		bit.material_override = mat
+		bit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		into.add_child(bit)
+		bit.position = Vector3(rng.randf_range(-15, 15), rng.randf_range(16, 34), rng.randf_range(6, 16))
+		_confetti.append({"node": bit, "fall": rng.randf_range(2.2, 4.0), "spin": Vector3(rng.randf_range(-4, 4), rng.randf_range(-4, 4), 0), "phase": rng.randf() * TAU})
+
+func flutter(delta: float) -> void:
+	_flutter += delta
+	for c in _confetti:
+		var node: Node3D = c["node"]
+		if node.position.y > 0.1:
+			node.position += Vector3(sin(_flutter * 2.0 + c["phase"]) * 0.8, -c["fall"], 0) * delta
+			node.rotation += (c["spin"] as Vector3) * delta
+
+func sweep_confetti() -> void:
+	for c in _confetti:
+		(c["node"] as Node3D).queue_free()
+	_confetti.clear()
+
+## A sound of this scene, higher or lower than it was recorded.
+func say(sound: String, db := 0.0, pitch := 1.0) -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = load("res://assets/sfx/%s.wav" % sound)
+	player.pitch_scale = pitch
+	player.volume_db = db
+	player.bus = &"Effects"
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
 
 func tint(node: Node3D, color: Color) -> void:
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):

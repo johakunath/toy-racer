@@ -18,14 +18,36 @@ const FAR := [104.0, 2.6, 1.9]
 @export var ground_y := -0.18
 ## Mown stripes on the lawn (0 to 1), as on the ground under it.
 @export var stripes := 1.0
+## Metres of ground height the picture's red channel covers (mountains need more).
+@export var height_range := HEIGHT_RANGE
+
+var _picture: ImageTexture
 
 func _ready() -> void:
 	if map == null or DisplayServer.get_name() == "headless":
 		return
 	add_to_group(&"turf")
-	var texture := ImageTexture.create_from_image(map)
-	add_child(_layer(NEAR, texture, 0.0))
-	add_child(_layer(FAR, texture, NEAR[0]))
+	_picture = ImageTexture.create_from_image(map)
+	add_child(_layer(NEAR, _picture, 0.0))
+	add_child(_layer(FAR, _picture, NEAR[0]))
+
+## Takes the grass away in a circle (a pond that comes for a while) until regrow().
+func clear(at: Vector2, radius: float) -> void:
+	if _picture == null:
+		return
+	var bare := map.duplicate() as Image
+	var middle := (at - origin) / cell
+	var r := radius / cell
+	for y in range(maxi(int(middle.y - r), 0), mini(int(middle.y + r) + 2, map.get_height())):
+		for x in range(maxi(int(middle.x - r), 0), mini(int(middle.x + r) + 2, map.get_width())):
+			if Vector2(x + 0.5, y + 0.5).distance_to(middle) < r:
+				var c := bare.get_pixel(x, y)
+				bare.set_pixel(x, y, Color(c.r, 0.0, c.b))
+	_picture.update(bare)
+
+func regrow() -> void:
+	if _picture:
+		_picture.update(map)
 
 func _layer(spec: Array, texture: Texture2D, hole: float) -> MultiMeshInstance3D:
 	var size: float = spec[0]
@@ -58,7 +80,7 @@ func _layer(spec: Array, texture: Texture2D, hole: float) -> MultiMeshInstance3D
 	material.set_shader_parameter("turf_map", texture)
 	material.set_shader_parameter("map_origin", origin)
 	material.set_shader_parameter("map_size", Vector2(map.get_width(), map.get_height()) * cell)
-	material.set_shader_parameter("height_range", HEIGHT_RANGE)
+	material.set_shader_parameter("height_range", height_range)
 	material.set_shader_parameter("ground_y", ground_y)
 	material.set_shader_parameter("tile", size)
 	material.set_shader_parameter("hole", hole)

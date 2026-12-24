@@ -36,7 +36,6 @@ var _was: Array[bool] = []
 var _speed := 0.0
 var _at := Vector3.ZERO          ## where it is on the car's track (it runs beside it)
 var _side := 0.0
-var _confetti: Array[Dictionary] = []
 var lost_count := 0              ## how often it was left behind (for the checks)
 
 func stops() -> int:
@@ -138,14 +137,7 @@ func _tick_lure(pressed: bool) -> void:
 			finished = true
 
 func _chirp(db: float) -> void:
-	var player := AudioStreamPlayer.new()
-	player.stream = load("res://assets/sfx/dino.wav")
-	player.pitch_scale = randf_range(1.9, 2.3)
-	player.volume_db = db - 7.0
-	player.bus = &"Effects"
-	add_child(player)
-	player.finished.connect(player.queue_free)
-	player.play()
+	say("dino", db - 7.0, randf_range(1.9, 2.3))
 
 # --- On the way ------------------------------------------------------------------------------
 
@@ -238,32 +230,14 @@ func _dance() -> void:
 	_bubble.visible = false
 	_baby.rotation.y = 0.0
 	_mother.rotation.y = 0.0
-	var roar := AudioStreamPlayer.new()
-	roar.stream = load("res://assets/sfx/dino.wav")
-	roar.pitch_scale = 0.7
-	roar.bus = &"Effects"
-	add_child(roar)
-	roar.play()
+	say("dino", 0.0, 0.7)
 	UiKit.play(self, "fanfare", -5.0)
 	for one: RescueActor in [_baby, _mother] + _others:
 		one.dancing = true
 	stage.move(to_scene(Vector3(0, 8.6, 38)), to_scene(Vector3(0, 7.0, 2)), 42.0, 1.4)
 	for e in explorers:
 		e.kart.honk()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 8
-	for k in 90:
-		var bit := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.42, 0.42, 0.05)
-		bit.mesh = box
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Game.PLAYER_COLORS[k % Game.PLAYER_COLORS.size()]
-		bit.material_override = mat
-		bit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		there.add_child(bit)
-		bit.position = Vector3(rng.randf_range(-15, 15), rng.randf_range(16, 34), rng.randf_range(6, 16))
-		_confetti.append({"node": bit, "fall": rng.randf_range(2.2, 4.0), "spin": Vector3(rng.randf_range(-4, 4), rng.randf_range(-4, 4), 0), "phase": rng.randf() * TAU})
+	rain_confetti(there)
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -278,18 +252,12 @@ func _process(delta: float) -> void:
 		_bubble.position.y = mission.caller_height + 3.0 + absf(sin(_time * 2.4)) * 0.4
 	if _call.visible:
 		_call.scale = Vector3.ONE * (1.0 + 0.14 * sin(_time * 7.0))
-	for c in _confetti:
-		var node: Node3D = c["node"]
-		if node.position.y > 0.1:
-			node.position += Vector3(sin(_time * 2.0 + c["phase"]) * 0.8, -c["fall"], 0) * delta
-			node.rotation += (c["spin"] as Vector3) * delta
+	flutter(delta)
 
 func leave() -> void:
 	super()
 	if stop == 1 and part == Part.DONE:
-		for c in _confetti:
-			(c["node"] as Node3D).queue_free()
-		_confetti.clear()
+		sweep_confetti()
 
 func moment() -> String:
 	return String(Part.keys()[part]).to_lower()

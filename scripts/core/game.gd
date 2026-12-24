@@ -163,6 +163,27 @@ func _load_catalog() -> void:
 	karts.sort_custom(func(a: KartDef, b: KartDef) -> bool:
 		return a.sort_order < b.sort_order or (a.sort_order == b.sort_order and a.id < b.id))
 
+## Tonight's missions: one per vehicle, in their order. Each evening the next one of every vehicle,
+## so three evenings in a row are not the same. Checks: "--evening=N", or "--mission=<id>" alone.
+func evening_missions() -> Array[MissionDef]:
+	var by_vehicle := {}
+	for def in missions:
+		if not by_vehicle.has(def.vehicle):
+			by_vehicle[def.vehicle] = []
+		(by_vehicle[def.vehicle] as Array).append(def)
+	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
+	var out: Array[MissionDef] = []
+	for vehicle: String in by_vehicle:
+		var all: Array = by_vehicle[vehicle]
+		out.append(all[evening % all.size()])
+	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
+	return out
+
+## The first mission of an evening is done: next time the others have their turn.
+func evening_begun() -> void:
+	_settings.set_value("family", "evenings", int(_settings.get_value("family", "evenings", 0)) + 1)
+	_save()
+
 func _load_dir(dir_path: String) -> Array[Resource]:
 	var out: Array[Resource] = []
 	var dir := DirAccess.open(dir_path)
