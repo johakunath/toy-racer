@@ -11,6 +11,7 @@ shader_type spatial;
 //   25 neon tube (UV.x 0..1 round it)  26 wet glass mosaic  27 terry towel  28 enamel of the bathtub
 //   29 bath sponge  30 quilted toilet paper (Piratenbad)
 //   31 field track with straw  32 rolls of straw (Kurvenkurs)
+//   33 groomed snow  34 ice  35 snow wall  36 cobbles  37 stone wall (Bergab-Abenteuer)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 #include "lava.gdshaderinc"
@@ -27,6 +28,8 @@ uniform sampler2D soil_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fabric_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fabric_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cobble_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cobble_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
 varying vec3 world;
 varying vec3 world_n;
@@ -452,6 +455,75 @@ void fragment() {
 		rough = 0.97;
 		spec = 0.2;
 		ao = mix(1.0, 0.6, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 33) {
+		// A groomed piste: fine ribs along the way, pressed flat and bluish where everybody drives,
+		// loose snow at the edges, single crystals that glitter.
+		vec3 fine = texture(soil_detail, p * 0.4).rgb;
+		vec2 b = unpack_bump(texture(soil_normal, p * 0.4));
+		float wob = (texture(noise_tex, vec2(along * 0.01, 0.3)).r - 0.5) * 0.4;
+		float lane = max(bell(across - 0.95 - wob, 0.42), bell(across + 0.95 - wob, 0.42)) * (0.55 + 0.45 * patches.r);
+		float calm = 1.0 / (1.0 + fwidth(across) * 30.0);
+		float loose = smoothstep(2.2, 3.1, abs(across) + (patches.g - 0.5) * 0.9);
+		float ribs = (1.0 - lane) * (1.0 - loose) * calm;
+		float wave = across * 26.0;
+		base *= 1.0 + sin(wave) * 0.07 * ribs + (fine.r - 0.5) * 0.22 * (0.4 + loose);
+		base = mix(base, base * vec3(0.72, 0.84, 0.98), lane * 0.75);
+		n = normalize(n + t_across * cos(wave) * 0.28 * ribs);
+		n = bump_ground(n, b, 0.16 + 0.3 * loose);
+		vec2 g = floor(p * 14.0);
+		float star = step(0.985, dice(g)) * pow(0.5 + 0.5 * sin(dot(VIEW, vec3(37.0, 51.0, 23.0)) * 3.0 + dice(g + 3.0) * 40.0), 6.0) / (1.0 + fwidth(along) * 22.0);
+		glow = vec3(0.75, 0.88, 1.0) * star * 0.8;
+		rough = mix(0.72, 0.34, lane);
+		spec = 0.4;
+		ao = mix(1.0, 0.72, smoothstep(3.2, 3.65, abs(across)));
+	} else if (mat == 34) {
+		// Blue ice: light from inside, white cracks at two depths, frost where nobody drives.
+		vec2 q = n.y > 0.7 ? p : vec2(along, world.y + across);
+		vec2 deep = plates(q * 0.34 + (patches.rg - 0.5) * 1.2 + VIEW.xy * 0.12);
+		vec2 top = plates(q * 0.8 + (patches.gb - 0.5) * 1.6 + 7.0);
+		float veins = (1.0 - smoothstep(0.008, 0.05, deep.x)) * 0.5 + (1.0 - smoothstep(0.004, 0.022, top.x)) * 0.8 * smoothstep(0.35, 0.7, patches.b);
+		vec3 fine = texture(soil_detail, q * 0.5).rgb;
+		float frost = smoothstep(1.7, 3.2, abs(across) + (fine.r - 0.5) * 1.8 + (patches.r - 0.5));
+		base = mix(base * vec3(0.16, 0.5, 0.86), base * vec3(0.5, 0.86, 1.02), deep.y * 0.55 + patches.g * 0.4);
+		base = mix(base, vec3(0.86, 0.95, 1.0), clamp(veins + frost * 0.8, 0.0, 1.0));
+		glow = vec3(0.03, 0.2, 0.36) * (0.35 + 0.65 * patches.r) * (1.0 - frost);
+		n = bump_ground(n, unpack_bump(texture(soil_normal, q * 0.3)), 0.08 + 0.4 * frost);
+		rough = mix(0.1, 0.7, max(frost, veins * 0.5));
+		spec = 0.6;
+		coat = 0.5 * (1.0 - frost);
+	} else if (mat == 35) {
+		// The wall of snow the plough left: lumps, blue shade at the foot, a soft bright crest.
+		vec3 fine = texture(soil_detail, vec2(along * 0.4, across * 0.9)).rgb;
+		vec2 b = unpack_bump(texture(soil_normal, vec2(along * 0.4, across * 0.9)));
+		vec2 b2 = unpack_bump(texture(soil_normal, vec2(along * 0.09, across * 0.35 + 0.3)));
+		base *= 1.0 + (fine.r - 0.5) * 0.24;
+		base = mix(base * vec3(0.72, 0.84, 1.0), base, smoothstep(-0.1, 0.75, n.y + (patches.r - 0.5) * 0.4));
+		n = normalize(n + t_along * (b.x * 0.35 + b2.x * 0.7) + t_across * (b.y * 0.35 + b2.y * 0.5));
+		rough = 0.8;
+		spec = 0.35;
+		ao = mix(0.62, 1.0, smoothstep(0.0, 0.25, across));
+	} else if (mat == 36 || mat == 37) {
+		// Cobbles on the ground, laid stones on walls and piers.
+		vec2 q = mat == 36 ? p * 0.3 : (n.y > 0.7 ? p * 0.24 : vec2(along, world.y) * 0.24);
+		vec3 st = texture(cobble_detail, q).rgb;
+		vec2 b = unpack_bump(texture(cobble_normal, q));
+		vec3 wide = texture(noise_tex, q * 0.31).rgb;
+		base *= 0.34 + st.r * 1.25;
+		base = mix(base, base * vec3(1.16, 1.0, 0.8), smoothstep(0.45, 0.8, wide.r) * 0.6);
+		base = mix(base, base * vec3(0.78, 0.9, 1.08), smoothstep(0.5, 0.85, wide.g) * 0.6);
+		if (mat == 36) {
+			n = bump_ground(n, b, 0.8);
+			base *= 1.0 - 0.16 * bell(abs(across) - 0.8, 0.5) * patches.r;
+			ao = mix(0.6, 1.0, st.b) * mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+		} else {
+			n = normalize(n + t_along * b.x * 0.8 + vec3(0.0, b.y * 0.8, 0.0));
+			// Moss in the joints and on top.
+			float moss = smoothstep(0.55, 0.8, (1.0 - st.r) * 0.6 + patches.g * 0.5 + max(n.y, 0.0) * 0.12);
+			base = mix(base, vec3(0.12, 0.24, 0.05), moss * 0.55);
+			ao = mix(0.6, 1.0, st.b);
+		}
+		rough = mix(0.86, 0.62, st.r);
+		spec = 0.35;
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;

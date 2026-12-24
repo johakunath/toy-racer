@@ -25,13 +25,13 @@ He had fun and likes it. Being fixed now unless marked "waits".
 
 ## Kiez-Einsatz: later missions (owner, 24 Dec 2026)
 
-The first three missions (bakery fire, swing accident, runaway baby dinosaur) are built (24 Dec 2026). From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
+Six missions are built (24 Dec 2026): bakery fire, swing accident, runaway baby dinosaur, cat in the tree, ducks on the street, T-Rex with toothache. From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
 
 | Who | Missions |
 | --- | --- |
-| Dinosaurs | A triceratops blocks the level crossing and wants flowers; a stegosaurus egg must go to the nest slowly, without wobbling; a brachiosaurus lends its neck as a ladder; the T-Rex has toothache and needs the ambulance; a pteranodon stole the castle flag |
-| Fire engine | Cat in the tree (turntable ladder); flooded underpass, pump it dry |
-| Police | Help ducks across the street; find the lost teddy by its footprints; broken traffic light, direct the traffic |
+| Dinosaurs | A triceratops blocks the level crossing and wants flowers; a stegosaurus egg must go to the nest slowly, without wobbling; a brachiosaurus lends its neck as a ladder; a pteranodon stole the castle flag |
+| Fire engine | Flooded underpass, pump it dry |
+| Police | Find the lost teddy by its footprints; broken traffic light, direct the traffic |
 | More vehicles | Rescue helicopter to the castle hill; tow truck for a stuck bus; bin lorry round; Traktor pulls the train out of the mud; Bagger clears a rockfall; crane lifts a fallen tree |
 | Große Baustelle | A new district: dig, load, tip and build a house brick by brick |
 | Space | Get the rocket ready for launch: fuel, ladder, countdown from 10 |
@@ -55,7 +55,7 @@ Spielzeugstadt.
 | Dino-Vulkan | Lap course, outside | Round and up a volcano, jump over your own road, through a giant skeleton, under a brachiosaurus | **Built 23 Dec 2026** (776 m, 4 laps) |
 | Sternenbahn | Lap course, toy space | Rainbow road like a cloverleaf round planets, two long jumps, a rocket that starts and lands | **Built 23 Dec 2026** (738 m, 5 laps) |
 | Piratenbad | Lap course | A bathroom: over the bathtub's rim, across a pirate ship, through a washing machine | **Built 24 Dec 2026** (716 m, 4 laps) |
-| Bergab-Abenteuer | A to B | One long downhill run from the tree house to a splash finish in the pond; needs races without laps | Idea, not decided |
+| Bergab-Abenteuer | A to B | From a snowy summit down to the lake (sketch B): ice cave, spiral on a viaduct, waterfall, meadow, splash. A cable car carries everybody back up | **Built 24 Dec 2026** (1.96 km down, about 3.5 minutes at Kid speed) |
 | Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | Idea, not decided |
 
 Building blocks these need (build once, reuse):

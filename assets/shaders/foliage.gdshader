@@ -10,6 +10,7 @@ uniform vec3 color_bright : source_color = vec3(0.45, 0.7, 0.2);
 uniform vec3 color_odd : source_color = vec3(0.65, 0.75, 0.25);
 uniform vec2 wind_dir = vec2(0.92, 0.4);
 uniform float wind = 1.0;
+uniform float snow = 0.0;   // snow lying on the boughs (firs on the mountain)
 
 varying vec3 tree;
 varying vec3 crown_normal;
@@ -51,10 +52,12 @@ void fragment() {
 	// Every tree has its own tone; some lean to the odd colour, more so at the top.
 	c = mix(c, color_odd * (0.55 + 0.6 * tex.r), smoothstep(0.55, 1.0, tree.r) * 0.5 * (0.4 + 0.6 * COLOR.b));
 	c *= 0.86 + 0.28 * tree.g;
+	float cap = snow * smoothstep(0.34, 0.62, tex.r * 0.5 + COLOR.r * 0.3 + crown_normal.y * 0.35 + (tex.g - 0.5) * 0.25 + (tree.b - 0.5) * 0.12);
+	c = mix(c, vec3(0.82, 0.89, 0.98) * (0.72 + 0.4 * tex.r), cap);
 	ALBEDO = c;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.3;
-	BACKLIGHT = c * vec3(0.55, 0.6, 0.35);
+	BACKLIGHT = c * vec3(0.55, 0.6, 0.35) * (1.0 - cap * 0.6);
 	AO = COLOR.r * mix(0.5, 1.0, tex.b);
 	AO_LIGHT_AFFECT = 0.3;
 	// Each leaf tips its own way, so the sun glitters on the crown.

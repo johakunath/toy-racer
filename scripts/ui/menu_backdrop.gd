@@ -249,7 +249,7 @@ func _add_karts() -> void:
 ## are a little ahead in other lanes.
 func _place_karts() -> void:
 	_kart_s.clear()
-	var start := randf() * _track.length
+	var start := randf() * (_track.length if _track.finish_s <= 0.0 else _track.finish_s * 0.8)
 	for i in _karts.size():
 		_kart_s.append(start + i * 7.0)
 	_drive(0.0)

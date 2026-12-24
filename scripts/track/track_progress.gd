@@ -32,6 +32,12 @@ func update(pos: Vector3, forward: Vector3) -> void:
 func s() -> float:
 	return track.s_at(index)
 
+## Laps finished. On a track from A to B: 1 from the finish line at the bottom on.
+func laps_done() -> int:
+	if track.finish_s > 0.0 and lap >= 0 and s() >= track.finish_s:
+		return lap + 1
+	return lap
+
 ## Total metres raced. Negative while still behind the start line.
 func distance() -> float:
 	return lap * track.length + s()

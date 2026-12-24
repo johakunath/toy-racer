@@ -141,6 +141,8 @@ func _fork_lane(speed: float) -> float:
 	# Tube slides: over to the mouth's side in time, or well clear of it.
 	for i in track.tubes.size():
 		var tube: Dictionary = track.tubes[i]
+		if tube.get("lift", false):
+			continue
 		var key := 100 + i
 		var to_mouth: float = float(tube["from"]) - s
 		if to_mouth < 0.0 or to_mouth > 32.0:
@@ -217,7 +219,7 @@ func _personality(speed: float, delta: float) -> bool:
 		_show_timer = _interval(persona.ai_show_off, 3.0)
 		if _calm(speed):
 			_show_off()
-	if not _done and progress.lap >= laps:
+	if not _done and progress.laps_done() >= laps:
 		_done = true
 		_on_finish()
 	return _next_honk(delta)
@@ -249,7 +251,7 @@ func _watch_others(speed: float, delta: float) -> void:
 func _on_finish() -> void:
 	var kid_ahead := false
 	for k in kids:
-		kid_ahead = kid_ahead or k.lap >= laps
+		kid_ahead = kid_ahead or k.laps_done() >= laps
 	if kid_ahead and randf() < 0.5 + 0.5 * persona.ai_friendly:
 		stats["cheers"] += 1
 		if kart.visual.driver:

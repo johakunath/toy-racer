@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH, ALPINE }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -68,6 +68,22 @@ const LOOKS := {
 		"mote_color": Color(1.0, 0.72, 0.36, 0.9),
 		"leaf_colors": [Color(1.0, 0.55, 0.16), Color(1.0, 0.8, 0.3), Color(0.55, 0.75, 0.25)],
 		"leaf_amount": 14,
+	},
+	# Bergab-Abenteuer: thin, clear mountain air, deep blue above, snow that throws the light back.
+	Look.ALPINE: {
+		"sky_top": Color(0.02, 0.2, 0.68), "sky_middle": Color(0.14, 0.5, 0.94), "sky_horizon": Color(0.68, 0.87, 0.99),
+		"clouds": "clouds_day", "sun_glow_size": 1.2,
+		"ground": Color(0.5, 0.62, 0.6),
+		"sun_elevation": 41.0, "sun_azimuth": 212.0, "sun_color": Color(1.0, 0.93, 0.8), "sun_energy": 1.5,
+		"fill_color": Color(0.56, 0.76, 1.0), "fill_energy": 0.26,
+		"ambient_energy": 0.72, "ambient_color": Color(0.86, 0.92, 1.0), "ambient_sky": 0.7,
+		"fog_color": Color(0.68, 0.83, 0.97), "fog_density": 0.0011, "fog_sun_scatter": 0.12,
+		"glow": 0.5, "bloom": 0.04, "saturation": 1.3, "contrast": 1.08, "exposure": 0.95, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(0.75, 0.84, 0.95), "cloud_count": 14, "cloud_lift": 120.0,
+		"mote_color": Color(1.0, 1.0, 1.0, 0.8),
+		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
 	},
 	# Sternenbahn: toy space. A white key light with real shadows, violet light from the other side, and
 	# enough light in the shade that every toy keeps its colours. Sky: space.gdshader.
@@ -239,7 +255,7 @@ func _add_window_shadows(room: AABB) -> void:
 
 ## Leaf colours that go with this look (Foliage.PALETTES).
 func tree_palette() -> String:
-	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach", Look.JUNGLE: "jungle"}.get(look, "summer")
+	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach", Look.JUNGLE: "jungle", Look.ALPINE: "alpine"}.get(look, "summer")
 
 func outdoors() -> bool:
 	return int(LOOKS[look]["cloud_count"]) > 0
@@ -412,7 +428,7 @@ func _build_clouds() -> void:
 	for i in int(_cfg["cloud_count"]):
 		var cloud := Node3D.new()
 		cloud.name = "Cloud%d" % i
-		cloud.position = area_center + Vector3(rng.randf_range(-half.x, half.x), rng.randf_range(34.0, 52.0), rng.randf_range(-half.z, half.z))
+		cloud.position = area_center + Vector3(rng.randf_range(-half.x, half.x), rng.randf_range(34.0, 52.0) + float(_cfg.get("cloud_lift", 0.0)), rng.randf_range(-half.z, half.z))
 		var size := rng.randf_range(0.8, 1.5)
 		for k in rng.randi_range(4, 6):
 			var blob := MeshInstance3D.new()

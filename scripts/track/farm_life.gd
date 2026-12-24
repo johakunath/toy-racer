@@ -48,6 +48,16 @@ func _ready() -> void:
 	set_process(false)
 	if DisplayServer.get_name() == "headless":
 		return
+	_wake_animals()
+	_make_sails()
+	_make_cock()
+	_make_crow()
+	_make_tractor()
+	_make_mud()
+	_grow_corn()
+	set_process(true)
+
+func _wake_animals() -> void:
 	for k in places.size():
 		_animals.append(_make(names[k], places[k], k * 1.37))
 	for kind: String in VOICE:
@@ -61,15 +71,17 @@ func _ready() -> void:
 			add_child(voice)
 			_voices[kind] = voice
 		_wait[kind] = randf() * 3.0
-	_make_sails()
-	_make_cock()
-	_make_crow()
-	_make_tractor()
-	_make_mud()
-	_grow_corn()
-	set_process(true)
 
 func _process(delta: float) -> void:
+	_mind_animals(delta)
+	delta = minf(delta, 0.1)
+	_sails.rotation.z = -_time * 0.55
+	_cock.rotation.y = 0.8 + 0.5 * sin(_time * 0.23) + 0.12 * sin(_time * 1.1)
+	_crow.transform = crow * Transform3D(Basis(Vector3.UP, 0.7 * signf(sin(_time * 0.6)) * smoothstep(0.2, 0.4, absf(sin(_time * 0.6)))) * Basis(Vector3.RIGHT, 0.12 * absf(sin(_time * 2.2))), Vector3(0, 0.12 * absf(sin(_time * 5.0)) * smoothstep(0.6, 0.9, sin(_time * 0.37)), 0))
+	_drive(delta)
+
+## Looks for the karts once a second; every animal does what it does.
+func _mind_animals(delta: float) -> void:
 	delta = minf(delta, 0.1)
 	_time += delta
 	_scan -= delta
@@ -82,10 +94,6 @@ func _process(delta: float) -> void:
 		_wait[kind] -= delta
 	for a in _animals:
 		_live(a, delta)
-	_sails.rotation.z = -_time * 0.55
-	_cock.rotation.y = 0.8 + 0.5 * sin(_time * 0.23) + 0.12 * sin(_time * 1.1)
-	_crow.transform = crow * Transform3D(Basis(Vector3.UP, 0.7 * signf(sin(_time * 0.6)) * smoothstep(0.2, 0.4, absf(sin(_time * 0.6)))) * Basis(Vector3.RIGHT, 0.12 * absf(sin(_time * 2.2))), Vector3(0, 0.12 * absf(sin(_time * 5.0)) * smoothstep(0.6, 0.9, sin(_time * 0.37)), 0))
-	_drive(delta)
 
 # --- Animals ----------------------------------------------------------------------------------
 
