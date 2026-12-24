@@ -151,6 +151,11 @@ if (-not $Quick) {
         @{ Name = 'Einsatz: 2 kids hold one key each, the ducks still cross'; Args = @('--mode=rescue', '--mission=enten', '--players=2', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: kid mashing buttons gets the cat down'; Args = @('--mode=rescue', '--mission=katze', '--players=1', '--input=random', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: kid holds one key, the T-Rex still gets clean teeth'; Args = @('--mode=rescue', '--mission=zahnweh', '--players=1', '--input=right', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz, third evening (digger, tractor, bin lorry): 1 kid (hands off), Feierabend'; Args = @('--mode=rescue', '--evening=2', '--players=1', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz, third evening: kid + Papa, Feierabend'; Args = @('--mode=rescue', '--evening=2', '--control=mixed', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: 2 kids hold one key each, the egg still hatches'; Args = @('--mode=rescue', '--mission=felsen', '--players=2', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: kid holds one key, the bus still comes out of the mud'; Args = @('--mode=rescue', '--mission=matsch', '--players=1', '--input=right', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: kid mashing buttons feeds the bin lorry'; Args = @('--mode=rescue', '--mission=muell', '--players=1', '--input=random', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: 2 kids mashing buttons for 200 s, Kid speed, no helicopter'; Args = @('--mode=rescue', '--players=2', '--input=random', '--speed=0', '--seconds=200') },
         @{ Name = 'Einsatz: two full-mode drivers at Fast speed'; Args = @('--mode=rescue', '--control=full', '--input=skilled', '--speed=2', '--finish=1', '--seconds=420') }
     )

@@ -2,6 +2,23 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: the yard's evening, three more Einsätze (cloud session)
+
+![](img/kiez-einsatz-3-2026-12-24.jpg)
+
+- **A third evening with its own garage** ("Bauhof": digger, tractor, bin lorry; orange lights, no siren, no emergency number).
+- **Digger:** rocks lie on a triceratops' nest. The arm swings left and right, scoops and tips by itself into the tipper; under
+  the rocks lies the egg, every key press makes a crack, the baby jumps out.
+- **Tractor:** the bus with his plush animals is stuck in the mud. Every press is a tug, left and right in turns pulls best;
+  it comes out with a plop and the mud lands on everybody, on the screen too.
+- **Bin lorry:** the full container has the hiccups. He drives left and right and catches what flies out with the lorry's mouth.
+  At the end the lorry burps.
+- Digger and bin lorry are for the Einsatz only (`missions_only` in the kart's `.tres`), not in the race menu.
+- **How it is built:** `MissionDef.fleet` picks the garage (`RescueGarage.FLEETS`); jobs `DigJob`, `PullJob`, `CatchJob`; models
+  `tools/blender/build_yard_toys.py`. The evenings go round: helpers 1, helpers 2, yard.
+- **All Einsätze:** the pull toward the goal starts after 24 s of one drive (was 40), for kids who hold one key.
+- **Couch test:** which of the nine does he ask for again? Does he find out by himself that left-right-left-right pulls best?
+
 ## 24 Dec 2026: Sandkasten, everybody fills one jar (cloud session)
 
 ![](img/sandkasten-2026-12-24.jpg)

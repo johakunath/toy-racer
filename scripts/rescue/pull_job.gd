@@ -7,12 +7,13 @@ class_name PullJob extends RescueJob
 enum Part { PULL, POP, SHAKE, PARTY, DONE }
 
 const BIG := 2.9
-const RIDERS := [["baer", Vector3(-0.72, 2.1, 1.55)], ["katze", Vector3(0.72, 2.1, 1.55)], ["loewenjunges", Vector3(-0.72, 2.1, -0.35)],
-	["robbe", Vector3(0.72, 2.1, -0.35)], ["elch", Vector3(0.0, 2.1, -2.25)]]
-const RIDER_TALL := 2.1
-const HOLE_Z := -4.2
-const FREE_Z := 0.4
-const SUNK := -1.05
+const RIDERS := [["baer", Vector3(-0.72, 2.4, 1.55)], ["katze", Vector3(0.72, 2.4, 1.55)], ["loewenjunges", Vector3(-0.72, 2.4, -0.35)],
+	["robbe", Vector3(0.72, 2.4, -0.35)], ["elch", Vector3(0.0, 2.4, -2.25)]]
+const RIDER_TALL := 2.35
+const BUS := 1.35                ## of the bus model
+const HOLE_Z := -5.0
+const FREE_Z := -0.4
+const SUNK := -1.3
 const TUG := 0.052               ## share of the way per press; one more for the other side
 const TUG_TURN := 0.03
 const TUG_ALONE := 1.25          ## seconds without a press: then it tugs by itself
@@ -58,7 +59,7 @@ func build() -> void:
 		var rider := actor(spec[0], RIDER_TALL, spec[1], 0.0, _bus)
 		_riders.append(rider)
 		_smear(rider, _toy_coat)
-	_friend = actor(mission.caller, mission.caller_height, Vector3(-6.6, 0, 1.6), 0.6)
+	_friend = actor(mission.caller, mission.caller_height, Vector3(-6.4, 0, 0.6), 0.6)
 	_place_bus()
 
 func _smear(node: Node3D, coat: Material) -> void:
@@ -95,11 +96,11 @@ func _make_puddle() -> void:
 		_bubbles.append(bubble)
 
 func picture() -> Array[Vector3]:
-	return [Vector3(-9.0, 6.6, 9.5), Vector3(-0.4, 1.6, -2.2)]
+	return [Vector3(-8.0, 6.2, 9.0), Vector3(-0.4, 2.0, -2.6)]
 
 func parking(index: int, count: int) -> Transform3D:
 	var x := 0.0 if count == 1 else (-2.3 if index == 0 else 2.3)
-	return Transform3D(Basis.IDENTITY, Vector3(x, 0, 9.0))
+	return Transform3D(Basis.IDENTITY, Vector3(x, 0, 8.4))
 
 func start() -> void:
 	super()
@@ -122,8 +123,8 @@ func start() -> void:
 		rope.mesh = line
 		add_child(rope)
 		_ropes.append(rope)
-	stage.open(to_scene(Vector3(-15, 9.5, 25)), to_scene(Vector3(0, 2.2, 1.5)), 42.0)
-	stage.move(to_scene(Vector3(-11.5, 7.6, 20.5)), to_scene(Vector3(0.4, 1.7, 1.2)), 42.0, 1.6)
+	stage.open(to_scene(Vector3(-14, 9.0, 22)), to_scene(Vector3(0, 2.2, 0.5)), 42.0)
+	stage.move(to_scene(Vector3(-9.6, 6.6, 16.6)), to_scene(Vector3(0.5, 1.5, 0.6)), 42.0, 1.6)
 
 func tick(delta: float) -> void:
 	_part_time += delta
@@ -135,7 +136,7 @@ func tick(delta: float) -> void:
 			if _part_time > 2.3:
 				part = Part.SHAKE
 				_part_time = 0.0
-				stage.move(to_scene(Vector3(-6.5, 5.6, 17.0)), to_scene(Vector3(0.2, 2.2, 3.4)), 42.0, 1.4)
+				stage.move(to_scene(Vector3(-7.2, 5.8, 12.6)), to_scene(Vector3(0.2, 2.6, 0.6)), 42.0, 1.4)
 		Part.SHAKE:
 			_tick_shake()
 		Part.PARTY:
@@ -167,7 +168,7 @@ func _tug(i: int, way: float, strong: float) -> void:
 	_roll_side = way
 	_lean[i] = way
 	say("squelch", -4.0, randf_range(0.85, 1.2))
-	burst(Vector3(way * 1.9, 0.3, _bus.position.z + 1.6), MUD, 12, 0.22, 6.5)
+	burst(Vector3(way * 2.6, 0.3, _bus.position.z + 2.2), MUD, 12, 0.22, 6.5)
 	burst(_tractors[i].position + Vector3(way * 0.8, 0.2, -1.6), Color("8a6a40"), 7, 0.16, 4.0)
 	for rider in _riders:
 		var jump := create_tween()
@@ -188,7 +189,7 @@ func _pop() -> void:
 		_toy_level = 5.0
 		say("splash", -4.0, 0.7)
 		say("giggle", -3.0, 0.95))
-	stage.move(to_scene(Vector3(-10.0, 7.0, 21.5)), to_scene(Vector3(0.2, 2.0, 2.6)), 42.0, 0.9)
+	stage.move(to_scene(Vector3(-9.0, 6.4, 18.0)), to_scene(Vector3(0.2, 2.3, 1.4)), 42.0, 0.9)
 
 ## Three good shakes and the mud is off.
 func _tick_shake() -> void:
@@ -233,15 +234,15 @@ static func step_at(edge: float, x: float) -> float:
 func _place_bus() -> void:
 	var tug := sin(_jerk * PI) * 0.35
 	var y := lerpf(SUNK, 0.0, _out * _out)
-	var z := lerpf(HOLE_Z, -1.6, _out) + tug
+	var z := lerpf(HOLE_Z, -2.2, _out) + tug
 	var pitch := lerpf(-0.12, 0.0, _out) - tug * 0.10
 	if part > Part.PULL:
 		var t := clampf(_part_time / 0.95, 0.0, 1.0) if part == Part.POP else 1.0
 		y = sin(t * PI) * 2.0
-		z = lerpf(-1.6, FREE_Z, t)
+		z = lerpf(-2.2, FREE_Z, t)
 		pitch = -sin(t * TAU) * 0.16
 	var wobble := _jerk * sin(_time * 24.0) * 0.045 + sin(_time * 1.4) * 0.02 * (1.0 - _out)
-	_bus.transform = Transform3D(Basis.from_euler(Vector3(pitch, 0, wobble + _roll_side * _jerk * 0.05)), Vector3(sin(_time * 20.0) * 0.04 * _jerk, y, z))
+	_bus.transform = Transform3D(Basis.from_euler(Vector3(pitch, 0, wobble + _roll_side * _jerk * 0.05)).scaled(Vector3.ONE * BUS), Vector3(sin(_time * 20.0) * 0.04 * _jerk, y, z))
 
 func _move_tractor(i: int, delta: float) -> void:
 	var twin := _tractors[i]

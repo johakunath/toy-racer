@@ -14,7 +14,8 @@ const MOUTH := Vector3(0, 2.7, -1.16)    ## of the lorry's own space, already bi
 const NEAR := 1.7                ## caught within this
 const FLIGHT := 2.1              ## seconds in the air
 const HIGH := 7.5
-const LID := 3.4                 ## where things leave the container
+const BIN := 1.2                 ## of the container model
+const LID := 3.9                 ## where things leave the container
 const BOX := Vector3(0, 0, -4.2)
 const PIECES := ["banana", "carton", "fish", "core", "paper", "boot", "sock", "can"]
 const PER_PLAYER := 9
@@ -66,10 +67,10 @@ func build() -> void:
 	_box = Node3D.new()
 	_box.position = BOX
 	add_child(_box)
-	var bin := model("container", 1.0, Vector3.ZERO, _box)
+	var bin := model("container", BIN, Vector3.ZERO, _box)
 	for id: String in ["lid-left", "lid-right"]:
 		_lids.append(bin.find_child(id, true, false) as Node3D)
-	_friends.append(actor(mission.caller, mission.caller_height, BOX + Vector3(-5.6, 0, 1.2), 0.5))
+	_friends.append(actor(mission.caller, mission.caller_height, BOX + Vector3(-6.0, 0, 1.2), 0.5))
 	_friends.append(actor("schnecke", 2.2, BOX + Vector3(5.2, 0, 1.6), -0.6))
 	_friends.append(actor("hase", 3.2, BOX + Vector3(7.8, 0, 0.4), -0.7))
 	_guest = actor(mission.guest, mission.guest_height, Vector3.ZERO)
@@ -82,7 +83,7 @@ func build() -> void:
 
 func _make(id: String) -> Node3D:
 	if ResourceLoader.exists(MODEL % id):
-		return model(id, 1.35)
+		return model(id, 1.75)
 	var found := (load(FIND_MODEL % id) as PackedScene).instantiate() as Node3D
 	var holder := Node3D.new()
 	holder.add_child(found)
@@ -91,7 +92,7 @@ func _make(id: String) -> Node3D:
 	var box := AABB()
 	for mi: MeshInstance3D in found.find_children("*", "MeshInstance3D", true, false):
 		box = box.merge(RescueActor._chain(mi, holder) * mi.get_aabb())
-	found.scale *= 1.3 / maxf(0.01, box.get_longest_axis_size())
+	found.scale *= 1.7 / maxf(0.01, box.get_longest_axis_size())
 	return holder
 
 func picture() -> Array[Vector3]:
@@ -112,8 +113,8 @@ func start() -> void:
 			lorry.lo = -SIDE if i == 0 else 1.6
 			lorry.hi = -1.6 if i == 0 else SIDE
 		_lorries.append(lorry)
-	stage.open(to_scene(Vector3(0, 10.5, 32)), to_scene(Vector3(0, 4.4, 0)), 42.0)
-	stage.move(to_scene(Vector3(0, 8.2, 26.5)), to_scene(Vector3(0, 3.7, 0.5)), 42.0, 1.6)
+	stage.open(to_scene(Vector3(0, 9.0, 27)), to_scene(Vector3(0, 4.4, 0)), 42.0)
+	stage.move(to_scene(Vector3(0, 6.6, 21.5)), to_scene(Vector3(0, 3.9, 0.5)), 46.0, 1.6)
 
 func tick(delta: float) -> void:
 	_part_time += delta
@@ -166,7 +167,7 @@ func _tick_box(delta: float) -> void:
 	piece.to = Vector3(clampf(x, lorry.lo + 0.6, lorry.hi - 0.6), MOUTH.y, LANE)
 	piece.spin = Vector3(_rng.randf_range(2, 5), _rng.randf_range(-3, 3), _rng.randf_range(2, 5))
 	piece.ring = _ring(explorers[piece.who].color)
-	piece.ring.position = Vector3(piece.to.x, 0.12, LANE)
+	piece.ring.position = Vector3(piece.to.x, 0.4, LANE)
 	_pieces.append(piece)
 	_thrown += 1
 
@@ -175,7 +176,7 @@ func _ring(color: Color) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.85
-	torus.outer_radius = 1.15
+	torus.outer_radius = 1.25
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = color
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -244,7 +245,7 @@ func _fly(piece: Piece, delta: float) -> void:
 func _surprise() -> void:
 	part = Part.SURPRISE
 	_part_time = 0.0
-	stage.move(to_scene(Vector3(0, 6.6, 20.5)), to_scene(Vector3(0, 3.6, 0.5)), 42.0, 1.2)
+	stage.move(to_scene(Vector3(0, 5.6, 17.5)), to_scene(Vector3(0, 3.2, 0.5)), 44.0, 1.2)
 	get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
 		_hick = 1.6
 		say("boing", 0.0, 0.8)

@@ -131,7 +131,7 @@ func start() -> void:
 		_pose(d)
 	stage.open(to_scene(Vector3(0, 11.5, 31)), to_scene(Vector3(0.8, 2.6, 2)), 42.0)
 	var wide := 0.0 if explorers.size() > 1 else 1.6
-	stage.move(to_scene(Vector3(wide, 10.6, 24.5 if explorers.size() == 1 else 27.0)), to_scene(Vector3(wide, 1.7, 2.8)), 42.0, 1.6)
+	stage.move(to_scene(Vector3(wide, 9.6, 21.5 if explorers.size() == 1 else 25.0)), to_scene(Vector3(wide, 1.7, 2.8)), 42.0, 1.6)
 
 func tick(delta: float) -> void:
 	_part_time += delta
@@ -143,7 +143,9 @@ func tick(delta: float) -> void:
 			if _rocks.all(func(r: Rock) -> bool: return r.taken) and _diggers.all(func(d: Digger) -> bool: return d.state in [Arm.AIM, Arm.REST]):
 				part = Part.EGG
 				_part_time = 0.0
-				stage.move(to_scene(Vector3(-1.0, 5.4, 17.5)), to_scene(Vector3(-1.4, 2.0, 0.6)), 40.0, 1.5)
+				# Past the diggers, right up to the nest.
+				var x := -3.6 if _diggers.size() == 1 else -0.4
+				stage.move(to_scene(Vector3(x, 4.8, 12.6)), to_scene(Vector3(-1.5, 2.0, 1.0)), 46.0, 1.5)
 				for d in _diggers:
 					d.state = Arm.REST
 		Part.EGG:
@@ -284,7 +286,7 @@ func _glide(d: Digger, to: Vector2, tilt: float, delta: float) -> void:
 
 func _rest(d: Digger, delta: float) -> void:
 	d.yaw = lerpf(d.yaw, d.side * 1.35, 1.0 - exp(-2.0 * delta))
-	_glide(d, Vector2(3.6, 3.4), 0.0, delta)
+	_glide(d, Vector2(3.4, 2.4), 0.0, delta)
 	_pose(d)
 
 func _rest_arms(delta: float) -> void:

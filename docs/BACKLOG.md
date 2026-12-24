@@ -25,14 +25,14 @@ He had fun and likes it. Being fixed now unless marked "waits".
 
 ## Kiez-Einsatz: later missions (owner, 24 Dec 2026)
 
-Six missions are built (24 Dec 2026): bakery fire, swing accident, runaway baby dinosaur, cat in the tree, ducks on the street, T-Rex with toothache. From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
+Nine missions are built (24 Dec 2026): bakery fire, swing accident, runaway baby dinosaur, cat in the tree, ducks on the street, T-Rex with toothache; and with the yard's vehicles a nest under rocks (digger), the bus in the mud (tractor), the container with the hiccups (bin lorry). From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
 
 | Who | Missions |
 | --- | --- |
 | Dinosaurs | A triceratops blocks the level crossing and wants flowers; a stegosaurus egg must go to the nest slowly, without wobbling; a brachiosaurus lends its neck as a ladder; a pteranodon stole the castle flag |
 | Fire engine | Flooded underpass, pump it dry |
 | Police | Find the lost teddy by its footprints; broken traffic light, direct the traffic |
-| More vehicles | Rescue helicopter to the castle hill; tow truck for a stuck bus; bin lorry round; Traktor pulls the train out of the mud; Bagger clears a rockfall; crane lifts a fallen tree |
+| More vehicles | Rescue helicopter to the castle hill; tow truck; crane lifts a fallen tree |
 | Große Baustelle | A new district: dig, load, tip and build a house brick by brick |
 | Space | Get the rocket ready for launch: fuel, ladder, countdown from 10 |
 | Personal | Our own toys as callers, places that feel like our neighbourhood (public repo: no real names, address or photos) |

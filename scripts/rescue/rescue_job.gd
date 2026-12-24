@@ -90,7 +90,7 @@ func tick(_delta: float) -> void:
 func leave() -> void:
 	for e in explorers:
 		e.kart.visual.scale = Vector3.ONE
-		e.kart.visual.visible = true
+		e.kart.visible = true
 	for twin in _doubles:
 		twin.queue_free()
 	_doubles.clear()
@@ -116,7 +116,7 @@ func double(i: int, size: float) -> KartVisual:
 	add_child(twin)
 	twin.build(parked.kart_def, parked.driver_def, parked.paint_color)
 	twin.scale = Vector3.ONE * size
-	parked.visible = false
+	explorers[i].kart.visible = false
 	_doubles.append(twin)
 	return twin
 

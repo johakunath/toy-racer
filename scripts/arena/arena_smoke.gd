@@ -83,7 +83,7 @@ func _report() -> void:
 			if e.assist.kid and arena.by_player[e.player_index] < 15:
 				print("SMOKE   %s found only %d bricks" % [e.display_name, arena.by_player[e.player_index]])
 				ok = false
-			if e.assist.kid and float(_still.get(e, 0.0)) > 5.0:
+			if (e.assist.kid or str(Game.smoke_args.get("input", "")) == "skilled") and float(_still.get(e, 0.0)) > 5.0:
 				print("SMOKE   %s stood still for %.1f s" % [e.display_name, _still[e]])
 				ok = false
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))

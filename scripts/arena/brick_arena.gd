@@ -28,8 +28,8 @@ const LYING_MORE := 14           ## ... and more for the second
 const LYING_RAIN := 34           ## more while it rains
 const GOLD_EVERY := 6            ## every so many groups one golden brick (counts 5)
 const MOLE_TIMES: Array[float] = [9.0, 30.0, 51.0, 70.0]
-const GOALS: Array[int] = [50, 120, 200]        ## bricks for the three figures with one player
-const GOALS_TWO: Array[int] = [80, 170, 270]
+const GOALS: Array[int] = [50, 120, 210]        ## bricks for the three figures with one player
+const GOALS_TWO: Array[int] = [90, 190, 330]
 const FIGURE_AT := Vector3(0, 0, 15.0)
 
 var phase := Round.PLAY
