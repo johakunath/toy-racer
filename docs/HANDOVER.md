@@ -15,8 +15,8 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
   was left as it is (local session).
 - All in `tools/blender/build_open_karts.py` (Blender needs `numpy`). `tools/vehicle_sheet.tscn` takes `--only=`,
   `--yaws=`; `tools/look_shot.tscn` takes `--vehicles=`.
-- `race*.glb` (Kenney) and `models/toys/zug.glb` are no longer used by the game; `models/toys/krankenwagen.glb` only
-  stands in the Wohnzimmer.
+- The old models are gone (owner's OK, 24 Dec 2026): `assets/kenney_car_kit/` and `models/toys/zug.glb`.
+  `models/toys/krankenwagen.glb` stays, it stands in the Wohnzimmer.
 - **Co-op check:** the rope's pull itself is measured now too; with too few comparable stretches the speeds alone
   could fail a good run.
 

@@ -34,6 +34,8 @@ const ESCAPE_SECONDS := 1.3       ## the glide out of a corner ...
 const ESCAPE_PUSH := 16.0         ## ... with this push (m/s²)
 
 var kid := false
+## How much the pull steers (Kiez-Einsatz pulls harder: there he has somewhere to go).
+var pull_hand := PULL_HAND
 ## Flat unit vector toward the next thing to find (zero = none). Set by the explore mode.
 var guide := Vector3.ZERO
 var wants_reset := false
@@ -98,7 +100,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	if guide != Vector3.ZERO and _rest > PULL_AFTER:
 		var fwd := _flat(kart.forward())
 		var angle := fwd.signed_angle_to(guide, Vector3.UP)  # + = guide is to the left
-		pull = clampf(-angle * 1.3, -1.0, 1.0) * PULL_HAND
+		pull = clampf(-angle * 1.3, -1.0, 1.0) * pull_hand
 	# The stick fades a little only when it steers right into the thing that is close.
 	var toward := signf(raw.steer) == -signf(avoid) and absf(avoid) > 0.05
 	var stick := raw.steer * STICK_FEEL * (1.0 - near * 0.6 if toward else 1.0)

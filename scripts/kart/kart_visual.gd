@@ -197,6 +197,10 @@ func add_stickers(ids: Array[String]) -> void:
 		holder.add_child(sticker)
 		sticker.transform = to_holder * local
 
+## The vehicle's box in this node's space (where lamps go).
+func outline() -> AABB:
+	return _model_box()
+
 ## The model's outline in this node's space (without the driver and the wheels, unless `all`).
 func _model_box(all := false) -> AABB:
 	var box := AABB()

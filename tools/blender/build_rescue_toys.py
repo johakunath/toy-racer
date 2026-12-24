@@ -1,0 +1,356 @@
+"""Build what the Kiez-Einsatz missions need: the bakery's front (with a wall to rebuild), the big
+phone, flames and steam clouds with faces, a garage bay per vehicle, the water cannon, the baker's
+hat and what he bakes.
+
+    blender -b --python tools/blender/build_rescue_toys.py -- --out assets/models/rescue [--only flame]
+
+Game coordinates as in build_open_karts.py, whose helpers it uses: x to the side, y up, z to the front.
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_open_karts as k  # noqa: E402
+from build_open_karts import add, args, ball, box, cyl, heart, join, lathe, loops, text, tube, turn  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+k.COLOURS.update({
+    "wall": ("f6c98a", 0.6, 0.0), "wall2": ("eeb56c", 0.6, 0.0), "plinth": ("b5653a", 0.6, 0.0), "trim": ("fff6e2", 0.45, 0.0),
+    "brick": ("d9643a", 0.6, 0.0), "door": ("2f9a78", 0.3, 0.0), "wood": ("a8652f", 0.6, 0.0), "dough": ("e09a45", 0.5, 0.0),
+    "crust": ("b4641e", 0.45, 0.0), "salt": ("fffdf5", 0.6, 0.0), "pane": ("8fd4ff", 0.08, 0.0), "warm": ("ffe08a", 0.4, 0.0),
+    "fire": ("ff6a10", 0.4, 0.0), "fire2": ("ffd21f", 0.4, 0.0), "ink": ("23263a", 0.35, 0.0), "cheek": ("ff8f7a", 0.6, 0.0),
+    "steam": ("ffffff", 0.75, 0.0), "phone": ("e3241b", 0.16, 0.0), "phone2": ("b31812", 0.16, 0.0), "floor": ("8b93a6", 0.7, 0.0),
+    "slat": ("dfe4ee", 0.3, 0.1), "pink": ("ff86b0", 0.4, 0.0), "hat": ("ffffff", 0.7, 0.0), "purple": ("9b4de0", 0.3, 0.0),
+    "inside": ("5c3a26", 0.9, 0.0), "bay_red": ("e3241b", 0.3, 0.0), "bay_blue": ("2f7fe8", 0.3, 0.0), "bay_white": ("f7f8fb", 0.3, 0.0),
+    "berry": ("d8304f", 0.3, 0.0),
+})
+F = (0, 0, 1)
+UP = (0, 1, 0)
+R = (1, 0, 0)
+
+
+def face(at, s, smile=1.0):
+    """Two eyes, a smile and red cheeks, looking to +z."""
+    x, y, z = at
+    for side in (-1, 1):
+        ball((x + side * 0.24 * s, y, z), (0.085 * s, 0.12 * s, 0.05 * s), "ink", 16)
+        ball((x + side * 0.215 * s, y + 0.045 * s, z + 0.042 * s), 0.028 * s, "white", 10)
+        ball((x + side * 0.42 * s, y - 0.17 * s, z - 0.05 * s), (0.09 * s, 0.055 * s, 0.04 * s), "cheek", 14)
+    mouth = [(math.sin(a) * 0.16 * s, (1 - math.cos(a)) * 0.13 * s * smile) for a in (math.radians(-80 + 20 * q) for q in range(9))]
+    tube([(x + mx, y - 0.24 * s + my, z + (0.045 - 0.2 * (mx / s) ** 2 * 5) * s) for mx, my in mouth], 0.026 * s, "ink", 8, 2)
+
+
+# --- Baked things ------------------------------------------------------------------------------
+
+def pretzel_at(at, s, colour="crust"):
+    x, y, z = at
+    pts = []
+    for (px, py, pz) in [(-0.30, -0.62, 0.10), (-0.12, -0.28, 0.12), (0.14, 0.02, 0.10), (0.62, 0.30, 0.0), (0.88, 0.02, 0), (0.66, -0.46, 0), (0.0, -0.74, -0.05),
+                         (-0.66, -0.46, 0), (-0.88, 0.02, 0), (-0.62, 0.30, 0.0), (-0.14, 0.02, -0.06), (0.12, -0.28, -0.06), (0.30, -0.62, 0.10)]:
+        pts.append((x + px * s, y + py * s, z + pz * s))
+    tube(pts, 0.135 * s, colour, 16, 8)
+    for j, (sx, sy) in enumerate([(0.78, -0.18), (0.62, -0.32), (0.80, 0.18), (-0.78, -0.18), (-0.62, -0.32), (-0.80, 0.18), (0.38, -0.60), (-0.38, -0.60), (0, -0.72), (0.2, -0.70)]):
+        box((x + sx * s, y + sy * s, z + 0.13 * s), (0.07 * s, 0.07 * s, 0.05 * s), "salt", 0.01 * s, turn(rz=j * 37))
+
+
+def pretzel():
+    pretzel_at((0, 0, 0), 0.6)
+    join("pretzel")
+
+
+def croissant():
+    n = 7
+    for j in range(n):
+        a = math.radians(-78 + 156 * j / (n - 1))
+        r = 0.16 + 0.15 * math.cos(a * 0.95)
+        at = (math.sin(a) * 0.62, 0.0, math.cos(a) * 0.42 - 0.25)
+        ball(at, (r * 0.86, r * 0.9, r), "dough" if j % 2 else "crust", 20)
+    join("croissant")
+
+
+def roll():
+    ball((0, 0, 0), (0.5, 0.32, 0.36), "dough", 28)
+    for j in (-1, 0, 1):
+        box((j * 0.2, 0.27, 0), (0.07, 0.07, 0.42), "trim", 0.025, turn(ry=24))
+    join("roll")
+
+
+def cupcake():
+    lathe((0, -0.35, 0), UP, [(0, 0.26), (0.4, 0.4), (0.42, 0.3)], "pink", 28)
+    for j, (r, y) in enumerate([(0.42, 0.1), (0.33, 0.28), (0.2, 0.44)]):
+        ball((0, y, 0), (r, 0.14, r), "trim", 24)
+    ball((0, 0.62, 0), 0.12, "berry", 18)
+    join("cupcake")
+
+
+# --- Fire, steam, phone ------------------------------------------------------------------------
+
+def flame():
+    def tongue(at, h, r, colour, lean=0.0, deep=0.8):
+        rings = []
+        rows = 18
+        for j in range(rows + 1):
+            t = j / rows
+            rad = r * (math.sin(math.pi * min(1.0, 0.16 + t * 0.84) ** 0.78) ** 0.9) * (1.0 if t < 0.4 else (1.0 - (t - 0.4) / 0.6) ** 0.35)
+            c = (at[0] + lean * t * t * h + math.sin(t * 4.2) * 0.05 * h * t, at[1] + t * h, at[2])
+            rings.append([Vector((c[0] + math.cos(2 * math.pi * q / 28) * max(rad, 0.002), c[1], c[2] + math.sin(2 * math.pi * q / 28) * max(rad, 0.002) * deep)) for q in range(28)])
+        loops(rings, colour, angle=80)
+    tongue((0, 0, 0), 2.0, 0.66, "fire", 0.06)
+    tongue((-0.42, 0.05, -0.05), 1.25, 0.38, "fire", -0.22)
+    tongue((0.44, 0.05, -0.05), 1.4, 0.36, "fire", 0.24)
+    tongue((0, 0.04, 0.24), 1.25, 0.47, "fire2", 0.02, 0.75)
+    face((0, 0.55, 0.60), 0.95)
+    join("flame")
+
+
+def steam():
+    for at, r in (((0, 0.1, 0), 0.62), ((-0.62, 0.0, -0.05), 0.42), ((0.64, 0.02, -0.05), 0.44), ((-0.32, 0.46, -0.05), 0.42), ((0.34, 0.5, -0.05), 0.46),
+                  ((0, -0.2, 0.05), 0.5), ((-0.95, -0.08, -0.05), 0.24), ((0.98, -0.06, -0.05), 0.25)):
+        ball(at, (r, r * 0.92, r * 0.8), "steam", 24)
+    face((0, 0.14, 0.52), 1.0, 1.25)
+    join("steam")
+
+
+def phone():
+    """The big red phone; the handset jumps, the dial turns."""
+    rings = []
+    for y, hw, hd, power in ((0.0, 1.25, 0.95, 4), (0.12, 1.28, 0.98, 4), (0.45, 1.12, 0.88, 3.5), (0.95, 0.80, 0.68, 3), (1.35, 0.62, 0.5, 3), (1.5, 0.56, 0.42, 3)):
+        rings.append([Vector((math.copysign(abs(math.cos(a)) ** (2 / power), math.cos(a)) * hw, y,
+                              math.copysign(abs(math.sin(a)) ** (2 / power), math.sin(a)) * hd)) for a in (2 * math.pi * q / 56 for q in range(56))])
+    loops(rings, "phone", bevel=0.05, angle=50)
+    for side in (-1, 1):   # the forks the handset lies on
+        box((side * 0.62, 1.62, 0), (0.2, 0.36, 0.5), "phone2", 0.07)
+        cyl((side * 0.82, 0.02, 0.55), (side * 0.82, -0.08, 0.55), 0.14, "ink")
+        cyl((side * 0.82, 0.02, -0.55), (side * 0.82, -0.08, -0.55), 0.14, "ink")
+    out = Vector((0, 0.42, 1)).normalized()
+    at = Vector((0, 0.74, 0.80))
+    lathe(at - out * 0.12, out, [(0, 0.74), (0.12, 0.74), (0.16, 0.7), (0.17, 0.0)], "trim", 56)
+    join("phone")
+    c = at + out * 0.05
+    side = Vector((1, 0, 0))
+    up = out.cross(side)
+    lathe(c, out, [(0, 0.60), (0.06, 0.60), (0.08, 0.57), (0.08, 0.0)], "slat", 56)
+    for q in range(10):
+        a = math.radians(60 + q * 30)
+        p = c + side * math.cos(a) * 0.43 + up * math.sin(a) * 0.43
+        lathe(p + out * 0.075, out, [(0, 0.1), (0.012, 0.09), (0.012, 0)], "ink", 20)
+    lathe(c + out * 0.07, out, [(0, 0.24), (0.03, 0.23), (0.035, 0)], "phone", 36)
+    heart(c + out * 0.12, out, up, 0.13, "white")
+    join("dial", tuple(c))
+    y = 1.95
+    tube([(-0.95, y - 0.04, 0), (-0.55, y + 0.2, 0), (0, y + 0.27, 0), (0.55, y + 0.2, 0), (0.95, y - 0.04, 0)], 0.17, "phone2", 20)
+    for s in (-1, 1):
+        lathe((s * 0.98, y + 0.08, 0), (0, -1, 0), [(0, 0.26), (0.12, 0.38), (0.34, 0.42), (0.38, 0.36), (0.38, 0.0)], "phone2", 36)
+        ball((s * 0.98, y + 0.06, 0), (0.27, 0.14, 0.27), "phone2", 24)
+    join("handset", (0, y, 0))
+
+
+def hat():
+    """The baker's hat: 1 m across the band."""
+    lathe((0, 0, 0), UP, [(0, 0.5), (0.42, 0.52), (0.44, 0.46)], "hat", 40)
+    for q in range(8):
+        a = 2 * math.pi * q / 8
+        ball((math.cos(a) * 0.36, 0.62, math.sin(a) * 0.36), 0.33, "hat", 20)
+    ball((0, 0.82, 0), (0.48, 0.36, 0.48), "hat", 24)
+    lathe((0, 0.06, 0), UP, [(0, 0.525), (0.1, 0.528)], "red", 40, caps=False)
+    join("hat")
+
+
+def cannon():
+    """The water cannon on the fire engine's roof: the pipe turns and nods round its own origin."""
+    lathe((0, 0, 0), UP, [(0, 0.2), (0.05, 0.2), (0.07, 0.13), (0.15, 0.11), (0.16, 0)], "gold", 28)
+    join("base")
+    o = Vector((0, 0.22, 0))
+    ball(o, 0.13, "red", 24)
+    lathe(o, F, [(0, 0.075), (0.42, 0.06), (0.43, 0.09), (0.5, 0.09), (0.51, 0.065), (0.6, 0.055), (0.6, 0.035), (0.5, 0.03)], "gold", 28)
+    for side in (-1, 1):
+        tube([(side * 0.09, 0.22, -0.02), (side * 0.2, 0.28, -0.14), (side * 0.2, 0.42, -0.2)], 0.02, "ink", 10)
+        ball((side * 0.2, 0.43, -0.2), 0.036, "red", 14)
+    join("pipe", tuple(o))
+
+
+# --- The garage bays --------------------------------------------------------------------------
+
+def bay(colour, number, ink, sign):
+    """One garage: 3.6 wide, 3.4 deep (behind z = 0), open to the front; the roller door is its own object."""
+    w, h, d = 3.6, 3.3, 3.6
+    box((0, 0.02, -d / 2), (w, 0.06, d), "floor", 0.01)
+    for q in range(4):
+        box((0, 0.056, -0.4 - q * 0.8), (w - 1.6, 0.012, 0.12), "yellow", 0.004)
+    box((0, h / 2, -d), (w, h, 0.14), "wall2" if colour != "bay_white" else "wall", 0.02)
+    for s in (-1, 1):
+        box((s * (w / 2 - 0.09), h / 2, -d / 2), (0.18, h, d), colour, 0.03)
+        cyl((s * (w / 2 - 0.09), 0.0, 0.1), (s * (w / 2 - 0.09), h, 0.1), 0.17, colour, bevel=0.03)
+        for q in range(5):    # warning stripes on the posts
+            cyl((s * (w / 2 - 0.09), 0.14 + q * 0.26, 0.1), (s * (w / 2 - 0.09), 0.27 + q * 0.26, 0.1), 0.176, "white" if colour != "bay_white" else "red", bevel=0.0)
+    box((0, h + 0.05, -d / 2 + 0.05), (w + 0.24, 0.2, d + 0.35), colour, 0.05)
+    box((0, h - 0.3, 0.08), (w - 0.2, 0.66, 0.24), colour, 0.05)
+    box((0, h - 0.28, 0.22), (1.55, 0.6, 0.06), "white", 0.06)
+    text(number, (0, h - 0.30, 0.25), R, UP, 0.56, ink, 0.02)
+    # A gable with the sign of who lives here.
+    add([Vector(p) for p in ((-1.5, h + 0.14, 0.12), (1.5, h + 0.14, 0.12), (0, h + 1.15, 0.12), (-1.5, h + 0.14, -0.12), (1.5, h + 0.14, -0.12), (0, h + 1.15, -0.12))],
+        [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], colour, 0.04)
+    lathe((0, h + 0.5, 0.1), F, [(0, 0.3), (0.05, 0.3), (0.07, 0.27), (0.07, 0)], "white", 36)
+    if sign == "heart":
+        heart((0, h + 0.5, 0.19), F, UP, 0.19, "red")
+    elif sign == "star":
+        pts = []
+        for q in range(10):
+            a = math.pi / 2 + q * math.pi / 5
+            r = 0.22 if q % 2 == 0 else 0.1
+            pts.append(Vector((math.cos(a) * r, h + 0.5 + math.sin(a) * r, 0.17)))
+        add(pts + [p + Vector((0, 0, 0.03)) for p in pts], [tuple(range(10)), tuple(range(10, 20))] + [(q, (q + 1) % 10, 10 + (q + 1) % 10, 10 + q) for q in range(10)], "blue", 0.004)
+    else:
+        lathe((0, h + 0.33, 0.18), F, [(0, 0.0), (0.02, 0.0)], "red", 8)
+        rings = []
+        for j in range(13):
+            t = j / 12
+            rad = 0.16 * math.sin(math.pi * min(1, 0.14 + 0.86 * t)) ** 0.8 * (1 if t < 0.4 else (1 - (t - 0.4) / 0.6) ** 0.3)
+            rings.append([Vector((math.cos(2 * math.pi * q / 20) * max(rad, 0.001), h + 0.3 + t * 0.42, 0.18 + math.sin(2 * math.pi * q / 20) * max(rad, 0.001) * 0.35)) for q in range(20)])
+        loops(rings, "fire", angle=80)
+    # Shelf, helmets, tools, a lamp.
+    box((0.0, 2.0, -d + 0.25), (2.6, 0.08, 0.4), "wood", 0.02)
+    hats = {"bay_red": "red", "bay_blue": "navy", "bay_white": "white"}[colour]
+    for q in range(3):
+        x = -0.85 + q * 0.85
+        lathe((x, 2.05, -d + 0.27), UP, [(0, 0.24), (0.03, 0.24), (0.04, 0.18), (0.14, 0.165), (0.22, 0.1), (0.24, 0)], hats, 28)
+    for q, c in enumerate(("red", "yellow", "blue")):
+        x = -1.2 + q * 0.42
+        cyl((x, 0.06, -d + 0.35), (x, 0.62, -d + 0.35), 0.14, c, bevel=0.03)
+        cyl((x, 0.62, -d + 0.35), (x, 0.74, -d + 0.35), 0.06, "ink")
+    tube([(1.1 + 0.3 * math.cos(a), 1.2 + 0.3 * math.sin(a), -d + 0.14 + 0.02 * a) for a in (q * 0.7 for q in range(28))], 0.045, "yellow" if colour != "bay_red" else "trim", 10, 4)
+    lathe((0, h - 0.1, -d * 0.55), (0, -1, 0), [(0, 0.08), (0.1, 0.12), (0.2, 0.34), (0.22, 0.3), (0.2, 0)], "warm", 32)
+    join("bay")
+    n = 13
+    for q in range(n):
+        y = 0.1 + (h - 0.62) * (q + 0.5) / n
+        box((0, y, -0.08), (w - 0.36, (h - 0.62) / n - 0.02, 0.07), "slat" if q not in (4, 5) else colour if colour != "bay_white" else "red", 0.02)
+    box((0, 0.1, -0.05), (0.5, 0.07, 0.1), "ink", 0.02)
+    join("door", (0, h - 0.5, -0.08))
+
+
+# --- The bakery's front ------------------------------------------------------------------------
+
+HOLE = (3.1, 0.55, 3.6, 3.6)     # middle x, bottom y, width, height of the wall that breaks
+BRICKS = ["red", "yellow", "blue", "green", "orange", "purple"]
+
+
+def front():
+    """16 m wide, 18 m high: a stepped gable that hides the plain house behind it (its back is z = 0)."""
+    t = 0.7
+    steps = [(8.1, 9.8), (6.7, 11.5), (5.2, 13.1), (3.6, 14.8), (2.0, 17.0)]
+    # The wall in pieces round the hole, so nothing has to be cut out of it.
+    hx, hy, hw, hh = HOLE
+    left, right = hx - hw / 2, hx + hw / 2
+    box(((-8.1 + left) / 2, 4.9, t / 2), (left + 8.1, 9.8, t), "wall", 0.05)
+    box(((8.1 + right) / 2, 4.9, t / 2), (8.1 - right, 9.8, t), "wall", 0.05)
+    box((hx, (hy + hh + 9.8) / 2, t / 2), (hw, 9.8 - hy - hh, t), "wall", 0.012)
+    box((hx, hy / 2, t / 2), (hw, hy, t), "wall", 0.012)
+    box((hx, hy + hh / 2, 0.06), (hw, hh, 0.12), "inside", 0.012)
+    low = 9.8
+    for w, top in steps[1:]:
+        box((0, (low + top) / 2 - 0.1, t / 2), (2 * w, top - low + 0.2, t), "wall", 0.05)
+        low = top
+    low = 9.8
+    for (w0, top0), (w1, _) in zip(steps, steps[1:] + [(0, 0)]):    # white caps on the steps
+        for s in (-1, 1):
+            a, b = (w1 if w1 else 0) * s, w0 * s
+            box(((a + b) / 2, top0 + 0.12, t / 2), (abs(b - a) + 0.35, 0.34, t + 0.4), "trim", 0.09)
+    box(((-8.1 + left) / 2, 0.45, t / 2 + 0.06), (left + 8.1, 0.9, t + 0.12), "plinth", 0.06)
+    box(((8.1 + right) / 2, 0.45, t / 2 + 0.06), (8.1 - right, 0.9, t + 0.12), "plinth", 0.06)
+    box((hx, hy / 2, t / 2 + 0.06), (hw, hy, t + 0.12), "plinth", 0.012)
+    box((0, 6.35, t + 0.05), (16.3, 0.3, 0.3), "trim", 0.08)
+    # Corner stones and some bare bricks.
+    for s in (-1, 1):
+        for q in range(8):
+            box((s * (7.75 if q % 2 else 7.55), 1.5 + q * 1.08, t + 0.02), (0.75 if q % 2 else 1.1, 0.8, 0.16), "trim", 0.06)
+    for x, y in ((-6.2, 9.0), (-5.6, 8.6), (5.9, 9.0), (6.4, 8.55), (-0.35, 12.5), (0.45, 12.1), (-3.5, 12.4), (3.7, 12.2), (6.35, 7.2), (-6.4, 7.1)):
+        box((x, y, t + 0.01), (0.85, 0.36, 0.1), "brick", 0.05)
+    # Shop window with what he bakes.
+    wx, wy, ww, wh = -4.6, 2.75, 4.6, 2.9
+    box((wx, wy, t + 0.0), (ww + 0.5, wh + 0.5, 0.34), "door", 0.08)
+    box((wx, wy, t + 0.12), (ww, wh, 0.16), "warm", 0.02)
+    box((wx, wy, t + 0.24), (0.13, wh, 0.12), "door", 0.03)
+    for q in range(2):
+        y = wy - wh / 2 + 0.22 + q * 1.3
+        box((wx, y, t + 0.32), (ww - 0.1, 0.1, 0.42), "wood", 0.02)
+        for j in range(5):
+            x = wx - ww / 2 + 0.55 + j * 0.87
+            if (j + q) % 3 == 0:
+                pretzel_at((x, y + 0.5, t + 0.36), 0.4)
+            elif (j + q) % 3 == 1:
+                ball((x, y + 0.26, t + 0.36), (0.38, 0.24, 0.2), "dough", 20)
+                for c in (-1, 0, 1):
+                    box((x + c * 0.16, y + 0.47, t + 0.38), (0.05, 0.06, 0.28), "trim", 0.02, turn(ry=20))
+            else:
+                lathe((x, y + 0.05, t + 0.36), UP, [(0, 0.16), (0.24, 0.22), (0.26, 0.18)], "pink", 20)
+                ball((x, y + 0.36, t + 0.36), (0.23, 0.15, 0.2), "trim", 18)
+                ball((x, y + 0.54, t + 0.36), 0.08, "berry", 14)
+    # The door.
+    dx = -0.55
+    box((dx, 2.1, t + 0.02), (2.35, 4.2, 0.34), "trim", 0.1)
+    box((dx, 1.98, t + 0.16), (1.85, 3.9, 0.16), "door", 0.06)
+    box((dx, 2.75, t + 0.24), (1.25, 1.7, 0.1), "pane", 0.08)
+    ball((dx + 0.68, 1.75, t + 0.34), 0.12, "gold", 18)
+    box((dx, 0.14, t + 0.6), (2.6, 0.28, 1.1), "trim", 0.06)
+    heart((dx, 2.75, t + 0.31), F, UP, 0.36, "red")
+    # Awnings: striped, with a scalloped edge.
+    for ax, aw in ((-4.6, 5.6), (dx, 2.8), (3.1, 4.4)):
+        n = int(round(aw / 0.55)) | 1
+        sw = aw / n
+        for q in range(n):
+            x = ax - aw / 2 + (q + 0.5) * sw
+            c = "red" if q % 2 == 0 else "white"
+            a, b = Vector((x, 5.75, t)), Vector((x, 4.95, t + 1.55))
+            d = (b - a)
+            box((a + b) / 2, (sw + 0.004, 0.08, d.length), c, 0.0, turn(rx=math.degrees(math.atan2(-d.y, d.z))))
+            lathe((x, 4.96, t + 1.52), F, [(0, sw / 2), (0.08, sw / 2)], c, 20)
+            box((x, 5.0, t + 1.56), (sw + 0.004, 0.14, 0.08), c, 0.0)
+    # Name board.
+    box((0, 7.35, t + 0.1), (9.4, 1.45, 0.3), "plinth", 0.14)
+    box((0, 7.35, t + 0.2), (9.0, 1.1, 0.2), "cream", 0.1)
+    text("BÄCKEREI", (0, 7.30, t + 0.31), R, UP, 1.35, "red", 0.05)
+    # Upper windows with flower boxes, a round one in the gable.
+    for x in (-4.2, 0, 4.2):
+        if x == 0:
+            continue
+        box((x, 9.9 if abs(x) < 5 else 9.0, t + 0.02), (1.9, 2.4, 0.3), "trim", 0.1)
+        box((x, 9.9, t + 0.14), (1.5, 2.0, 0.16), "pane", 0.05)
+        box((x, 9.9, t + 0.24), (0.1, 2.0, 0.08), "trim", 0.02)
+        box((x, 9.9, t + 0.24), (1.5, 0.1, 0.08), "trim", 0.02)
+        box((x, 8.68, t + 0.36), (2.1, 0.36, 0.5), "wood", 0.06)
+        for q in range(7):
+            ball((x - 0.9 + q * 0.3, 8.98 + 0.06 * (q % 2), t + 0.4), 0.2, "green", 12)
+            ball((x - 0.9 + q * 0.3, 9.14 + 0.08 * (q % 2), t + 0.52), 0.12, ("red", "yellow", "pink")[q % 3], 12)
+    box((0, 9.75, t + 0.02), (2.3, 2.6, 0.3), "trim", 0.1)
+    box((0, 9.75, t + 0.14), (1.9, 2.2, 0.16), "pane", 0.05)
+    box((0, 9.75, t + 0.24), (0.1, 2.2, 0.08), "trim", 0.02)
+    box((0, 9.75, t + 0.24), (1.9, 0.1, 0.08), "trim", 0.02)
+    # The big pretzel in the gable.
+    lathe((0, 13.6, t - 0.05), F, [(0, 1.55), (0.16, 1.55), (0.22, 1.45), (0.22, 0.0)], "trim", 56)
+    pretzel_at((0, 13.62, t + 0.32), 1.35)
+    # Lamps beside the door.
+    for x in (dx - 1.5, dx + 1.5):
+        cyl((x, 4.3, t), (x, 4.3, t + 0.3), 0.06, "ink")
+        ball((x, 4.1, t + 0.34), 0.2, "warm", 18)
+    join("front")
+    # The wall he rebuilds: 4 by 4 toy bricks, each its own object in its place.
+    cols, rows = 4, 4
+    bw, bh = hw / cols, hh / rows
+    for r in range(rows):
+        for c in range(cols):
+            at = (hx - hw / 2 + (c + 0.5) * bw, hy + (r + 0.5) * bh, t / 2 + 0.1)
+            col = BRICKS[(r * 3 + c * 2 + r // 2) % 6]
+            box(at, (bw - 0.03, bh - 0.03, t + 0.1), col, 0.05)
+            for s in (-1, 1):     # studs on the front, so it reads as a toy brick from the street
+                lathe((at[0] + s * bw * 0.24, at[1], at[2] + t / 2 + 0.05), F, [(0, 0.16), (0.1, 0.16), (0.12, 0.14), (0.12, 0)], col, 20)
+            join("brick-%02d" % (r * cols + c + 1), at)
+
+
+TOYS = {"front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
+        "roll": roll, "cupcake": cupcake,
+        "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
+        "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart")}
+os.makedirs(os.path.abspath(args.out), exist_ok=True)
+k.build_all(TOYS, args.only, args.out)

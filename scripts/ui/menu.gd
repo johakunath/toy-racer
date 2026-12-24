@@ -85,18 +85,19 @@ func _build_mode_page() -> void:
 	MenuStyle.bob(logo)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 26)
+	row.add_theme_constant_override("separation", 22)
 	column.add_child(row)
 	# Big coloured cards, one colour per mode: [icon, label, colour, mode, team, cup].
 	var cards := [
 		["wheel", Game.MODE_NAMES[Game.Mode.FREE_DRIVE], MenuStyle.MODE_COLORS[0], Game.Mode.FREE_DRIVE, false, false],
 		["search", Game.MODE_NAMES[Game.Mode.EXPLORE], MenuStyle.EXPLORE_COLOR, Game.Mode.EXPLORE, false, false],
+		["siren", Game.MODE_NAMES[Game.Mode.RESCUE], MenuStyle.RESCUE_COLOR, Game.Mode.RESCUE, false, false],
 		["flag", Game.MODE_NAMES[Game.Mode.RACE], MenuStyle.MODE_COLORS[1], Game.Mode.RACE, false, false],
 		["team", "Team", MenuStyle.MODE_COLORS[2], Game.Mode.RACE, true, false],
 		["trophy", "Pokal", MenuStyle.MODE_COLORS[3], Game.Mode.RACE, false, true],
 		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
 	]
-	var card_size := Vector2(282, 400)
+	var card_size := Vector2(240, 400)
 	for spec: Array in cards:
 		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
 		button.pressed.connect(_on_mode_picked.bind(spec[3], spec[4], spec[5]))
@@ -611,9 +612,9 @@ func _show(page: Page) -> void:
 			Game.came_from_cup = false
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
-			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search"][Game.mode])
+			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren"][Game.mode])
 			# A cup always drives its three tracks; Entdecken has no track (it picks a world below).
-			_track_block.visible = not Game.cup and Game.mode != Game.Mode.EXPLORE
+			_track_block.visible = not Game.cup and Game.mode != Game.Mode.EXPLORE and Game.mode != Game.Mode.RESCUE
 			# Entdecken picks a world instead (when there is more than one).
 			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
 			var world_index := Game.worlds.find(Game.world)
@@ -668,7 +669,7 @@ func _dev_shot() -> void:
 	if page_name != "mode":
 		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
 		var mode_name: String = Game.smoke_args.get("mode", "race")
-		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE}.get(mode_name, Game.Mode.RACE)
+		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
 		Game.cup = mode_name == "cup"
 		_show(Page.OPTIONS)

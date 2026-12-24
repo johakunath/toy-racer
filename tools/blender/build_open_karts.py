@@ -1089,19 +1089,31 @@ def zug():
 
 VEHICLES = {"motorrad": motorrad, "kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne,
             "rennwagen": rennwagen, "krankenwagen": krankenwagen, "zug": zug}
-for name, make in VEHICLES.items():
-    if args.only and args.only != name:
-        continue
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    MATS.clear()
-    PARTS.clear()
-    make()
+
+
+def export(name, folder):
+    """Writes the scene as <folder>/<name>.glb and says how big it got."""
     tris = 0
     for o in bpy.data.objects:
         if o.type == "MESH":
             o.data.calc_loop_triangles()
             tris += len(o.data.loop_triangles)
         o.select_set(True)
-    path = os.path.join(os.path.abspath(args.out), name + ".glb")
+    path = os.path.join(os.path.abspath(folder), name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=True, export_animations=False)
     print("KART OK: %s, %d triangles, objects %s" % (name, tris, sorted(o.name for o in bpy.data.objects)))
+
+
+def build_all(makers, only, folder):
+    for name, make in makers.items():
+        if only and only != name:
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        MATS.clear()
+        PARTS.clear()
+        make()
+        export(name, folder)
+
+
+if __name__ == "__main__":  # build_rescue_toys.py borrows the helpers above
+    build_all(VEHICLES, args.only, args.out)

@@ -122,6 +122,14 @@ func _process(delta: float) -> void:
 		_zzz.position.y = height + 1.0 + fposmod(_time * 0.8, 3.0)
 		_zzz.modulate.a = 1.0 - fposmod(_time * 0.8, 3.0) / 3.0
 
+## No bubble: he asks for nothing (Kiez-Einsatz, where the phone's bubble says it).
+func quiet() -> void:
+	_bubble.visible = false
+
+## What moves with the toy's body (a hat goes on here).
+func holder() -> Node3D:
+	return _holder
+
 ## The thing arrived: the bubble pops, three jumps and a spin.
 func be_happy() -> void:
 	state = State.HAPPY

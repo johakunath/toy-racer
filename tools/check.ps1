@@ -131,7 +131,12 @@ if (-not $Quick) {
         @{ Name = 'Garten: two full-mode drivers at Fast speed find all 8, no helicopter'; Args = @('--mode=explore', '--world=garten', '--control=full', '--input=skilled', '--speed=2', '--seed=1', '--finish=1', '--seconds=200') },
         @{ Name = 'Garten: kid holding gas goes up round the oak to the kite in the tree house and home'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=gas', '--speed=0', '--start_at=-10.75,-50,0', '--found=8', '--leave=kite', '--expect=kite', '--finish=1', '--seconds=90') },
         @{ Name = 'Garten: kid holding gas in the tree house takes the slide down to the watering can'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=gas', '--speed=0', '--start_at=12,-30,0,10.2', '--found=8', '--leave=can', '--expect=can', '--seconds=60') },
-        @{ Name = 'Garten: kid mashing buttons on the way up, no helicopter'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-11,-28,3.1,1.6', '--seconds=90') }
+        @{ Name = 'Garten: kid mashing buttons on the way up, no helicopter'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-11,-28,3.1,1.6', '--seconds=90') },
+        @{ Name = 'Einsatz: 1 kid (hands off) does every mission, Feierabend'; Args = @('--mode=rescue', '--players=1', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: 2 kids (hands off) do every mission, Feierabend'; Args = @('--mode=rescue', '--players=2', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: kid + Papa do every mission, Feierabend'; Args = @('--mode=rescue', '--control=mixed', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: 2 kids mashing buttons for 200 s, Kid speed, no helicopter'; Args = @('--mode=rescue', '--players=2', '--input=random', '--speed=0', '--seconds=200') },
+        @{ Name = 'Einsatz: two full-mode drivers at Fast speed'; Args = @('--mode=rescue', '--control=full', '--input=skilled', '--speed=2', '--finish=1', '--seconds=420') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.
     Get-ChildItem -Path (Join-Path $ProjectRoot 'data\tracks') -Filter *.tres | ForEach-Object {

@@ -37,8 +37,8 @@ func _init(p_race: Race) -> void:
 static func setup_players() -> void:
 	var args := Game.smoke_args
 	var count := int(args.get("players", "2"))
-	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE}.get(args.get("mode", "race"), Game.Mode.RACE)
-	if Game.mode == Game.Mode.EXPLORE:
+	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE}.get(args.get("mode", "race"), Game.Mode.RACE)
+	if Game.mode == Game.Mode.EXPLORE or Game.mode == Game.Mode.RESCUE:
 		return  # the explore scene reads the rest of the command line itself
 	Game.speed_class = clampi(int(args.get("speed", "0")), 0, 2) as Game.SpeedClass
 	Game.ai_count = clampi(int(args.get("ai", "3")), 0, Game.MAX_AI)

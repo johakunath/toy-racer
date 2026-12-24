@@ -1,0 +1,98 @@
+class_name RescueSmoke extends Node
+## The headless checks and pictures of the Kiez-Einsatz ("-- --smoke --mode=rescue ...").
+##   --seconds=N   stop after N seconds (default 200)
+##   --finish=1    all missions must be done and "Gute Nacht" reached
+##   --shot=<png> --shot_at=<phase>[+s]   picture s seconds into call, tell, garage, drive, job,
+##                 fire, rainbow, bricks, party, home, park, evening, night; or a plain time in seconds
+##   --shots=<folder>   all of these pictures from one run; --from=N skips the first N, --to=N stops there
+##   --mission=<id>     (Game) only this mission
+
+const SHOTS := [["call", 1.0], ["tell", 1.2], ["garage", 2.5], ["garage", 6.8], ["drive", 2.0], ["drive", 7.0], ["job", 0.6],
+	["job", 3.4], ["job", 6.5], ["rainbow", 3.0], ["bricks", 4.5], ["party", 2.2], ["home", 3.0], ["park", 2.6], ["evening", 3.4], ["night", 2.5]]
+
+var rescue: Rescue
+
+var _night := 0.0
+var _seen := {}              ## moment -> seconds since it began
+var _next := 0
+
+func _init(p_rescue: Rescue) -> void:
+	rescue = p_rescue
+	name = "RescueSmoke"
+	_next = int(Game.smoke_args.get("from", "0"))
+
+## The names of what is on screen now.
+func _moments() -> Array[String]:
+	var out: Array[String] = []
+	out.append(String(Rescue.Phase.keys()[rescue.phase]).to_lower())
+	if rescue.phase == Rescue.Phase.CALL and rescue.call_told():
+		out.append("tell")
+	var job := rescue.jobs[rescue.current]
+	if rescue.phase == Rescue.Phase.JOB:
+		out.append(job.moment())
+	if rescue.state == Explore.State.NIGHT:
+		out.append("night")
+	return out
+
+func _physics_process(delta: float) -> void:
+	var args := Game.smoke_args
+	var now := _moments()
+	for key: String in now:
+		_seen[key] = float(_seen.get(key, 0.0)) + delta
+	if args.has("shots") and _next < SHOTS.size():
+		var spec: Array = SHOTS[_next]
+		# Drawing is slow without a graphics card: only the moments before each picture are drawn.
+		RenderingServer.render_loop_enabled = spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
+			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3
+		if spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]):
+			_save("%s/%02d_%s.png" % [args["shots"], _next, spec[0]])
+			_next += 1
+		elif _seen.has(spec[0]) and not spec[0] in now:
+			_next += 1       # over before the picture's moment
+		if _next >= mini(SHOTS.size(), int(args.get("to", "99"))):
+			_stop(0)
+			return
+	if args.has("shot"):
+		var at := str(args.get("shot_at", "8")).split("+")
+		var ready := rescue.play_time >= float(at[0]) if at[0].is_valid_float() \
+			else at[0] in now and float(_seen[at[0]]) >= (float(at[1]) if at.size() > 1 else 1.0)
+		if ready:
+			_save(args["shot"])
+			_stop(0)
+			return
+	if rescue.state == Explore.State.NIGHT:
+		_night += delta
+	if rescue.play_time < float(args.get("seconds", "200")) and (_night < 1.0 or args.has("shots") or args.has("shot")):
+		return
+	_report()
+
+func _save(path: String) -> void:
+	var image := get_viewport().get_texture().get_image()
+	if image:
+		image.save_png(path)
+
+func _stop(code: int) -> void:
+	set_physics_process(false)
+	rescue.set_physics_process(false)
+	Game.quit_clean(code)
+
+func _report() -> void:
+	var ok := true
+	print("SMOKE mode=Einsatz speed=%s time=%.1fs missions=%d/%d phase=%s driving=%.1fs resets=%d" % [Game.SPEED_NAMES[Game.speed_class],
+		rescue.play_time, rescue.done, rescue.missions.size(), Rescue.Phase.keys()[rescue.phase], rescue.drive_seconds, rescue.resets])
+	for e in rescue.explorers:
+		print("SMOKE   %-12s kid=%s in=%s driver=%s dist=%.0fm backups=%d escapes=%d wall_hits=%d at=%s" % [e.display_name, e.assist.kid,
+			e.kart.visual.kart_def.id, e.kart.visual.driver_def.id if e.kart.visual.driver_def else "-", e.distance, e.assist.backups,
+			e.assist.escapes, e.kart.wall_hits, str(e.kart.ground_position().snappedf(0.1))])
+		ok = ok and e.distance > 40.0
+	if rescue.missions.is_empty():
+		print("SMOKE   no missions in data/missions")
+		ok = false
+	if Game.speed_class == Game.SpeedClass.KID and rescue.resets > 0:
+		print("SMOKE   a kart needed the helicopter at Kid speed")
+		ok = false
+	if str(Game.smoke_args.get("finish", "0")) == "1" and rescue.state != Explore.State.NIGHT:
+		print("SMOKE   not all missions were done")
+		ok = false
+	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
+	_stop(0 if ok else 1)

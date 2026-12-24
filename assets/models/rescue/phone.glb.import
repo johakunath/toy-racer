@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://2rjv2ty6n01x"
-path="res://.godot/imported/race.glb-f133d511615d048c9462264fc12548c8.scn"
+uid="uid://b8a3wsjxt62v4"
+path="res://.godot/imported/phone.glb-bb022fa73c5620c2779c29b276e60f74.scn"
 
 [deps]
 
-source_file="res://assets/kenney_car_kit/race.glb"
-dest_files=["res://.godot/imported/race.glb-f133d511615d048c9462264fc12548c8.scn"]
+source_file="res://assets/models/rescue/phone.glb"
+dest_files=["res://.godot/imported/phone.glb-bb022fa73c5620c2779c29b276e60f74.scn"]
 
 [params]
 

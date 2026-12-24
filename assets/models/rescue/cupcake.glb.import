@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://jdvnf1dyg23h"
-path="res://.godot/imported/zug.glb-f6723c8892a5a76612d997c5203cd9e2.scn"
+uid="uid://ccmg0br0rh357"
+path="res://.godot/imported/cupcake.glb-4aa636c07e38fd73819e4d75215d5ede.scn"
 
 [deps]
 
-source_file="res://assets/models/toys/zug.glb"
-dest_files=["res://.godot/imported/zug.glb-f6723c8892a5a76612d997c5203cd9e2.scn"]
+source_file="res://assets/models/rescue/cupcake.glb"
+dest_files=["res://.godot/imported/cupcake.glb-4aa636c07e38fd73819e4d75215d5ede.scn"]
 
 [params]
 
