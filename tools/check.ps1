@@ -175,7 +175,7 @@ if (-not $Quick) {
 }
 foreach ($s in $scenarios) {
     $r = Invoke-Godot (@('--headless', '--fixed-fps', '60', 'res://scenes/race.tscn', '--', '--smoke') + $s.Args)
-    $errors = Get-ScriptErrors $r.Output
+    $errors = @(Get-ScriptErrors $r.Output) + @(Get-EngineErrors $r.Output)
     $ok = ($r.Output -match 'SMOKE RESULT: PASS') -and ($errors.Count -eq 0) -and ($r.Code -eq 0)
     Report $s.Name $ok (@($r.Output -split "`r?`n" | Where-Object { $_ -match 'SMOKE|ERROR' }))
 }

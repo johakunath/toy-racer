@@ -245,7 +245,7 @@ func _fly(piece: Piece, delta: float) -> void:
 func _surprise() -> void:
 	part = Part.SURPRISE
 	_part_time = 0.0
-	stage.move(to_scene(Vector3(0, 5.6, 17.5)), to_scene(Vector3(0, 3.2, 0.5)), 44.0, 1.2)
+	stage.move(to_scene(Vector3(0, 6.0, 19.0)), to_scene(Vector3(0, 3.3, 0.5)), 46.0, 1.2)
 	get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
 		_hick = 1.6
 		say("boing", 0.0, 0.8)
@@ -293,7 +293,12 @@ func _process(delta: float) -> void:
 	var flap := maxf(up, 0.1 + 0.06 * sin(_time * 5.0))
 	for lid in _lids:
 		lid.rotation.x = -1.15 * flap
-	for lorry in _lorries:
+	for k in _lorries.size():
+		var lorry := _lorries[k]
+		if part >= Part.SURPRISE:      # they come together beside the container for the finale
+			var goal := (-7.0 if k == 0 else 7.6) if _lorries.size() == 2 else 6.0
+			lorry.speed = lerpf(lorry.speed, clampf((goal - lorry.x) * 1.2, -1.0, 1.0) * SPEED * 0.7, 1.0 - exp(-6.0 * delta))
+			lorry.x += lorry.speed * delta
 		_draw_lorry(lorry, delta)
 
 func _draw_lorry(lorry: Lorry, delta: float) -> void:

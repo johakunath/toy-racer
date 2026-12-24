@@ -13,8 +13,8 @@ const NOSE := Vector3(0, 24.95, 16.95)
 const SPINE := [Vector3(0, 14.6, 9.3), Vector3(0, 17.0, 10.9), Vector3(0, 21.0, 12.2), Vector3(0, 23.6, 12.75)]
 const GIRTH := [2.62, 1.98, 1.56, 1.5]          ## how thick the neck is there, with a little air
 const TURNS := 5
-const BIG := 2.4
-const ROUND := Vector2(9.2, 11.6)               ## half the way round: to the side, to the front
+const BIG := 2.9
+const ROUND := Vector2(9.8, 12.0)               ## half the way round: to the side, to the front
 const MID := Vector3(0, 0, -0.6)
 const FAST := 0.23                              ## rounds a second with a key
 const SLOW := 0.12                              ## and without
@@ -33,7 +33,8 @@ var _friends: Array[RescueActor] = []
 var _scarf: MeshInstance3D
 var _knit: ShaderMaterial
 var _line: PackedVector3Array              ## the scarf's middle, in the model's metres
-var _ribbon := MeshInstance3D.new()
+var _ribbon := MeshInstance3D.new()        ## the loose end, up to the first ambulance
+var _end: ShaderMaterial
 var _wound := 0.0                          ## rounds driven, both ambulances together
 var _angles: Array[float] = []
 var _speeds: Array[float] = []
@@ -121,9 +122,15 @@ func _make_scarf() -> void:
 	_scarf.material_override = _knit
 	_neck.add_child(_scarf)
 	_scarf.visible = false
-	_ribbon.material_override = _knit.duplicate()
-	(_ribbon.material_override as ShaderMaterial).set_shader_parameter("grown", 2.0)
-	(_ribbon.material_override as ShaderMaterial).set_shader_parameter("rows", 18.0)
+	var strip := PlaneMesh.new()
+	strip.size = Vector2.ONE
+	strip.subdivide_depth = 24
+	_ribbon.mesh = strip
+	_end = ShaderMaterial.new()
+	_end.shader = preload("res://assets/shaders/scarf_end.gdshader")
+	_ribbon.material_override = _end
+	_ribbon.extra_cull_margin = 40.0
+	_ribbon.visible = false
 	add_child(_ribbon)
 
 func picture() -> Array[Vector3]:
@@ -357,24 +364,8 @@ func _draw_ribbon() -> void:
 	var k := mini(int(n), _line.size() - 2)
 	var start_at := _dino.transform * (_neck.transform * (_line[k].lerp(_line[k + 1], n - k) - PIVOT))
 	var van := _vans[0]
-	var end := van.position + Vector3(0, 1.05 * BIG, 0)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var steps := 24
-	var side := (end - start_at).cross(Vector3.UP).normalized()
-	for j in steps + 1:
-		var u := float(j) / steps
-		var p := start_at.lerp(end, u) + Vector3(0, -sin(u * PI) * 1.5, 0) + side * sin(u * 9.0 - _time * 6.0) * 0.22 * sin(u * PI)
-		var wide := 0.5
-		for s: float in [-1.0, 1.0]:
-			st.set_normal((Vector3.UP * 0.4 + side).normalized())
-			st.set_uv(Vector2(0.5 + s * 0.5, u * 0.42))
-			st.add_vertex(p + Vector3(0, s * wide, 0))
-	for j in steps:
-		var i := j * 2
-		for id: int in [i, i + 1, i + 2, i + 1, i + 3, i + 2]:
-			st.add_index(id)
-	_ribbon.mesh = st.commit()
+	_end.set_shader_parameter("from", global_transform * start_at)
+	_end.set_shader_parameter("to", global_transform * (van.position + Vector3(0, 1.05 * BIG, 0)))
 
 func _fly_bee(delta: float) -> void:
 	if not _bee.visible:

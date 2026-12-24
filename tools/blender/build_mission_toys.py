@@ -24,7 +24,7 @@ k.COLOURS.update({
     "berry": ("ff5a6e", 0.3, 0.0), "tin": ("4aa3ee", 0.25, 0.1), "tin2": ("f7fbff", 0.3, 0.0), "card": ("d9a765", 0.85, 0.0),
     "card2": ("c18f4e", 0.9, 0.0), "tape": ("f3e2b0", 0.5, 0.0), "brass": ("ffc93c", 0.25, 0.35), "handle": ("b5432f", 0.3, 0.0),
     "p1": ("ff5a4f", 0.7, 0.0), "p2": ("fff6e6", 0.7, 0.0), "p3": ("3f97f0", 0.7, 0.0), "p4": ("ffcb2e", 0.7, 0.0), "cord": ("f5efe0", 0.8, 0.0),
-    "n0": ("ff4b3e", 0.25, 0.0), "n1": ("ff8a1f", 0.25, 0.0), "n2": ("ffc61a", 0.25, 0.0), "n3": ("46c35a", 0.25, 0.0), "n4": ("2f9bf2", 0.25, 0.0), "n5": ("9a62ee", 0.25, 0.0),
+    "n0": ("ff4b3e", 0.25, 0.0), "n1": ("ff8a1f", 0.25, 0.0), "n2": ("ffc61a", 0.25, 0.0), "n3": ("35b84a", 0.25, 0.0), "n4": ("ff4fa3", 0.25, 0.0), "n5": ("9a62ee", 0.25, 0.0),
     "earth": ("9b6a3e", 0.95, 0.0), "earth2": ("7f5430", 0.95, 0.0),
 })
 UP = (0, 1, 0)
@@ -77,6 +77,9 @@ def numbers():
     for n in range(11):
         c = "n%d" % (n % 6)
         text(str(n), (0, 0.95, 0.2), (1, 0, 0), (0, 1, 0), 2.6, c, 0.24)
+        k.OFFSET = 0.07    # a white rim behind, so it can be read before any sky
+        text(str(n), (0, 0.95, 0.0), (1, 0, 0), (0, 1, 0), 2.6, "white", 0.2)
+        k.OFFSET = 0.0
         join("n%d" % n, (0, 0, 0))
 
 
@@ -141,7 +144,7 @@ def bush(seed, parts, name, origin):
     rng = random.Random(seed)
     for at, r in parts:
         o = ball(at, r, "leaf3", 20)
-        n = int(120 * r * r)
+        n = int(300 * r * r)
         for q in range(n):
             z = 1 - 2 * (q + 0.5) / n
             a = q * 2.39996
@@ -185,7 +188,7 @@ def hide_log():
     lathe((0, 0, 0), UP, [(0, 0.0), (0, 1.45), (0.25, 1.22), (0.9, 1.08), (1.7, 1.1), (1.7, 0.86), (0.4, 0.84), (0.4, 0)], "bark", 26, 30)
     for q in range(5):
         a = 2 * math.pi * q / 5 + 0.4
-        tube([(math.cos(a) * 0.95, 0.5, math.sin(a) * 0.95), (math.cos(a) * 1.45, 0.16, math.sin(a) * 1.45), (math.cos(a + 0.1) * 1.95, 0.0, math.sin(a + 0.1) * 1.95)], 0.2, "bark", 10, 4)
+        tube([(math.cos(a) * 0.95, 0.5, math.sin(a) * 0.95), (math.cos(a) * 1.45, 0.12, math.sin(a) * 1.45), (math.cos(a + 0.1) * 1.95, -0.28, math.sin(a + 0.1) * 1.95)], 0.2, "bark", 10, 4)
     lathe((0, 1.7, 0), UP, [(0, 1.1), (0.03, 1.08), (0.03, 0.88), (0, 0.86)], "ringwood", 40, 40, False)
     for q, (x, y, z) in enumerate(((1.1, 0.8, 0.5), (1.02, 1.15, 0.62), (-1.1, 0.7, 0.55))):
         lathe((x, y, z), UP, [(0, 0.05), (0.14, 0.05), (0.14, 0.26), (0.24, 0.2), (0.3, 0.0)], "berry" if q != 1 else "warn", 18, 60)

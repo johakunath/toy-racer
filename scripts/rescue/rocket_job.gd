@@ -18,7 +18,7 @@ const FLIGHT := 24.0             ## seconds
 const WIDE := 11.0               ## how far a rocket flies to the side
 const STEER := 9.0               ## metres a second
 const NEAR := 3.4                ## a star this close comes along
-const STARS := 11                ## for each rocket
+const STARS := 17                ## for each rocket
 const MOON := Vector3(0, TOP + 5.0, -15.0)
 const HOME := 11.0               ## seconds back down
 const SPACE := "res://assets/models/space/%s.glb"
@@ -143,7 +143,7 @@ func start() -> void:
 func _move_ship(ship: Ship, x: float) -> void:
 	var by := Vector3(x - ship.home.x, 0, 0)
 	for child in get_children():
-		if child is Node3D and not child in _friends:
+		if child is Node3D and not (child is RescueActor and _friends.has(child)):
 			(child as Node3D).position += by
 	ship.home += by
 	ship.at = ship.home
@@ -195,13 +195,28 @@ func _make_sky() -> void:
 	ball.radius = 165.0
 	ball.height = 330.0
 	_shell.mesh = ball
+	_dark.render_priority = -100     # before flames and sparks, which would vanish behind it
 	_shell.material_override = _dark
 	_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_shell.extra_cull_margin = 400.0
 	_shell.visible = false
 	_sky.add_child(_shell)
 	_moon = _heavenly("moon", 0.62, MOON)
-	_heavenly("saturn", 0.5, Vector3(27, 158, -34)).rotation = Vector3(0.25, -0.3, 0.3)
+	var saturn := _heavenly("saturn", 0.5, Vector3(26, 158, -34))
+	saturn.rotation = Vector3(0.25, -0.3, 0.3)
+	for k in 2:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 18.0 + k * 5.2
+		torus.outer_radius = 22.6 + k * 4.4
+		torus.rings = 72
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color("ffd98c") if k == 0 else Color("f39ac0")
+		paint.roughness = 0.5
+		torus.material = paint
+		ring.mesh = torus
+		ring.scale.y = 0.16
+		saturn.add_child(ring)
 	_heavenly("mars", 0.5, Vector3(-27, 122, -34)).rotation.y = 0.35
 	_heavenly("earth", 0.8, Vector3(-23, TOP - 13.0, -26)).rotation.y = 0.3
 	_saucer = _heavenly("ufo", 0.9, Vector3(-30, 140, -7))
@@ -212,14 +227,34 @@ func _make_sky() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	# Clouds to fly through: heaps of soft balls.
-	var white := Surf.of(Color("f7faff"), Surf.PAPER)
-	var clouds := ToyParts.new(0.7)
-	for k in 9:
-		var mid := Vector3((k % 3 - 1) * 14.0 + rng.randf_range(-4, 4), 30.0 + k * 5.0, rng.randf_range(-16, -7) if k % 2 else rng.randf_range(-10, -5))
-		for j in 7:
-			var r := rng.randf_range(1.5, 3.0)
-			clouds.ball(mid + Vector3((j - 3) * 1.6, rng.randf_range(-0.4, 0.9) + (1.2 - absf(j - 3) * 0.4), rng.randf_range(-1, 1)), Vector3(r, r * 0.72, r), white)
-	_sky.add_child(clouds.build())
+	var fluff := StandardMaterial3D.new()
+	fluff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fluff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fluff.albedo_texture = load("res://assets/fx/puffs.png")
+	fluff.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fluff.billboard_keep_scale = true
+	fluff.uv1_scale = Vector3(0.5, 0.5, 1.0)
+	fluff.disable_fog = true
+	fluff.proximity_fade_enabled = true
+	fluff.proximity_fade_distance = 1.5
+	fluff.albedo_color = Color(0.86, 0.92, 1.0, 0.95)
+	var fluffs: Array[StandardMaterial3D] = []
+	for k in 4:
+		var one := fluff.duplicate() as StandardMaterial3D
+		one.uv1_offset = Vector3(0.5 * (k % 2), 0.5 * (k / 2), 0)
+		one.albedo_color = fluff.albedo_color.lerp(Color(1, 1, 1, 0.95), k / 3.0)
+		fluffs.append(one)
+	for k in 8:
+		var mid := Vector3([-13.0, 12.0, -3.0, 16.0, -17.0, 5.0, -9.0, 14.0][k], 27.0 + k * 5.5, [-6.0, -8.0, -5.0, -12.0, -11.0, -7.0, 3.5, 4.0][k])
+		for j in 11:
+			var puff := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2.ONE * rng.randf_range(5.0, 8.0) * (1.25 - absf(j - 5) * 0.12)
+			puff.mesh = quad
+			puff.material_override = fluffs[rng.randi() % 4]
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			puff.position = mid + Vector3((j - 5) * 1.35, rng.randf_range(-0.5, 0.6) + (5 - absf(j - 5)) * 0.35, rng.randf_range(-0.8, 0.8))
+			_sky.add_child(puff)
 	for i in _ships.size():
 		var lo := -WIDE + 1.0 if _ships.size() == 1 or i == 0 else 1.5
 		var hi := WIDE - 1.0 if _ships.size() == 1 or i == 1 else -1.5
@@ -508,7 +543,7 @@ func _draw_number(delta: float) -> void:
 	_pop = minf(1.0, _pop + delta * 3.2)
 	var s := 1.0 - pow(1.0 - _pop, 3.0) + 0.35 * sin(_pop * PI)
 	var figure := _numbers[_number]
-	figure.transform = Transform3D(Basis(Vector3.UP, sin(_time * 3.0) * 0.12).scaled(Vector3.ONE * maxf(0.01, 1.75 * s)), Vector3(0 if _ships.size() > 1 else 5.6, 4.6 if _ships.size() > 1 else 3.6, 8.0))
+	figure.transform = Transform3D(Basis(Vector3.UP, sin(_time * 3.0) * 0.12).scaled(Vector3.ONE * maxf(0.01, 2.9 * s)), Vector3(0 if _ships.size() > 1 else 6.4, 3.4 if _ships.size() > 1 else 2.7, 8.0))
 
 func _draw_sky() -> void:
 	_shell.visible = part in [Part.FLY, Part.MOON, Part.DOWN]

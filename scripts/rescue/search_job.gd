@@ -152,9 +152,9 @@ func tick(delta: float) -> void:
 				_teddy.breath = 1.0
 				_teddy.body.rotation = Vector3.ZERO
 				say("boing", -4.0, 1.2)
-				_child.position = Vector3(_last.at.x - 2.6, 0, 4.6)
+				_child.position = Vector3(_last.at.x - 3.4, 0, 3.8)
 				_child.rotation.y = 0.9
-				_teddy.hop_to(Vector3(_last.at.x - 1.0, 0, 5.0), 2.2, 0.9, false)
+				_teddy.hop_to(Vector3(_last.at.x - 1.0, 0, 4.0), 2.2, 0.9, false)
 				_teddy.rotation.y = -0.9
 		Part.HUG:
 			if _part_time > 1.0 and not _child.dancing:
@@ -220,14 +220,14 @@ func _reveal(hide: Hide) -> void:
 	burst(hide.at + Vector3(0, 2.6, 0.6), Color("ffe37a"), 14, 0.18, 6.0, 0.8, -8.0)
 	if found == _hides.size():
 		_last = hide
-		_teddy = actor(mission.guest, mission.guest_height, hide.at + Vector3(0, 1.0, 0), 0.0)
+		_teddy = actor(mission.guest, mission.guest_height, hide.at + (Vector3(0, 0.1, 0.3) if KINDS_OF[_hides.find(hide)] == "hide_bucket" else Vector3(0, 1.0, 0)), 0.0)
 		_teddy.body.rotation = Vector3(-0.25, 0, 0.35)
 		_teddy.breath = 3.4
 		hide.guest = _teddy
 		_go(Part.WAKE)
 		say("sleepy", 0.0)
 		var x := clampf(hide.at.x, -7.5, 7.5)
-		stage.move(to_scene(Vector3(x - 1.0, 4.8, 11.4)), to_scene(Vector3(x - 0.4, 1.9, 1.4)), 42.0, 1.3)
+		stage.move(to_scene(Vector3(x - 1.0, 5.0, 13.8)), to_scene(Vector3(x - 0.5, 1.8, 1.8)), 42.0, 1.3)
 		for k in 3:
 			_snore(hide.at + Vector3(0.7, 3.4, 0.4), 0.5 + k * 0.8)
 		get_tree().create_timer(2.5, false).timeout.connect(func() -> void:

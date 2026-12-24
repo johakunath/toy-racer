@@ -9,6 +9,7 @@ extends Node
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
 ##   --vehicles=zug,kart   the vehicles of the first karts
+##   --load=10      no pictures: what the graphics card gets at 10 spots round the track (or at the --cams)
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -71,6 +72,11 @@ func _ready() -> void:
 		shots.append([_vec(ends[0]), _vec(ends[1])])
 	for u in str(args.get("ride", "")).split(",", false):
 		shots.append("ride" + u)
+	var measure := args.has("load")
+	if measure and _track and shots.is_empty():
+		for k in int(args["load"]):
+			shots.append(_track.length * k / float(args["load"]))
+	var most := [0, 0, 0, 0]
 	for shot: Variant in shots:
 		var label := ""
 		if shot is float:
@@ -86,9 +92,18 @@ func _ready() -> void:
 		for i in frames:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
+		if measure:
+			var rid := get_viewport().get_viewport_rid()
+			for k in 4:
+				var type := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE if k < 2 else RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW
+				var info := RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME if k % 2 == 0 else RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+				most[k] = maxi(most[k], RenderingServer.viewport_get_render_info(rid, type, info))
+			continue
 		var path := "%s/%s_%s.png" % [out, id, label]
 		get_viewport().get_texture().get_image().save_png(path)
 		print("LOOK SHOT ", path)
+	if measure:
+		print("LOOK SHOT load %s: worst view %.1f M triangles in %d draw calls, shadows %.1f M in %d" % [id, most[0] / 1e6, most[1], most[2] / 1e6, most[3]])
 	Game.quit_clean()
 
 func _vec(text: String) -> Vector3:
