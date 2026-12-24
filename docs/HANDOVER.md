@@ -15,6 +15,8 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
   To take them out: delete `_play_wall` from the list in `_dress()` and rebuild.
 - **Bedtime:** dusk over the river with moon, stars and lit windows; the tent glows (`RoomEvening`, `river_evening.gdshader`).
 - **Fixed:** a friend who gets the last thing finishes his jump for joy before he falls asleep.
+- **Fixed on all tracks with a jump:** a fast kart that left the ground one frame before the lip skipped the big leap
+  (`LIP_GRACE` in `kart.gd`; found by the full check, replay: Spielplatz, `--seed=266387`).
 - Built by `tools/open_room_decor.gd` (one mesh, 345,000 triangles), called from `build_open_room.gd`.
 - **Not tested:** frame rate on the PC.
 
