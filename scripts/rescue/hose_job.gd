@@ -159,7 +159,7 @@ func _tick_fire(delta: float) -> void:
 	_dry += delta
 	for i in _jets.size():
 		_jets[i].set_open(_part_time > 0.9)
-		var hold := steer[i] if i < steer.size() else 0.0
+		var hold := hand(i, delta)
 		_rest[i] = 0.0 if absf(hold) > 0.15 else _rest[i] + delta
 		var aim := _aim[i]
 		var goal := _nearest(aim.x)

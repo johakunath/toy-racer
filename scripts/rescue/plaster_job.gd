@@ -241,7 +241,7 @@ func _tick_plasters(delta: float) -> void:
 	for i in explorers.size():
 		if _held[i] == null:
 			continue
-		var hold := steer[i]
+		var hold := hand(i, delta)
 		_rest[i] = 0.0 if absf(hold) > 0.15 else _rest[i] + delta
 		var k := _goal(i)
 		if k < 0:

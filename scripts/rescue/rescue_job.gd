@@ -5,6 +5,7 @@ class_name RescueJob extends Node3D
 ## tick() until `finished`. A job never fails and never waits for a press: it always gets done.
 
 ## job id in MissionDef -> script
+const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
 const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
@@ -15,6 +16,8 @@ var steer: Array[float] = []       ## what each player holds right now: -1 left 
 var finished := false
 var stop := 0                      ## which place we are at, or on the way to (0 = the first)
 var _tints := {}
+var _holding := PackedFloat32Array()   ## seconds each player has held the same direction
+var _holding_way := PackedInt32Array()
 var there: Node3D                  ## the second place's own space (null without one)
 
 static func make(def: MissionDef) -> RescueJob:
@@ -109,6 +112,19 @@ func actor(id: String, tall: float, at: Vector3, yaw := 0.0, parent: Node3D = nu
 	one.rotation.y = yaw
 	(parent if parent else self as Node3D).add_child(one)
 	return one
+
+## Player i's left or right for something he moves with it. A key that is simply kept down stops
+## counting after a while: then it goes by itself, as if he had let go (nothing may get stuck).
+func hand(i: int, delta: float) -> float:
+	var held: float = steer[i] if i < steer.size() else 0.0
+	_holding.resize(steer.size())
+	_holding_way.resize(steer.size())
+	var way := int(signf(held)) if absf(held) > 0.15 else 0
+	if i >= steer.size():
+		return 0.0
+	_holding[i] = _holding[i] + delta if way != 0 and way == _holding_way[i] else 0.0
+	_holding_way[i] = way
+	return held * (1.0 - clampf((_holding[i] - HOLD_COUNTS) / 1.0, 0.0, 1.0))
 
 ## Did somebody just press left or right? `was` keeps who held it before.
 func press(was: Array[bool]) -> bool:
