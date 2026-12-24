@@ -32,6 +32,10 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Fairer co-op check:** the magic rope's pull is now measured on the same stretches of road with and without it.
   Before, one seed in about ten failed by bad luck. 16 seeds: the kid is up to 13 % faster on the rope.
 
+- **Open: one crash in the checks.** One of about 190 headless races (Gartenrunde, seed 466328) ended early with
+  "caller thread can't call propagate_notification", which Godot prints when a background thread crashes. The
+  same seed passes, and about 280 more races did not crash. `check_linux.py` now prints the crash report if it comes back.
+
 ## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
 
 ![](img/riesenrunde-2026-12-23.jpg)

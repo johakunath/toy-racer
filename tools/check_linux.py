@@ -40,7 +40,7 @@ def main() -> int:
         print(("  PASS  " if ok else "  FAIL  ") + name, flush=True)
         if not ok:
             failed.append(name)
-            print("\n".join("        " + line for line in detail.splitlines()[:25] if line.strip()), flush=True)
+            print("\n".join("        " + line for line in detail.splitlines()[:45] if line.strip()), flush=True)
 
     pattern = re.compile(re.search(r"\$godot3 = '(.*)'", SHEET).group(1), re.I)
     hits = []
@@ -75,7 +75,7 @@ def main() -> int:
 
     with concurrent.futures.ThreadPoolExecutor(opts.jobs) as pool:
         for name, ok, out in pool.map(race, scenarios):
-            report(name, ok, "\n".join(line for line in out.splitlines() if re.search("SMOKE|ERROR", line)))
+            report(name, ok, "\n".join(line for line in out.splitlines() if re.search(r"SMOKE|ERROR|crash|signal|^\[\d+\]", line)))
     print("ALL CHECKS PASSED" if not failed else "CHECKS FAILED: " + "; ".join(failed))
     return 1 if failed else 0
 
