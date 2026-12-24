@@ -5,8 +5,7 @@ class_name RescueJob extends Node3D
 ## tick() until `finished`. A job never fails and never waits for a press: it always gets done.
 
 ## job id in MissionDef -> script
-const KINDS := {"hose": "res://scripts/rescue/hose_job.gd"}
-const TOY := "res://assets/models/toys/%s.glb"
+const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef
@@ -14,6 +13,9 @@ var stage: RescueStage
 var explorers: Array[Explorer] = []
 var steer: Array[float] = []       ## what each player holds right now: -1 left .. +1 right
 var finished := false
+var stop := 0                      ## which place we are at, or on the way to (0 = the first)
+var _tints := {}
+var there: Node3D                  ## the second place's own space (null without one)
 
 static func make(def: MissionDef) -> RescueJob:
 	var job := (load(KINDS[def.job]) as GDScript).new() as RescueJob
@@ -24,7 +26,37 @@ static func make(def: MissionDef) -> RescueJob:
 
 ## Builds the scene in the town (called once, before the floor map is made).
 func build() -> void:
+	if stops() > 1:
+		there = Node3D.new()
+		there.name = "There"
+		add_child(there)
+		there.global_transform = mission.scene_transform(1)
+
+## How many places the job has (2: the ambulance drives on to the hospital).
+func stops() -> int:
+	return 1
+
+## Which place the phone's picture shows.
+func picture_stop() -> int:
+	return 0
+
+## Driving to place `leg`: with the siren? How fast, as a share of the usual?
+func siren(_leg: int) -> bool:
+	return true
+
+func speed_share(_leg: int) -> float:
+	return 1.0
+
+## The drive to the next place begins; then every tick on the way.
+func set_off() -> void:
 	pass
+
+func drive(_delta: float) -> void:
+	pass
+
+## Somebody was left behind on the way: where (INF = nobody). The trail then leads back there.
+func lost() -> Vector3:
+	return Vector3.INF
 
 ## Someone has called: the trouble starts (it can be seen from the street).
 func alarm() -> void:
@@ -38,16 +70,17 @@ func picture() -> Array[Vector3]:
 func parking(_index: int, _count: int) -> Transform3D:
 	return Transform3D.IDENTITY
 
-## The vehicles are parked, the stage is open.
+## The vehicles are parked: opens the stage.
 func start() -> void:
-	pass
+	finished = false
 
 func tick(_delta: float) -> void:
 	finished = true
 
-## The vehicles drive home: what is left of the scene.
+## The vehicles drive on or home: what is left of the scene.
 func leave() -> void:
-	pass
+	for e in explorers:
+		e.kart.visual.scale = Vector3.ONE
 
 ## What is going on right now, for the checks' pictures.
 func moment() -> String:
@@ -64,4 +97,34 @@ func model(id: String, size := 1.0, at := Vector3.ZERO, parent: Node3D = null) -
 	return node
 
 func to_scene(p: Vector3) -> Vector3:
-	return global_transform * p
+	return mission.scene_transform(stop) * p
+
+func landmark(id: String) -> Node3D:
+	return TownLandmarks.find(get_parent(), id)
+
+func actor(id: String, tall: float, at: Vector3, yaw := 0.0, parent: Node3D = null) -> RescueActor:
+	var one := RescueActor.new()
+	one.setup(id, tall)
+	one.position = at
+	one.rotation.y = yaw
+	(parent if parent else self as Node3D).add_child(one)
+	return one
+
+## Did somebody just press left or right? `was` keeps who held it before.
+func press(was: Array[bool]) -> bool:
+	var pressed := false
+	for i in steer.size():
+		var on := absf(steer[i]) > 0.4
+		pressed = pressed or (on and not was[i])
+		was[i] = on
+	return pressed
+
+func tint(node: Node3D, color: Color) -> void:
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var key := "%d:%s" % [mi.mesh.surface_get_material(i).get_instance_id(), color.to_html()]
+			if not _tints.has(key):
+				var mat := mi.get_active_material(i).duplicate() as BaseMaterial3D
+				mat.albedo_color = color
+				_tints[key] = mat
+			mi.set_surface_override_material(i, _tints[key])

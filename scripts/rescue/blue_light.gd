@@ -54,10 +54,14 @@ func _ready() -> void:
 	if _siren:
 		_siren.play()
 
-## Arrived: the lights keep turning, the siren is off.
-func quiet() -> void:
-	if _siren:
-		_siren.stop()
+## Arrived: the lights keep turning, the siren is off. On the way again: on, loud at first.
+func sound(on: bool) -> void:
+	if _siren and on != _siren.playing:
+		_time = 0.0
+		if on:
+			_siren.play()
+		else:
+			_siren.stop()
 
 func _process(delta: float) -> void:
 	_time += delta

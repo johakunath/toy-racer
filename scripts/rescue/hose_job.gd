@@ -64,16 +64,8 @@ var _burning := false
 var _was_steering: Array[bool] = []
 
 func build() -> void:
-	_front = model("front")
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(16.0, 18.0, 0.8)
-	shape.shape = box
-	shape.position = Vector3(0, 9, 0.2)
-	body.add_child(shape)
-	add_child(body)
+	super()
+	_front = landmark("bakery")
 	for k in 16:
 		var brick := _front.find_child("brick-%02d" % (k + 1), true, false) as Node3D
 		if brick:
@@ -120,6 +112,7 @@ func parking(index: int, count: int) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI - side * 0.95), Vector3(side * (4.6 if count == 1 else 6.6), 0, 13.0))
 
 func start() -> void:
+	super()
 	part = Part.FIRE
 	_part_time = 0.0
 	for i in explorers.size():
@@ -234,11 +227,7 @@ func _puff(f: Flame) -> void:
 
 func _tick_bricks(delta: float) -> void:
 	_next_brick_wait += delta
-	var pressed := false
-	for i in steer.size():
-		var on := absf(steer[i]) > 0.4
-		pressed = pressed or (on and not _was_steering[i])
-		_was_steering[i] = on
+	var pressed := press(_was_steering)
 	if _part_time < 1.0:
 		return
 	if bricks_left > 0 and ((pressed and _next_brick_wait > 0.12) or _next_brick_wait > BRICK_SECONDS):
@@ -348,8 +337,7 @@ func _process(delta: float) -> void:
 	_rain(delta)
 
 func leave() -> void:
-	for e in explorers:
-		e.kart.visual.scale = Vector3.ONE
+	super()
 	for jet in _jets:
 		jet.queue_free()
 	_jets.clear()
@@ -415,6 +403,7 @@ func _build_smoke() -> void:
 	look.particles_anim_h_frames = 2
 	look.particles_anim_v_frames = 2
 	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	look.billboard_keep_scale = true
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.material = look

@@ -80,6 +80,10 @@ const HOUSES := [
 	[Vector2(-100, -88), Vector3(12, 9, 12), 0.6, Color("3fb44a"), Color("ffc81e")],
 ]
 const POND := [Vector2(98, 98), 10.0]
+## No trees here: the buildings that come as models (TownLandmarks) and the lawn in front of them,
+## where the Kiez-Einsatz's jobs play. [middle, radius]
+const CLEAR := [[Vector2(-86, -7), 14.0], [Vector2(30, -24), 15.0], [Vector2(35, -4), 15.0], [Vector2(-79, -73), 16.0], [Vector2(-60, -71), 15.0],
+	[Vector2(-70, -88), 7.0], [Vector2(74, 76), 9.0], [Vector2(69, 90), 14.0], [Vector2(-12, 50), 8.0], [Vector2(-7, 65), 11.0]]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).
@@ -1128,6 +1132,9 @@ func _castle(c: Vector3) -> void:
 
 ## Is (x, z) clear of streets, the river, buildings and the pond? For trees.
 func _open(p: Vector2, r: float) -> bool:
+	for spot: Array in CLEAR:
+		if (spot[0] as Vector2).distance_to(p) < float(spot[1]) + r:
+			return false
 	if _hill_h(p) > 0.05:
 		return false
 	for k in RAIL.size():

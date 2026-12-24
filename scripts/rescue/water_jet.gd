@@ -3,7 +3,7 @@ class_name WaterJet extends Node3D
 ## there, a ring in his colour that shows the spot, and the rushing sound.
 
 const SIZE := 1.9               ## of the cannon model
-const NOZZLE := Vector3(0, 0.22, 0.95)
+const NOZZLE := Vector3(0, 0.22, 0.58)
 
 var target := Vector3.ZERO      ## where the water lands, in the parent's space
 var open := false
@@ -99,6 +99,7 @@ func _build_splash() -> void:
 	look.vertex_color_use_as_albedo = true
 	look.albedo_texture = load("res://assets/fx/dot.png")
 	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	look.billboard_keep_scale = true
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.42, 0.42)
 	quad.material = look

@@ -1,6 +1,6 @@
 """Build what the Kiez-Einsatz missions need: the bakery's front (with a wall to rebuild), the big
 phone, flames and steam clouds with faces, a garage bay per vehicle, the water cannon, the baker's
-hat and what he bakes.
+hat and what he bakes, the hospital with its bed and plasters, the dinosaur museum and the swing.
 
     blender -b --python tools/blender/build_rescue_toys.py -- --out assets/models/rescue [--only flame]
 
@@ -23,7 +23,10 @@ k.COLOURS.update({
     "steam": ("ffffff", 0.75, 0.0), "phone": ("e3241b", 0.16, 0.0), "phone2": ("b31812", 0.16, 0.0), "floor": ("8b93a6", 0.7, 0.0),
     "slat": ("dfe4ee", 0.3, 0.1), "pink": ("ff86b0", 0.4, 0.0), "hat": ("ffffff", 0.7, 0.0), "purple": ("9b4de0", 0.3, 0.0),
     "inside": ("5c3a26", 0.9, 0.0), "bay_red": ("e3241b", 0.3, 0.0), "bay_blue": ("2f7fe8", 0.3, 0.0), "bay_white": ("f7f8fb", 0.3, 0.0),
-    "berry": ("d8304f", 0.3, 0.0),
+    "berry": ("d8304f", 0.3, 0.0), "clinic": ("fbfcff", 0.4, 0.0), "clinic2": ("bfe6f2", 0.45, 0.0), "sand": ("f0d9a0", 0.7, 0.0),
+    "sand2": ("dcbc78", 0.7, 0.0), "roof": ("4fae8c", 0.5, 0.0), "beam": ("d98a3d", 0.5, 0.0), "rope": ("f3e3b4", 0.8, 0.0),
+    "skin": ("f7c08d", 0.7, 0.0), "pad": ("fff4dc", 0.85, 0.0), "sheet": ("ffffff", 0.85, 0.0), "cover": ("6cc7f2", 0.8, 0.0),
+    "asphalt": ("5b6277", 0.8, 0.0), "balloon": ("ffffff", 0.12, 0.0),
 })
 F = (0, 0, 1)
 UP = (0, 1, 0)
@@ -348,8 +351,190 @@ def front():
             join("brick-%02d" % (r * cols + c + 1), at)
 
 
+# --- Buildings of the town: hospital, museum, swing (front wall at z = 0, the house behind it) ------
+
+def window(x, y, w, h, z=0.0, frame="trim", glass="pane"):
+    box((x, y, z + 0.05), (w + 0.36, h + 0.36, 0.26), frame, 0.08)
+    box((x, y, z + 0.16), (w, h, 0.14), glass, 0.05)
+    box((x, y, z + 0.25), (0.09, h, 0.07), frame, 0.02)
+    box((x, y + h * 0.1, z + 0.25), (w, 0.09, 0.07), frame, 0.02)
+
+
+def hospital():
+    """22 m wide, 14 m deep: a white house with a red band, a big heart, a canopy and a helicopter pad."""
+    box((0, 5.4, -7), (22, 10.8, 14), "clinic", 0.25)
+    box((0, 0.5, -7), (22.3, 1.0, 14.3), "clinic2", 0.12)
+    box((0, 4.75, -7), (22.24, 0.7, 14.24), "red", 0.08)
+    box((0, 10.95, -7), (22.7, 0.6, 14.7), "clinic2", 0.15)
+    # The middle stands out and is higher.
+    box((0, 6.9, -3.2), (8.4, 13.8, 8.0), "clinic", 0.25)
+    box((0, 13.95, -3.2), (9.0, 0.55, 8.6), "red", 0.15)
+    heart((0, 11.35, 0.86), F, UP, 1.35, "red")
+    box((0, 8.55, 0.92), (8.0, 1.25, 0.24), "white", 0.12)
+    text("KRANKENHAUS", (0, 8.5, 1.05), R, UP, 0.98, "red", 0.05)
+    for side in (-1, 1):
+        for q in range(2):
+            for row, y in enumerate((2.6, 7.7)):
+                window(side * (6.0 + q * 3.2), y, 1.9, 2.1, 0.0)
+                if row == 0:
+                    box((side * (6.0 + q * 3.2), 1.16, 0.36), (2.3, 0.34, 0.5), "wood", 0.06)
+                    for j in range(6):
+                        ball((side * (6.0 + q * 3.2) - 0.85 + j * 0.34, 1.46, 0.42), 0.2, "green", 12)
+                        ball((side * (6.0 + q * 3.2) - 0.85 + j * 0.34, 1.64, 0.52), 0.12, ("red", "yellow", "pink")[j % 3], 12)
+        for y in (2.6, 7.7):     # the sides
+            for q in range(3):
+                box((side * 11.02, y, -3.0 - q * 4.0), (0.16, 2.1, 2.0), "pane", 0.06)
+    # The door: glass, warm light, a canopy on two posts.
+    box((0, 1.95, 0.82), (4.6, 3.9, 0.2), "trim", 0.08)
+    for side in (-1, 1):
+        box((side * 1.02, 1.85, 0.92), (1.9, 3.5, 0.14), "pane", 0.05)
+        cyl((side * 0.2, 1.2, 1.04), (side * 0.2, 2.4, 1.04), 0.05, "chrome")
+        heart((side * 1.05, 2.4, 1.02), F, UP, 0.34, "red")
+        cyl((side * 2.7, 0, 2.7), (side * 2.7, 4.2, 2.7), 0.16, "red", bevel=0.03)
+    box((0, 4.35, 1.8), (6.4, 0.34, 2.6), "red", 0.12)
+    text("112", (0, 4.36, 3.11), R, UP, 0.42, "white", 0.03)
+    box((0, 0.07, 1.8), (6.2, 0.14, 2.6), "slat", 0.05)
+    # The roof: a pad with a ring and an H for the helicopter, a tank, a mast with a flag.
+    lathe((-6.4, 11.25, -8.0), UP, [(0, 3.6), (0.18, 3.6), (0.22, 3.5), (0.22, 0)], "asphalt", 56)
+    lathe((-6.4, 11.46, -8.0), UP, [(0, 3.1), (0.03, 3.1), (0.03, 2.75), (0, 2.75)], "yellow", 56)
+    for bx, bz, bw, bd in ((-7.2, -8.0, 0.5, 2.6), (-5.6, -8.0, 0.5, 2.6), (-6.4, -8.0, 1.3, 0.5)):
+        box((bx, 11.5, bz), (bw, 0.05, bd), "white", 0.01)
+    for q in range(8):
+        a = 2 * math.pi * q / 8
+        ball((-6.4 + math.cos(a) * 3.45, 11.5, -8.0 + math.sin(a) * 3.45), 0.13, "red", 12)
+    cyl((7.0, 11.2, -8.5), (7.0, 13.0, -8.5), 1.5, "clinic2", bevel=0.1)
+    join("hospital")
+
+
+def museum():
+    """24 m wide, 15 m deep: sand-coloured, six columns, broad steps, a gable with room for the skull."""
+    box((0, 5.0, -7.5), (24, 10.0, 15), "sand", 0.2)
+    box((0, 10.2, -7.5), (24.8, 0.7, 15.8), "sand2", 0.15)
+    box((0, 11.2, -7.5), (22, 1.6, 13), "roof", 0.25)
+    # Steps and the porch in front.
+    for q in range(4):
+        box((0, 0.16 + q * 0.3, 2.9 - q * 0.45), (17.5 - q * 0.6, 0.32, 5.4 - q * 0.5), "sand2" if q % 2 else "trim", 0.05)
+    box((0, 1.35, 0.9), (16.0, 0.3, 3.6), "sand2", 0.05)
+    for q in range(6):
+        x = -7.0 + q * 2.8
+        if abs(x) < 2.0:
+            continue
+        lathe((x, 1.5, 2.0), UP, [(0, 0.62), (0.25, 0.62), (0.3, 0.46), (6.0, 0.4), (6.1, 0.55), (6.4, 0.66), (6.6, 0.66)], "trim", 28)
+    for x in (-2.75, 2.75):
+        lathe((x, 1.5, 2.0), UP, [(0, 0.62), (0.25, 0.62), (0.3, 0.46), (6.0, 0.4), (6.1, 0.55), (6.4, 0.66), (6.6, 0.66)], "trim", 28)
+    box((0, 8.55, 1.1), (17.2, 1.05, 3.4), "sand", 0.1)
+    box((0, 8.55, 2.84), (12.4, 0.95, 0.14), "white", 0.08)
+    text("DINO-MUSEUM", (0, 8.52, 2.92), R, UP, 0.86, "green", 0.05)
+    # The gable.
+    a = [Vector(p) for p in ((-9.0, 9.1, 2.9), (9.0, 9.1, 2.9), (0, 13.9, 2.9), (-9.0, 9.1, -1.0), (9.0, 9.1, -1.0), (0, 13.9, -1.0))]
+    add(a, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], "sand", 0.1)
+    for side in (-1, 1):
+        p, q = Vector((side * 9.35, 9.05, 1.05)), Vector((0, 14.15, 1.05))
+        d = q - p
+        box((p + q) / 2, (d.length, 0.42, 4.5), "roof", 0.1, turn(rz=math.degrees(math.atan2(d.y, d.x))))
+    # A big footprint in the gable, prints up the steps.
+    def print_at(x, y, z, s, out, up, colour):
+        side = up.cross(out)
+        def disc(px, py, r, k2=1.0):
+            lathe(Vector((x, y, z)) + side * px * s + up * py * s, out, [(0, r * s), (0.06, r * s), (0.08, r * s * 0.85), (0.08, 0)], colour, 24)
+        disc(0, -0.25, 0.42)
+        for px, py in ((-0.5, 0.35), (0, 0.6), (0.5, 0.35)):
+            disc(px * 0.86, py, 0.2)
+            disc(px * 1.02, py * 1.28, 0.12)
+    print_at(0, 10.9, 2.9, 1.5, Vector(F), Vector(UP), "green")
+    # The door, banners with eggs, windows.
+    box((0, 4.1, 0.05), (4.2, 5.2, 0.3), "wood", 0.1)
+    box((0, 3.9, 0.16), (3.4, 4.7, 0.2), "door", 0.06)
+    box((0, 3.9, 0.28), (0.1, 4.7, 0.08), "wood", 0.02)
+    for side in (-1, 1):
+        ball((side * 0.35, 3.7, 0.34), 0.14, "gold", 16)
+        for j, y in enumerate((5.5, 4.2, 2.6)):
+            box((side * 0.92, y, 0.28), (1.0, 0.9 if j else 0.8, 0.08), "roof", 0.05)
+        window(side * 5.0, 4.6, 2.0, 3.2, 0.0, "sand2")
+        window(side * 10.2, 5.0, 1.8, 2.6, 0.0, "sand2")
+        # Banners hang from the cornice.
+        box((side * 10.2, 7.9, 0.5), (2.5, 0.16, 0.16), "wood", 0.04)
+    for q in range(3):
+        for side in (-1, 1):
+            box((side * 12.02, 5.0, -3.0 - q * 4.4), (0.16, 2.8, 2.0), "pane", 0.06)
+    join("museum")
+
+
+def swing():
+    """A swing for toys of about 4 m: 11 m wide, 8.5 m high; the seat with its ropes hangs from the beam."""
+    for side in (-1, 1):
+        for front in (-1, 1):
+            cyl((side * 5.0, 8.2, 0), (side * 5.5, 0, front * 3.0), 0.26, "beam", bevel=0.05)
+        cyl((side * 5.3, 3.2, -1.85), (side * 5.3, 3.2, 1.85), 0.17, "beam", bevel=0.03)
+        ball((side * 5.0, 8.3, 0), 0.42, "red", 20)
+    cyl((-5.6, 8.2, 0), (5.6, 8.2, 0), 0.3, "beam", bevel=0.06)
+    for q in range(9):
+        cyl((-4.6 + q * 1.15 - 0.16, 8.2, 0), (-4.6 + q * 1.15 + 0.16, 8.2, 0), 0.315, ("red", "yellow", "blue")[q % 3])
+    join("frame")
+    for name, x, colour in (("seat-a", -2.4, "red"), ("seat-b", 2.4, "blue")):
+        for side in (-1, 1):
+            cyl((x + side * 1.15, 8.2, 0), (x + side * 1.15, 1.75, 0), 0.075, "rope")
+            for q in range(7):
+                ball((x + side * 1.15, 2.2 + q * 0.9, 0), 0.11, "rope", 10)
+        box((x, 1.65, 0), (2.9, 0.24, 1.25), colour, 0.1)
+        join(name, (x, 8.2, 0))
+
+
+def plaster():
+    """The big plaster: 2 m long, hearts on it, a soft pad in the middle. Looks to +z."""
+    rings = []
+    n = 40
+    for z in (0.0, 0.05, 0.075):
+        shrink = 0.0 if z < 0.06 else 0.03
+        pts = []
+        for q in range(n):
+            a = 2 * math.pi * q / n
+            c, s = math.cos(a), math.sin(a)
+            pts.append(Vector((math.copysign(0.66, c) + c * (0.34 - shrink), s * (0.34 - shrink), z)))
+        rings.append(pts)
+    loops(rings, "skin", angle=50)
+    box((0, 0, 0.085), (0.72, 0.6, 0.05), "pad", 0.05)
+    heart((0, 0.0, 0.13), F, UP, 0.2, "red")
+    for side in (-1, 1):
+        heart((side * 0.72, 0.0, 0.09), F, UP, 0.11, "pink")
+        for sy in (-1, 1):
+            for q in range(2):
+                ball((side * (0.5 + q * 0.38), sy * 0.2, 0.075), (0.03, 0.03, 0.012), "crust", 10)
+    join("plaster")
+
+
+def bed():
+    """A bed as bouncy as a trampoline, 6 m wide, seen from its long side."""
+    for side in (-1, 1):
+        for front in (-1, 1):
+            cyl((side * 2.8, 0, front * 1.6), (side * 2.8, 1.0, front * 1.6), 0.13, "slat")
+            ball((side * 2.8, 0.18, front * 1.6), 0.24, "ink", 16)
+        tube([(side * 3.05, 0.8, -1.7), (side * 3.05, 2.6 if side < 0 else 1.9, -1.5), (side * 3.05, 2.6 if side < 0 else 1.9, 1.5), (side * 3.05, 0.8, 1.7)], 0.12, "red", 14)
+    box((0, 0.95, 0), (6.0, 0.24, 3.5), "slat", 0.08)
+    join("frame")
+    box((0, 1.4, 0), (5.8, 0.7, 3.4), "sheet", 0.26)
+    box((0.9, 1.52, 0), (3.9, 0.62, 3.56), "cover", 0.24)
+    box((-2.1, 1.92, 0), (1.3, 0.5, 2.6), "sheet", 0.22)
+    for q in range(4):
+        heart((-0.4 + q * 0.95, 1.55, 1.79), F, UP, 0.2, "white")
+    join("mattress", (0, 1.0, 0))
+
+
+def balloon():
+    """White: the game colours it. The string hangs down."""
+    rings = []
+    for j in range(17):
+        a = math.pi * j / 16
+        y = -math.cos(a)
+        r = math.sin(a) ** 0.92 * 0.62 * (1.0 if y > 0 else 1.0 - 0.18 * (-y) ** 1.5)
+        rings.append([Vector((math.cos(2 * math.pi * q / 28) * max(r, 0.002), y * 0.78, math.sin(2 * math.pi * q / 28) * max(r, 0.002))) for q in range(28)])
+    loops(rings, "balloon", angle=80)
+    cyl((0, -0.76, 0), (0, -0.88, 0), 0.03, "balloon", r2=0.09)
+    join("balloon")
+
+
 TOYS = {"front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
-        "roll": roll, "cupcake": cupcake,
+        "roll": roll, "cupcake": cupcake, "hospital": hospital, "museum": museum, "swing": swing, "plaster": plaster, "bed": bed, "balloon": balloon,
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
         "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart")}
 os.makedirs(os.path.abspath(args.out), exist_ok=True)

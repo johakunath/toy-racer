@@ -72,7 +72,8 @@ func open(mission: MissionDef, job: RescueJob, players: Array[Explorer]) -> void
 	visible = true
 	_number.text = mission.phone
 	var view := job.picture()
-	_camera.look_at_from_position(job.to_scene(view[0]), job.to_scene(view[1]), Vector3.UP)
+	var scene := mission.scene_transform(job.picture_stop())
+	_camera.look_at_from_position(scene * view[0], scene * view[1], Vector3.UP)
 	picture.render_target_update_mode = SubViewport.UPDATE_ONCE  # warms up; live once the bubble opens
 	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_bubble.scale = Vector2.ZERO

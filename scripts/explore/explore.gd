@@ -46,6 +46,8 @@ func _ready() -> void:
 	var def := _world_def()
 	world = (load(def.scene_path if def else WORLD) as PackedScene).instantiate() as Node3D
 	add_child(world)
+	if def and def.id == TownLandmarks.TOWN:
+		TownLandmarks.build(world)
 	_spawn_things()
 	_spawn_explorers()
 	_build_views()

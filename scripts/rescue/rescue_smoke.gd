@@ -2,13 +2,18 @@ class_name RescueSmoke extends Node
 ## The headless checks and pictures of the Kiez-Einsatz ("-- --smoke --mode=rescue ...").
 ##   --seconds=N   stop after N seconds (default 200)
 ##   --finish=1    all missions must be done and "Gute Nacht" reached
-##   --shot=<png> --shot_at=<phase>[+s]   picture s seconds into call, tell, garage, drive, job,
-##                 fire, rainbow, bricks, party, home, park, evening, night; or a plain time in seconds
-##   --shots=<folder>   all of these pictures from one run; --from=N skips the first N, --to=N stops there
+##   --shot=<png> --shot_at=<moment>[+s]   picture s seconds into a moment of SHOTS; or a plain time in seconds
+##   --shots=<folder>   the pictures of SHOTS for the mission picked with --mission=, from one run; --from=N skips the first N, --to=N stops there
 ##   --mission=<id>     (Game) only this mission
 
-const SHOTS := [["call", 1.0], ["tell", 1.2], ["garage", 2.5], ["garage", 6.8], ["drive", 2.0], ["drive", 7.0], ["job", 0.6],
-	["job", 3.4], ["job", 6.5], ["rainbow", 3.0], ["bricks", 4.5], ["party", 2.2], ["home", 3.0], ["park", 2.6], ["evening", 3.4], ["night", 2.5]]
+const SHOTS := {
+	"hose": [["call", 1.0], ["tell", 1.2], ["garage", 2.5], ["drive", 2.0], ["drive", 7.0], ["fire", 0.6], ["fire", 3.4], ["fire", 6.5],
+		["rainbow", 3.0], ["bricks", 4.5], ["party", 2.2], ["home", 3.0], ["park", 2.6], ["evening", 3.4], ["night", 2.5]],
+	"plaster": [["tell", 1.2], ["garage", 7.6], ["drive", 5.0], ["boarding", 1.0], ["boarding", 3.4], ["way2", 3.0], ["way2", 12.0], ["plasters", 1.6],
+		["plasters", 4.0], ["jump", 2.2], ["jump", 4.2], ["home", 3.0]],
+	"follow": [["tell", 1.2], ["garage", 7.6], ["drive", 5.0], ["lure", 0.8], ["lure", 4.2], ["way2", 3.0], ["way2", 12.0], ["reunion", 1.4],
+		["reunion", 4.5], ["dance", 1.5], ["dance", 4.0], ["home", 3.0]],
+}
 
 var rescue: Rescue
 
@@ -30,6 +35,8 @@ func _moments() -> Array[String]:
 	var job := rescue.jobs[rescue.current]
 	if rescue.phase == Rescue.Phase.JOB:
 		out.append(job.moment())
+	if rescue.phase == Rescue.Phase.DRIVE and job.stop > 0:
+		out.append("way2")
 	if rescue.state == Explore.State.NIGHT:
 		out.append("night")
 	return out
@@ -39,8 +46,9 @@ func _physics_process(delta: float) -> void:
 	var now := _moments()
 	for key: String in now:
 		_seen[key] = float(_seen.get(key, 0.0)) + delta
-	if args.has("shots") and _next < SHOTS.size():
-		var spec: Array = SHOTS[_next]
+	var shots: Array = SHOTS[rescue.mission().job]
+	if args.has("shots") and _next < shots.size():
+		var spec: Array = shots[_next]
 		# Drawing is slow without a graphics card: only the moments before each picture are drawn.
 		RenderingServer.render_loop_enabled = spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
 			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3
@@ -49,7 +57,7 @@ func _physics_process(delta: float) -> void:
 			_next += 1
 		elif _seen.has(spec[0]) and not spec[0] in now:
 			_next += 1       # over before the picture's moment
-		if _next >= mini(SHOTS.size(), int(args.get("to", "99"))):
+		if _next >= mini(shots.size(), int(args.get("to", "99"))):
 			_stop(0)
 			return
 	if args.has("shot"):
@@ -94,5 +102,8 @@ func _report() -> void:
 	if str(Game.smoke_args.get("finish", "0")) == "1" and rescue.state != Explore.State.NIGHT:
 		print("SMOKE   not all missions were done")
 		ok = false
+	var follow := rescue.jobs.filter(func(j: RescueJob) -> bool: return j is FollowJob)
+	if not follow.is_empty():
+		print("SMOKE   the baby dinosaur was left behind %d times" % (follow[0] as FollowJob).lost_count)
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop(0 if ok else 1)

@@ -25,8 +25,7 @@ He had fun and likes it. Being fixed now unless marked "waits".
 
 ## Kiez-Einsatz: later missions (owner, 24 Dec 2026)
 
-First version: three missions (bakery fire, swing accident, runaway baby dinosaur); layout waits for the owner's
-choice. After that, each mission is one data file with a caller, a place, a vehicle and a job type:
+The first three missions (bakery fire, swing accident, runaway baby dinosaur) are built (24 Dec 2026). From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
 
 | Who | Missions |
 | --- | --- |
@@ -112,7 +111,7 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | --- | --- | --- |
 | Weihnachtsrunde | A hands-off kid touches the spiral's soft wall up to 3 times a race (radius 14 m, the race checks allow it); a wider spiral would need a bigger room | If it bothers him |
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
-| Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
+| Spielzeugstadt | Picture jobs: built as the mode Einsatz, 24 Dec 2026 (more missions: see Kiez-Einsatz above). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
 | Spielzeugstadt | The hill over the tunnel is not in the floor map (its roof is not "drive"; it could be a `deck` now) | If the guide ever needs it |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |

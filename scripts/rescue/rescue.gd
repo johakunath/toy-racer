@@ -10,10 +10,14 @@ class_name Rescue extends Explore
 
 enum Phase { CALL, GARAGE, DRIVE, JOB, HOME, PARK, EVENING }
 
-const TOWN := "spielzeugstadt"
+const TOWN := TownLandmarks.TOWN
 const ARRIVE := 11.0             ## metres from the scene's doorstep (flat) that count as "there"
 const HOME_RADIUS := 10.0
+const SECOND := {"paper_polizei": "paper_motorrad"}   ## what the second player drives with it
 const PULL := 0.6                ## steering of the gentle pull, stick at rest (Entdecken: 0.22)
+const INSIST_AFTER := 40.0       ## seconds of one drive (they take 10 to 25) before the way slowly wins
+const INSIST_RAMP := 25.0        ## over a held stick ...
+const INSIST_MAX := 0.75         ## ... but never quite
 const WIPE := 0.28               ## seconds to dark, and back
 
 var missions: Array[MissionDef] = []
@@ -30,7 +34,9 @@ var _garage: RescueGarage
 var _wipe := ColorRect.new()
 var _wiping := false
 var _trails: Array[WayTrail] = []
-var _to_scene: Array[PackedInt32Array] = []
+var _to_scene: Array[Array] = []         ## per mission, per place: the floor map's way there
+var _to_lost := PackedInt32Array()       ## the way back to somebody left behind
+var _lost_at := Vector3.INF
 var _to_home: Array[PackedInt32Array] = []
 var _pictures: Array[Texture2D] = []
 
@@ -48,6 +54,8 @@ func _add_smoke() -> void:
 ## What a player sits in for a mission: [KartDef, DriverDef]. `own`: the driver he picked; a toy
 ## vehicle cannot sit in another vehicle, so then a plush animal drives.
 static func seat_for(vehicle: String, own: DriverDef, seat := 0) -> Array:
+	if seat > 0:
+		vehicle = SECOND.get(vehicle, vehicle)
 	for driver in Game.drivers:
 		if driver.id == vehicle:
 			return [Game.karts[0], driver]
@@ -108,8 +116,10 @@ func _build_overlay() -> void:
 func _build_map() -> void:
 	super()
 	for def in missions:
-		var doorstep := def.scene_transform() * Vector3(0, 0, def.arrive_distance)
-		_to_scene.append(map.field_to(doorstep))
+		var ways := []
+		for k in jobs[_to_scene.size()].stops():
+			ways.append(map.field_to(def.doorstep(k)))
+		_to_scene.append(ways)
 		_to_home.append(map.field_to(def.home_transform().origin))
 
 # --- The round -----------------------------------------------------------------------------
@@ -165,13 +175,25 @@ func _drive_off() -> void:
 		_seat(e, seat[0], seat[1], mission().home_transform(_side(e)))
 		var box := e.kart.visual.outline()
 		e.kart.visual.add_child(BlueLight.new(box.end.y, box.size.x, e.player_index == 0))
-		_hit_the_road(e, _to_scene)
 	_own_engines()
+	_set_off()
+
+## The drive to the job's next place begins.
+func _set_off() -> void:
+	var job := jobs[current]
+	_lost_at = Vector3.INF
+	for e in explorers:
+		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class] * job.speed_share(job.stop)
+		var light := e.kart.visual.get_node_or_null("BlueLight") as BlueLight
+		if light:
+			light.sound(job.siren(job.stop))
+		_hit_the_road(e, _to_scene[current][job.stop])
+	job.set_off()
 
 func _side(e: Explorer) -> float:
 	return 0.0 if explorers.size() < 2 else (-1.9 if e.player_index == 0 else 1.9)
 
-func _hit_the_road(e: Explorer, fields: Array[PackedInt32Array]) -> void:
+func _hit_the_road(e: Explorer, field: PackedInt32Array) -> void:
 	e.kart.frozen = false
 	e.source.swallow_held()
 	e.assist.pull_hand = PULL
@@ -179,7 +201,7 @@ func _hit_the_road(e: Explorer, fields: Array[PackedInt32Array]) -> void:
 	e.reset_tracking()
 	views[e.player_index].attach(e.kart)
 	if map.is_ready():
-		_trails[e.player_index].follow(e.kart, map, fields[current])
+		_trails[e.player_index].follow(e.kart, map, field)
 
 func _own_engines() -> void:
 	if explorers.size() < 2:
@@ -195,32 +217,46 @@ func _arrive() -> void:
 	for e in explorers:
 		_trails[e.player_index].stop()
 		var spot := jobs[current].parking(e.player_index, explorers.size())
-		e.kart.place(jobs[current].global_transform * spot)
+		e.kart.place(mission().scene_transform(jobs[current].stop) * spot)
 		e.kart.frozen = true
 		e.kart.intent.clear()
 		var siren := e.kart.visual.get_node_or_null("BlueLight") as BlueLight
 		if siren:
-			siren.quiet()
+			siren.sound(false)
 	jobs[current].steer.resize(explorers.size())
 	jobs[current].steer.fill(0.0)
 	jobs[current].start()
 
-func _drive_home() -> void:
-	_enter(Phase.HOME)
+## The job at this place is done: on to the next one, or home.
+func _drive_on() -> void:
+	var job := jobs[current]
 	_stage.close()
-	jobs[current].leave()
+	job.leave()
+	if job.stop + 1 < job.stops():
+		job.stop += 1
+		_enter(Phase.DRIVE)
+		for e in explorers:
+			_turn_to(e, _to_scene[current][job.stop])
+		_set_off()
+		return
+	_enter(Phase.HOME)
 	for e in explorers:
-		var from := e.kart.ground_position()
-		var way := map.direction(_to_home[current], from, 8) if map.is_ready() else Vector3.FORWARD
-		if way == Vector3.ZERO:
-			way = Vector3.FORWARD
-		e.kart.place(Transform3D(Basis.looking_at(-way, Vector3.UP), from))
+		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+		_turn_to(e, _to_home[current])
 		var siren := e.kart.visual.get_node_or_null("BlueLight")
 		if siren:
 			siren.queue_free()
 		if e.kart.visual.driver:
 			e.kart.visual.driver.set_cheering(false)
-		_hit_the_road(e, _to_home)
+		_hit_the_road(e, _to_home[current])
+
+## Turns a parked vehicle to where it has to go.
+func _turn_to(e: Explorer, field: PackedInt32Array) -> void:
+	var from := e.kart.ground_position()
+	var way := map.direction(field, from, 8) if map.is_ready() else Vector3.ZERO
+	if way == Vector3.ZERO:
+		way = Vector3.FORWARD
+	e.kart.place(Transform3D(Basis.looking_at(-way, Vector3.UP), from))
 
 func _park() -> void:
 	drive_seconds += phase_time
@@ -272,23 +308,27 @@ func _physics_process(delta: float) -> void:
 			if not job.finished:
 				job.tick(delta)
 			elif not _wiping:
-				_change(_drive_home)
+				_change(_drive_on)
 
 func _tick_drive(delta: float) -> void:
 	for e in explorers:
 		var guide := _guide(e)
 		e.assist.guide = guide
+		e.assist.insist = clampf((phase_time - INSIST_AFTER) / INSIST_RAMP, 0.0, 1.0) * INSIST_MAX
 		var bot := e.source as ExploreBot
 		if bot:
 			bot.guide = guide
 		e.tick(delta)
 		if e.assist.wants_reset:
 			_rescue(e)
+	if phase == Phase.DRIVE:
+		jobs[current].drive(delta)
+		_watch_lost()
 	_soft_bumps()
 	if _wiping or phase_time < 1.0:
 		return
-	var there := mission().scene_transform() * Vector3(0, 0, mission().arrive_distance) if phase == Phase.DRIVE else mission().home_transform().origin
-	if _somebody_at(there, ARRIVE if phase == Phase.DRIVE else HOME_RADIUS):
+	var there := mission().doorstep(jobs[current].stop) if phase == Phase.DRIVE else mission().home_transform().origin
+	if _lost_at == Vector3.INF and _somebody_at(there, ARRIVE if phase == Phase.DRIVE else HOME_RADIUS):
 		_change(_arrive if phase == Phase.DRIVE else _park)
 
 ## Is the player there whose drive it is? A kid's own arrival counts, not dad's (dad waits, he
@@ -304,5 +344,21 @@ func _somebody_at(there: Vector3, radius: float) -> bool:
 func _guide(e: Explorer) -> Vector3:
 	if not map.is_ready():
 		return Vector3.ZERO
-	var fields := _to_scene if phase == Phase.DRIVE else _to_home
-	return map.direction(fields[current], e.kart.ground_position())
+	return map.direction(_way(), e.kart.ground_position())
+
+## The way everybody follows right now.
+func _way() -> PackedInt32Array:
+	if phase != Phase.DRIVE:
+		return _to_home[current]
+	return _to_scene[current][jobs[current].stop] if _lost_at == Vector3.INF else _to_lost
+
+## Somebody was left behind (the baby dinosaur): the trail and the pull lead back there.
+func _watch_lost() -> void:
+	var at := jobs[current].lost()
+	if at.is_equal_approx(_lost_at) or (at == Vector3.INF) == (_lost_at == Vector3.INF):
+		return
+	_lost_at = at
+	if at != Vector3.INF:
+		_to_lost = map.field_to(at)
+	for e in explorers:
+		_trails[e.player_index].follow(e.kart, map, _way())

@@ -423,6 +423,14 @@ def giggle():
     save("giggle.wav", buf, 0.42)
 
 
+def boing():
+    """Kiez-Einsatz: a hop, the big bed: a spring that wobbles down."""
+    x = t(0.6)
+    f = 190 + 240 * np.exp(-5 * x) + 46 * np.exp(-3 * x) * np.sin(2 * np.pi * 13 * x)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    save("boing.wav", (np.sin(phase) + 0.4 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * np.exp(-6 * x) * np.minimum(1, x / 0.004), 0.55)
+
+
 def garage_door():
     """Kiez-Einsatz: the roller door: a run of soft clacks and a thud at the end."""
     r = np.random.default_rng(8)
@@ -472,4 +480,5 @@ if __name__ == "__main__":
     steam()
     giggle()
     garage_door()
+    boing()
     print("sfx written to", SFX)
