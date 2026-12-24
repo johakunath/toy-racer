@@ -90,7 +90,7 @@ func _turn(x: float) -> float:
 	return PI * 0.5 - atan2(way.z, way.x) - PI * 0.5
 
 func picture() -> Array[Vector3]:
-	return [Vector3(-1.4, 3.0, 13.6), Vector3(3.2, 1.3, 4.6)]
+	return [Vector3(1.4, 2.3, 10.2), Vector3(3.7, 1.15, 4.6)]
 
 func parking(index: int, count: int) -> Transform3D:
 	var x := (-6.5 if count == 1 else 3.5) - index * APART

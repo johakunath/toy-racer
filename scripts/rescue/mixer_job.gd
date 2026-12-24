@@ -265,6 +265,7 @@ func _draw_mixer(i: int, m: Mixer, delta: float) -> void:
 	var way := end - m.hinge
 	var forward := way.normalized()
 	var side := Vector3.UP.cross(forward).normalized()
+	m.trough.position = m.hinge
 	m.trough.basis = Basis(side, forward.cross(side), forward * way.length())
 	var top := end + Vector3(0, 0.15, 0)
 	var ground := _site.level(m.x) + 0.12

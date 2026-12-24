@@ -93,7 +93,7 @@ func build() -> void:
 		_toys.append(toy)
 	_king = Toy.new()
 	_king.king = true
-	_king.actor = actor("trex", 3.5, Vector3(0, -8, TOWER_Z - 4.0), 0.0)
+	_king.actor = actor("trex", 3.0, Vector3(0, -8, TOWER_Z - 4.0), 0.0)
 	_king.actor.hide()
 	_pool = Node3D.new()
 	add_child(_pool)
@@ -117,12 +117,12 @@ func build() -> void:
 	_water.position.y = 0.15
 
 func picture() -> Array[Vector3]:
-	return [Vector3(-10.5, 8.2, 9.5), Vector3(-0.2, 7.9, -5.0)]
+	return [Vector3(-14.0, 9.6, 1.5), Vector3(0.4, 7.9, -5.4)]
 
 func parking(index: int, count: int) -> Transform3D:
 	var side := -1.0 if index == 0 else 1.0
 	assert(count > 0)
-	return Transform3D(Basis(Vector3.UP, -side * 0.55), Vector3(side * 11.0, 0, 9.5))
+	return Transform3D(Basis(Vector3.UP, -side * 0.75), Vector3(side * 13.6, 0, 4.5))
 
 func start() -> void:
 	super()
@@ -134,14 +134,14 @@ func start() -> void:
 		_engines.append(engine)
 		var side := signf(spot.origin.x)
 		var jet := WaterJet.new()
-		jet.position = spot.origin + Vector3(-side * 2.6, 0, 1.6)
+		jet.position = spot.origin + Vector3(-side * 1.2, 0, 3.4)
 		add_child(jet)
 		var cannon := (load(MODEL % "cannon") as PackedScene).instantiate() as Node3D
 		jet.setup(cannon, explorers[i].color)
-		jet.target = Vector3(-side * -0.6, 0.6, POOL_Z)
+		jet.target = Vector3(side * 0.6, 0.6, POOL_Z)
 		_jets.append(jet)
 	stage.open(to_scene(Vector3(-13, 9.0, 28)), to_scene(Vector3(0, 3.6, 4)), 42.0)
-	stage.move(to_scene(Vector3(0, 13.0, 33.5)), to_scene(Vector3(0, 5.0, 0.5)), 38.0, 2.6)
+	stage.move(to_scene(Vector3(0, 13.0, 33.5)), to_scene(Vector3(0, 3.7, 0.5)), 38.0, 2.6)
 
 # --- The slide -------------------------------------------------------------------------------
 
@@ -342,7 +342,7 @@ func _big_splash() -> void:
 	say("found", -4.0)
 	for k in 5:
 		var a := TAU * k / 5.0
-		burst(Vector3(_pool_x + cos(a) * 1.8, WATER, POOL_Z + sin(a) * 1.8), Color("9bdcff") if k % 2 else Color("ffffff"), 40, 0.24, 14.0, 1.6)
+		burst(Vector3(_pool_x + cos(a) * 1.8, WATER, POOL_Z + sin(a) * 1.8), Color("9bdcff") if k % 2 else Color("ffffff"), 60, 0.16, 14.0, 1.6)
 	create_tween().tween_property(_water, "position:y", 0.55, 0.5)
 	for toy in _toys:
 		toy.state = Rider.OUT
