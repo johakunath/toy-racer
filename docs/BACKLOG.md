@@ -39,7 +39,7 @@ Spielzeugstadt.
 | Garten entdecken | Free roaming | Entdecken in the garden (8 lost things, hedgehog, snail, sunset); reuses the Gartenrunde props. Two layouts sketched 23 Dec 2026: tree house in the middle, or four garden rooms | **Built 24 Dec 2026**: the tree house in the middle (owner's choice) |
 | Dino-Vulkan | Lap course, outside | Round and up a volcano, jump over your own road, through a giant skeleton, under a brachiosaurus | **Built 23 Dec 2026** (776 m, 4 laps) |
 | Sternenbahn | Lap course, toy space | Rainbow road like a cloverleaf round planets, two long jumps, a rocket that starts and lands | **Built 23 Dec 2026** (738 m, 5 laps) |
-| Piratenbad | Lap course | The third sketch of 23 Dec 2026, a pirate bath | Idea, not decided |
+| Piratenbad | Lap course | A bathroom: over the bathtub's rim, across a pirate ship, through a washing machine | **Built 24 Dec 2026** (716 m, 4 laps) |
 | Bergab-Abenteuer | A to B | One long downhill run from the tree house to a splash finish in the pond; needs races without laps | Idea, not decided |
 | Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | Idea, not decided |
 

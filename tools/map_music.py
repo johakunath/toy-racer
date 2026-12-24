@@ -169,6 +169,24 @@ RACE_SONGS = {
         """,
     ),
     # Starts with "Twinkle, twinkle, little star" (traditional) and flies off from there.
+    "piratenbad": Song(
+        "Bathtub Buccaneers", 126, 3, "reed", "mallet", "shanty",
+        "Dm2 C2 Dm2 A2 Bb2 F2 Gm2 A2 Dm2 C2 Gm2 Dm2",
+        """
+        D5 ~ D5 D5 E5 F5
+        E5 ~ C5 G4 ~ C5
+        D5 ~ F5 A5 G5 F5
+        E5 C#5 A4 A4 ~ .
+        D5 ~ F5 Bb5 ~ A5
+        A5 ~ F5 C5 ~ F5
+        G5 A5 Bb5 A5 G5 F5
+        E5 ~ C#5 A4 ~ .
+        A5 F5 D5 F5 ~ A5
+        G5 E5 C5 E5 ~ G5
+        Bb5 A5 G5 F5 E5 D5
+        D5 ~ ~ D5 ~ .
+        """,
+    ),
     "sternenbahn": Song(
         "Twinkle Rocket", 134, 4, "tines", "flute", "glide",
         "G2 C3 C3 D3 G2 Em2 C3 D3 Em2 C3 Am2 G2",
@@ -255,6 +273,7 @@ GROOVES = {
     "skip": ((0, 4, 7), (1, 3, 6), (2, 6), .82),
     "sprint": ((0, 2, 4, 6), (1, 3, 5, 7), (2, 6), .88),
     "tinsel": ((0, 3), (1, 4), (2, 5), .62),
+    "shanty": ((0, 3), (1, 2, 4, 5), (3,), .95),
     "waltz": ((0,), (2, 4), (4,), .20),
     "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
     "stomp": ((0, 2, 4, 6), (3, 7), (2, 6), 1.15),

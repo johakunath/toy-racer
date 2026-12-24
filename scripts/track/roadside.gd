@@ -37,6 +37,7 @@ const TRACK_TUNING := {
 	# In dinosaur country they stand past the river and the triceratops.
 	"dino_vulkan": {"polizeiwache": {"s": 58.0, "lateral": 14.5}, "duplo_laden": {"s": 73.0, "lateral": 13.5}},
 	# In space there is only the station to stand on.
+	"piratenbad": {"polizeiwache": {"s": 34.0, "side": 1.0, "lateral": 12.0}, "duplo_laden": {"s": 47.0, "side": 1.0, "lateral": 10.5}},
 	"sternenbahn": {"polizeiwache": {"s": 730.0, "side": -1.0, "lateral": 10.0}, "duplo_laden": {"s": 715.0, "side": -1.0, "lateral": 9.4}},
 }
 ## Track scenery props must not stand inside (node names; the fan stand and living-room

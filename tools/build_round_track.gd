@@ -294,6 +294,37 @@ const TRACKS := [
 		},
 	},
 	{
+		# Pirates in the bathroom: up a towel onto the rim of the bathtub, over a plank onto the pirate ship,
+		# off its bow into a heap of sponges, through the drum of the washing machine, over the step stool
+		# and through three rolls of toilet paper. Room, ship and machine: tools/track_bath.gd.
+		"id": "piratenbad", "name": "Piratenbad", "sort": 50, "laps": 4, "look": Atmosphere.Look.BATH,
+		"points": [
+			Vector2(0.0, 0.0), Vector2(11.0, 0.0), Vector2(22.0, 0.0), Vector2(33.0, 0.0), Vector2(44.0, -0.0), Vector2(55.0, -0.3), Vector2(66.0, -0.3),
+			Vector2(77.0, 0.0), Vector2(87.5, -2.0), Vector2(95.9, -8.6), Vector2(100.5, -18.2), Vector2(101.9, -29.0), Vector2(102.6, -40.0), Vector2(102.9, -51.0),
+			Vector2(103.0, -62.0), Vector2(103.0, -73.0), Vector2(103.0, -84.0), Vector2(103.0, -95.0), Vector2(102.3, -105.9), Vector2(97.7, -115.4), Vector2(88.8, -120.9),
+			Vector2(78.0, -122.0), Vector2(67.0, -122.0), Vector2(56.0, -122.0), Vector2(45.4, -120.1), Vector2(37.2, -113.5), Vector2(33.8, -103.5), Vector2(33.5, -92.5),
+			Vector2(33.5, -81.5), Vector2(33.5, -70.5), Vector2(33.5, -59.5), Vector2(33.5, -48.5), Vector2(33.0, -37.6), Vector2(28.5, -27.7), Vector2(19.1, -23.0),
+			Vector2(8.3, -22.1), Vector2(-2.5, -23.3), Vector2(-10.8, -29.4), Vector2(-13.8, -39.5), Vector2(-14.0, -50.4), Vector2(-14.0, -61.5), Vector2(-14.0, -72.5),
+			Vector2(-14.2, -83.5), Vector2(-14.6, -94.4), Vector2(-17.3, -104.7), Vector2(-25.0, -111.6), Vector2(-35.5, -112.9), Vector2(-46.4, -111.7), Vector2(-56.3, -110.2),
+			Vector2(-65.1, -109.1), Vector2(-74.3, -104.3), Vector2(-79.0, -95.2), Vector2(-78.6, -84.4), Vector2(-75.8, -73.9), Vector2(-70.2, -64.5), Vector2(-63.6, -55.8),
+			Vector2(-59.2, -46.0), Vector2(-60.5, -35.6), Vector2(-65.3, -25.8), Vector2(-67.5, -15.6), Vector2(-64.2, -5.8), Vector2(-55.4, -0.7), Vector2(-44.5, 0.1),
+			Vector2(-33.5, 0.0), Vector2(-22.5, 0.0), Vector2(-11.5, 0.0),
+		],
+		"point_heights": [0, 0, 0, 0, 0, 0, 0, 0.45, 1.53, 2.94, 4.35, 5.49, 6, 6, 6, 6, 6, 6,
+			6, 6, 6, 6, 6, 6, 6, 6.35, 6.89, 7, 7, 7, 7, 6.31, 3.68, 0.93, 0, 0,
+			0.16, 1.26, 2.41, 2.6, 2.6, 2.6, 1.87, 0.56, 0, 0.06, 1.6, 2.8, 2.8, 2.78, 1.7, 0.3, 0, 0,
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		"stars": [[40.0, [-1.8, 0.0, 1.8]], [150.0, [-1.4, 1.4]], [246.0, [-1.8, 0.0, 1.8]], [306.0, [1.4]], [394.0, [-1.4, 1.4]], [470.0, [-1.8, 0.0, 1.8]], [568.0, [1.4]], [622.0, [-1.8, 0.0, 1.8]]],
+		"pads": [[14.0, [-1.4, 1.4]], [96.0, [0.0]], [180.0, [-1.2, 1.2]], [286.0, [0.0]], [408.0, [0.0]], [498.0, [-1.2, 1.2]], [580.0, [0.0]], [666.0, [0.0]]],
+		"jump": 331.0, "jump_height": 1.7, "jump_style": "plain", "more_jumps": [[529.0, 1.5]],
+		"zones": [[0.0, "mosaik"], [66.0, "handtuch"], [162.0, "wannenrand"], [268.0, "planke"], [331.0, "luft_wasser"], [348.0, "schwamm"], [372.0, "mosaik"],
+			[414.0, "trommel"], [452.0, "mosaik"], [492.0, "hocker"], [529.0, "luft_wasser"], [544.0, "badematte"], [584.0, "klopapier"], [624.0, "mosaik"]],
+		"bath": {
+			"towels": [66.0, 162.0], "ship": [290.0, 331.0], "stool": [508.0, 529.0],
+			"rolls": [588.0, 600.0, 612.0], "sponges": 348.0,
+		},
+	},
+	{
 		# Christmas in the living room: a present canyon on the start straight, the road spirals
 		# 1 1/4 times up round the Christmas tree like a garland (3.4 m per turn, so the top turn
 		# runs over the first one), jumps off the branches onto the sofa, down the armrest, round
@@ -420,6 +451,28 @@ const STYLES := {
 		"barrier": Color("1f9dff"), "skirt": Color("2a2060"), "deck": true, "float": true, "legs": false, "deck_color": Color("2c2468"), "mat": MAT_RAINBOW, "barrier_mat": MAT_NEON, "deck_mat": MAT_RAINBOW},
 	"luft_sterne": {"road": Color("ffffff"), "line": Color("fff6d8"), "kerb_a": Color("ffd23c"), "kerb_b": Color("4a3aa8"),
 		"barrier": Color("38c8ff"), "skirt": Color("2a2060"), "deck": true, "float": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_RAINBOW},
+	# Bathroom: deep blue mosaic on the floor, a striped towel, the enamel of the tub, ship's planks ...
+	"mosaik": {"road": Color("1f5fa8"), "line": Color("f6fbff"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("ff6a3c"), "skirt": Color("d5e9ee"), "mat": MAT_MOSAIC},
+	"handtuch": {"road": Color("e8452e"), "line": Color("fff6e8"), "kerb_a": Color("fff6e8"), "kerb_b": Color("ffd23a"),
+		"barrier": Color("fff1dc"), "skirt": Color("e8452e"), "deck": true, "legs": false, "deck_color": Color("fff1dc"), "solid": true, "mat": MAT_TOWEL},
+	"wannenrand": {"road": Color("8fd3e0"), "line": Color("ffffff"), "kerb_a": Color("12a5b8"), "kerb_b": Color("ffffff"),
+		"barrier": Color("ffb400"), "skirt": Color("f3f6f8"), "deck": true, "legs": false, "deck_color": Color("f3f6f8"), "mat": MAT_ENAMEL},
+	"planke": {"road": Color("b9773c"), "line": Color("ffe9b8"), "kerb_a": Color("d8261c"), "kerb_b": Color("f6e7c8"),
+		"barrier": Color("7a4a26"), "skirt": Color("8a5a2e"), "deck": true, "legs": false, "deck_color": Color("8a5a2e"), "mat": MAT_WOOD},
+	"luft_wasser": {"road": Color("b9773c"), "line": Color("ffe9b8"), "kerb_a": Color("d8261c"), "kerb_b": Color("f6e7c8"),
+		"barrier": Color("7a4a26"), "skirt": Color("8a5a2e"), "deck": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_WOOD},
+	# ... sponge, the rubber mat in the washing machine, a step stool, a fluffy mat and toilet paper.
+	"schwamm": {"road": Color("ffc83a"), "line": Color("fff6dc"), "kerb_a": Color("ff8a3c"), "kerb_b": Color("fff1c8"),
+		"barrier": Color("58c0a0"), "skirt": Color("ffc83a"), "block": true, "skirt_mat": MAT_SPONGE, "mat": MAT_SPONGE},
+	"trommel": {"road": Color("5a6478"), "line": Color("eaf2fa"), "kerb_a": Color("ffc81e"), "kerb_b": Color("2a3040"),
+		"barrier": Color("38b8e0"), "skirt": Color("c3ccd8"), "deck": true, "legs": false, "deck_color": Color("c3ccd8"), "solid": true, "mat": MAT_RUBBER},
+	"hocker": {"road": Color("e0a55a"), "line": Color("fff6dc"), "kerb_a": Color("2fb0a0"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("2fb0a0"), "skirt": Color("c9874a"), "deck": true, "deck_color": Color("c9874a"), "mat": MAT_WOOD},
+	"badematte": {"road": Color("2fae9a"), "line": Color("eafff8"), "kerb_a": Color("eafff8"), "kerb_b": Color("ff8fa8"),
+		"barrier": Color("ff8fa8"), "skirt": Color("2fae9a"), "block": true, "mat": MAT_TOWEL},
+	"klopapier": {"road": Color("f1efe9"), "line": Color("9fc4e8"), "kerb_a": Color("ff8fa8"), "kerb_b": Color("ffffff"),
+		"barrier": Color("7fb8f0"), "skirt": Color("d5e9ee"), "mat": MAT_TISSUE},
 	# ... and the blue watering can's ramp.
 	"kanne": {"road": Color("2f7fe8"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("1f5fc0"), "skirt": Color("3fb44a"), "mat": MAT_PLASTIC},
@@ -468,6 +521,11 @@ const MAT_DAMP_SAND := 22
 const MAT_BASALT := 23
 const MAT_RAINBOW := 24
 const MAT_NEON := 25
+const MAT_MOSAIC := 26
+const MAT_TOWEL := 27
+const MAT_ENAMEL := 28
+const MAT_SPONGE := 29
+const MAT_TISSUE := 30
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -623,6 +681,8 @@ func _build(cfg: Dictionary) -> Error:
 	elif cfg.has("beach"):
 		TrackBeach.add(root, self, cfg)
 		_add_life(root, center, size)
+	elif cfg.has("bath"):
+		TrackBath.add(root, self, cfg)
 	elif cfg.has("space"):
 		TrackSpace.add(root, self, cfg)
 		_add_life(root, center, size)
@@ -1138,7 +1198,7 @@ func _add_skirts(st: SurfaceTool) -> void:
 				var side_n := _right[posmod(i, _count)] * side
 				_quad(st, [a, Vector3(a.x, ROAD_Y - 0.03, a.z), Vector3(b.x, ROAD_Y - 0.03, b.z), b],
 					[side_n, side_n, side_n, side_n], _st(i)["skirt"],
-					[Vector2(0, i * STEP), Vector2(1, i * STEP), Vector2(1, (i + 1) * STEP), Vector2(0, (i + 1) * STEP)], MAT_FABRIC_SIDE)
+					[Vector2(0, i * STEP), Vector2(1, i * STEP), Vector2(1, (i + 1) * STEP), Vector2(0, (i + 1) * STEP)], int(_st(i).get("skirt_mat", MAT_FABRIC_SIDE)))
 				continue
 			var rise_a := a.y - (ROAD_Y - 0.03)
 			var rise_b := b.y - (ROAD_Y - 0.03)

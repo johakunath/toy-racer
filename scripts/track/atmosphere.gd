@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH }
 
 const LOOKS := {
 	Look.SUNNY_DAY: {
@@ -134,6 +134,21 @@ const LOOKS := {
 		"leaf_colors": [Color(1.0, 1.0, 1.0)],
 		"leaf_amount": 0,
 	},
+	# Piratenbad: bright morning sun on wet tiles, a little steam in the air.
+	Look.BATH: {
+		"sky_top": Color(0.93, 0.98, 1.0), "sky_horizon": Color(0.9, 0.97, 0.98),
+		"ground": Color(0.42, 0.6, 0.66),
+		"sun_elevation": 46.0, "sun_azimuth": 150.0, "sun_color": Color(1.0, 0.92, 0.76), "sun_energy": 1.75,
+		"fill_color": Color(0.6, 0.86, 1.0), "fill_energy": 0.3,
+		"ambient_energy": 0.55, "ambient_color": Color(0.86, 0.95, 1.0), "ambient_sky": 0.4,
+		"fog_color": Color(0.84, 0.95, 0.98), "fog_density": 0.0012, "fog_sun_scatter": 0.25,
+		"glow": 0.65, "bloom": 0.07, "saturation": 1.22, "contrast": 1.08, "exposure": 0.92, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(1.0, 1.0, 1.0), "cloud_count": 0,
+		"mote_color": Color(0.92, 0.98, 1.0, 0.9),
+		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
+	},
 }
 
 @export var look := Look.SUNNY_DAY
@@ -175,7 +190,7 @@ func _furnish_light(world: Node) -> void:
 			box = there if first else box.merge(there)
 			first = false
 	_add_mirror(box)
-	if look == Look.LIVING_ROOM or look == Look.COZY_ROOM:
+	if look in [Look.LIVING_ROOM, Look.COZY_ROOM, Look.BATH]:
 		_add_window_shadows(box)
 
 func _add_mirror(room: AABB) -> void:
