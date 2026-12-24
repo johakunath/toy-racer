@@ -152,7 +152,10 @@ func _build_overlay() -> void:
 	var overlay := CanvasLayer.new()
 	overlay.layer = 10
 	add_child(overlay)
-	_box = FindBox.new()
+	var ids: Array[String] = []
+	for thing in things:
+		ids.append(thing.id)
+	_box = FindBox.new(ids)
 	overlay.add_child(_box)
 	_night = GoodNight.new()
 	overlay.add_child(_night)
@@ -328,6 +331,7 @@ func _tick_ending(delta: float) -> void:
 		for node in world.find_children("*", "ToyMotion", true, false):
 			if node.name != "RobotVacuum":
 				node.set_process(false)
+		get_tree().call_group(&"bedtime", &"go_to_bed")
 		Music.stop(2.0)
 		UiKit.play(self, "sleepy", -3.0)
 	if before < PARK_AT and end_time >= PARK_AT:

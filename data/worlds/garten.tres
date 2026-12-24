@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WorldDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/world_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "garten"
+display_name = "Garten"
+sort_order = 30
+scene_path = "res://scenes/worlds/garten.tscn"
+icon = "home"
