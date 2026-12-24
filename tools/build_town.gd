@@ -93,7 +93,10 @@ const CLEAR := [[Vector2(-86, -7), 14.0], [Vector2(30, -24), 15.0], [Vector2(35,
 	# Their fourth evening: the traffic light, the foam before the car wash, the pteranodon's rock.
 	[Vector2(12, 36), 11.0], [Vector2(11, 21), 12.0], [Vector2(90, 3), 13.0], [Vector2(78, 9), 11.0], [Vector2(107, -73), 9.0],
 	# The building site on the bank, seen from over the river.
-	[Vector2(-3, -24.5), 15.0], [Vector2(-1, -10), 13.0]]
+	[Vector2(-3, -24.5), 15.0], [Vector2(-1, -10), 13.0],
+	# The dinosaurs' evening: the egg's street and its nest, the triceratops on the rails, the brachiosaurus as a slide.
+	[Vector2(-6, 97), 9.0], [Vector2(-33, 49), 9.0], [Vector2(13, 98), 9.0], [Vector2(33, 98), 9.0], [Vector2(23, 84), 9.0], [Vector2(23, 111), 7.0],
+	[Vector2(-71, -10), 17.0], [Vector2(-51, -2), 12.0]]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).

@@ -29,6 +29,9 @@ const SHOTS := {
 	"pit": [["tell", 1.2], ["dig", 1.5], ["dig", 7.0], ["dig", 14.0], ["egg", 2.6], ["egg", 4.6], ["hatch", 1.0], ["hatch", 3.4]],
 	"mixer": [["tell", 1.2], ["pour", 2.6], ["pour", 7.0], ["wait", 1.0], ["prints", 1.2], ["prints", 4.0], ["prints", 8.6], ["party", 1.4], ["party", 4.6]],
 	"crane": [["tell", 1.2], ["build", 4.5], ["build", 12.0], ["build", 20.0], ["build", 28.0], ["wake", 1.0], ["wake", 3.2], ["party", 1.2], ["party", 4.6]],
+	"egg": [["tell", 1.2], ["wait", 1.0], ["ride", 3.0], ["ride", 9.0], ["ride", 13.0], ["ride", 22.0], ["hatch", 0.7], ["hatch", 2.6], ["party", 2.4]],
+	"flowers": [["tell", 1.2], ["pick", 1.8], ["pick", 6.0], ["pick", 14.0], ["pick", 26.0], ["up", 1.9], ["train", 2.0], ["train", 5.0]],
+	"neck": [["tell", 1.2], ["fill", 2.4], ["slide", 2.2], ["slide", 6.0], ["slide", 12.0], ["king", 1.6], ["king", 5.0], ["splash", 0.5], ["party", 2.4]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 

@@ -10,6 +10,10 @@ class_name TownTrain extends ToyTrain
 @export var crossings: Array[Dictionary] = []
 @export var street_half := 3.5
 
+## Somebody sits on the rails (Kiez-Einsatz): the engine stops this far along the rail; below 0 = no.
+var hold_at := -1.0
+var propped := -1                   ## at this crossing the arms cannot close: they rest on somebody
+
 const CLOSE_BEFORE := 28.0     ## arms come down when the engine is this far before a crossing
 const OPEN_AFTER := 4.0        ## ... and go up this far after the last wagon has passed
 const ARM_UP := 1.45
@@ -24,6 +28,8 @@ var _karts: Array[Node3D] = []
 var _kart_scan := 0.0
 var _pushed := {}                   ## kart -> time of its last push
 const PUSH := 5.0                   ## m/s sideways when the train meets a kart
+const PROP := 0.62                  ## the arms' angle when they rest on somebody
+var _pace := SPEED
 
 func _ready() -> void:
 	super._ready()
@@ -59,7 +65,10 @@ func _watch_players(_delta: float) -> void:
 func _drive(delta: float) -> void:
 	if _rail_length <= 0.0:
 		return
-	_front = fposmod(_front + SPEED * delta, _rail_length)
+	var way := fposmod(hold_at - _front, _rail_length) if hold_at >= 0.0 else INF
+	_pace = move_toward(_pace, clampf(way * 0.7, 0.0, SPEED), delta * 7.0) if way < 40.0 else move_toward(_pace, SPEED, delta * 4.0)
+	_front = fposmod(_front + minf(_pace * delta, way), _rail_length)
+	_chug.pitch_scale = lerpf(0.55, 1.0, _pace / SPEED)
 	var at := _front
 	for k in _cars.size():
 		var half := CAR_LENGTHS[k] * 0.5
@@ -74,7 +83,7 @@ func _drive(delta: float) -> void:
 		var basis := Basis(Vector3.UP.cross(forward).normalized(), Vector3.UP, forward)
 		_cars[k].global_transform = Transform3D(basis, p + Vector3.UP * (0.18 + bob))
 		at -= half + CAR_GAP
-	var spin := SPEED * delta / 0.34
+	var spin := _pace * delta / 0.34
 	for axle in _axles:
 		axle.rotate_object_local(Vector3.RIGHT, spin)
 	_chug.global_position = _cars[0].global_position + Vector3.UP
@@ -121,7 +130,9 @@ func _crossings(delta: float) -> void:
 			_whistled[k] = false
 		for e in 2:
 			var i := k * 2 + e
-			_arm_angles[i] = move_toward(_arm_angles[i], 0.0 if closed else ARM_UP, ARM_SPEED * delta)
+			# A propped arm knocks on what lies there.
+			var shut := PROP + 0.16 * absf(sin(_time * 3.0 + e)) if k == propped else 0.0
+			_arm_angles[i] = move_toward(_arm_angles[i], shut if closed else ARM_UP, ARM_SPEED * delta)
 			_arms[i].rotation.z = _arm_angles[i]
 		var bell := _bells[k]
 		if closed and not bell.playing:
@@ -147,3 +158,16 @@ func _make_arm(post: Vector3, along: Vector3) -> Node3D:
 		piece.position = Vector3((k + 0.5) * length / stripes, 0, 0)
 		hinge.add_child(piece)
 	return hinge
+
+## Puts the train `before` metres in front of a crossing and lets it wait there, `stop` metres before it.
+func wait_at(crossing: int, before: float, stop: float) -> void:
+	var s: float = crossings[crossing]["s"]
+	hold_at = fposmod(s - stop, _rail_length)
+	_front = fposmod(s - before, _rail_length)
+	_whistled[crossing] = false
+
+func go_on() -> void:
+	hold_at = -1.0
+	propped = -1
+	_whistle.global_position = _cars[0].global_position
+	_whistle.play()

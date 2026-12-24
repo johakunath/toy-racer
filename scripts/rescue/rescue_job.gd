@@ -11,7 +11,8 @@ const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://sc
 	"dig": "res://scripts/rescue/dig_job.gd", "pull": "res://scripts/rescue/pull_job.gd", "catch": "res://scripts/rescue/catch_job.gd",
 	"rocket": "res://scripts/rescue/rocket_job.gd", "scarf": "res://scripts/rescue/scarf_job.gd", "search": "res://scripts/rescue/search_job.gd",
 	"heli": "res://scripts/rescue/heli_job.gd", "lights": "res://scripts/rescue/lights_job.gd", "foam": "res://scripts/rescue/foam_job.gd",
-	"pit": "res://scripts/rescue/pit_job.gd", "mixer": "res://scripts/rescue/mixer_job.gd", "crane": "res://scripts/rescue/crane_job.gd"}
+	"pit": "res://scripts/rescue/pit_job.gd", "mixer": "res://scripts/rescue/mixer_job.gd", "crane": "res://scripts/rescue/crane_job.gd",
+	"egg": "res://scripts/rescue/egg_job.gd", "flowers": "res://scripts/rescue/flower_job.gd", "neck": "res://scripts/rescue/neck_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef

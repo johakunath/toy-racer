@@ -2,6 +2,24 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: a seventh evening: the dinosaurs (cloud session)
+
+![](img/kiez-einsatz-7-2026-12-24.jpg)
+
+- **Wobbly egg (Krankenwagen):** a stegosaurus' egg rides home on a cushion on the ambulance's roof, over five speed bumps. Left
+  and right hold it up. When it falls it flies high, and two babies running behind with a jump sheet throw it back; at the
+  middle bump that always happens. In the nest it hatches, and the baby jumps straight back onto the roof.
+- **Flowers (Polizei):** a triceratops sits on the level crossing, the train has to wait. A thought bubble shows which flower she
+  would like, the police car stops at the right box and one flies to her frill. The wrong one makes her sneeze, and it lands
+  on the car. With nine on she dances off the rails and the train comes through.
+- **Slide (Feuerwehr):** the climbing tower's ladder is broken. The brachiosaurus walks along below, whoever stands over his head
+  slides down neck, back and tail into the paddling pool. A second player pushes the pool. The last one is the T-Rex.
+- Code `EggJob`, `FlowerJob`, `NeckJob`; models `tools/blender/build_dino_toys.py`; `TownTrain.wait_at()` / `go_on()` / `propped`
+  let the real train wait at a crossing. New sound `slide`.
+- **Exported game:** `tools/export_check_linux.py` packs the game with the Windows settings and plays tracks, worlds and missions
+  in it (needs the Linux export template in the cloud).
+- **Couch test:** does he let the egg fall on purpose? Does he match the colours, or try every box?
+
 ## 24 Dec 2026: a sixth evening: the big building site (cloud session)
 
 ![](img/kiez-einsatz-6-2026-12-24.jpg)

@@ -637,6 +637,16 @@ def screech():
     save("screech.wav", buf, 0.42)
 
 
+def slide():
+    """The brachiosaurus as a slide: a slide whistle going down, "hui"."""
+    x = t(1.35)
+    f = 1500 * np.exp(-0.95 * x) + 22 * np.sin(2 * np.pi * 6.5 * x)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    r = np.random.default_rng(3)
+    air = np.convolve(r.standard_normal(len(x)), np.ones(5) / 5, "same") * 0.05
+    save("slide.wav", (np.sin(phase) + 0.18 * np.sin(2 * phase) + air) * env(len(x), 0.05, 0.25), 0.3)
+
+
 def whistle():
     """The policeman's whistle: "trrriit"."""
     buf = np.zeros(int(SR * 0.55))
@@ -714,6 +724,7 @@ if __name__ == "__main__":
     squelch()
     rotor()
     screech()
+    slide()
     whistle()
     fizz()
     print("sfx written to", SFX)

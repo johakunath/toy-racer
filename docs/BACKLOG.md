@@ -25,11 +25,10 @@ He had fun and likes it. Being fixed now unless marked "waits".
 
 ## Kiez-Einsatz: later missions (owner, 24 Dec 2026)
 
-Eighteen missions are built (24 Dec 2026): bakery fire, swing accident, runaway baby dinosaur, cat in the tree, ducks on the street, T-Rex with toothache; and with the yard's vehicles a nest under rocks (digger), the bus in the mud (tractor), the container with the hiccups (bin lorry). Then the moon rocket, the brachiosaurus with a cold and the lost teddy; and the flag thief (rescue helicopter), the mad traffic light and the foam in the car wash; and the big building site (pit, concrete, house on the hook). From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
+Twenty-one missions are built (24 Dec 2026): bakery fire, swing accident, runaway baby dinosaur, cat in the tree, ducks on the street, T-Rex with toothache; and with the yard's vehicles a nest under rocks (digger), the bus in the mud (tractor), the container with the hiccups (bin lorry). Then the moon rocket, the brachiosaurus with a cold and the lost teddy; and the flag thief (rescue helicopter), the mad traffic light and the foam in the car wash; and the big building site (pit, concrete, house on the hook); and the dinosaurs' evening (wobbly egg, flowers for the triceratops on the rails, the brachiosaurus as a slide). From here on, each mission is one data file with a caller, a place, a vehicle and a job type:
 
 | Who | Missions |
 | --- | --- |
-| Dinosaurs | A triceratops blocks the level crossing and wants flowers; a stegosaurus egg must go to the nest slowly, without wobbling; a brachiosaurus lends its neck as a ladder |
 | Fire engine | Flooded underpass, pump it dry |
 | More vehicles | Tow truck; crane lifts a fallen tree |
 | Personal | Our own toys as callers, places that feel like our neighbourhood (public repo: no real names, address or photos) |
