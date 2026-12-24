@@ -19,14 +19,14 @@ const RIM_UP := 1.7
 const SAND_Y := 0.35
 const FRAME_TOP := 3.4
 const SIDES := 24
-const STEP := 1.0                ## metres between two points of the sand
+const STEP := 0.7                ## metres between two points of the sand
 ## Hills: middle, radius, height.
 const HILLS := [[Vector2(23, -13), 13.0, 3.1], [Vector2(-25, 9), 12.0, 2.7], [Vector2(20, 22), 9.0, 1.7]]
 const CASTLE := Vector2(-4, -27)
 const GATE := 4.4                ## half the width between the gate towers' middles
 ## Things to steer round: [kind, spot, size, colour].
 const BUCKETS := [[Vector2(-14, 25), 2.3, Color("2f7fe8")], [Vector2(8, -19), 1.7, Color("ff4b3a")], [Vector2(-31, -10), 2.0, Color("3fb44a")], [Vector2(33, 6), 1.8, Color("ffc81e")]]
-const CAKES := [[Vector2(-20, -9), 1.5, 1.7], [Vector2(-16.5, -12.5), 1.2, 1.4], [Vector2(13, 9), 1.4, 1.6], [Vector2(-9, 17.5), 1.1, 1.3]]
+const CAKES := [[Vector2(-20, -9), 1.5, 1.7], [Vector2(-16.5, -12.5), 1.2, 1.4], [Vector2(13, 9), 1.4, 1.6], [Vector2(-22, 18), 1.1, 1.3]]
 const DIGGER := Vector2(27, -29)
 const LAWN_TREES := [Vector2(-58, -30), Vector2(-64, -6), Vector2(-60, 24), Vector2(-44, -52), Vector2(-14, -62), Vector2(16, -60), Vector2(46, -52),
 	Vector2(62, -28), Vector2(66, 0), Vector2(58, 26), Vector2(-46, 52), Vector2(44, 54), Vector2(-78, -48), Vector2(-82, 6), Vector2(-74, 44),
@@ -88,6 +88,20 @@ func _sand_at(p: Vector2) -> float:
 	# Little waves, none round the jar and where the karts stand at the end.
 	return h + 0.09 * _noise.get_noise_2d(p.x, p.y) * smoothstep(5.0, 24.0, p.length())
 
+## Where sand was dug and patted: dark and damp, 0..1.
+func _damp(p: Vector2) -> float:
+	var out := 1.0 - smoothstep(4.0, 9.0, Vector2(maxf(absf(p.x - CASTLE.x) - 9.0, 0.0), p.y - CASTLE.y + 0.5).length())
+	for spec: Array in CAKES:
+		out = maxf(out, 1.0 - smoothstep(1.5, 4.0, p.distance_to(spec[0])))
+	out = maxf(out, 1.0 - smoothstep(3.0, 8.5, p.distance_to(DIGGER)))
+	out = maxf(out, 0.8 * (1.0 - smoothstep(0.6, 1.5, absf(p.length() - 7.0))))   # a groove round the jar
+	# Lines drawn with a rake in two places.
+	for rake: Array in [[Vector2(-2, 34), 5.5, 0.4], [Vector2(-34, 6), 5.0, 1.3], [Vector2(33, -4), 5.0, -0.6]]:
+		var q := (p - (rake[0] as Vector2)).rotated(rake[2])
+		if q.length() < rake[1]:
+			out = maxf(out, 0.7 * (1.0 - smoothstep(rake[1] - 1.5, rake[1], q.length())) * smoothstep(0.1, 0.8, sin(q.y * 3.0)))
+	return out
+
 ## The beach track's helpers look the ground up in a grid of their own.
 func _sand_heights() -> void:
 	var n := int(2.0 * 60.0 / TrackBeach.CELL) + 1
@@ -107,7 +121,7 @@ func _sand_heights() -> void:
 	_beach.set("_toys", toys)
 
 func _sand_mesh() -> void:
-	var rings := int(R / STEP)
+	var rings := roundi(R / STEP)
 	var spokes := 144
 	var verts := PackedVector3Array([Vector3(0, _sand_at(Vector2.ZERO), 0)])
 	for r in range(1, rings + 1):
@@ -129,7 +143,7 @@ func _sand_mesh() -> void:
 		var dx := _sand_at(p + Vector2(0.4, 0)) - _sand_at(p - Vector2(0.4, 0))
 		var dz := _sand_at(p + Vector2(0, 0.4)) - _sand_at(p - Vector2(0, 0.4))
 		normals.append(Vector3(-dx, 0.8, -dz).normalized())
-		colors.append(Color(0, 0, 0))
+		colors.append(Color(_damp(p), 0, 0))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -296,7 +310,7 @@ func _spectators() -> void:
 func _spots() -> void:
 	var spots := _node("Spots")
 	for spec: Array in [["Start0", Vector2(-3, 27), PI], ["Start1", Vector2(3, 27), PI], ["Helper0", Vector2(-13, -16), 0.0], ["Helper1", Vector2(12, -26), 0.0],
-			["Park0", Vector2(-7.0, 21), 2.2], ["Park1", Vector2(7.0, 21), -2.2], ["Park2", Vector2(-11.0, 17), 1.9], ["Park3", Vector2(11.0, 17), -1.9]]:
+			["Park0", Vector2(-6.2, 18.5), 2.2], ["Park1", Vector2(6.2, 18.5), -2.2], ["Park2", Vector2(-10.0, 15), 1.9], ["Park3", Vector2(10.0, 15), -1.9]]:
 		_marker(spots, spec[0], _v3(spec[1], _sand_at(spec[1]) + 0.05), spec[2])
 
 func _store_meshes() -> void:

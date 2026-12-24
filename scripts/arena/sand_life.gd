@@ -17,6 +17,10 @@ func _ready() -> void:
 	var sand := get_parent().get_node_or_null("Sand") as MeshInstance3D
 	if sand:
 		(sand.material_override as ShaderMaterial).set_shader_parameter("inland", 1.0)
+	# The mist of the wide landscapes would bleach a view right across the sandbox.
+	var air := get_parent().find_child("Environment", true, false) as WorldEnvironment
+	if air and air.environment:
+		air.environment.fog_density = 0.0007
 	_hoist_flags()
 	_make_digger()
 	set_process(true)

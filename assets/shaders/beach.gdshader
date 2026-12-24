@@ -1,6 +1,6 @@
 shader_type spatial;
 // The sand of Sandburg-Strand: pale and rippled by the wind on the dunes, dark and shining where
-// the waves and the moat wet it, shells and pebbles along the tide line. COLOR.g = dune grass.
+// the waves and the moat wet it, shells and pebbles along the tide line. COLOR.g = dune grass, COLOR.r = damp.
 render_mode cull_back;
 #include "surface.gdshaderinc"
 #include "shore.gdshaderinc"
@@ -39,6 +39,7 @@ void fragment() {
 	float tide = ds + 3.6 + (mid.r - 0.5) * 1.6;
 	float wet = smoothstep(-0.5, 0.5, tide);
 	wet = max(wet, 1.0 - smoothstep(-0.42, -0.26, world.y + (mid.g - 0.5) * 0.08));
+	wet = max(wet, smoothstep(0.25, 0.75, COLOR.r + (mid.r - 0.5) * 0.7) * 0.75);   // damp sand round a castle
 	float fresh = smoothstep(-0.3, 1.6, ds + run_up(p.x, TIME - 0.9) + 0.6);
 	c = mix(c, sand_wet * (0.9 + 0.3 * mid.b), wet * 0.9);
 	// Shells and pebbles, thickest where the highest waves drop them.

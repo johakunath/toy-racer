@@ -28,8 +28,8 @@ const LYING_MORE := 14           ## ... and more for the second
 const LYING_RAIN := 34           ## more while it rains
 const GOLD_EVERY := 6            ## every so many groups one golden brick (counts 5)
 const MOLE_TIMES: Array[float] = [9.0, 30.0, 51.0, 70.0]
-const GOALS: Array[int] = [50, 115, 180]        ## bricks for the three figures with one player
-const GOALS_TWO: Array[int] = [70, 155, 240]
+const GOALS: Array[int] = [50, 120, 200]        ## bricks for the three figures with one player
+const GOALS_TWO: Array[int] = [80, 170, 270]
 const FIGURE_AT := Vector3(0, 0, 15.0)
 
 var phase := Round.PLAY
@@ -478,8 +478,8 @@ func _begin_building() -> void:
 	_hud.visible = false
 	var tall := figure.height()
 	var at := figure.position + Vector3(0, tall * 0.42, 0)
-	_stage.open(at + Vector3(-9.0, 7.0, 24.0 + tall * 0.55), at + Vector3(0, 1.5, 0), 52.0)
-	_stage.move(at + Vector3(7.0, 3.0, 19.0 + tall * 0.6), at, 48.0, figure.seconds)
+	_stage.open(at + Vector3(-9.0, 5.0, 17.0 + tall * 0.5), at + Vector3(0, 1.5, 0), 50.0)
+	_stage.move(at + Vector3(6.0, 1.0, 11.0 + tall * 0.6), at + Vector3(0, 0.6, 0), 46.0, figure.seconds)
 
 func _begin_party() -> void:
 	_enter(Round.PARTY)
