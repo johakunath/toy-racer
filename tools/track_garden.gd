@@ -60,9 +60,9 @@ var _ground := -0.18
 var _half := 3.6
 var _parts: ToyParts
 var _water: ToyParts
-var _plants: Node3D
-var _root: Node3D
-var _rng := RandomNumberGenerator.new()
+var _garden_plants: Node3D
+var _garden_root: Node3D
+var _garden_rng := RandomNumberGenerator.new()
 var _leaves: Node3D   ## holds the leaf balls: they become real leaves when the track loads (SurfaceLook)
 
 static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
@@ -117,27 +117,27 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 		_terrace(g["terrace"])
 	if g.has("hedge"):
 		_hedge(g["hedge"])
-	_plants = Node3D.new()
-	_plants.name = "GardenPlants"
-	root.add_child(_plants)
-	_plants.owner = root
-	_root = root
-	_rng.seed = 24
+	_garden_plants = Node3D.new()
+	_garden_plants.name = "GardenPlants"
+	root.add_child(_garden_plants)
+	_garden_plants.owner = root
+	_garden_root = root
+	_garden_rng.seed = 24
 	if g.has("house"):
-		_house(float(g["house"]), life)
+		_garden_house(float(g["house"]))
 	if g.has("fence"):
-		_fence(g["fence"])
+		_garden_fence(g["fence"])
 	if g.has("patch"):
-		_patch(g["patch"][0], float(g["patch"][1]))
+		_garden_patch(g["patch"][0], float(g["patch"][1]))
 	for bed: Array in g.get("beds", []):
-		_bed(bed[0], bed[1], bed[2])
+		_garden_bed(bed[0], bed[1], bed[2])
 	for thing: Array in g.get("things", []):
-		_plant(thing[0], thing[1], float(thing[2]), float(thing[3]))
+		_garden_plant(thing[0], thing[1], float(thing[2]), float(thing[3]))
 	if g.has("swing"):
 		life.swing = Vector4(g["swing"][0].x, _ground, g["swing"][0].y, g["swing"][1])
 	if g.has("picnic"):
 		life.picnic = Vector4(g["picnic"][0].x, _ground, g["picnic"][0].y, g["picnic"][1])
-		_picnic(Vector3(g["picnic"][0].x, _ground, g["picnic"][0].y), float(g["picnic"][1]))
+		_garden_picnic(Vector3(g["picnic"][0].x, _ground, g["picnic"][0].y), float(g["picnic"][1]))
 	root.add_child(life)
 	life.owner = root
 	for gnome: Array in g.get("gnomes", []):
@@ -447,21 +447,21 @@ func _hedge(t: Array) -> void:
 
 # --- House, fence, beds --------------------------------------------------------------------
 
-func _v3(p: Vector2, y := 0.0) -> Vector3:
+func _garden_v3(p: Vector2, y := 0.0) -> Vector3:
 	return Vector3(p.x, _ground + y, p.y)
 
-func _plant(model: String, p: Vector2, yaw: float, size: float) -> void:
-	if not _b.call("_is_clear", _v3(p), 1.0 * size):
+func _garden_plant(model: String, p: Vector2, yaw: float, size: float) -> void:
+	if not _b.call("_is_clear", _garden_v3(p), 1.0 * size):
 		push_error("Garden: %s at %s stands on the road; move it." % [model, p])
 		return
 	var node := (load("res://assets/models/garden/%s.glb" % model) as PackedScene).instantiate() as Node3D
-	node.name = "%s%d" % [model.to_pascal_case(), _plants.get_child_count()]
-	node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), _v3(p))
-	_plants.add_child(node)
-	node.owner = _root
+	node.name = "%s%d" % [model.to_pascal_case(), _garden_plants.get_child_count()]
+	node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), _garden_v3(p))
+	_garden_plants.add_child(node)
+	node.owner = _garden_root
 
 ## Our house: its wall stands at `z` and looks at the lawn (+z).
-func _house(z: float, _life: GardenLife) -> void:
+func _garden_house(z: float) -> void:
 	var tall := 30.0
 	var half := 62.0
 	var y := _ground
@@ -507,7 +507,7 @@ func _house(z: float, _life: GardenLife) -> void:
 		for e: float in [-2.6, 2.6]:
 			_box(_parts, at + Vector3(s * 6.6, 0.8, e), Vector3(1.6, 1.6, 0.4), C_WOOD_DARK)
 
-func _fence(f: Array) -> void:
+func _garden_fence(f: Array) -> void:
 	var x: float = f[0]
 	var lines := [[Vector2(-x, f[1]), Vector2(-x, f[2])], [Vector2(x, f[1]), Vector2(x, f[2])], [Vector2(-x, f[3]), Vector2(x, f[3])]]
 	var wood := [Color("c98d52"), Color("bd8046"), Color("d49a60")]
@@ -521,31 +521,31 @@ func _fence(f: Array) -> void:
 			var h := 7.5 + 0.35 * sin(k * 2.4)
 			var color := Surf.of(wood[(k * 7 + k / 5) % 3], Surf.WOOD_Y)
 			var p := a.lerp(b, (k + 0.5) / n)
-			_box(_parts, _v3(p, h * 0.5), Vector3(0.5, h, d.length() / n - 0.14), color, yaw)
-			_parts.cylinder(_v3(p, h), 1.24, 1.24, 0.5, color, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI * 0.5), 12)
+			_box(_parts, _garden_v3(p, h * 0.5), Vector3(0.5, h, d.length() / n - 0.14), color, yaw)
+			_parts.cylinder(_garden_v3(p, h), 1.24, 1.24, 0.5, color, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI * 0.5), 12)
 	# Sunflowers in a row look over the lawn.
 	for s: float in [-1.0, 1.0]:
 		for k in 7:
-			_plant("sunflower", Vector2(s * (x - 3.0 - _rng.randf() * 1.5), -34.0 + k * 11.0), -s * PI * 0.5 + _rng.randf_range(-0.25, 0.25), _rng.randf_range(0.85, 1.12))
+			_garden_plant("sunflower", Vector2(s * (x - 3.0 - _garden_rng.randf() * 1.5), -34.0 + k * 11.0), -s * PI * 0.5 + _garden_rng.randf_range(-0.25, 0.25), _garden_rng.randf_range(0.85, 1.12))
 
-func _stones(c: Vector2, r: Vector2) -> void:
+func _garden_stones(c: Vector2, r: Vector2) -> void:
 	var n := int((r.x + r.y) * 2.1)
 	for k in n:
 		var a := TAU * k / n
-		_parts.ball(_v3(c + Vector2(cos(a), sin(a)) * r, 0.05), Vector3(0.8, 0.26, 0.6), Surf.of(Color("c4bba8") if k % 2 else Color("e6e2d8"), Surf.ROCK), Basis(Vector3.UP, -a), 0)
+		_parts.ball(_garden_v3(c + Vector2(cos(a), sin(a)) * r, 0.05), Vector3(0.8, 0.26, 0.6), Surf.of(Color("c4bba8") if k % 2 else Color("e6e2d8"), Surf.ROCK), Basis(Vector3.UP, -a), 0)
 
 ## Vegetables in rings, a scarecrow in the middle.
-func _patch(c: Vector2, r: float) -> void:
-	_parts.cylinder(_v3(c, 0.04), r, r, 0.1, C_SOIL, Basis.IDENTITY, 48)
-	_stones(c, Vector2(r, r) + Vector2(0.3, 0.3))
+func _garden_patch(c: Vector2, r: float) -> void:
+	_parts.cylinder(_garden_v3(c, 0.04), r, r, 0.1, C_SOIL, Basis.IDENTITY, 48)
+	_garden_stones(c, Vector2(r, r) + Vector2(0.3, 0.3))
 	var rings := [["cabbage", 0.34, 6], ["carrot_plant", 0.56, 12], ["tomato_plant", 0.76, 13], ["pumpkin", 0.93, 9]]
 	for ring: Array in rings:
 		for k in int(ring[2]):
 			var a: float = TAU * k / int(ring[2]) + float(ring[1])
 			var p := c + Vector2.from_angle(a) * r * float(ring[1])
-			_parts.ball(_v3(p, 0.02), Vector3(1.5, 0.35, 1.5), C_SOIL_DARK)
-			_plant(ring[0], p, _rng.randf() * TAU, _rng.randf_range(0.8, 1.05) * (0.7 if ring[0] != "pumpkin" else 0.85))
-	var at := _v3(c)
+			_parts.ball(_garden_v3(p, 0.02), Vector3(1.5, 0.35, 1.5), C_SOIL_DARK)
+			_garden_plant(ring[0], p, _garden_rng.randf() * TAU, _garden_rng.randf_range(0.8, 1.05) * (0.7 if ring[0] != "pumpkin" else 0.85))
+	var at := _garden_v3(c)
 	var shirt := Surf.of(Color("3b7dd8"), Surf.LINEN)
 	var straw := Surf.of(Color("e6bb4c"), Surf.LINEN)
 	_tube(_parts, at, at + Vector3(0, 7.4, 0), 0.24, C_WOOD_DARK)
@@ -560,19 +560,19 @@ func _patch(c: Vector2, r: float) -> void:
 	_parts.cylinder(at + Vector3(0, 7.7, 0), 1.03, 1.05, 0.3, Color("e8282a"), Basis.IDENTITY, 20)
 	_parts.cylinder(at + Vector3(0, 6.8, 1.3), 0.02, 0.16, 0.8, Color("ff8a1f"), Basis(Vector3.RIGHT, PI * 0.5), 10)
 
-func _bed(c: Vector2, r: Vector2, kinds: Array) -> void:
-	if not _b.call("_is_clear", _v3(c), maxf(r.x, r.y) + 0.8):
+func _garden_bed(c: Vector2, r: Vector2, kinds: Array) -> void:
+	if not _b.call("_is_clear", _garden_v3(c), maxf(r.x, r.y) + 0.8):
 		push_error("Garden: the flower bed at %s touches the road; move it." % c)
 		return
-	_parts.cylinder(_v3(c, 0.03), 1.0, 1.0, 0.1, C_SOIL, Basis.from_scale(Vector3(r.x, 1, r.y)), 40)
-	_stones(c, r + Vector2(0.3, 0.3))
+	_parts.cylinder(_garden_v3(c, 0.03), 1.0, 1.0, 0.1, C_SOIL, Basis.from_scale(Vector3(r.x, 1, r.y)), 40)
+	_garden_stones(c, r + Vector2(0.3, 0.3))
 	var many := int(r.x * r.y * 0.5)
 	for k in many:
 		var p := c + Vector2.from_angle(k * 2.39996) * r * sqrt((k + 0.5) / many) * 0.86
-		_plant(kinds[k % kinds.size()], p, _rng.randf() * TAU, _rng.randf_range(0.55, 0.85))
+		_garden_plant(kinds[k % kinds.size()], p, _garden_rng.randf() * TAU, _garden_rng.randf_range(0.55, 0.85))
 
 ## A checked blanket with cake, juice and apples (the toys come in GardenLife).
-func _picnic(at: Vector3, yaw: float) -> void:
+func _garden_picnic(at: Vector3, yaw: float) -> void:
 	var turn := Basis(Vector3.UP, yaw)
 	for i in 6:
 		for j in 5:
