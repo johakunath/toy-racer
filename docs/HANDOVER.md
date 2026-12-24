@@ -2,6 +2,24 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: Rennwagen, Krankenwagen and Zug are new (cloud session)
+
+![](img/new-vehicles-2026-12-24.jpg)
+
+- **Rennwagen:** a single-seater with wings, side pods, number 7 and slicks, in the player's colour (was Kenney's).
+- **Krankenwagen:** checks, hearts, 112, a teddy on the stretcher. The roof on its hinge (horn) is glass now, so the
+  driver can be seen when it is shut.
+- **Zug:** still green and navy like the toy, now a steam engine with a face, bell, coal and six spoked wheels.
+  Steam comes out of the chimney (horn).
+- **Buggy, Feuerwehr, Rakete, Badewanne:** their rims were hidden behind a black disc; now you see the spokes. The Kart
+  was left as it is (local session).
+- All in `tools/blender/build_open_karts.py` (Blender needs `numpy`). `tools/vehicle_sheet.tscn` takes `--only=`,
+  `--yaws=`; `tools/look_shot.tscn` takes `--vehicles=`.
+- `race*.glb` (Kenney) and `models/toys/zug.glb` are no longer used by the game; `models/toys/krankenwagen.glb` only
+  stands in the Wohnzimmer.
+- **Co-op check:** the rope's pull itself is measured now too; with too few comparable stretches the speeds alone
+  could fail a good run.
+
 ## 24 Dec 2026: Piratenbad (cloud session)
 
 ![](img/piratenbad-2026-12-24.jpg)

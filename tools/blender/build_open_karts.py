@@ -1,4 +1,5 @@
-"""Build the open toy vehicles a driver sits in: motorrad, kart, oldtimer, buggy, feuerwehr, rakete, badewanne.
+"""Build the open toy vehicles a driver sits in: motorrad, kart, oldtimer, buggy, feuerwehr,
+rakete, badewanne, rennwagen, krankenwagen, zug.
 
     blender -b --python tools/blender/build_open_karts.py -- --out assets/models/karts [--only buggy]
 
@@ -28,8 +29,11 @@ COLOURS = {
     "orange": ("ff7a14", 0.35, 0.0), "blue": ("1f8cf0", 0.2, 0.0), "lamp": ("fff3c4", 0.15, 0.0),
     "glass": ("9fdcff", 0.1, 0.0), "foam": ("ffffff", 0.6, 0.0), "water": ("6fd0f2", 0.1, 0.0),
     "seat": ("4a3326", 0.7, 0.0), "flame": ("ff9a1c", 0.3, 0.0), "green": ("35b24a", 0.35, 0.0),
-    "tail": ("ff3b2f", 0.2, 0.0),
+    "tail": ("ff3b2f", 0.2, 0.0), "navy": ("1b2f7e", 0.3, 0.0), "lime": ("93d11f", 0.3, 0.0), "leaf": ("5fa612", 0.35, 0.0),
+    "cream": ("fff1cf", 0.3, 0.0), "coral": ("ff4a1f", 0.28, 0.0), "tan": ("c98d52", 0.8, 0.0), "coal": ("22242b", 0.55, 0.0),
+    "blanket": ("ffd84a", 0.8, 0.0), "clear": ("a9e4ff", 0.06, 0.0),
 }
+SEE_THROUGH = {"clear": 0.17}
 MATS = {}
 PARTS = []
 
@@ -51,6 +55,9 @@ def mat(name):
         b.inputs["Base Color"].default_value = linear(hexa)
         b.inputs["Roughness"].default_value = rough
         b.inputs["Metallic"].default_value = metal
+        if name in SEE_THROUGH:
+            b.inputs["Alpha"].default_value = SEE_THROUGH[name]
+            m.blend_method = "BLEND"
         MATS[name] = m
     return MATS[name]
 
@@ -146,11 +153,11 @@ def cyl(a, b, r, colour, r2=None, n=32, bevel=0.008):
     return loops([ring(a, u, v, r, n), ring(b, u, v, r if r2 is None else r2, n)], colour, bevel=bevel)
 
 
-def lathe(a, axis, profile, colour, n=40, angle=38.0):
+def lathe(a, axis, profile, colour, n=40, angle=38.0, caps=True):
     """profile: [(distance along the axis, radius), ...]"""
     a, axis = Vector(a), Vector(axis).normalized()
     u, v = frame(axis)
-    return loops([ring(a + axis * d, u, v, max(r, 0.0004), n) for d, r in profile], colour, angle=angle)
+    return loops([ring(a + axis * d, u, v, max(r, 0.0004), n) for d, r in profile], colour, caps, angle=angle)
 
 
 def smooth_path(points, per=8, closed=False):
@@ -261,20 +268,63 @@ def join(name, origin=(0, 0, 0)):
     return o
 
 
+def text(words, at, right, up, size, colour, deep=0.006):
+    """Raised letters centred on `at`; `right` and `up` are the directions as the reader sees them."""
+    right, up = Vector(right).normalized(), Vector(up).normalized()
+    out = right.cross(up)
+    c = bpy.data.curves.new("text", "FONT")
+    c.body = words
+    c.align_x, c.align_y = "CENTER", "CENTER"
+    c.size = size
+    c.extrude = deep
+    c.offset = size * 0.008
+    c.resolution_u = 3
+    o = bpy.data.objects.new("text", c)
+    bpy.context.scene.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    v = [Vector(at) + right * p.co.x + up * p.co.y + out * p.co.z for p in me.vertices]
+    f = [tuple(p.vertices) for p in me.polygons]
+    bpy.data.objects.remove(o)
+    return add(v, f, colour, smooth=False)
+
+
+def roundel(at, out, up, r, words, disc="white", ink="black", grow=1.5):
+    """A round plate with a number on it."""
+    at, out, up = Vector(at), Vector(out).normalized(), Vector(up)
+    up = (up - out * up.dot(out)).normalized()
+    lathe(at - out * 0.02, out, [(0, r), (0.024, r), (0.028, r * 0.92), (0.029, 0.0)], disc, 40)
+    text(words, at + out * 0.009, up.cross(out), up, r * grow, ink)
+
+
+def heart(at, out, up, r, colour):
+    at, out, up = Vector(at), Vector(out).normalized(), Vector(up).normalized()
+    right = up.cross(out)
+    pts = []
+    for k in range(36):
+        t = 2 * math.pi * k / 36
+        x = 16 * math.sin(t) ** 3 / 17.0
+        y = (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17.0
+        pts.append(at + right * x * r + up * y * r)
+    n = len(pts)
+    add([p - out * 0.01 for p in pts] + [p + out * 0.012 for p in pts], [tuple(range(n)), tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], colour, 0.004)
+
+
 # --- Wheels ----------------------------------------------------------------------------------
 
-def tyre(at, r, w, side, colour="black", hub="chrome", rim=0.58, knobs=0, spokes=0, cap="gold"):
+def tyre(at, r, w, side, colour="black", hub="chrome", rim=0.58, knobs=0, spokes=0, cap="gold", band=""):
     """A round, fat tyre with a rim; the hub looks to `side`."""
     a = Vector(at) - Vector((w / 2, 0, 0))
     e = w * 0.24
     prof = [(0.0, r * rim), (0.004, r * 0.80), (e * 0.35, r * 0.93), (e, r * 0.99), (w * 0.5, r), (w - e, r * 0.99), (w - e * 0.35, r * 0.93),
             (w - 0.004, r * 0.80), (w, r * rim)]
-    lathe(a, (1, 0, 0), prof, colour, 44, 60)
+    lathe(a, (1, 0, 0), prof, colour, 44, 60, False)
     o = Vector(at) + Vector((side * w * 0.5, 0, 0))
     d = Vector((side, 0, 0))
     lathe(o - d * 0.05, d, [(0.0, r * rim), (0.055, r * rim), (0.055, r * (rim - 0.08)), (0.012, r * (rim - 0.13)), (0.02, r * 0.16),
                             (0.055, r * 0.15), (0.06, r * 0.1)], hub, 36, 30)
     lathe(o - d * 0.0, d, [(0.0, r * 0.13), (0.014, r * 0.12), (0.02, r * 0.05)], cap, 20)
+    if band:   # a coloured ring on the tyre's side, like a slick's
+        lathe(o - d * 0.004, d, [(0, r * 0.80), (0.006, r * 0.79), (0.006, r * 0.71), (0, r * 0.70)], band, 40)
     for k in range(spokes):
         t = 2 * math.pi * k / spokes
         c = o - d * 0.018 + Vector((0, math.cos(t), math.sin(t))) * r * 0.32
@@ -752,7 +802,293 @@ def motorrad():
     fork.matrix_parent_inverse = Matrix.Translation(-body.location)
 
 
-VEHICLES = {"motorrad": motorrad, "kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne}
+def rennwagen():
+    # A single-seater: needle nose, wings front and back, side pods, slicks.
+    hull = loft([(-0.76, 0.27, 0.06, 0.07), (-0.62, 0.285, 0.12, 0.125), (-0.40, 0.30, 0.205, 0.165), (-0.12, 0.295, 0.225, 0.165), (0.12, 0.28, 0.195, 0.145),
+                 (0.36, 0.25, 0.135, 0.105), (0.60, 0.205, 0.09, 0.068), (0.80, 0.165, 0.055, 0.038), (0.86, 0.155, 0.025, 0.02)], "paint", 3.0, 52)
+    cut(hull, loft([(-0.36, 0.64, 0.16, 0.30), (-0.28, 0.60, 0.185, 0.32), (0.02, 0.60, 0.18, 0.32), (0.13, 0.64, 0.13, 0.28)], "dark", 3.4))
+    tube([(-0.17, 0.425, 0.12), (0, 0.432, 0.155), (0.17, 0.425, 0.12), (0.205, 0.44, -0.12), (0.18, 0.465, -0.35), (0, 0.47, -0.385), (-0.18, 0.465, -0.35), (-0.205, 0.44, -0.12)], 0.02, "black", closed=True)
+    # Headrest fairing that runs out into the tail, with an air scoop on top.
+    loft([(-0.72, 0.36, 0.02, 0.05), (-0.60, 0.42, 0.045, 0.09), (-0.46, 0.475, 0.08, 0.12), (-0.385, 0.485, 0.095, 0.115)], "paint", 2.6)
+    box((0, 0.50, -0.375), (0.16, 0.15, 0.035), "black", 0.016)
+    # White stripe from the nose to the screen, thin gold lines beside it.
+    for x, r, c in ((-0.022, 0.015, "white"), (0.0, 0.016, "white"), (0.022, 0.015, "white"), (-0.052, 0.006, "gold"), (0.052, 0.006, "gold")):
+        q = 1.0 - abs(x) * 1.1
+        tube([(x, 0.402 * q + 0.004, 0.18), (x, 0.352 * q + 0.004, 0.36), (x, 0.268 * q + 0.004, 0.60), (x * 0.6, 0.198, 0.80)], r, c, 10)
+    roundel((0, 0.325, 0.475), (0, 0.93, 0.36), (0, 0.36, -0.93), 0.078, "7")
+    # The low screen.
+    rows = []
+    for k in range(13):
+        a = math.radians(-78 + 156 * k / 12)
+        x, z = math.sin(a) * 0.185, 0.03 + math.cos(a) * 0.13
+        h = 0.085 + 0.045 * math.cos(a)
+        rows.append([Vector((x, 0.42, z)), Vector((x * 0.93, 0.42 + h, z - 0.045)), Vector((x * 0.93 * 0.97, 0.42 + h, z - 0.052)), Vector((x * 0.97, 0.42, z - 0.008))])
+    loops(rows, "clear")
+    tube([tuple(q[1]) for q in rows], 0.008, "chrome", 8, 2)
+    for s in (-1, 1):
+        # Side pods with a dark mouth, a number and gills.
+        pod = loft([(-0.50, 0.21, 0.03, 0.05), (-0.40, 0.215, 0.07, 0.085), (-0.12, 0.22, 0.105, 0.105), (0.06, 0.22, 0.105, 0.105), (0.13, 0.22, 0.095, 0.098)], "paint", 4.5)
+        pod.data.transform(Matrix.Translation(G((s * 0.285, 0, 0))))
+        box((s * 0.29, 0.22, 0.13), (0.155, 0.155, 0.03), "black", 0.02)
+        for k in range(4):
+            box((s * 0.29, 0.166 + k * 0.036, 0.14), (0.15, 0.007, 0.02), "chrome", 0.002)
+        roundel((s * 0.392, 0.23, -0.05), (s, 0, 0), (0, 1, 0), 0.072, "7")
+        for k in range(4):
+            box((s * (0.375 - k * 0.012), 0.24, -0.22 - k * 0.04), (0.02, 0.085, 0.012), "dark", 0.004, turn(rx=18))
+        box((s * 0.30, 0.108, -0.14), (0.24, 0.02, 0.62), "dark", 0.008)
+        # Front wing halves with an end plate, a flap above and a strut.
+        box((s * 0.25, 0.085, 0.80), (0.36, 0.02, 0.17), "white", 0.009, turn(rx=4))
+        box((s * 0.27, 0.125, 0.745), (0.32, 0.016, 0.075), "paint", 0.007, turn(rx=20))
+        box((s * 0.437, 0.125, 0.78), (0.018, 0.125, 0.24), "paint", 0.008)
+        box((s * 0.448, 0.12, 0.79), (0.006, 0.03, 0.16), "gold", 0.002)
+        box((s * 0.045, 0.125, 0.79), (0.014, 0.07, 0.10), "white", 0.005)
+        # Wishbones.
+        for z, x, y in ((0.46, 0.10, 0.22), (-0.47, 0.10, 0.26)):
+            for dz in (-0.10, 0.10):
+                for dy in (0.0, 0.07):
+                    tube([(s * x, y + dy, z + dz), (s * 0.34, 0.18 + dy * 0.7, z)], 0.010, "chrome", 8, smooth=False)
+            tube([(s * x, y + 0.09, z - 0.02), (s * 0.27, 0.17, z - 0.01)], 0.017, "yellow", 10, smooth=False)
+        # Mirrors on stalks.
+        tube([(s * 0.18, 0.41, 0.10), (s * 0.27, 0.465, 0.11)], 0.008, "chrome", 8, smooth=False)
+        ball((s * 0.295, 0.475, 0.11), (0.048, 0.03, 0.026), "paint", 18)
+        box((s * 0.295, 0.475, 0.088), (0.07, 0.036, 0.008), "chrome", 0.003)
+        # Exhausts sweep out beside the tail.
+        for k in range(3):
+            tube([(s * 0.10, 0.36, -0.44 - k * 0.055), (s * 0.165, 0.385, -0.46 - k * 0.055), (s * 0.18, 0.365, -0.54 - k * 0.04)], 0.018, "chrome", 12)
+        tube([(s * 0.18, 0.365, -0.52), (s * 0.175, 0.36, -0.66), (s * 0.165, 0.375, -0.80)], 0.03, "chrome", 16)
+        lathe((s * 0.165, 0.375, -0.79), (0, 0.1, -1), [(0, 0.03), (0.01, 0.041), (0.06, 0.041), (0.06, 0.03), (0.02, 0.026)], "chrome", 24)
+        # Rear wing: end plates and swan-neck struts.
+        box((s * 0.335, 0.525, -0.76), (0.02, 0.27, 0.27), "paint", 0.01)
+        box((s * 0.347, 0.545, -0.76), (0.006, 0.05, 0.2), "white", 0.002)
+        tube([(s * 0.09, 0.30, -0.68), (s * 0.11, 0.42, -0.74), (s * 0.11, 0.55, -0.75)], 0.015, "dark", 10)
+    box((0, 0.565, -0.75), (0.66, 0.022, 0.19), "white", 0.01, turn(rx=-9))
+    box((0, 0.625, -0.845), (0.66, 0.085, 0.018), "paint", 0.008, turn(rx=-24))
+    text("TURBO", (0, 0.627, -0.862), (-1, 0, 0), (0, 0.91, -0.4), 0.075, "white", 0.004)
+    # Gearbox, rain light, diffuser.
+    box((0, 0.235, -0.765), (0.13, 0.12, 0.09), "grey", 0.02)
+    lathe((0, 0.265, -0.80), (0, 0, -1), [(0, 0.034), (0.02, 0.032), (0.03, 0.018), (0.032, 0.0)], "tail", 22, 60)
+    box((0, 0.12, -0.70), (0.46, 0.016, 0.2), "dark", 0.006, turn(rx=14))
+    for k in range(5):
+        box((-0.18 + k * 0.09, 0.135, -0.73), (0.01, 0.07, 0.17), "dark", 0.003)
+    for z in (0.46, -0.47):
+        cyl((-0.35, 0.19 if z < 0 else 0.17, z), (0.35, 0.19 if z < 0 else 0.17, z), 0.016, "dark")
+    seat((0, 0.225, -0.13), 0.3, 0.24, "black")
+    a = Vector((0, 0.455, 0.045))
+    d = Vector((0, 0.45, -0.89)).normalized()
+    u, v = frame(d)
+    tube([(0, 0.40, 0.16), tuple(a)], 0.011, "dark", 8, smooth=False)
+    tube(ring(a, u, v, 0.078, 16, 0.062), 0.013, "black", 10, 2, True)
+    box(a, (0.09, 0.045, 0.02), "red", 0.008, turn(rx=-27))
+    join("body")
+    wheels(dict(at=(0.405, 0.172, 0.46), r=0.172, w=0.17, hub="gold", rim=0.60, spokes=6, cap="red", band="yellow"),
+           dict(at=(0.42, 0.205, -0.47), r=0.205, w=0.23, hub="gold", rim=0.58, spokes=6, cap="red", band="yellow"))
+
+
+def krankenwagen():
+    # White van with a glass roof on a hinge (the horn flips it), so the driver can always be seen;
+    # behind the seat a teddy lies tucked up on the stretcher.
+    hull = loft([(-0.745, 0.325, 0.29, 0.155), (-0.71, 0.33, 0.315, 0.18), (-0.3, 0.33, 0.322, 0.182), (0.3, 0.33, 0.322, 0.182), (0.60, 0.325, 0.312, 0.172), (0.70, 0.30, 0.285, 0.14), (0.735, 0.285, 0.24, 0.11)], "white", 7, 64)
+    cut(hull, box((0, 0.55, -0.12), (0.54, 0.62, 1.06), "cream", 0.04))
+    box((0, 0.165, 0.0), (0.60, 0.075, 1.36), "coral", 0.03)
+    box((0, 0.245, -0.12), (0.53, 0.02, 1.04), "dark", 0.004)
+    # Rail round the opening.
+    tube([(-0.29, 0.507, -0.66), (0.29, 0.507, -0.66), (0.295, 0.507, 0.40), (-0.295, 0.507, 0.40)], 0.019, "coral", 12, 1, True, False)
+    for s in (-1, 1):
+        # Two rows of checks along the side.
+        for k in range(15):
+            for row in range(2):
+                box((s * 0.322, 0.395 + row * 0.036, -0.605 + k * 0.078 + (0.039 if row else 0.0)), (0.012, 0.034, 0.038), "coral", 0.002)
+        heart((s * 0.325, 0.30, -0.175), (s, 0, 0), (0, 1, 0), 0.052, "red")
+        text("112", (s * 0.324, 0.295, 0.0), (0, 0, -s), (0, 1, 0), 0.115, "blue", 0.006)
+        # Door: seams, handle, step, arch trims.
+        for z in (0.115, 0.42):
+            box((s * 0.322, 0.355, z), (0.006, 0.26, 0.008), "grey", 0.001)
+        box((s * 0.330, 0.345, 0.19), (0.014, 0.018, 0.07), "chrome", 0.005)
+        box((s * 0.325, 0.185, 0.02), (0.07, 0.025, 0.30), "chrome", 0.009)
+        for z in (0.45, -0.43):
+            tube([(s * 0.315, 0.165 + math.sin(math.radians(a)) * 0.182, z + math.cos(math.radians(a)) * 0.182) for a in range(0, 181, 15)], 0.02, "coral", 10, 1)
+            lathe((s * 0.300, 0.165, z), (s, 0, 0), [(0, 0.176), (0.016, 0.176), (0.017, 0.0)], "coal", 40)
+        # Lamps front and back.
+        headlight((s * 0.215, 0.315, 0.735), 0.056)
+        box((s * 0.215, 0.225, 0.735), (0.09, 0.03, 0.03), "orange", 0.009)
+        box((s * 0.245, 0.34, -0.742), (0.055, 0.12, 0.022), "tail", 0.009)
+        box((s * 0.245, 0.255, -0.742), (0.055, 0.035, 0.022), "orange", 0.007)
+        # Mirrors.
+        tube([(s * 0.30, 0.50, 0.42), (s * 0.375, 0.53, 0.44), (s * 0.385, 0.57, 0.44)], 0.010, "chrome", 8)
+        box((s * 0.388, 0.61, 0.44), (0.05, 0.095, 0.03), "coral", 0.013)
+        box((s * 0.388, 0.61, 0.424), (0.036, 0.075, 0.008), "chrome", 0.003)
+    # Face: grille like a smile, bumper, lettering, heart.
+    for k in range(4):
+        box((0, 0.265 + k * 0.024, 0.742), (0.20 - k * 0.012, 0.012, 0.022), "chrome", 0.004)
+    box((0, 0.17, 0.745), (0.62, 0.075, 0.07), "coral", 0.03)
+    box((0, 0.17, 0.783), (0.30, 0.03, 0.012), "white", 0.004)
+    heart((0, 0.488, 0.625), (0, 0.95, 0.31), (0, 0.31, -0.95), 0.075, "red")
+    # Dashboard, wheel, a little radio.
+    box((0, 0.455, 0.36), (0.52, 0.09, 0.13), "dark", 0.03)
+    for x, c in ((-0.17, "yellow"), (-0.12, "green"), (0.16, "tail")):
+        ball((x, 0.503, 0.345), 0.014, c, 12)
+    a = Vector((0.0, 0.50, 0.245))
+    d = Vector((0, 0.6, -0.8)).normalized()
+    u, v = frame(d)
+    tube([(0, 0.44, 0.33), tuple(a)], 0.012, "chrome", 8, smooth=False)
+    tube(ring(a, u, v, 0.085, 16), 0.014, "black", 10, 2, True)
+    for k in range(3):
+        t = 2 * math.pi * k / 3 + math.pi / 2
+        tube([a, a + (u * math.cos(t) + v * math.sin(t)) * 0.083], 0.008, "chrome", 8, smooth=False)
+    seat((0, 0.265, 0.03), 0.34, 0.22, "blue")
+    # The stretcher: mattress, pillow, a teddy under a yellow blanket.
+    box((0, 0.335, -0.42), (0.34, 0.07, 0.44), "white", 0.03)
+    box((0, 0.375, -0.57), (0.26, 0.05, 0.12), "blue", 0.022)
+    ball((0, 0.42, -0.36), (0.125, 0.065, 0.17), "blanket", 24)
+    box((0, 0.375, -0.33), (0.33, 0.045, 0.25), "blanket", 0.02)
+    ball((0, 0.455, -0.555), (0.082, 0.075, 0.078), "tan", 24)
+    ball((0, 0.475, -0.495), (0.036, 0.028, 0.03), "cream", 16)
+    ball((0, 0.488, -0.468), (0.013, 0.010, 0.010), "black", 12)
+    for s in (-1, 1):
+        ball((s * 0.066, 0.515, -0.575), (0.03, 0.03, 0.018), "tan", 16)
+        ball((s * 0.03, 0.505, -0.492), 0.0095, "black", 12)
+        ball((s * 0.13, 0.43, -0.44), (0.036, 0.034, 0.055), "tan", 16)
+    box((0.045, 0.527, -0.548), (0.05, 0.016, 0.045), "white", 0.006, turn(rz=-28))
+    box((0.045, 0.533, -0.548), (0.013, 0.012, 0.047), "coral", 0.002, turn(rz=-28))
+    # Back doors.
+    box((0, 0.35, -0.742), (0.008, 0.25, 0.012), "grey", 0.001)
+    for s in (-1, 1):
+        box((s * 0.035, 0.33, -0.752), (0.014, 0.075, 0.018), "chrome", 0.005)
+        heart((s * 0.125, 0.40, -0.742), (0, 0, -1), (0, 1, 0), 0.045, "red")
+    box((0, 0.17, -0.745), (0.60, 0.07, 0.05), "coral", 0.022)
+    text("AUA!", (0, 0.172, -0.772), (-1, 0, 0), (0, 1, 0), 0.062, "white", 0.004)
+    # Hinge for the roof.
+    cyl((-0.25, 0.51, -0.70), (0.25, 0.51, -0.70), 0.018, "chrome")
+    join("body")
+    # The roof: a white frame with glass on top, in front and at the sides.
+    y0, y1 = 0.525, 0.955
+    corners = [(0.285, 0.395), (0.285, -0.665)]
+    for s in (-1, 1):
+        front = [(s * 0.292, y0, 0.455), (s * 0.285, y0 + 0.22, 0.40), (s * 0.268, y1 - 0.03, 0.325)]
+        tube(front, 0.028, "white", 14)
+        tube([(s * 0.292, y0, -0.68), (s * 0.290, y0 + 0.25, -0.67), (s * 0.268, y1 - 0.03, -0.62)], 0.028, "white", 14)
+        tube([(s * 0.293, y0, 0.05), (s * 0.268, y1 - 0.03, 0.05)], 0.020, "white", 12, smooth=False)
+        tube([(s * 0.268, y1 - 0.03, 0.325), (s * 0.270, y1 - 0.02, -0.15), (s * 0.268, y1 - 0.03, -0.62)], 0.030, "white", 14)
+        for z0, z1, t0, t1 in ((0.07, 0.43, 0.07, 0.315), (-0.66, 0.03, -0.605, 0.03)):
+            add([(s * 0.294, y0 + 0.005, z0), (s * 0.294, y0 + 0.005, z1), (s * 0.270, y1 - 0.045, t1), (s * 0.270, y1 - 0.045, t0),
+                 (s * 0.286, y0 + 0.005, z0), (s * 0.286, y0 + 0.005, z1), (s * 0.262, y1 - 0.045, t1), (s * 0.262, y1 - 0.045, t0)],
+                [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 3, 7, 4)], "clear")
+    tube([(-0.292, y0 + 0.005, 0.455), (0.292, y0 + 0.005, 0.455)], 0.018, "white", 12, smooth=False)
+    tube([(-0.268, y1 - 0.03, 0.325), (0.268, y1 - 0.03, 0.325)], 0.030, "white", 14, smooth=False)
+    tube([(-0.268, y1 - 0.03, -0.62), (0.268, y1 - 0.03, -0.62)], 0.030, "white", 14, smooth=False)
+    tube([(-0.268, y1 - 0.02, -0.13), (0.268, y1 - 0.02, -0.13)], 0.018, "white", 12, smooth=False)
+    box((0, y1 - 0.022, -0.147), (0.50, 0.014, 0.92), "clear", 0.004)
+    add([(-0.285, y0 + 0.01, 0.458), (0.285, y0 + 0.01, 0.458), (0.26, y1 - 0.05, 0.337), (-0.26, y1 - 0.05, 0.337),
+         (-0.285, y0 + 0.01, 0.450), (0.285, y0 + 0.01, 0.450), (0.26, y1 - 0.05, 0.329), (-0.26, y1 - 0.05, 0.329)],
+        [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 3, 7, 4)], "clear")
+    # The light bar, two lamps at the back, a siren horn.
+    box((0, y1 + 0.022, 0.275), (0.44, 0.03, 0.10), "white", 0.012)
+    for s in (-1, 1):
+        lathe((s * 0.155, y1 + 0.034, 0.275), (0, 1, 0), [(0, 0.05), (0.055, 0.047), (0.08, 0.032), (0.088, 0.0)], "blue", 26, 60)
+        lathe((s * 0.21, y1 - 0.002, -0.60), (0, 1, 0), [(0, 0.044), (0.045, 0.042), (0.068, 0.028), (0.075, 0.0)], "blue", 24, 60)
+    lathe((0, y1 + 0.062, 0.24), (0, 0, 1), [(0, 0.016), (0.05, 0.02), (0.085, 0.042), (0.088, 0.042), (0.075, 0.02)], "gold", 24)
+    join("roof", (0, 0.51, -0.70))
+    w = dict(r=0.15, w=0.13, hub="white", rim=0.6, spokes=5, cap="coral", band="white")
+    wheels(dict(at=(0.318, 0.15, 0.45), **w), dict(at=(0.318, 0.15, -0.43), **w))
+
+
+def zug():
+    # The green engine, now a proper steam engine with a face: boiler, chimney, bell, coal at the back.
+    box((0, 0.225, 0.0), (0.52, 0.09, 1.42), "navy", 0.03)
+    box((0, 0.275, 0.0), (0.64, 0.03, 1.44), "navy", 0.012)
+    box((0, 0.297, 0.0), (0.62, 0.014, 1.42), "gold", 0.005)
+    # Boiler with golden bands.
+    lathe((0, 0.485, 0.02), (0, 0, 1), [(0, 0.05), (0.0, 0.195), (0.01, 0.20), (0.52, 0.20), (0.53, 0.195), (0.53, 0.05)], "lime", 56, 30)
+    for z in (0.07, 0.24, 0.41):
+        lathe((0, 0.485, z), (0, 0, 1), [(0, 0.198), (0.003, 0.207), (0.025, 0.207), (0.028, 0.198)], "gold", 56)
+    # Smoke box and face.
+    lathe((0, 0.485, 0.54), (0, 0, 1), [(0, 0.206), (0.004, 0.213), (0.10, 0.213), (0.115, 0.204), (0.115, 0.0)], "navy", 56, 40)
+    lathe((0, 0.485, 0.65), (0, 0, 1), [(0, 0.185), (0.012, 0.183), (0.03, 0.155), (0.04, 0.10), (0.043, 0.0)], "cream", 56, 60)
+    for k in range(10):
+        t = 2 * math.pi * k / 10 + 0.31
+        ball((math.cos(t) * 0.196, 0.485 + math.sin(t) * 0.196, 0.655), 0.0105, "gold", 12)
+    for s in (-1, 1):
+        ball((s * 0.066, 0.53, 0.684), (0.036, 0.046, 0.016), "white", 22)
+        ball((s * 0.060, 0.527, 0.697), (0.021, 0.029, 0.010), "black", 18)
+        ball((s * 0.053, 0.538, 0.706), (0.0075, 0.009, 0.004), "white", 10)
+        tube([(s * 0.10, 0.588, 0.672), (s * 0.068, 0.602, 0.682), (s * 0.036, 0.592, 0.690)], 0.0085, "navy", 8)
+        ball((s * 0.112, 0.462, 0.679), (0.027, 0.020, 0.008), "coral", 16)
+    ball((0, 0.487, 0.70), (0.028, 0.024, 0.026), "coral", 18)
+    tube([(-0.074, 0.440, 0.684), (-0.040, 0.412, 0.692), (0, 0.402, 0.695), (0.040, 0.412, 0.692), (0.074, 0.440, 0.684)], 0.009, "red", 10)
+    # Chimney, steam dome, bell.
+    lathe((0, 0.67, 0.56), (0, 1, 0), [(0, 0.075), (0.02, 0.058), (0.12, 0.053), (0.17, 0.08), (0.21, 0.092), (0.225, 0.09), (0.225, 0.066), (0.15, 0.04), (0.148, 0.0)], "navy", 36, 40)
+    lathe((0, 0.67, 0.56), (0, 1, 0), [(0.186, 0.082), (0.19, 0.092), (0.205, 0.0955), (0.21, 0.09)], "gold", 36)
+    lathe((0, 0.67, 0.17), (0, 1, 0), [(0, 0.078), (0.02, 0.062), (0.05, 0.062), (0.08, 0.05), (0.098, 0.025), (0.102, 0.0)], "gold", 32, 60)
+    tube([(-0.055, 0.675, 0.36), (-0.055, 0.76, 0.36), (0.055, 0.76, 0.36), (0.055, 0.675, 0.36)], 0.009, "chrome", 8, smooth=False)
+    lathe((0, 0.752, 0.36), (0, -1, 0), [(0, 0.010), (0.012, 0.026), (0.045, 0.034), (0.066, 0.05), (0.07, 0.05), (0.06, 0.03)], "gold", 28)
+    ball((0, 0.677, 0.36), 0.013, "red", 12)
+    # The cab: open on top, low at the back.
+    hull = box((0, 0.44, -0.26), (0.60, 0.29, 0.56), "lime", 0.045)
+    cut(hull, box((0, 0.58, -0.255), (0.48, 0.46, 0.45), "dark", 0.03))
+    front = box((0, 0.63, -0.005), (0.58, 0.22, 0.05), "lime", 0.02)
+    for s in (-1, 1):
+        cut(front, cyl((s * 0.165, 0.645, -0.05), (s * 0.165, 0.645, 0.05), 0.068, "dark", bevel=0))
+    for s in (-1, 1):
+        lathe((s * 0.165, 0.645, -0.035), (0, 0, 1), [(0, 0.066), (0, 0.082), (0.06, 0.082), (0.06, 0.066)], "gold", 30, caps=False)
+        lathe((s * 0.165, 0.645, -0.006), (0, 0, 1), [(0, 0.0), (0, 0.068), (0.006, 0.068), (0.006, 0.0)], "clear", 30)
+        tube([(s * 0.27, 0.735, -0.005), (s * 0.29, 0.70, -0.06), (s * 0.292, 0.605, -0.13), (s * 0.292, 0.595, -0.50), (s * 0.27, 0.59, -0.535)], 0.019, "gold", 12)
+        # Side: number, lines, grab rails, steps.
+        roundel((s * 0.303, 0.455, -0.26), (s, 0, 0), (0, 1, 0), 0.075, "4", "cream", "navy")
+        for z in (-0.44, -0.08):
+            box((s * 0.302, 0.455, z), (0.008, 0.17, 0.012), "gold", 0.002)
+        for y in (0.375, 0.535):
+            box((s * 0.302, y, -0.26), (0.008, 0.012, 0.37), "gold", 0.002)
+        tube([(s * 0.21, 0.57, 0.05), (s * 0.225, 0.57, 0.08), (s * 0.225, 0.57, 0.50), (s * 0.21, 0.57, 0.53)], 0.009, "chrome", 8)
+        # Water tanks beside the boiler, cylinders with pistons.
+        box((s * 0.252, 0.375, 0.20), (0.11, 0.14, 0.34), "leaf", 0.03)
+        lathe((s * 0.252, 0.44, 0.27), (0, 1, 0), [(0, 0.028), (0.016, 0.028), (0.022, 0.018), (0.023, 0.0)], "gold", 20)
+        cyl((s * 0.30, 0.185, 0.50), (s * 0.30, 0.185, 0.66), 0.058, "navy", bevel=0.012)
+        cyl((s * 0.30, 0.185, 0.655), (s * 0.30, 0.185, 0.672), 0.040, "gold")
+        # Lamps on the frame, buffers.
+        headlight((s * 0.235, 0.375, 0.70), 0.052, "gold")
+        for z, d in ((0.70, 1), (-0.71, -1)):
+            cyl((s * 0.20, 0.225, z), (s * 0.20, 0.225, z + d * 0.045), 0.026, "chrome")
+            lathe((s * 0.20, 0.225, z + d * 0.04), (0, 0, d), [(0, 0.05), (0.014, 0.052), (0.024, 0.04), (0.027, 0.0)], "coral", 26, 60)
+        lathe((s * 0.235, 0.365, -0.722), (0, 0, -1), [(0, 0.034), (0.018, 0.032), (0.027, 0.018), (0.03, 0.0)], "tail", 22, 60)
+    # Cow catcher.
+    for k in range(7):
+        x = -0.21 + k * 0.07
+        tube([(x, 0.205, 0.715), (x * 1.12, 0.07, 0.83 - abs(x) * 0.35)], 0.013, "coral", 8, smooth=False)
+    tube([(-0.25, 0.062, 0.755), (0, 0.062, 0.845), (0.25, 0.062, 0.755)], 0.016, "coral", 10)
+    # Coal bunker with a heap, and a coupling.
+    hull = box((0, 0.42, -0.625), (0.56, 0.23, 0.17), "lime", 0.035)
+    cut(hull, box((0, 0.55, -0.625), (0.48, 0.25, 0.10), "dark", 0.01))
+    import random
+    rng = random.Random(3)
+    for k in range(46):
+        r = rng.uniform(0.028, 0.046)
+        box((rng.uniform(-0.215, 0.215), 0.50 + rng.uniform(0, 0.055), rng.uniform(-0.665, -0.585)), (r * 1.5, r * 1.3, r * 1.4), "coal", 0.008, turn(rng.uniform(0, 90), rng.uniform(0, 90), rng.uniform(0, 90)))
+    text("TUT TUT", (0, 0.425, -0.713), (-1, 0, 0), (0, 1, 0), 0.085, "cream", 0.005)
+    tube([(0, 0.225, -0.71), (0, 0.215, -0.78), (0, 0.25, -0.80)], 0.016, "chrome", 10)
+    # Inside: levers, dials.
+    for x, c in ((-0.13, "red"), (0.0, "yellow"), (0.13, "blue")):
+        tube([(x, 0.40, -0.05), (x, 0.52, -0.075)], 0.008, "chrome", 8, smooth=False)
+        ball((x, 0.53, -0.077), 0.018, c, 14)
+    seat((0, 0.32, -0.27), 0.32, 0.18, "seat")
+    join("body")
+    # Six wheels, all straight ahead (no "front" in the names: they do not steer).
+    for name, z, r in (("a", 0.36, 0.125), ("b", 0.05, 0.155), ("c", -0.30, 0.155)):
+        for side, label in ((1, "left"), (-1, "right")):
+            at = Vector((side * 0.30, r, z))
+            d = Vector((side, 0, 0))
+            lathe(at - d * 0.04, d, [(0, r * 0.7), (0, r * 1.06), (0.012, r * 1.06), (0.016, r), (0.06, r * 0.98), (0.064, r * 0.93), (0.064, r * 0.80), (0.03, r * 0.78), (0.03, 0.0)], "coral", 44, 30)
+            lathe(at + d * 0.0245, d, [(0, r * 0.94), (0.003, r * 0.935), (0.003, r * 0.83), (0, r * 0.82)], "cream", 40, caps=False)
+            for k in range(10):
+                t = 2 * math.pi * k / 10
+                tube([at + d * 0.008, at + d * 0.008 + Vector((0, math.cos(t), math.sin(t))) * r * 0.82], 0.0115, "cream", 8, smooth=False)
+            lathe(at, d, [(0, r * 0.24), (0.034, r * 0.22), (0.042, r * 0.12), (0.044, 0.0)], "gold", 22)
+            c = at + Vector((0, r * 0.5, 0))
+            lathe(c, d, [(0, 0.024), (0.036, 0.022), (0.042, 0.012), (0.043, 0.0)], "chrome", 16)
+            join("wheel-%s-%s" % (name, label), tuple(at))
+
+
+VEHICLES = {"motorrad": motorrad, "kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne,
+            "rennwagen": rennwagen, "krankenwagen": krankenwagen, "zug": zug}
 for name, make in VEHICLES.items():
     if args.only and args.only != name:
         continue

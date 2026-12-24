@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | Starter Kit Racing: code (basis of the kart script and scene) | `scripts/kart/`, `scenes/kart.tscn` | github.com/KenneyNL/Starter-Kit-Racing | MIT, (c) Kenney | `kenney-starter-kit-racing-LICENSE.txt` |
 | Starter Kit Racing: models, sounds, sprites | `assets/kenney_racing/` | same | CC0 (skid sound by Landeplage, CC0) | `kenney-starter-kit-racing-README.md` |
-| Car Kit 3.1 (racing car) | `assets/kenney_car_kit/` | kenney.nl/assets/car-kit | CC0 | `kenney-car-kit-License.txt` |
+| Car Kit 3.1 (old racing car, unused since 24 Dec 2026) | `assets/kenney_car_kit/` | kenney.nl/assets/car-kit | CC0 | `kenney-car-kit-License.txt` |
 | Toy Car Kit 1.2 (trees, finish gate) | `assets/kenney_toy_car_kit/` | kenney.nl/assets/toy-car-kit | CC0 | `kenney-toy-car-kit-License.txt` |
 | Toy 3D models (Bobo, plane, fox, motorbike, police car, Sanitäter) | `assets/models/toys/*.glb` | Made locally with Pixal3D (MIT) from Codex turnaround drawings; POLIZEI lettering added in Blender (Arial Bold glyphs as geometry) | Pixal3D: MIT; drawings made for this project | this file |
 | Tractor 3D model | `assets/models/toys/traktor.glb` | Made locally with Pixal3D (MIT) from four views of our own toy photos cleaned up by FLUX.2 [klein] 4B (`tools/make_local_views.py`, `art/toys/local_views/`) | Pixal3D: MIT; FLUX.2 klein 4B: Apache 2.0; photos are our own | this file |
