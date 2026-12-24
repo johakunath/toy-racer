@@ -17,6 +17,12 @@ class_name TrackGarden extends RefCounted
 ##       "gnomes": [[s, side, out], ...], garden gnomes watching (side -1 left, 1 right; out = metres from the road edge)
 ##       "terrace": [z, x0, x1], the wooden terrace along the top of the map (z = its front edge)
 ##       "hedge": [z, x0, x1],   a hedge along the bottom
+##       "house": z,          our house behind the terrace (z = its wall): windows, shutters, tiled roof
+##       "fence": [x, z0, z1, z], boards along both sides (at -x and x) and along z behind the hedge
+##       "patch": [Vector2, r], a round vegetable patch with a scarecrow
+##       "beds": [[Vector2, Vector2, [models]], ...], oval flower beds: middle, half sizes, what grows
+##       "things": [[model, Vector2, yaw, size], ...], single models (assets/models/garden)
+##       "swing": [Vector2, yaw], "picnic": [Vector2, yaw]: his toys on them (GardenLife)
 ##   }
 ## All replacements by nicer Blender models are listed in docs/BACKLOG.md (local jobs).
 
@@ -54,6 +60,9 @@ var _ground := -0.18
 var _half := 3.6
 var _parts: ToyParts
 var _water: ToyParts
+var _plants: Node3D
+var _root: Node3D
+var _rng := RandomNumberGenerator.new()
 var _leaves: Node3D   ## holds the leaf balls: they become real leaves when the track loads (SurfaceLook)
 
 static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
@@ -108,6 +117,27 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 		_terrace(g["terrace"])
 	if g.has("hedge"):
 		_hedge(g["hedge"])
+	_plants = Node3D.new()
+	_plants.name = "GardenPlants"
+	root.add_child(_plants)
+	_plants.owner = root
+	_root = root
+	_rng.seed = 24
+	if g.has("house"):
+		_house(float(g["house"]), life)
+	if g.has("fence"):
+		_fence(g["fence"])
+	if g.has("patch"):
+		_patch(g["patch"][0], float(g["patch"][1]))
+	for bed: Array in g.get("beds", []):
+		_bed(bed[0], bed[1], bed[2])
+	for thing: Array in g.get("things", []):
+		_plant(thing[0], thing[1], float(thing[2]), float(thing[3]))
+	if g.has("swing"):
+		life.swing = Vector4(g["swing"][0].x, _ground, g["swing"][0].y, g["swing"][1])
+	if g.has("picnic"):
+		life.picnic = Vector4(g["picnic"][0].x, _ground, g["picnic"][0].y, g["picnic"][1])
+		_picnic(Vector3(g["picnic"][0].x, _ground, g["picnic"][0].y), float(g["picnic"][1]))
 	root.add_child(life)
 	life.owner = root
 	for gnome: Array in g.get("gnomes", []):
@@ -414,3 +444,149 @@ func _hedge(t: Array) -> void:
 	for k in n + 1:
 		var x := lerpf(x0, x1, float(k) / n)
 		_leaf_ball(Vector3(x, _ground + 2.5 + 0.25 * sin(k * 1.9), z + 2.0), Vector3(3.0, 2.9, 2.6))
+
+# --- House, fence, beds --------------------------------------------------------------------
+
+func _v3(p: Vector2, y := 0.0) -> Vector3:
+	return Vector3(p.x, _ground + y, p.y)
+
+func _plant(model: String, p: Vector2, yaw: float, size: float) -> void:
+	if not _b.call("_is_clear", _v3(p), 1.0 * size):
+		push_error("Garden: %s at %s stands on the road; move it." % [model, p])
+		return
+	var node := (load("res://assets/models/garden/%s.glb" % model) as PackedScene).instantiate() as Node3D
+	node.name = "%s%d" % [model.to_pascal_case(), _plants.get_child_count()]
+	node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), _v3(p))
+	_plants.add_child(node)
+	node.owner = _root
+
+## Our house: its wall stands at `z` and looks at the lawn (+z).
+func _house(z: float, _life: GardenLife) -> void:
+	var tall := 30.0
+	var half := 62.0
+	var y := _ground
+	var frame := Surf.of(C_WHITE, Surf.PAINTED)
+	var glass := Color("9fd6ff")
+	_box(_parts, Vector3(0, y + tall * 0.5, z - 2.0), Vector3(half * 2.0, tall, 4.0), Surf.of(Color("fbeecb"), Surf.PLASTER))
+	_box(_parts, Vector3(0, y + tall + 0.4, z - 0.2), Vector3(half * 2.0 + 4.0, 1.4, 8.4), frame)
+	_box(_parts, Vector3(0, y + 1.6, z + 0.2), Vector3(half * 2.0 + 0.4, 1.6, 0.6), Surf.of(Color("c4bba8"), Surf.COBBLE))
+	var window := func(x: float, h0: float, w: float, h: float, bars: int) -> void:
+		_box(_parts, Vector3(x, y + h0, z + 0.1), Vector3(w, h, 0.3), glass)
+		_box(_parts, Vector3(x, y + h0 + h * 0.5 + 0.3, z + 0.3), Vector3(w + 1.8, 0.9, 0.7), frame)
+		_box(_parts, Vector3(x, y + h0 - h * 0.5 - 0.3, z + 0.5), Vector3(w + 2.2, 0.8, 1.2), frame)
+		for k in bars + 1:
+			_box(_parts, Vector3(x - w * 0.5 + w * k / bars, y + h0, z + 0.3), Vector3(0.7, h, 0.6), frame)
+	window.call(0.0, 11.0, 24.0, 19.0, 2)
+	_box(_parts, Vector3(0, y + 11.0, z + 0.3), Vector3(24, 0.7, 0.6), frame)
+	for x: float in [-47.0, -30.0, 30.0, 47.0]:
+		window.call(x, 11.5, 9.0, 9.5, 2)
+		_box(_parts, Vector3(x, y + 5.6, z + 1.4), Vector3(9.8, 1.5, 2.0), C_WOOD)
+		for k in 9:
+			_parts.ball(Vector3(x - 4.0 + k, y + 6.6 + 0.25 * (k % 2), z + 1.6 + 0.3 * (k % 2)), Vector3.ONE * 0.75, TULIP_COLORS[k % 5] if k % 3 else C_LEAF)
+	for x: float in [-47.0, -30.0, -10.0, 10.0, 30.0, 47.0]:
+		window.call(x, 24.5, 7.5, 7.0, 2)
+		for s: float in [-1.0, 1.0]:
+			_box(_parts, Vector3(x + s * 5.9, y + 24.5, z + 0.3), Vector3(3.0, 8.0, 0.5), Surf.of(Color("3f9fd0"), Surf.PAINTED))
+			for k in 5:
+				_box(_parts, Vector3(x + s * 5.9, y + 21.8 + k * 1.35, z + 0.6), Vector3(2.4, 0.35, 0.3), Surf.of(Color("2f87b8"), Surf.PAINTED))
+	var roof := Color("d5452c")
+	for k in 9:
+		var u := k / 9.0
+		_parts.box(Vector3(0, y + tall + 1.6 + u * 15.0, z + 3.0 - u * 17.0), Vector3(half * 2.0 + 6.0 - 0.6 * (k % 2), 0.9, 3.0),
+			Surf.of(roof if k % 2 else roof.darkened(0.12), Surf.PAINTED), Basis(Vector3.RIGHT, 0.72))
+	_parts.cylinder(Vector3(0, y + tall + 0.2, z + 4.2), 0.7, 0.7, half * 2.0 + 6.0, Surf.of(Color("c4c9d2"), Surf.METAL), Basis(Vector3.BACK, PI * 0.5), 12)
+	_box(_parts, Vector3(-30, y + tall + 14, z - 10), Vector3(5, 13, 5), Surf.of(Color("b5533c"), Surf.COBBLE))
+	# On the terrace: a table with a cloth and parasol, two benches.
+	var at := Vector3(24, _ground + 1.2, z + 15)
+	_parts.cylinder(at + Vector3(0, 3.0, 0), 4.2, 4.2, 0.35, Surf.of(C_WHITE, Surf.LINEN), Basis.IDENTITY, 32)
+	_parts.cylinder(at + Vector3(0, 1.5, 0), 0.4, 0.9, 3.0, C_WOOD_DARK, Basis.IDENTITY, 16)
+	_parts.cylinder(at + Vector3(0, 6.0, 0), 0.18, 0.18, 12.0, C_WOOD_DARK, Basis.IDENTITY, 12)
+	_parts.tent_roof(at + Vector3(0, 10.6, 0), 7.2, 3.0, [Color("e8282a"), C_WHITE], 16, 0.7)
+	for s: float in [-1.0, 1.0]:
+		_box(_parts, at + Vector3(s * 6.6, 1.6, 0), Vector3(2.0, 0.4, 7.0), C_WOOD)
+		for e: float in [-2.6, 2.6]:
+			_box(_parts, at + Vector3(s * 6.6, 0.8, e), Vector3(1.6, 1.6, 0.4), C_WOOD_DARK)
+
+func _fence(f: Array) -> void:
+	var x: float = f[0]
+	var lines := [[Vector2(-x, f[1]), Vector2(-x, f[2])], [Vector2(x, f[1]), Vector2(x, f[2])], [Vector2(-x, f[3]), Vector2(x, f[3])]]
+	var wood := [Color("c98d52"), Color("bd8046"), Color("d49a60")]
+	for line: Array in lines:
+		var a: Vector2 = line[0]
+		var b: Vector2 = line[1]
+		var d := b - a
+		var yaw := atan2(d.x, d.y)
+		var n := int(round(d.length() / 2.7))
+		for k in n:
+			var h := 7.5 + 0.35 * sin(k * 2.4)
+			var color := Surf.of(wood[(k * 7 + k / 5) % 3], Surf.WOOD_Y)
+			var p := a.lerp(b, (k + 0.5) / n)
+			_box(_parts, _v3(p, h * 0.5), Vector3(0.5, h, d.length() / n - 0.14), color, yaw)
+			_parts.cylinder(_v3(p, h), 1.24, 1.24, 0.5, color, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI * 0.5), 12)
+	# Sunflowers in a row look over the lawn.
+	for s: float in [-1.0, 1.0]:
+		for k in 7:
+			_plant("sunflower", Vector2(s * (x - 3.0 - _rng.randf() * 1.5), -34.0 + k * 11.0), -s * PI * 0.5 + _rng.randf_range(-0.25, 0.25), _rng.randf_range(0.85, 1.12))
+
+func _stones(c: Vector2, r: Vector2) -> void:
+	var n := int((r.x + r.y) * 2.1)
+	for k in n:
+		var a := TAU * k / n
+		_parts.ball(_v3(c + Vector2(cos(a), sin(a)) * r, 0.05), Vector3(0.8, 0.26, 0.6), Surf.of(Color("c4bba8") if k % 2 else Color("e6e2d8"), Surf.ROCK), Basis(Vector3.UP, -a), 0)
+
+## Vegetables in rings, a scarecrow in the middle.
+func _patch(c: Vector2, r: float) -> void:
+	_parts.cylinder(_v3(c, 0.04), r, r, 0.1, C_SOIL, Basis.IDENTITY, 48)
+	_stones(c, Vector2(r, r) + Vector2(0.3, 0.3))
+	var rings := [["cabbage", 0.34, 6], ["carrot_plant", 0.56, 12], ["tomato_plant", 0.76, 13], ["pumpkin", 0.93, 9]]
+	for ring: Array in rings:
+		for k in int(ring[2]):
+			var a: float = TAU * k / int(ring[2]) + float(ring[1])
+			var p := c + Vector2.from_angle(a) * r * float(ring[1])
+			_parts.ball(_v3(p, 0.02), Vector3(1.5, 0.35, 1.5), C_SOIL_DARK)
+			_plant(ring[0], p, _rng.randf() * TAU, _rng.randf_range(0.8, 1.05) * (0.7 if ring[0] != "pumpkin" else 0.85))
+	var at := _v3(c)
+	var shirt := Surf.of(Color("3b7dd8"), Surf.LINEN)
+	var straw := Surf.of(Color("e6bb4c"), Surf.LINEN)
+	_tube(_parts, at, at + Vector3(0, 7.4, 0), 0.24, C_WOOD_DARK)
+	_tube(_parts, at + Vector3(-2.6, 5.2, 0), at + Vector3(2.6, 5.2, 0), 0.2, C_WOOD_DARK)
+	_parts.ball(at + Vector3(0, 4.3, 0), Vector3(1.15, 1.5, 0.95), shirt)
+	for s: float in [-1.0, 1.0]:
+		_parts.cylinder(at + Vector3(s * 1.35, 5.15, 0), 0.42, 0.62, 1.9, shirt, Basis(Vector3.BACK, PI * 0.5 * s), 12)
+		_parts.ball(at + Vector3(s * 0.38, 7.05, 0.88), Vector3.ONE * 0.15, Color("20242e"))
+	_parts.ball(at + Vector3(0, 6.9, 0), Vector3(1.0, 1.05, 1.0), Surf.of(Color("f3d9a4"), Surf.LINEN))
+	_parts.cylinder(at + Vector3(0, 7.5, 0), 1.9, 1.9, 0.14, straw, Basis.IDENTITY, 24)
+	_parts.cylinder(at + Vector3(0, 8.15, 0), 0.55, 1.0, 1.3, straw, Basis.IDENTITY, 20)
+	_parts.cylinder(at + Vector3(0, 7.7, 0), 1.03, 1.05, 0.3, Color("e8282a"), Basis.IDENTITY, 20)
+	_parts.cylinder(at + Vector3(0, 6.8, 1.3), 0.02, 0.16, 0.8, Color("ff8a1f"), Basis(Vector3.RIGHT, PI * 0.5), 10)
+
+func _bed(c: Vector2, r: Vector2, kinds: Array) -> void:
+	if not _b.call("_is_clear", _v3(c), maxf(r.x, r.y) + 0.8):
+		push_error("Garden: the flower bed at %s touches the road; move it." % c)
+		return
+	_parts.cylinder(_v3(c, 0.03), 1.0, 1.0, 0.1, C_SOIL, Basis.from_scale(Vector3(r.x, 1, r.y)), 40)
+	_stones(c, r + Vector2(0.3, 0.3))
+	var many := int(r.x * r.y * 0.5)
+	for k in many:
+		var p := c + Vector2.from_angle(k * 2.39996) * r * sqrt((k + 0.5) / many) * 0.86
+		_plant(kinds[k % kinds.size()], p, _rng.randf() * TAU, _rng.randf_range(0.55, 0.85))
+
+## A checked blanket with cake, juice and apples (the toys come in GardenLife).
+func _picnic(at: Vector3, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	for i in 6:
+		for j in 5:
+			_parts.box(at + turn * Vector3((i - 2.5) * 1.9, 0.09, (j - 2.0) * 1.9), Vector3(1.9, 0.1, 1.9), Surf.of(Color("e8282a") if (i + j) % 2 else C_WHITE, Surf.LINEN), turn)
+	var basket := at + turn * Vector3(3.2, 0.1, -2.4)
+	_parts.cylinder(basket + Vector3(0, 0.8, 0), 1.3, 1.0, 1.5, Surf.of(Color("c98d52"), Surf.WOOL), Basis.IDENTITY, 24)
+	for k in 5:
+		_parts.ball(basket + Vector3(cos(k * 1.26) * 0.6, 1.6, sin(k * 1.26) * 0.6), Vector3.ONE * 0.5, Color("e8282a") if k % 2 else Color("8fce4f"))
+	var cake := at + turn * Vector3(-0.4, 0.14, 0.2)
+	_parts.cylinder(cake + Vector3(0, 0.12, 0), 1.7, 1.7, 0.12, C_WHITE, Basis.IDENTITY, 32)
+	_parts.cylinder(cake + Vector3(0, 0.6, 0), 1.35, 1.35, 0.9, Color("ffd9a0"), Basis.IDENTITY, 32)
+	_parts.cylinder(cake + Vector3(0, 1.12, 0), 1.38, 1.38, 0.2, C_PINK, Basis.IDENTITY, 32)
+	for k in 8:
+		_parts.ball(cake + Vector3(cos(k * PI / 4) * 1.0, 1.35, sin(k * PI / 4) * 1.0), Vector3.ONE * 0.22, Color("e8282a"), Basis.IDENTITY, 0)
+	for k in 3:
+		var cup := at + turn * Vector3(-3.6 + k * 1.1, 0.14, -2.6 + 0.4 * (k % 2))
+		_parts.cylinder(cup + Vector3(0, 0.5, 0), 0.4, 0.32, 1.0, TULIP_COLORS[k], Basis.IDENTITY, 20)

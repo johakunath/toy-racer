@@ -40,6 +40,15 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
 | The baby dinosaur sits down and calls: does he turn round for it? | If he does not notice, it needs to call louder |
 | Which mission does he ask for again? | That one gets the next ideas from the backlog |
 
+## 24 Dec 2026: the Gartenrunde is a full garden (cloud session)
+
+![](img/gartenrunde-2026-12-24.jpg)
+
+- Same road. New round it: our house with shutters and a tiled roof behind the terrace, a parasol table, board fence with
+  sunflowers, a vegetable patch with a scarecrow, flower beds, toadstools, a picnic and a swing with his toys on it.
+- All in `tools/track_garden.gd` (config keys `house`, `fence`, `patch`, `beds`, `things`, `swing`, `picnic`), built from the
+  models of "Garten entdecken". The toys are placed by `GardenLife` at run time.
+
 ## 24 Dec 2026: Rennwagen, Krankenwagen and Zug are new (cloud session)
 
 ![](img/new-vehicles-2026-12-24.jpg)
