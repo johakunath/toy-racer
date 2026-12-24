@@ -133,26 +133,14 @@ func _process(_delta: float) -> bool:
 	_flowers = _node("Flowers")
 
 	_flat_quad([Vector3(-160, 0, -170), Vector3(160, 0, -170), Vector3(160, 0, 170), Vector3(-160, 0, 170)], C_GRASS)
-	for path: Array in PATHS:
-		_path(path[1], path[0])
-	_great_tree()
-	_ramp()
-	_platform()
-	_hut()
-	_slide()
-	_patch()
-	_bean_tunnel()
-	_maze()
-	_lake()
-	_leaf_pile()
-	_washing_line()
-	_terrace()
-	_house_front()
-	_fence()
-	_beds()
-	_garden_trees()
-	_little_things()
-	_life()
+	var before := 0
+	var report := ""
+	for step: Callable in [_paths, _great_tree, _ramp, _platform, _hut, _slide, _patch, _bean_tunnel, _maze, _lake,
+			_leaf_pile, _washing_line, _terrace, _house_front, _fence, _beds, _garden_trees, _little_things, _life]:
+		step.call()
+		report += " %s %dk" % [step.get_method().trim_prefix("_"), roundi((_parts.triangles - before) / 1000.0)]
+		before = _parts.triangles
+	print("triangles:", report)
 	_garden_markers()
 	_garden_pads()
 	_save()
@@ -229,6 +217,10 @@ func _add_faces(body: StaticBody3D, faces: PackedVector3Array) -> void:
 
 # --- Paths -----------------------------------------------------------------------------------
 
+func _paths() -> void:
+	for path: Array in PATHS:
+		_path(path[1], path[0])
+
 func _path(points: Array, half: float) -> void:
 	var line := _smooth(points, 1.0)
 	_path_lines.append([half, line])
@@ -240,7 +232,7 @@ func _path(points: Array, half: float) -> void:
 			var p := line[k] + _dir(line, k).orthogonal() * side * (half + 0.1)
 			if _on_path(p, 0.2, _path_lines.size() - 1) or p.y > TERRACE_Z - 1.0:
 				continue
-			_parts.ball(_v3(p, 0.02), Vector3(_rand(0.45, 0.75), 0.16, _rand(0.4, 0.6)), Surf.of(C_STONE if k % 4 else Color("c4bba8"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)))
+			_parts.ball(_v3(p, 0.02), Vector3(_rand(0.45, 0.75), 0.16, _rand(0.4, 0.6)), Surf.of(C_STONE if k % 4 else Color("c4bba8"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)), 0)
 
 func _on_path(p: Vector2, margin: float, but := -1) -> bool:
 	for k in _path_lines.size():
@@ -605,7 +597,7 @@ func _patch() -> void:
 		var u := float(k) / 78.0 * 4.0
 		var corner := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 		var p: Vector2 = (corner[int(u)] as Vector2).lerp(corner[(int(u) + 1) % 4], fposmod(u, 1.0))
-		_parts.ball(_v3(p, 0.05), Vector3(_rand(0.8, 1.1), 0.24, _rand(0.6, 0.8)), Surf.of(Color("c4bba8") if k % 2 else C_STONE, Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)))
+		_parts.ball(_v3(p, 0.05), Vector3(_rand(0.8, 1.1), 0.24, _rand(0.6, 0.8)), Surf.of(Color("c4bba8") if k % 2 else C_STONE, Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)), 0)
 	for row: Array in ROWS:
 		for x: float in row[3]:
 			var at := Vector2(x, row[0])
@@ -665,9 +657,9 @@ func _bean_tunnel() -> void:
 		var at := Vector3(x + p.x, p.y, z) + out * _rand(-0.05, 0.35)
 		var size := _rand(0.3, 0.55)
 		var turn := _along(out) * Basis(Vector3.UP, _rand(0, TAU)) * Basis(Vector3.RIGHT, _rand(-0.5, 0.5))
-		_parts.ball(at, Vector3(size, 0.1, size * 0.8), Surf.of([C_BEAN, Color("58ae3e"), Color("2f8a34")][k % 3], Surf.PAINTED), turn)
+		_parts.ball(at, Vector3(size, 0.1, size * 0.8), Surf.of([C_BEAN, Color("58ae3e"), Color("2f8a34")][k % 3], Surf.PAINTED), turn, 0)
 		if k % 3 == 0:
-			_parts.ball(at - out * 0.55, Vector3.ONE * 0.2, Color("ff5a4a") if k % 2 else C_WHITE)
+			_parts.ball(at - out * 0.55, Vector3.ONE * 0.2, Color("ff5a4a") if k % 2 else C_WHITE, Basis.IDENTITY, 0)
 		if k % 5 == 0 and p.y > 4.5:
 			var hang := at - out * 0.6
 			_parts.cylinder(hang - Vector3(0, 0.7, 0), 0.14, 0.1, 1.4, Color("8fce4f"), Basis(Vector3.BACK, _rand(-0.2, 0.2)), 8)
@@ -685,7 +677,7 @@ func _maze() -> void:
 		_parts.ball(_v3(p, 5.6), Vector3.ONE * 1.7, C_HEDGE)
 	for k in 20:
 		var a := TAU * k / 20.0
-		_parts.ball(Vector3(60.5 + cos(a) * 5.0, 0.03, -74 + sin(a) * 5.0), Vector3(0.7, 0.18, 0.5), Surf.of(C_STONE, Surf.ROCK), Basis(Vector3.UP, -a))
+		_parts.ball(Vector3(60.5 + cos(a) * 5.0, 0.03, -74 + sin(a) * 5.0), Vector3(0.7, 0.18, 0.5), Surf.of(C_STONE, Surf.ROCK), Basis(Vector3.UP, -a), 0)
 
 ## A clipped hedge from a to b: solid, with leaves (TownLook turns the green balls into them).
 func _hedge(a: Vector2, b: Vector2, tall := 3.2) -> void:
@@ -726,7 +718,7 @@ func _lake() -> void:
 	shape.position = _v3(LAKE, BLOCK_TOP * 0.5)
 	block.add_child(shape)
 	shape.owner = _root
-	_bridge({"at": LAKE, "dir": Vector2(1, 0), "wooden": true})
+	_garden_bridge()
 	# Boulders and reeds on the shore.
 	for k in 26:
 		var a := TAU * k / 26.0 + 0.1
@@ -734,7 +726,45 @@ func _lake() -> void:
 			continue
 		var p := LAKE + Vector2(cos(a), sin(a)) * (Pond.shore_radius(a, LAKE_R, 4) + 0.9)
 		var r := _rand(0.6, 1.25)
-		_parts.ball(_v3(p, r * 0.25), Vector3(r * 1.2, r * 0.75, r), Surf.of(C_STONE if k % 3 else Color("b8ae9c"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)))
+		_parts.ball(_v3(p, r * 0.25), Vector3(r * 1.2, r * 0.75, r), Surf.of(C_STONE if k % 3 else Color("b8ae9c"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)), 0)
+
+## The wooden bridge over the pond, from west to east: the size and arch of the town's bridges.
+func _garden_bridge() -> void:
+	var half := BRIDGE_LENGTH * 0.5
+	var n := 44
+	var y := func(u: float) -> float: return BRIDGE_ARCH * (0.5 + 0.5 * cos(PI * clampf(u / half, -1.0, 1.0)))
+	var at := func(u: float, d: float, up: float) -> Vector3: return Vector3(LAKE.x + u, float(y.call(u)) + up, LAKE.y + d)
+	var deck := PackedVector3Array()
+	var rails := PackedVector3Array()
+	var rail_end := half - 4.0
+	for k in n:
+		var u0 := -half + BRIDGE_LENGTH * k / n
+		var u1 := -half + BRIDGE_LENGTH * (k + 1) / n
+		var v: Array[Vector3] = [at.call(u0, -BRIDGE_HALF, 0.0), at.call(u0, BRIDGE_HALF, 0.0), at.call(u1, BRIDGE_HALF, 0.0), at.call(u1, -BRIDGE_HALF, 0.0)]
+		deck.append_array(_up_faces(v))
+		var up := Vector3.UP * 0.03
+		_flat_quad([v[0] + up, v[1] + up, v[2] + up, v[3] + up], C_PLANK[(k * 5) % 3], (v[1] - v[0]).cross(v[3] - v[0]).normalized())
+		var under := Vector3.DOWN * 0.5
+		_flat_quad([v[0] + under, v[1] + under, v[2] + under, v[3] + under], Color("613b1e"), Vector3.DOWN)
+		for s: float in [-1.0, 1.0]:
+			var e0: Vector3 = at.call(u0, s * BRIDGE_HALF, 0.03)
+			var e1: Vector3 = at.call(u1, s * BRIDGE_HALF, 0.03)
+			_flat_quad([e0, e0 + Vector3.DOWN * 0.7, e1 + Vector3.DOWN * 0.7, e1], C_LOG, Vector3(0, 0, s))
+			if absf((u0 + u1) * 0.5) > rail_end:
+				continue
+			var r0: Vector3 = at.call(u0, s * (BRIDGE_HALF - 0.15), 0.0)
+			var r1: Vector3 = at.call(u1, s * (BRIDGE_HALF - 0.15), 0.0)
+			# The railing's wall reaches down to the ground: no kart on the bank gets under the deck.
+			var g0 := Vector3(r0.x, 0.0, r0.z)
+			var g1 := Vector3(r1.x, 0.0, r1.z)
+			rails.append_array([g0, r0 + Vector3.UP * 1.3, r1 + Vector3.UP * 1.3, g0, r1 + Vector3.UP * 1.3, g1])
+			for h: float in [0.6, 1.2]:
+				_rod(r0 + Vector3.UP * h, r1 + Vector3.UP * h, 0.12 if h < 1.0 else 0.17, _wood(C_FENCE[2]), 8)
+			if k % 4 == 0 or u1 + 0.5 > rail_end:
+				_parts.box(r0 + Vector3.UP * 0.6, Vector3(0.36, 1.5, 0.36), _wood(C_LOG))
+				_parts.ball(r0 + Vector3.UP * 1.5, Vector3.ONE * 0.3, BRICK_COLORS[(k / 4) % BRICK_COLORS.size()])
+	_faces_shape(_drive, deck)
+	_faces_shape(_solids, rails)
 
 ## Raked leaves under a rake: karts drive right through (GardenWorld lets them fly).
 func _leaf_pile() -> void:
@@ -888,7 +918,7 @@ func _fence() -> void:
 			var h := tall + 0.35 * sin(k * 2.4)
 			var color: Color = C_FENCE[(k * 7 + k / 5) % 3]
 			_plank(_v3(p, h * 0.5), Vector3(0.5, h, d.length() / n - 0.14), color, yaw)
-			_parts.cylinder(_v3(p, h), 1.24, 1.24, 0.5, Surf.of(color, Surf.WOOD_Y), Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI * 0.5), 20)
+			_parts.cylinder(_v3(p, h), 1.24, 1.24, 0.5, Surf.of(color, Surf.WOOD_Y), Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI * 0.5), 12)
 		for h: float in [2.2, 6.8]:
 			_plank(_v3((a + b) * 0.5, h) - inward * 0.5, Vector3(0.5, 0.9, d.length()), C_LOG, yaw)
 		_box_shape(_solids, _v3((a + b) * 0.5, 5.0) - inward * 0.4, Vector3(1.4, 10, d.length() + 2.0), yaw)
@@ -917,7 +947,7 @@ func _beds() -> void:
 			var a := TAU * k / n
 			var b := TAU * (k + 1) / n
 			_flat_quad([_v3(c, 0.024), _v3(c, 0.024), _v3(c + Vector2(cos(a), sin(a)) * r, 0.024), _v3(c + Vector2(cos(b), sin(b)) * r, 0.024)], C_SOIL)
-			_parts.ball(_v3(c + Vector2(cos(a), sin(a)) * (r + Vector2(0.3, 0.3)), 0.05), Vector3(0.75, 0.22, 0.55), Surf.of(C_WHITE.darkened(0.08) if k % 2 else C_STONE, Surf.ROCK), Basis(Vector3.UP, -a))
+			_parts.ball(_v3(c + Vector2(cos(a), sin(a)) * (r + Vector2(0.3, 0.3)), 0.05), Vector3(0.75, 0.22, 0.55), Surf.of(C_WHITE.darkened(0.08) if k % 2 else C_STONE, Surf.ROCK), Basis(Vector3.UP, -a), 0)
 		var kinds: Array = bed[2]
 		var many := int(r.x * r.y * 0.17)
 		for k in many:

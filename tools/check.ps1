@@ -118,7 +118,16 @@ if (-not $Quick) {
         @{ Name = 'Spielzeugstadt: kid + Papa find all 8'; Args = @('--mode=explore', '--world=spielzeugstadt', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') },
         @{ Name = 'Spielzeugstadt: kid holding gas goes up the car park spiral to the sock, down and home'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=gas', '--speed=0', '--start_at=-90.75,8,0', '--found=8', '--leave=sock', '--expect=sock', '--finish=1', '--seconds=90') },
         @{ Name = 'Spielzeugstadt: kid mashing buttons inside the spiral, no helicopter'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-99.35,47.2,-1.5,1.6', '--seconds=90') },
-        @{ Name = 'Spielzeugstadt: kid holding gas on the car park roof drives down the spiral to the Duplo shop'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=gas', '--speed=0', '--start_at=-70,30,1.57,10.2', '--found=8', '--leave=remote', '--expect=remote', '--seconds=90') }
+        @{ Name = 'Spielzeugstadt: kid holding gas on the car park roof drives down the spiral to the Duplo shop'; Args = @('--mode=explore', '--world=spielzeugstadt', '--players=1', '--input=gas', '--speed=0', '--start_at=-70,30,1.57,10.2', '--found=8', '--leave=remote', '--expect=remote', '--seconds=90') },
+        @{ Name = 'Garten: 2 kids (hands off), Kid speed, no helicopter'; Args = @('--mode=explore', '--world=garten', '--input=none', '--speed=0') },
+        @{ Name = 'Garten: 2 kids holding left, Kid speed'; Args = @('--mode=explore', '--world=garten', '--input=left', '--speed=0') },
+        @{ Name = 'Garten: 2 kids mashing buttons for 150 s, Kid speed'; Args = @('--mode=explore', '--world=garten', '--input=random', '--speed=0', '--seconds=150') },
+        @{ Name = 'Garten: 1 kid steering well finds all 8 (tree house, maze, bean tunnel, pond), Gute Nacht'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=skilled', '--finish=1', '--seconds=300') },
+        @{ Name = 'Garten: kid + Papa find all 8'; Args = @('--mode=explore', '--world=garten', '--control=mixed', '--input=none', '--finish=1', '--seconds=300') },
+        @{ Name = 'Garten: two full-mode drivers at Fast speed find all 8, no helicopter'; Args = @('--mode=explore', '--world=garten', '--control=full', '--input=skilled', '--speed=2', '--seed=1', '--finish=1', '--seconds=200') },
+        @{ Name = 'Garten: kid holding gas goes up round the oak to the kite in the tree house and home'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=gas', '--speed=0', '--start_at=-10.75,-50,0', '--found=8', '--leave=kite', '--expect=kite', '--finish=1', '--seconds=90') },
+        @{ Name = 'Garten: kid holding gas in the tree house takes the slide down to the watering can'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=gas', '--speed=0', '--start_at=12,-30,0,10.2', '--found=8', '--leave=can', '--expect=can', '--seconds=60') },
+        @{ Name = 'Garten: kid mashing buttons on the way up, no helicopter'; Args = @('--mode=explore', '--world=garten', '--players=1', '--input=random', '--speed=0', '--seed=3', '--start_at=-11,-28,3.1,1.6', '--seconds=90') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.
     Get-ChildItem -Path (Join-Path $ProjectRoot 'data\tracks') -Filter *.tres | ForEach-Object {
