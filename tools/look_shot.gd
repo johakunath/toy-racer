@@ -7,6 +7,7 @@ extends Node
 ##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
 ##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
+##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -45,6 +46,20 @@ func _ready() -> void:
 		if args.get("fx", "0") == "1":
 			_show_effects()
 		add_child(Roadside.new(_track, []))
+	if args.get("bedtime", "0") == "1":
+		get_tree().call_group(&"bedtime", &"go_to_bed")
+		for light: DirectionalLight3D in world.find_children("*", "DirectionalLight3D", true, false):
+			light.light_energy *= 0.12
+		var env := (world.find_child("Environment", true, false) as WorldEnvironment).environment
+		env.ambient_light_energy *= 0.3
+		env.background_energy_multiplier *= 0.25
+		for light_name in ["LampLight", "BulbLight"]:
+			var lamp := world.find_child(light_name, true, false) as OmniLight3D
+			if lamp:
+				lamp.light_energy = 2.4
+		Engine.time_scale = 12.0  # without a graphics card a frame takes seconds
+		await get_tree().create_timer(3.5).timeout
+		Engine.time_scale = 1.0
 	var frames := int(args.get("frames", "6"))
 	var shots: Array = []
 	if args.has("at") and _track:

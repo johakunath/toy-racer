@@ -1,6 +1,25 @@
 # Handover
 
-Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 24 Dec 2026: "Garten entdecken" (cloud session)
+
+![](img/garten.jpg) ![](img/garten-nacht.jpg)
+
+- **Third Entdecken world** (layout A, chosen by the owner; sketch in `mockups/garten.png`): a big oak with a tree
+  house. A ramp winds up round the trunk into the hut, a long yellow slide leads down again. Round it: terrace with
+  the house (start and bedtime), vegetable patch to weave through, bean tunnel, hedge maze, washing line, pond with
+  a bridge (instead of the sketched jetty: no dead end), lawn sprinkler with a rainbow, pile of leaves, flower beds.
+- **Lives there:** frogs hop over the bridge, the hedgehog rolls up when a kart comes near, leaves fly, flowers bend
+  aside, bees, butterflies, gnomes. Bedtime: fairy lights, wall lamps, fireflies.
+- **8 new lost things** (kite, rubber boot, shovel, ball, duck, watering can, carrot, strawberry); Hasi, Schnecki and
+  Robbie wait for three of them. `FindBox` takes its slots from the loaded world now.
+- World: `tools/build_garden.gd` (uses the town builder's helpers) -> `scenes/worlds/garten.tscn`; what moves:
+  `scripts/explore/garden_world.gd`; models: `tools/make_garden_world.py`; pictures of lost things: `tools/find_icons.gd`.
+  Music "Under the Oak" (`map_music.py garten`).
+- **Bug fixed, also in Spielzeugstadt:** on the open worlds' bridges the kart did not feel the ground (gas ignored,
+  half steering). The bridges' faces are wound the other way round; the kart's ground ray sees both sides now.
+- 9 new Garten scenarios in `check.ps1`.
 
 ## 23 Dec 2026: Sternenbahn (cloud session)
 

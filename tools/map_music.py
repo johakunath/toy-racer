@@ -226,6 +226,24 @@ WORLD_SONGS = {
         F#5 ~ E5 F#5 D5 ~ . .
         """,
     ),
+    "garten": Song(
+        "Under the Oak", 92, 4, "flute", "tines", "skip",
+        "G2 C3 G2 D3 Em3 C3 Am2 D3 C3 G2 D3 G2",
+        """
+        D5 . G5 B5 ~ A5 G5 .
+        E5 G5 ~ C6 B5 ~ G5 .
+        D5 . G5 A5 B5 ~ D6 B5
+        A5 ~ F#5 . D5 E5 F#5 .
+        G5 ~ B5 . E5 F#5 G5 .
+        A5 G5 E5 ~ C5 . E5 G5
+        A5 . C6 ~ B5 A5 E5 .
+        F#5 A5 ~ D6 . C6 A5 F#5
+        G5 . E5 G5 C6 ~ . B5
+        D6 ~ B5 G5 . D5 G5 B5
+        A5 . C6 A5 F#5 ~ D5 E5
+        G5 ~ . B5 G5 ~ ~ .
+        """,
+    ),
 }
 
 NOTES = dict(zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)))
@@ -357,12 +375,13 @@ def write_tracks(out: Path, only=""):
         )
         print(f"{track_id}: {song.title} + final lap", flush=True)
     for world_id, song in WORLD_SONGS.items():
-        if only:
+        if only and only != world_id:
             continue
         save_ogg(out / f"explore_{world_id}.ogg", render(song, song.bpm), song.title, -6.0)
         print(f"{world_id}: {song.title}", flush=True)
 
 
 if __name__ == "__main__":
-    # `python tools/map_music.py <track id>` writes only that track's two files.
+    # `python tools/map_music.py <track id>` writes only that track's two files
+    # (or that world's one).
     write_tracks(Path(__file__).resolve().parents[1] / "assets" / "music", "".join(sys.argv[1:2]))

@@ -13,17 +13,20 @@ var _parts := {}                  ## Color -> SurfaceTool
 static var _materials := {}       ## "color/rough/coat" -> StandardMaterial3D
 static var _arrays := {}          ## mesh key -> mesh arrays
 var thrifty := false              ## for scenery beside the road: small balls get fewer corners, big ones more
+var triangles := 0                ## added so far (track builders print it)
 
 func _init(rough := 0.6, coat := 0.0) -> void:
 	_rough = rough
 	_coat = coat
 
-## A ball (or an egg, with three radii) around `at`, turned by `basis`.
+## A ball (or an egg, with three radii) around `at`, turned by `basis`. `detail` 0: a pebble.
 func ball(at: Vector3, radii: Vector3, color: Color, basis := Basis.IDENTITY, detail := 1) -> void:
 	var sides := 20 * detail
 	if thrifty:
 		var r := radii[radii.max_axis_index()]
 		sides = 12 if r < 0.55 else (16 if r < 1.1 else (20 if r < 4.0 else 40))
+	if detail == 0:
+		sides = 8
 	var key := "ball%d" % sides
 	if not _arrays.has(key):
 		var mesh := SphereMesh.new()
@@ -114,6 +117,7 @@ func add(arrays: Array, xform: Transform3D, color: Color) -> void:
 	var uvs := PackedVector2Array()
 	if arrays[Mesh.ARRAY_TEX_UV] != null:
 		uvs = arrays[Mesh.ARRAY_TEX_UV]
+	triangles += indices.size() / 3
 	var nb := xform.basis.inverse().transposed()
 	for k in indices:
 		st.set_uv(uvs[k] if k < uvs.size() else Vector2.ZERO)

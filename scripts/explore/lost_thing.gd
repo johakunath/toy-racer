@@ -1,11 +1,11 @@
 class_name LostThing extends Node3D
-## One of the 8 lost things in the living room: big, bright, glowing, turning slowly, with a
+## One of the 8 lost things of an Entdecken world: big, bright, glowing, turning slowly, with a
 ## soft beam of light above it so it can be seen from far away. Toy models from
-## tools/blender/build_lost_things.py, simple shapes as a fallback.
+## tools/blender/build_lost_things.py (the garden's: tools/make_garden_world.py), simple shapes as a
+## fallback.
 ## Found: it spins up and pops (the Fundkiste fills). A friend's thing rides above the kart
 ## until it reaches the friend.
 
-const IDS: Array[String] = ["sock", "remote", "crayon", "puzzle", "brick", "dummy", "car", "dino"]
 const GLOW := Color(1.0, 0.88, 0.4)
 
 var id := ""
