@@ -368,11 +368,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.20214, 4, 22.30735)
 shape = SubResource("CylinderShape3D_gxbx3")
 
 [node name="CollisionShape3D42" type="CollisionShape3D" parent="Solids" unique_id=828294943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 4, -29)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 4, -22)
 shape = SubResource("CylinderShape3D_xk6je")
 
 [node name="CollisionShape3D43" type="CollisionShape3D" parent="Solids" unique_id=828294945]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.575323, 2.5, -28.543865)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.310696, 2.5, -27.608006)
 shape = SubResource("CylinderShape3D_c01ob")
 
 [node name="SandBody" type="StaticBody3D" parent="." unique_id=509926039 groups=["drive"]]
@@ -742,7 +742,7 @@ mesh = ExtResource("20_kc8xs")
 
 [node name="SandLife" type="Node3D" parent="." unique_id=510278921]
 script = ExtResource("21_xu83f")
-digger = Transform3D(-0.8011436, 0, -0.5984721, 0, 1, 0, 0.5984721, 0, -0.8011436, 27, 1.5809445, -29)
+digger = Transform3D(-0.8011436, 0, -0.5984721, 0, 1, 0, 0.5984721, 0, -0.8011436, 21.5, 0.9609564, -22)
 flags = PackedVector4Array(-8.4, 9.3, -27, 0, -16.6, 7.9, -24.6, 0.7, 0.4000001, 9.3, -27, 1.4, 8.6, 7.9, -24.6, 2.1)
 flag_colors = PackedColorArray(0.8901961, 0.14117648, 0.105882354, 1, 1, 0.78431374, 0.11764706, 1, 0.18431373, 0.49803922, 0.9098039, 1, 0.24705882, 0.7058824, 0.2901961, 1)
 tufts = PackedVector4Array()

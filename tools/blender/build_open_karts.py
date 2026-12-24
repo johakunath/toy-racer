@@ -268,6 +268,9 @@ def join(name, origin=(0, 0, 0)):
     return o
 
 
+OFFSET = 0.0  # letters thicker by this much (for a rim), when it is set
+
+
 def text(words, at, right, up, size, colour, deep=0.006):
     """Raised letters centred on `at`; `right` and `up` are the directions as the reader sees them."""
     right, up = Vector(right).normalized(), Vector(up).normalized()
@@ -277,7 +280,7 @@ def text(words, at, right, up, size, colour, deep=0.006):
     c.align_x, c.align_y = "CENTER", "CENTER"
     c.size = size
     c.extrude = deep
-    c.offset = 0.0 if "M" in words else size * 0.008  # thicker letters; an M fills up
+    c.offset = OFFSET or (0.0 if "M" in words else size * 0.008)  # thicker letters; an M fills up
     c.resolution_u = 3
     o = bpy.data.objects.new("text", c)
     bpy.context.scene.collection.objects.link(o)

@@ -27,7 +27,7 @@ const GATE := 4.4                ## half the width between the gate towers' midd
 ## Things to steer round: [kind, spot, size, colour].
 const BUCKETS := [[Vector2(-14, 25), 2.3, Color("2f7fe8")], [Vector2(8, -19), 1.7, Color("ff4b3a")], [Vector2(-31, -10), 2.0, Color("3fb44a")], [Vector2(33, 6), 1.8, Color("ffc81e")]]
 const CAKES := [[Vector2(-20, -9), 1.5, 1.7], [Vector2(-16.5, -12.5), 1.2, 1.4], [Vector2(13, 9), 1.4, 1.6], [Vector2(-22, 18), 1.1, 1.3]]
-const DIGGER := Vector2(27, -29)
+const DIGGER := Vector2(21.5, -22)
 const LAWN_TREES := [Vector2(-58, -30), Vector2(-64, -6), Vector2(-60, 24), Vector2(-44, -52), Vector2(-14, -62), Vector2(16, -60), Vector2(46, -52),
 	Vector2(62, -28), Vector2(66, 0), Vector2(58, 26), Vector2(-46, 52), Vector2(44, 54), Vector2(-78, -48), Vector2(-82, 6), Vector2(-74, 44),
 	Vector2(-30, -80), Vector2(4, -84), Vector2(34, -78), Vector2(72, -56), Vector2(86, -18), Vector2(82, 40), Vector2(20, 74), Vector2(-24, 76), Vector2(60, 78), Vector2(-60, 76)]

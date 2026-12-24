@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "muell"
+display_name = "Die Mülltonne hat Schluckauf"
+sort_order = 90
+fleet = "yard"
+phone = ""
+vehicle = "muellauto"
+caller = "robbe"
+caller_height = 3.6
+guest = "baby_blue"
+guest_height = 2.6
+job = "catch"
+place = Vector2(-85, 53)
+place_yaw = 0.52
+arrive_distance = 12.0
+home = Vector2(-33, 4)
+home_yaw = 0.25

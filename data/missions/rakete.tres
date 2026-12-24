@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rakete"
+display_name = "Die Rakete braucht Sprit"
+sort_order = 100
+phone = "112"
+vehicle = "feuerwehr"
+caller = "astronaut"
+caller_height = 2.8
+guest = "alien_green"
+guest_height = 2.6
+job = "rocket"
+place = Vector2(-56, -3)
+place_yaw = 0.1
+arrive_distance = 15.0
+home = Vector2(12.5, 34.5)
+home_yaw = -2.97

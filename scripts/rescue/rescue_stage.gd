@@ -67,3 +67,11 @@ func _aim() -> void:
 func draw_halves(on: bool) -> void:
 	for node in _under.find_children("*", "SubViewport", true, false):
 		(node as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+
+## Follows something that moves: call every frame instead of move().
+func look(eye: Vector3, at: Vector3, fov: float) -> void:
+	if _tween:
+		_tween.kill()
+	_eye = eye
+	_at = at
+	camera.fov = fov

@@ -2,6 +2,38 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: a fourth evening: moon rocket, long scarf, lost teddy (cloud session)
+
+![](img/kiez-einsatz-4-2026-12-24.jpg)
+
+- **Rocket (Feuerwehr):** pump fuel until eight lamps glow, count down from ten (every press brings the next number), then each
+  player steers his own rocket through smiling stars to the moon and it comes home on a parachute.
+- **Brachiosaurus with a cold (Krankenwagen):** drive round him, every round winds the knitted scarf once more round his neck.
+  Then he sneezes, everybody tumbles, and out flies the bee that was in his nose.
+- **Lost teddy (Polizei):** slide a magnifying glass over barrels, boxes and bushes. Frog, hedgehog, duckling and friends peep out;
+  the teddy is always in the last one, asleep.
+- **Order of the evenings:** helpers, helpers, yard, helpers, then from the start (by `sort_order` of the missions).
+- Code `RocketJob` (with `RocketFire`, shared with the Sternenbahn, and `space_shell.gdshader`), `ScarfJob` (`scarf.gdshader`),
+  `SearchJob`; models `tools/blender/build_mission_toys.py`.
+- **Couch test:** does he count along? Dad can say the numbers aloud, the game only beeps.
+
+## 24 Dec 2026: the yard's evening, three more Einsätze (cloud session)
+
+![](img/kiez-einsatz-3-2026-12-24.jpg)
+
+- **A third evening with its own garage** ("Bauhof": digger, tractor, bin lorry; orange lights, no siren, no emergency number).
+- **Digger:** rocks lie on a triceratops' nest. The arm swings left and right, scoops and tips by itself into the tipper; under
+  the rocks lies the egg, every key press makes a crack, the baby jumps out.
+- **Tractor:** the bus with his plush animals is stuck in the mud. Every press is a tug, left and right in turns pulls best;
+  it comes out with a plop and the mud lands on everybody, on the screen too.
+- **Bin lorry:** the full container has the hiccups. He drives left and right and catches what flies out with the lorry's mouth.
+  At the end the lorry burps.
+- Digger and bin lorry are for the Einsatz only (`missions_only` in the kart's `.tres`), not in the race menu.
+- **How it is built:** `MissionDef.fleet` picks the garage (`RescueGarage.FLEETS`); jobs `DigJob`, `PullJob`, `CatchJob`; models
+  `tools/blender/build_yard_toys.py`. The evenings go round: helpers 1, helpers 2, yard.
+- **All Einsätze:** the pull toward the goal starts after 24 s of one drive (was 40), for kids who hold one key.
+- **Couch test:** which of the nine does he ask for again? Does he find out by himself that left-right-left-right pulls best?
+
 ## 24 Dec 2026: Sandkasten, everybody fills one jar (cloud session)
 
 ![](img/sandkasten-2026-12-24.jpg)

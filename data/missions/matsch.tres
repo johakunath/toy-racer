@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "matsch"
+display_name = "Der Bus steckt im Matsch"
+sort_order = 80
+fleet = "yard"
+phone = ""
+vehicle = "paper_traktor"
+caller = "bauarbeiterin"
+caller_height = 3.0
+guest = ""
+guest_height = 4.0
+job = "pull"
+place = Vector2(38, 62)
+place_yaw = -0.5
+arrive_distance = 14.0
+home = Vector2(-33, 4)
+home_yaw = 0.25

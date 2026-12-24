@@ -15,6 +15,13 @@ const SHOTS := {
 		["reunion", 4.5], ["dance", 1.5], ["dance", 4.0], ["home", 3.0]],
 	"ladder": [["tell", 1.2], ["drive", 6.0], ["tree", 2.0], ["tree", 4.6], ["slide", 0.5], ["slide", 1.8], ["slide", 3.2], ["party", 2.4], ["home", 3.0]],
 	"ducks": [["tell", 1.2], ["drive", 6.0], ["waiting", 1.8], ["waiting", 5.2], ["crossing", 2.6], ["crossing", 6.6], ["ballet", 1.0], ["ballet", 3.0], ["ballet", 6.0], ["home", 3.0]],
+	"dig": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["dig", 2.4], ["dig", 5.0], ["dig", 12.0], ["dig", 24.0], ["egg", 1.6], ["hatch", 1.6], ["hatch", 4.4], ["home", 3.0]],
+	"pull": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["pull", 1.4], ["pull", 5.0], ["pull", 9.0], ["pop", 0.5], ["pop", 1.5], ["shake", 1.2], ["party", 2.0], ["home", 3.0]],
+	"catch": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["catch", 3.0], ["catch", 6.0], ["catch", 12.0], ["surprise", 1.2], ["surprise", 2.6], ["burp", 0.7], ["burp", 3.0], ["home", 3.0]],
+	"rocket": [["tell", 1.2], ["drive", 6.0], ["fuel", 3.4], ["fuel", 8.0], ["board", 0.7], ["count", 1.2], ["count", 9.0], ["fly", 0.9], ["fly", 5.0], ["fly", 11.0], ["fly", 17.0],
+		["moon", 1.8], ["moon", 3.6], ["down", 2.6], ["down", 7.6], ["party", 2.4], ["home", 3.0]],
+	"scarf": [["tell", 1.2], ["drive", 6.0], ["wrap", 3.0], ["wrap", 10.0], ["wrap", 20.0], ["tickle", 3.9], ["sneeze", 0.55], ["sneeze", 1.2], ["sneeze", 3.4], ["kiss", 2.9], ["kiss", 5.0], ["home", 3.0]],
+	"search": [["tell", 1.2], ["drive", 6.0], ["search", 2.0], ["search", 4.0], ["search", 8.0], ["search", 13.0], ["wake", 1.6], ["hug", 0.6], ["hug", 2.6], ["home", 3.0]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 
@@ -52,9 +59,9 @@ func _physics_process(delta: float) -> void:
 	var shots: Array = SHOTS[rescue.mission().job]
 	if args.has("shots") and _next < shots.size():
 		var spec: Array = shots[_next]
-		# Drawing is slow without a graphics card: only the moments before each picture are drawn.
-		RenderingServer.render_loop_enabled = spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
-			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3
+		# Drawing is slow without a graphics card: the world is only drawn just before each picture.
+		_draw_world(spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
+			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3)
 		if spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]):
 			_save("%s/%02d_%s.png" % [args["shots"], _next, spec[0]])
 			_next += 1
@@ -76,6 +83,12 @@ func _physics_process(delta: float) -> void:
 	if rescue.play_time < float(args.get("seconds", "200")) and (_night < 1.0 or args.has("shots") or args.has("shot")):
 		return
 	_report()
+
+## The frames themselves go on, else everything that is sent to the graphics card piles up in memory.
+func _draw_world(on: bool) -> void:
+	get_viewport().disable_3d = not on
+	for view: SubViewport in get_tree().root.find_children("*", "SubViewport", true, false):
+		view.disable_3d = not on
 
 func _save(path: String) -> void:
 	var image := get_viewport().get_texture().get_image()

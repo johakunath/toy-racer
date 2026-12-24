@@ -86,6 +86,13 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 		_roof_sound.bus = &"Effects"
 		_roof_sound.volume_db = -6.0
 		add_child(_roof_sound)
+	if body:
+		for part in model.find_children("on-*", "Node3D", true, false):
+			var spot := body.transform.affine_inverse() * (part as Node3D).transform
+			part.owner = null
+			part.get_parent().remove_child(part)   # an arm that leans and bounces with the body
+			body.add_child(part)
+			(part as Node3D).transform = spot
 	if body == null and not wheels.is_empty():
 		# Some packs hang the wheels on the body mesh. Use that mesh as the body and move the
 		# wheels next to it, so the body can lean and bounce without taking the wheels along.

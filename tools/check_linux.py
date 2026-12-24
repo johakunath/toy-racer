@@ -30,6 +30,11 @@ def script_errors(text: str) -> list:
     return [line for line in text.splitlines() if re.search(r"SCRIPT ERROR|Parse Error|Compile Error|Failed to load script", line)]
 
 
+def engine_errors(text: str) -> list:
+    """Errors the engine reports about something a script did: the race goes on, but a line did nothing."""
+    return [found.group(1) for found in re.finditer(r"^(ERROR: .*)\n +at: .*\n +GDScript backtrace", text, re.M)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true")
@@ -73,7 +78,7 @@ def main() -> int:
 
     def race(scenario: tuple) -> tuple:
         code, out = run(["--fixed-fps", "60", "res://scenes/race.tscn", "--", "--smoke", *scenario[1]])
-        return scenario[0], code == 0 and "SMOKE RESULT: PASS" in out and not script_errors(out), out
+        return scenario[0], code == 0 and "SMOKE RESULT: PASS" in out and not script_errors(out) and not engine_errors(out), out
 
     with concurrent.futures.ThreadPoolExecutor(opts.jobs) as pool:
         for name, ok, out in pool.map(race, scenarios):

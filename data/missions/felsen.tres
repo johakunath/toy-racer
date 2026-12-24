@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "felsen"
+display_name = "Das Nest unter den Steinen"
+sort_order = 70
+fleet = "yard"
+phone = ""
+vehicle = "bagger"
+caller = "tricera"
+caller_height = 6.5
+guest = "baby_pink"
+guest_height = 2.4
+job = "dig"
+place = Vector2(47, -64)
+place_yaw = 0.4
+arrive_distance = 15.0
+home = Vector2(-33, 4)
+home_yaw = -2.85
