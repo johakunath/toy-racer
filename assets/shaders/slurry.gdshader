@@ -9,7 +9,7 @@ void vertex() {
 
 void fragment() {
 	float streak = texture(noise_tex, vec2(UV.x * 2.0, UV.y * 0.4 - TIME * 0.8)).r;
-	ALBEDO = mix(vec3(0.46, 0.47, 0.49), vec3(0.68), streak);
+	ALBEDO = mix(vec3(0.26, 0.27, 0.29), vec3(0.42), streak);
 	ROUGHNESS = 0.3;
 	SPECULAR = 0.5;
 }

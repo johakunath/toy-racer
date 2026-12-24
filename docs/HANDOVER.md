@@ -2,6 +2,24 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: a sixth evening: the big building site (cloud session)
+
+![](img/kiez-einsatz-6-2026-12-24.jpg)
+
+- **One evening, one house.** The three missions build on each other: what one has done, the next one finds.
+- **Digger, the pit:** swings heap after heap of earth into the tipper. Under the last one somebody snores: a mole. Every press
+  honks, at the fifth he jumps up, a helmet falls on his head, and he is the foreman from now on.
+- **Concrete mixer, the floor:** left and right swing the chute, the concrete rises where it lands. Then nobody can wait until it is
+  dry: every press sends the next toy through it, and the prints stay (duck, frog, paw, dinosaur, heart, and the mole on his belly).
+- **Crane, the house:** eight parts swing on the hook over the place that glows, they go down and click by themselves. Once a cow
+  hangs on the hook. At the end the house opens its eyes and everybody moves in.
+- **How it is built:** `BuildingSite` is the place all three share (`become(Stage)` shows what is already done, also when a single
+  mission is started); jobs `PitJob` (extends `DigJob`), `MixerJob` (`concrete.gdshader`: level per column, heap, prints), `CraneJob`;
+  models `tools/blender/build_site_toys.py`; garage `RescueGarage.FLEETS["site"]`; karts `betonmischer`, `kran` (`missions_only`).
+- **Fans' stands:** on Gartenrunde and Sandburg-Strand their corners stood on the road; `_add_life` now moves them out. Found with the
+  new `tools/lane_check.gd`, which lists scenery that sticks into the driving lane.
+- **Couch test:** does he see that it is the same house every time? Does he say "nochmal" at the prints?
+
 ## 24 Dec 2026: a fifth evening: flag thief, mad traffic light, foam (cloud session)
 
 ![](img/kiez-einsatz-5-2026-12-24.jpg)

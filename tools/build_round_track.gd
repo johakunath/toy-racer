@@ -1097,6 +1097,16 @@ func _add_world_marks(root: Node3D, cfg: Dictionary, length: float) -> void:
 		tangent.y = 0.0
 		LivingRoom.brick_tower(root, _pos[i] + _right[i] * mid + Vector3(0, ROAD_Y + 0.27, 0), tangent.normalized(), 3 + t % 2 * 2, t)
 
+## How far the fans' stand (28 x 5 metres, long side along `tangent`) is from the middle of the road.
+func _stand_gap(spot: Vector3, tangent: Vector3) -> float:
+	var gap := INF
+	for p in _pos:
+		var d := Vector2(p.x - spot.x, p.z - spot.z)
+		var along := maxf(absf(d.x * tangent.x + d.y * tangent.z) - 14.0, 0.0)
+		var off := maxf(absf(d.y * tangent.x - d.x * tangent.z) - 2.5, 0.0)
+		gap = minf(gap, Vector2(along, off).length())
+	return gap
+
 ## Outdoors: a stand of cheering fans just before the start line (on whichever side has
 ## room) and the Duplo plane circling the track high up.
 func _add_life(root: Node3D, center: Vector3, size: Vector3) -> void:
@@ -1110,6 +1120,10 @@ func _add_life(root: Node3D, center: Vector3, size: Vector3) -> void:
 		if not _is_clear(spot, 1.6):
 			continue
 		var tangent := _pos[(i + 1) % _count] - _pos[i]
+		tangent = Vector3(tangent.x, 0, tangent.z).normalized()
+		# On the inside of a bend its corners would stand on the road: a little further out then.
+		while _stand_gap(spot, tangent) < HALF_WIDTH + 0.9:
+			spot += _right[i] * side * 0.25
 		# The stand's long side runs along the road; its fans face the road.
 		var yaw := atan2(-side * tangent.z, side * tangent.x)
 		LivingRoom.outdoor_life(root, spot, yaw, Vector3(center.x, 0, center.z), maxf(size.x, size.z) * 0.4)

@@ -366,7 +366,7 @@ func _sofa() -> void:
 	for c: Array in [[60.0, 0, 0.1], [35.0, 2, -0.15], [68.5, 4, -0.1], [-6.0, 1, 0.12], [-24.0, 5, -0.1], [104.0, 3, 0.0]]:
 		_cushion(Vector3(c[0], y + SEAT + 4.0, back + 1.1), Vector3(8.4, 8.4, 2.6), PILLOWS[c[1]], Basis(Vector3.RIGHT, -0.3) * Basis(Vector3.BACK, c[2]), 0.47)
 	_cushion(Vector3(108.6, y + SEAT + 3.8, -97.0), Vector3(2.6, 8.0, 8.4), PILLOWS[2], Basis(Vector3.BACK, -0.28), 0.47)
-	_toy("loewe", Vector3(47.5, y + SEAT, -111.0), 12.0, 0.05, ToyMotion.Kind.NOD, 0.05, 0.25)
+	_toy("loewe", Vector3(47.5, y + SEAT, -112.2), 11.0, 0.05, ToyMotion.Kind.NOD, 0.05, 0.25)
 	_toy("hase", Vector3(26.0, y + SEAT, -112.5), 7.5, 0.25, ToyMotion.Kind.ROCK, 0.06, 0.35)
 	_toy("elch", Vector3(-15.0, y + SEAT, -112.0), 7.0, 0.1, ToyMotion.Kind.ROCK, 0.05, 0.3)
 	_toy("baer", Vector3(103.5, y + SEAT, -109.0), 10.0, -0.7, ToyMotion.Kind.ROCK, 0.05, 0.3)

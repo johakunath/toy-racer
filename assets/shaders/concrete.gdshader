@@ -117,8 +117,8 @@ void fragment() {
 	float fine = texture(noise_tex, at * 1.9).g;
 	vec3 n = normalize(normalize(flat_normal) + vec3(slope.x, 0.0, slope.y) * 0.16 + vec3(grain - 0.5, 0.0, fine - 0.5) * 0.18);
 	NORMAL = normalize((VIEW_MATRIX * vec4(MODEL_NORMAL_MATRIX * n, 0.0)).xyz);
-	vec3 color = mix(vec3(0.50, 0.51, 0.53), vec3(0.62, 0.62, 0.63), grain * 0.7 + fine * 0.3);
-	color = mix(color, vec3(0.74, 0.73, 0.71), 1.0 - wet);
+	vec3 color = mix(vec3(0.27, 0.28, 0.30), vec3(0.37, 0.37, 0.38), grain * 0.7 + fine * 0.3);
+	color = mix(color, vec3(0.52, 0.51, 0.49), 1.0 - wet);
 	ALBEDO = color * (1.0 - 0.42 * here);
 	ROUGHNESS = mix(0.85, 0.28 + 0.25 * fine, wet);
 	SPECULAR = 0.5;

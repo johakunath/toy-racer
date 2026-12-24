@@ -29,7 +29,7 @@ func build() -> void:
 	_snore.text = "Z z z"
 	_snore.font_size = 150
 	_snore.pixel_size = 0.012
-	_snore.outline_size = 36
+	_snore.outline_size = 26
 	_snore.outline_modulate = Color("23263a")
 	_snore.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_snore.hide()
@@ -91,7 +91,8 @@ func _show_find() -> void:
 func _tick_egg(delta: float) -> void:
 	var mole := _site.mole
 	_snore.position = BED + Vector3(-2.2 + sin(_time * 1.7) * 0.25, 1.5 + fposmod(_time * 0.7, 1.4), 0)
-	_snore.modulate.a = 1.0 - fposmod(_time * 0.7, 1.4) / 1.4
+	_snore.modulate.a = 1.0 - smoothstep(0.9, 1.4, fposmod(_time * 0.7, 1.4))
+	_snore.outline_modulate.a = _snore.modulate.a
 	if _part_time < 1.4:
 		return
 	_wait += delta

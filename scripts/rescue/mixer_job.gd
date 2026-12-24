@@ -28,6 +28,7 @@ class Mixer:
 	var speed := 0.0
 	var dry := 0.0
 	var open := 0.0              ## the stream, 0 shut .. 1
+	var fold := 0.0              ## the chute, 1 folded up
 	var rope: MeshInstance3D
 
 class Guest:
@@ -188,8 +189,7 @@ func _tick_pour(delta: float) -> void:
 		_go(Part.WAIT)
 		say("found", -2.0)
 		_sound.stop()
-		var x := -1.2
-		stage.move(to_scene(Vector3(x, 8.6, 15.0)), to_scene(Vector3(-0.9, 0.9, 1.6)), 46.0, 1.5)
+		stage.move(to_scene(Vector3(-2.2, 9.0, 15.6)), to_scene(Vector3(-1.9, 0.9, 1.6)), 46.0, 1.5)
 
 func _column(k: int) -> float:
 	return ((k + 0.5) / BuildingSite.COLUMNS * 2.0 - 1.0) * BuildingSite.HALF.x
@@ -241,7 +241,9 @@ func _draw_mixer(i: int, m: Mixer, delta: float) -> void:
 		m.visual.driver.animate(delta, 0.0, 0.0, 0.0)
 	if part != Part.POUR:
 		m.open = move_toward(m.open, 0.0, delta * 3.0)
-	var end := Vector3(m.x, 1.75, LAND_Z)
+	# When it is empty the chute folds up, out of the picture.
+	m.fold = move_toward(m.fold, 0.0 if part == Part.POUR or m.open > 0.02 else 1.0, delta * 1.1)
+	var end := Vector3(m.x, 1.75, LAND_Z).lerp(m.hinge + Vector3(0, 1.7, -0.5), smoothstep(0.0, 1.0, m.fold))
 	var way := end - m.hinge
 	var forward := way.normalized()
 	var side := Vector3.UP.cross(forward).normalized()
