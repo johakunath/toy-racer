@@ -8,7 +8,8 @@ shader_type spatial;
 //   18 log (UV.x 0..1 round it)  19 trodden earth (Waldkurs, tools/tile_road.gd)
 //   20 playground rubber  21 sand track  22 damp packed sand (castle walls, UV = metres)
 //   23 lava rock with glowing cracks (Dino-Vulkan)  24 rainbow of glowing glass (Sternenbahn)
-//   25 neon tube (UV.x 0..1 round it)
+//   25 neon tube (UV.x 0..1 round it)  26 wet glass mosaic  27 terry towel  28 enamel of the bathtub
+//   29 bath sponge  30 quilted toilet paper (Piratenbad)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 #include "lava.gdshaderinc"
@@ -43,6 +44,10 @@ void vertex() {
 // Soft bell curve, 1 at x = 0.
 float bell(float x, float w) {
 	return exp(-x * x / (w * w));
+}
+
+float dice(vec2 cell) {
+	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
 }
 
 void fragment() {
@@ -308,6 +313,107 @@ void fragment() {
 		base = mix(base * 0.2, vec3(0.6, 0.62, 0.75), collar);
 		rough = 0.2;
 		coat = 0.8;
+	} else if (mat == 26) {
+		// Glass mosaic, 0.5 m stones in three blues with pale grout, wet in patches.
+		vec2 q = vec2(across, along) / 0.5;
+		vec2 id = floor(q);
+		vec2 f = fract(q);
+		float px = fwidth(q.x) + fwidth(q.y);
+		float far = smoothstep(0.25, 0.9, px);
+		vec2 e = min(f, 1.0 - f);
+		float stone = mix(smoothstep(0.035, 0.06 + px * 0.5, min(e.x, e.y)), 0.86, far);
+		float tone = dice(id);
+		vec3 tint = base * mix(0.72, 1.4, tone);
+		tint = mix(tint, vec3(0.02, 0.42, 0.55), step(0.86, dice(id + 7.3)) * 0.75);
+		tint = mix(tint, base * 1.05, far);
+		// Every nine metres a wave of light stones runs across the road.
+		float wave = abs(fract((id.y * 0.5 + floor(1.6 * sin(id.x * 0.75) + 0.5)) / 9.0) - 0.5) * 9.0;
+		tint = mix(tint, vec3(0.2, 0.62, 0.78), (1.0 - smoothstep(0.24, 0.26 + px * 0.3, wave)) * 0.6);
+		base = mix(vec3(0.3, 0.42, 0.5), tint, stone);
+		float wet = smoothstep(0.5, 0.72, patches.r * 0.7 + patches.b * 0.35);
+		base *= 1.0 - 0.18 * wet;
+		vec2 lean = (vec2(dice(id + 3.1), dice(id + 5.7)) - 0.5) * 0.09 * (1.0 - far);
+		vec2 round_edge = (f - 0.5) * smoothstep(0.32, 0.5, abs(f - 0.5)) * 0.5 * (1.0 - far);
+		n = normalize(n + (t_across * (lean.x + round_edge.x) + t_along * (lean.y + round_edge.y)) * (1.0 - 0.6 * wet));
+		rough = mix(0.85, mix(0.34, 0.12, wet), stone);
+		coat = 0.3 * stone;
+		spec = 0.45;
+		ao = mix(1.0, 0.55, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 27) {
+		// Terry towel: rows of small loops, broad stripes, a woven border every 12 m.
+		vec3 weave = texture(fabric_detail, vec2(along, across) * 0.7).rgb;
+		vec3 fluff = texture(asphalt_detail, vec2(across, along) * 1.1).rgb;
+		vec2 b = unpack_bump(texture(asphalt_normal, vec2(across, along) * 1.1));
+		float stripe = smoothstep(0.48, 0.5, abs(fract(along / 6.0) - 0.5) * 2.0);
+		base = mix(base, base * 0.45 + vec3(0.5, 0.47, 0.42), stripe * 0.85);
+		float border = 1.0 - smoothstep(0.3, 0.32, abs(fract(along / 12.0 + 0.5) - 0.5) * 12.0);
+		float loops = 0.5 + 0.5 * sin(along * 28.0 + sin(across * 21.0) * 1.2);
+		loops = mix(loops, 0.5, smoothstep(0.03, 0.12, fwidth(along)));
+		base *= mix(0.74 + 0.3 * loops + (fluff.r - 0.5) * 0.9, 0.95 + (weave.r - 0.5) * 0.8, border);
+		n = normalize(n + (t_across * b.x + t_along * (b.y + (loops - 0.5) * 0.5)) * mix(0.9, 0.2, border));
+		float pressed = bell(abs(across) - 0.75, 0.5);
+		base *= 1.0 - 0.14 * pressed;
+		rough = 0.98;
+		spec = 0.2;
+		ao = mix(0.7, 1.0, fluff.b) * mix(1.0, 0.55, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 28) {
+		// Enamel with a film of water: drops, and thin runs between them.
+		vec2 q = vec2(across, along) * 1.3;
+		vec2 id = floor(q);
+		vec2 at = vec2(dice(id), dice(id + 9.1)) * 0.6 + 0.2;
+		float size = 0.08 + 0.2 * dice(id + 4.4);
+		vec2 d = fract(q) - at;
+		float r = length(d) / size;
+		float drop = (1.0 - smoothstep(0.85, 1.0, r)) * step(0.42, dice(id + 2.2)) / (1.0 + fwidth(along) * 9.0);
+		n = normalize(n + (t_across * d.x + t_along * d.y) / size * drop * 0.7);
+		base *= 1.0 + (patches.r - 0.5) * 0.16;
+		base = mix(base, base * 1.18 + 0.03, drop * (0.4 + 0.6 * clamp(-d.y / size, 0.0, 1.0)));
+		// Joined panels, so the speed shows.
+		float part = fract(along / 6.0) * 6.0;
+		base *= 1.0 - 0.45 * (1.0 - smoothstep(0.03, 0.05 + fwidth(along), min(part, 6.0 - part)));
+		rough = 0.16;
+		coat = 0.35;
+		ao = mix(1.0, 0.6, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 29) {
+		// Sponge: holes of two sizes, from every side.
+		vec2 s = abs(n.y) > 0.6 ? p : (abs(n.x) > abs(n.z) ? world.zy : world.xy);
+		float hole = 0.0;
+		for (int layer = 0; layer < 2; layer++) {
+			vec2 q = turn(s, float(layer) * 0.9) * (layer == 0 ? 1.15 : 2.7);
+			vec2 id = floor(q);
+			vec2 at = vec2(dice(id + float(layer) * 5.0), dice(id + 8.3)) * 0.5 + 0.25;
+			vec2 d = (fract(q) - at) * vec2(1.0, 0.7 + 0.6 * dice(id + 1.7));
+			float size = 0.1 + 0.14 * dice(id + 3.9);
+			hole = max(hole, (1.0 - smoothstep(size * 0.7, size, length(d))) * step(0.3, dice(id + 6.1)));
+		}
+		vec3 fine = texture(asphalt_detail, s * 0.8).rgb;
+		base *= 0.94 + (fine.r - 0.5) * 0.5 + (patches.r - 0.5) * 0.15;
+		base = mix(base, base * vec3(0.55, 0.4, 0.22), hole * 0.85);
+		rough = 0.95;
+		spec = 0.2;
+		ao = mix(1.0, 0.6, hole);
+	} else if (mat == 30) {
+		// Toilet paper: two soft plies with a printed quilt and a perforation every 4 m.
+		vec2 q = vec2(across, along) * 0.9;
+		vec2 dia = abs(fract(vec2(q.x + q.y, q.x - q.y) * 0.5) - 0.5);
+		float seam = min(dia.x, dia.y);
+		float dent = 1.0 - smoothstep(0.0, 0.07, seam);
+		vec3 fine = texture(fabric_detail, vec2(along, across) * 0.9).rgb;
+		base *= 0.93 + (fine.r - 0.5) * 0.22 - dent * 0.1;
+		// A small heart in every other diamond.
+		vec2 cell = vec2(q.x + q.y, q.x - q.y) * 0.5;
+		vec2 h = fract(cell) - 0.5;
+		h = vec2(h.x + h.y, h.x - h.y) * 2.6;
+		h.y = h.y * 1.1 - 0.35 * sqrt(abs(h.x));
+		float heart = (1.0 - smoothstep(0.42, 0.47, length(h))) * step(0.5, fract((floor(cell.x) + floor(cell.y)) * 0.5));
+		base = mix(base, vec3(0.85, 0.42, 0.52), heart * 0.55);
+		float row = abs(fract(along / 4.0 + 0.5) - 0.5) * 4.0;
+		float dots = step(0.5, fract(across * 3.0));
+		base *= 1.0 - (1.0 - smoothstep(0.04, 0.05 + fwidth(along), row)) * mix(0.25, 0.6, dots);
+		n = normalize(n + (t_across * sign(dia.y - dia.x) + t_along) * dent * 0.1);
+		rough = 0.97;
+		spec = 0.2;
+		ao = mix(1.0, 0.6, smoothstep(3.25, 3.65, abs(across)));
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;

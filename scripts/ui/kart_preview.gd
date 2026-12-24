@@ -6,6 +6,7 @@ var cheering := false
 ## Stickers to show on the kart (players' karts: Game.sticker_ids(); none for the computer's).
 var stickers: Array[String] = []
 var spin_speed := 0.7
+var base_yaw := 0.45   ## the middle of the swing
 var shown_kart: KartDef
 var shown_driver: DriverDef
 var shown_paint := Color(0, 0, 0, 0)
@@ -114,6 +115,6 @@ func show_kart(kart_def: KartDef, driver_def: DriverDef, paint := Color(0, 0, 0,
 func _process(delta: float) -> void:
 	_time += delta
 	# Swing left and right instead of spinning, so a paper driver always shows its front.
-	_visual.rotation.y = 0.45 + sin(_time * spin_speed) * 0.75
+	_visual.rotation.y = base_yaw + sin(_time * spin_speed) * 0.75
 	if _visual.driver:
 		_visual.driver.animate(delta, sin(_time * 1.3) * 0.6, 0.7, 0.0)

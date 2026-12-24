@@ -8,6 +8,7 @@ extends Node
 ##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
+##   --vehicles=zug,kart   the vehicles of the first karts
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -42,7 +43,7 @@ func _ready() -> void:
 		_camera.add_child(atmosphere.make_camera_weather())
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	if _track and args.get("karts", "1") == "1":
-		_spawn_karts()
+		_spawn_karts(args.get("vehicles", ""))
 		if args.get("fx", "0") == "1":
 			_show_effects()
 		add_child(Roadside.new(_track, []))
@@ -94,11 +95,12 @@ func _vec(text: String) -> Vector3:
 	var p := text.split_floats(",")
 	return Vector3(p[0], p[1], p[2])
 
-func _spawn_karts() -> void:
+func _spawn_karts(vehicles: String) -> void:
+	var wanted: PackedStringArray = vehicles.split(",", false)
 	for i in 4:
 		var kart := (load("res://scenes/kart.tscn") as PackedScene).instantiate() as Kart
 		add_child(kart)
-		kart.setup(Game.karts[i % Game.karts.size()], Game.drivers[(i * 3) % Game.drivers.size()], Game.PLAYER_COLORS[i])
+		kart.setup(Game.kart_by_id(wanted[i]) if i < wanted.size() else Game.karts[i % Game.karts.size()], Game.drivers[(i * 3) % Game.drivers.size()], Game.PLAYER_COLORS[i])
 		kart.frozen = true
 		_karts.append(kart)
 

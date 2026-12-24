@@ -2,6 +2,40 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: Rennwagen, Krankenwagen and Zug are new (cloud session)
+
+![](img/new-vehicles-2026-12-24.jpg)
+
+- **Rennwagen:** a single-seater with wings, side pods, number 7 and slicks, in the player's colour (was Kenney's).
+- **Krankenwagen:** checks, hearts, 112, a teddy on the stretcher. The roof on its hinge (horn) is glass now, so the
+  driver can be seen when it is shut.
+- **Zug:** still green and navy like the toy, now a steam engine with a face, bell, coal and six spoked wheels.
+  Steam comes out of the chimney (horn).
+- **Buggy, Feuerwehr, Rakete, Badewanne:** their rims were hidden behind a black disc; now you see the spokes. The Kart
+  was left as it is (local session).
+- All in `tools/blender/build_open_karts.py` (Blender needs `numpy`). `tools/vehicle_sheet.tscn` takes `--only=`,
+  `--yaws=`; `tools/look_shot.tscn` takes `--vehicles=`.
+- `race*.glb` (Kenney) and `models/toys/zug.glb` are no longer used by the game; `models/toys/krankenwagen.glb` only
+  stands in the Wohnzimmer.
+- **Co-op check:** the rope's pull itself is measured now too; with too few comparable stretches the speeds alone
+  could fail a good run.
+
+## 24 Dec 2026: Piratenbad (cloud session)
+
+![](img/piratenbad-2026-12-24.jpg)
+
+- **New track** (716 m, 4 laps, about 5 minutes at Kid speed) from the third sketch of 23 Dec: up a stack of towels
+  onto the bathtub's rim, over a plank onto the pirate ship, a jump off its bow into sponges, through the turning drum
+  of the washing machine, over a step stool (small jump) and through three rolls of toilet paper.
+- **Bath toys** (`assets/models/bath/`, built by `tools/make_bath_toys.py`): shark, whale, octopus, ducks, parrot.
+  `BathLife` moves them, plus bubbles that pop when a kart drives into them, cannons that shoot bubbles, the drum with
+  its washing, tap, shower and the crew's hats. Nothing has a collider, nothing is built in headless runs.
+- Room, tub, ship and furniture: `tools/track_bath.gd` (config key `"bath"`, shapes shared with `TrackRoom`). Walls and
+  floor: `tiles.gdshader`. Road surfaces 26 to 30 in `road.gdshader` (mosaic, towel, enamel, sponge, tissue). Light
+  `Atmosphere.Look.BATH`. Music "Bathtub Buccaneers" (`map_music.py piratenbad`).
+- 4 new Piratenbad races in `check.ps1`.
+- **Not tested on the PC:** frame rate with two players.
+
 ## 24 Dec 2026: "Garten entdecken" (cloud session)
 
 ![](img/garten.jpg) ![](img/garten-nacht.jpg)

@@ -54,6 +54,8 @@ var _rope_ticks := 0
 var _race_ticks := 0
 var _reach_ticks := 0       ## smoke: ticks with dad clearly inside the rope's reach
 var _reach_rope_ticks := 0  ## ... and of those, ticks with the rope tied on
+var _pull_sum := 0.0               ## the pull at work on the kid's kart, and the ticks it was looked at
+var _pull_n := 0.0
 var _towed_sum := PackedFloat64Array()
 var _towed_n := PackedFloat64Array()
 var _free_sum := PackedFloat64Array()
@@ -375,6 +377,14 @@ func _smoke_sample(link: Link) -> void:
 		_reach_ticks += 1
 		if link.connected:
 			_reach_rope_ticks += 1
+	if not _smoke_tow_off() and _dad_in_reach(link.kid) and link.strength >= 0.95:
+		# What the pull adds to the kart's own top speed right now, straight from the kart.
+		var with_pull := link.kid.kart.cruise_speed()
+		var tow := link.kid.kart.tow
+		link.kid.kart.tow = 0.0
+		_pull_sum += with_pull / maxf(link.kid.kart.cruise_speed(), 0.1) - 1.0
+		_pull_n += 1.0
+		link.kid.kart.tow = tow
 	# Skip the start of each window (the kart needs a moment to change speed) and boosts.
 	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or link.kid.kart.is_boosting():
 		return
@@ -425,6 +435,8 @@ func smoke_report() -> bool:
 	var reach_share := float(_reach_ticks) / maxf(_race_ticks, 1.0)
 	var tied_in_reach := float(_reach_rope_ticks) / maxf(_reach_ticks, 1.0)
 	print("SMOKE COOP dad_in_reach=%.0f%% rope_tied_in_reach=%.0f%%" % [100.0 * reach_share, 100.0 * tied_in_reach])
+	var pull := _pull_sum / maxf(_pull_n, 1.0)
+	print("SMOKE COOP pull=+%.1f%% of top speed over %d ticks" % [100.0 * pull, int(_pull_n)])
 	print("SMOKE COOP rope=%.0f%% kid_speed_towed=%.3f kid_speed_without_pull=%.3f gain=%+.1f%% compared=%.0f gifts_sent=%d gifts_arrived=%d gifts_back=%d gifts_used=%d" % [
 		100.0 * rope_share, towed, free, 100.0 * (towed / maxf(free, 0.01) - 1.0), both, _gifts_sent, _gifts_got, _gifts_back, _gifts_used])
 	# Speed: the same stretches of road with and without the pull. 23 Dec 2026, 16 seeds: every run
@@ -434,7 +446,10 @@ func smoke_report() -> bool:
 	# How long the test dad manages to stay in reach depends on the run (items, catch-up), so it
 	# only needs to be long enough to measure (1 Dec 2026: one seed in seven had him behind the
 	# kid for most of the race, rope 38 %, under the old 40 % rule).
-	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and both > 100.0 and towed > free * (0.97 if both >= 1000.0 else 0.85) \
+	# Under 100 samples the two speeds say nothing (24 Dec 2026: one seed in the Riesenrunde
+	# had 39 and came out at -14 %): there the pull itself, measured above, has to do.
+	var towed_enough := both < 100.0 or towed > free * (0.97 if both >= 1000.0 else 0.85)
+	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and pull > 0.03 and _pull_n > 300.0 and towed_enough \
 		and _gifts_sent >= 2 and _gifts_got + _gifts_back >= _gifts_sent - 1  # every present lands somewhere
 	if not ok:
 		print("SMOKE   co-op help did not work (rope, pull or gifts)")

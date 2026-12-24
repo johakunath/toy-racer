@@ -181,6 +181,6 @@ func _animate_puffs(delta: float) -> void:
 		_puff_age[i] = age if age < 1.1 else -1.0
 		var t := age / 1.1
 		puff.visible = t < 1.0
-		puff.position = Vector3(0.0, top + 0.05 + t * 0.9, centre.z + half_length * 0.6 - t * 0.5)
+		puff.position = Vector3(0.0, top + 0.05 + t * 0.9, centre.z + half_length * 0.66 - t * 0.5)
 		puff.scale = Vector3.ONE * (0.6 + t * 1.8)
 		puff.transparency = t
