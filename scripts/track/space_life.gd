@@ -19,6 +19,7 @@ const LAUNCH_NEAR := 26.0
 const FLIGHT := 26.0                    ## seconds from lift-off to landing
 const RING_TILT := 0.27
 const RING := Vector2(17.5, 27.0)
+const ROCKS_TO := 23.4                   ## farther out the ring crosses the road: dust only, no rocks
 
 class Toy:
 	var root: Node3D
@@ -206,7 +207,7 @@ func _make_ring() -> void:
 	var tones: Array[Color] = []
 	for k in 260:
 		var a := rng.randf() * TAU
-		var r := lerpf(RING.x + 0.6, RING.y - 0.4, rng.randf())
+		var r := lerpf(RING.x + 0.6, ROCKS_TO, rng.randf())
 		spots.append(Transform3D(_any_turn(rng).scaled(Vector3(rng.randf_range(0.8, 1.3), rng.randf_range(0.7, 1.1), 1.0) * rng.randf_range(0.1, 0.42)), Vector3(cos(a) * r, rng.randf_range(-0.3, 0.3), sin(a) * r)))
 		tones.append(Color("e9b472").lerp(Color("c98aa0"), rng.randf()))
 	_ring_rocks.add_child(_many(_rock(2), spots, tones, _rock_material()))

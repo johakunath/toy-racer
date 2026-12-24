@@ -473,7 +473,12 @@ func _lift(track: Track, cfg: Dictionary) -> void:
 		var flat := Vector2(p.x, p.z)
 		if _road_at(flat) < _edge + 3.0 or p.y - _h(flat) < 4.0:
 			continue
-		_pylon(p, rail[k + 2] - rail[k - 2], _h(flat))
+		# Its two feet need room beside the road as well.
+		var dir := rail[k + 2] - rail[k - 2]
+		var right := Vector2(dir.x, dir.z).normalized().orthogonal() * 7.0
+		if minf(_road_at(flat + right), _road_at(flat - right)) < _edge + 1.8:
+			continue
+		_pylon(p, dir, _h(flat))
 		_alp.pylons.append(p)
 		next = k + 62.0
 	_station(_slice(float(cfg["from"]) + 3.0), "Talstation")

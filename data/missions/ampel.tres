@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ampel"
+display_name = "Die verrückte Ampel"
+sort_order = 140
+phone = "110"
+vehicle = "paper_polizei"
+caller = "bauarbeiterin"
+caller_height = 2.9
+guest = "elch"
+guest_height = 3.0
+job = "lights"
+place = Vector2(11.7, 29.9)
+place_yaw = 3.2
+arrive_distance = 14.0
+home = Vector2(77, 2)
+home_yaw = 0.0

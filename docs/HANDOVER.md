@@ -2,6 +2,58 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: a seventh evening: the dinosaurs (cloud session)
+
+![](img/kiez-einsatz-7-2026-12-24.jpg)
+
+- **Wobbly egg (Krankenwagen):** a stegosaurus' egg rides home on a cushion on the ambulance's roof, over five speed bumps. Left
+  and right hold it up. When it falls it flies high, and two babies running behind with a jump sheet throw it back; at the
+  middle bump that always happens. In the nest it hatches, and the baby jumps straight back onto the roof.
+- **Flowers (Polizei):** a triceratops sits on the level crossing, the train has to wait. A thought bubble shows which flower she
+  would like, the police car stops at the right box and one flies to her frill. The wrong one makes her sneeze, and it lands
+  on the car. With nine on she dances off the rails and the train comes through.
+- **Slide (Feuerwehr):** the climbing tower's ladder is broken. The brachiosaurus walks along below, whoever stands over his head
+  slides down neck, back and tail into the paddling pool. A second player pushes the pool. The last one is the T-Rex.
+- Code `EggJob`, `FlowerJob`, `NeckJob`; models `tools/blender/build_dino_toys.py`; `TownTrain.wait_at()` / `go_on()` / `propped`
+  let the real train wait at a crossing. New sound `slide`.
+- **Exported game:** `tools/export_check_linux.py` packs the game with the Windows settings and plays tracks, worlds and missions
+  in it (needs the Linux export template in the cloud).
+- **Couch test:** does he let the egg fall on purpose? Does he match the colours, or try every box?
+
+## 24 Dec 2026: a sixth evening: the big building site (cloud session)
+
+![](img/kiez-einsatz-6-2026-12-24.jpg)
+
+- **One evening, one house.** The three missions build on each other: what one has done, the next one finds.
+- **Digger, the pit:** swings heap after heap of earth into the tipper. Under the last one somebody snores: a mole. Every press
+  honks, at the fifth he jumps up, a helmet falls on his head, and he is the foreman from now on.
+- **Concrete mixer, the floor:** left and right swing the chute, the concrete rises where it lands. Then nobody can wait until it is
+  dry: every press sends the next toy through it, and the prints stay (duck, frog, paw, dinosaur, heart, and the mole on his belly).
+- **Crane, the house:** eight parts swing on the hook over the place that glows, they go down and click by themselves. Once a cow
+  hangs on the hook. At the end the house opens its eyes and everybody moves in.
+- **How it is built:** `BuildingSite` is the place all three share (`become(Stage)` shows what is already done, also when a single
+  mission is started); jobs `PitJob` (extends `DigJob`), `MixerJob` (`concrete.gdshader`: level per column, heap, prints), `CraneJob`;
+  models `tools/blender/build_site_toys.py`; garage `RescueGarage.FLEETS["site"]`; karts `betonmischer`, `kran` (`missions_only`).
+- **Fans' stands:** on Gartenrunde and Sandburg-Strand their corners stood on the road; `_add_life` now moves them out. Found with the
+  new `tools/lane_check.gd`, which lists scenery that sticks into the driving lane.
+- **Couch test:** does he see that it is the same house every time? Does he say "nochmal" at the prints?
+
+## 24 Dec 2026: a fifth evening: flag thief, mad traffic light, foam (cloud session)
+
+![](img/kiez-einsatz-5-2026-12-24.jpg)
+
+- **Flag thief (Krankenwagen):** a pteranodon stole the castle's flag. The driver jumps onto the hospital's roof into the rescue
+  helicopter and flies after it over the whole town; what the thief drops hangs on his rope. At the nest it turns out that its
+  baby was cold: it gets a blanket, the king gets his flag back.
+- **Mad traffic light (Polizei):** it pulled its own plug. Left and right wave the traffic through, car by car (and a T-Rex, a
+  snail, a bathtub). Every horn is a note of "Alle meine Entchen"; when the light works again it conducts the whole song.
+- **Foam (Feuerwehr):** a soap bottle fell on the car wash. The hose melts the foam, in every heap sits a toy with a foam beard,
+  soap bubbles lift them up, every key press pops one and the toy falls into soft foam.
+- **Fixed:** the car wash stood across its street since the first version of the town, its walls blocked the lanes.
+- Code `HeliJob` (`castle_flag.gdshader`), `LightsJob`, `FoamJob` (`foam.gdshader`); models `tools/blender/build_fifth_toys.py`;
+  the helicopter is `data/karts/heli.tres` (`missions_only`). New sounds in `make_sfx.py`: rotor, screech, whistle, fizz.
+- **Couch test:** does he recognise the song? Does he wave left and right on purpose, or just press?
+
 ## 24 Dec 2026: a fourth evening: moon rocket, long scarf, lost teddy (cloud session)
 
 ![](img/kiez-einsatz-4-2026-12-24.jpg)
@@ -12,7 +64,7 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
   Then he sneezes, everybody tumbles, and out flies the bee that was in his nose.
 - **Lost teddy (Polizei):** slide a magnifying glass over barrels, boxes and bushes. Frog, hedgehog, duckling and friends peep out;
   the teddy is always in the last one, asleep.
-- **Order of the evenings:** helpers, helpers, yard, helpers, then from the start (by `sort_order` of the missions).
+- **Order of the evenings:** helpers, helpers, yard, helpers, helpers, then from the start (by `sort_order` of the missions).
 - Code `RocketJob` (with `RocketFire`, shared with the Sternenbahn, and `space_shell.gdshader`), `ScarfJob` (`scarf.gdshader`),
   `SearchJob`; models `tools/blender/build_mission_toys.py`.
 - **Couch test:** does he count along? Dad can say the numbers aloud, the game only beeps.

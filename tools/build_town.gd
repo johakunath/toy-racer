@@ -52,7 +52,7 @@ const BLOCK_TOP := 0.6          ## the river's invisible no-drive block: as high
 ## Drive-in buildings: [kind, centre (x, z), yaw (radians; the open side faces +z turned by yaw)].
 const FIRE_STATION := [Vector2(15, 48), 0.17]   ## straddles the south street, open both ends
 const SHOP := [Vector2(-62, 70), -0.45]          ## door toward the west street
-const CAR_WASH := [Vector2(104, -3), 1.12]       ## straddles the east street
+const CAR_WASH := [Vector2(104, -2.3), 1.985]   ## straddles the east street
 const CAR_PARK := [Vector2(-74, 34), 0.0]        ## up the spiral tower west of it onto the roof
 const PAINT_SHOP := [Vector2(6, -42.5), 1.666]   ## straddles the north street: drive through, new colour
 const CAR_PARK_SIZE := 22.0
@@ -89,7 +89,14 @@ const CLEAR := [[Vector2(-86, -7), 14.0], [Vector2(30, -24), 15.0], [Vector2(35,
 	# The yard's evening: the rockfall at the foot of the hill, the bus in the mud, the hungry bin lorry.
 	[Vector2(47, -64), 15.0], [Vector2(52, -53), 11.0], [Vector2(38, 62), 14.0], [Vector2(32, 66), 9.0], [Vector2(-84, 52), 12.0], [Vector2(-86, 60), 9.0],
 	# The helpers' third evening: the rocket, the brachiosaurus with a cold, the lost teddy.
-	[Vector2(-56, -2), 16.5], [Vector2(-53, 12), 9.0], [Vector2(106, -27), 16.0], [Vector2(-11, 13), 13.0]]
+	[Vector2(-56, -2), 16.5], [Vector2(-53, 12), 9.0], [Vector2(106, -27), 16.0], [Vector2(-11, 13), 13.0],
+	# Their fourth evening: the traffic light, the foam before the car wash, the pteranodon's rock.
+	[Vector2(12, 36), 11.0], [Vector2(11, 21), 12.0], [Vector2(90, 3), 13.0], [Vector2(78, 9), 11.0], [Vector2(107, -73), 9.0],
+	# The building site on the bank, seen from over the river.
+	[Vector2(-3, -24.5), 15.0], [Vector2(-1, -10), 13.0],
+	# The dinosaurs' evening: the egg's street and its nest, the triceratops on the rails, the brachiosaurus as a slide.
+	[Vector2(-6, 97), 9.0], [Vector2(-33, 49), 9.0], [Vector2(13, 98), 9.0], [Vector2(33, 98), 9.0], [Vector2(23, 84), 9.0], [Vector2(23, 111), 7.0],
+	[Vector2(-71, -10), 17.0], [Vector2(-50, -10), 12.0]]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).

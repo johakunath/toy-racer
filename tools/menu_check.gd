@@ -47,6 +47,7 @@ func _process(_delta: float) -> bool:
 		1:
 			_expect("menu scene is running", menu != null and menu.name == "Menu")
 			_expect("drivers and karts are in the catalog", _game.drivers.size() >= 8 and _game.karts.size() >= 4)
+			_check_missions()
 			_action("ui_accept")                     # Rennen has the focus
 		2:
 			_expect("mode page leads to options", menu.get("_page") == 1 and _game.mode == 1)
@@ -150,6 +151,23 @@ func _process(_delta: float) -> bool:
 			_check_soundtracks()
 			return _finish()
 	return false
+
+## Every rescue vehicle has a bay in its garage, and an evening is one mission for each bay.
+func _check_missions() -> void:
+	var fleets: Dictionary = (load("res://scripts/rescue/rescue_garage.gd") as GDScript).get_script_constant_map()["FLEETS"]
+	var bays := func(fleet: String) -> Array: return fleets.get(fleet, []).map(func(bay: Array) -> String: return bay[1])
+	for def: MissionDef in _game.missions:
+		_expect("mission %s: its vehicle %s stands in the garage" % [def.id, def.vehicle], bays.call(def.fleet).has(def.vehicle))
+	var seen := {}
+	var args: Dictionary = _game.smoke_args
+	for n in ceili(_game.missions.size() / 3.0):
+		args["evening"] = str(n)
+		var evening: Array[MissionDef] = _game.evening_missions()
+		_expect("evening %d has one mission for each of three vehicles" % n, evening.size() == 3 and evening.all(func(def: MissionDef) -> bool: return not seen.has(def.id)))
+		for def in evening:
+			seen[def.id] = true
+	args.erase("evening")
+	_expect("the evenings bring every mission", seen.size() == _game.missions.size())
 
 func _check_soundtracks() -> void:
 	var music := root.get_node("Music")
