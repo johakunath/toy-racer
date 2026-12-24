@@ -33,6 +33,7 @@ class Rock:
 	var under := -1
 	var taken := false
 	var at: Vector3              ## the middle of the stone
+	var size := 1.0
 
 class Digger:
 	var arm: Node3D
@@ -80,12 +81,7 @@ func build() -> void:
 	var shell := model("egg", EGG_SIZE, Vector3.ZERO, _egg)
 	_egg_top = shell.find_child("egg-top", true, false) as Node3D
 	for spec: Array in ROCKS:
-		var rock := Rock.new()
-		rock.node = model(spec[1], spec[2], spec[0])
-		rock.node.rotation.y = spec[3]
-		rock.under = spec[4]
-		rock.at = (spec[0] as Vector3) + Vector3(0, 0.75 * float(spec[2]), 0)
-		_rocks.append(rock)
+		_lay(model(spec[1], spec[2], spec[0]), spec[2], spec[3], spec[4])
 	_mother = actor(mission.caller, mission.caller_height, Vector3(-7.4, 0, -2.6), 0.75)
 	_baby = actor(mission.guest, mission.guest_height, NEST)
 	_baby.visible = false
@@ -99,6 +95,16 @@ func build() -> void:
 		var s := rng.randf_range(0.12, 0.42)
 		parts.ball(Vector3(cos(a) * d, s * 0.35, sin(a) * d * 0.6 - 0.5), Vector3(s, s * 0.7, s * 0.9), [Color("9a9484"), Color("7f8794"), Color("b09a78")][k % 3], Basis(Vector3.UP, a))
 	add_child(parts.build())
+
+## One more thing to dig away, standing where it lies.
+func _lay(node: Node3D, size: float, turn: float, under := -1) -> void:
+	var rock := Rock.new()
+	rock.node = node
+	rock.node.rotation.y = turn
+	rock.size = size
+	rock.under = under
+	rock.at = node.position + Vector3(0, 0.75 * size, 0)
+	_rocks.append(rock)
 
 func picture() -> Array[Vector3]:
 	return [Vector3(1.5, 5.2, 18.0), Vector3(-2.2, 3.0, 0)]
@@ -117,13 +123,13 @@ func start() -> void:
 		if folded:
 			folded.visible = false
 		var d := Digger.new()
-		d.pivot = Vector3(twin.position.x, PIVOT_Y, 7.9)
+		d.pivot = Vector3(twin.position.x, PIVOT_Y, twin.position.z - 1.7)
 		d.side = 1.0 if explorers.size() == 1 or i == 1 else -1.0
 		d.arm = model("digarm", 1.0, d.pivot)
 		d.boom = d.arm.find_child("arm-a", true, false) as Node3D
 		d.stick = d.arm.find_child("arm-b", true, false) as Node3D
 		d.scoop = d.arm.find_child("arm-c", true, false) as Node3D
-		d.tipper = model("tipper", 1.0, Vector3(d.pivot.x + d.side * 7.4, 0, 5.0))
+		d.tipper = model("tipper", 1.0, Vector3(d.pivot.x + d.side * 7.4, 0, d.pivot.z - 2.9))
 		d.tipper.rotation.y = d.side * 1.15
 		d.tray = d.tipper.find_child("tray", true, false) as Node3D
 		d.yaw = d.side * 0.7
@@ -143,9 +149,7 @@ func tick(delta: float) -> void:
 			if _rocks.all(func(r: Rock) -> bool: return r.taken) and _diggers.all(func(d: Digger) -> bool: return d.state in [Arm.AIM, Arm.REST]):
 				part = Part.EGG
 				_part_time = 0.0
-				# Past the diggers, right up to the nest.
-				var x := -3.6 if _diggers.size() == 1 else -0.4
-				stage.move(to_scene(Vector3(x, 5.2, 13.6)), to_scene(Vector3(-1.5, 2.0, 1.0)), 46.0, 1.5)
+				_show_find()
 				for d in _diggers:
 					d.state = Arm.REST
 		Part.EGG:
@@ -194,8 +198,7 @@ func _tick_digger(i: int, d: Digger, delta: float) -> void:
 			d.high = lerpf(d.from.z, CARRY_Y, s)
 			d.reach = lerpf(d.from.y, 4.9, s)
 			var rock := _rocks[d.goal].node
-			var size: float = ROCKS[d.goal][2]
-			rock.position = rock.position.lerp(SCOOP - Vector3(0, 0.75 * size, 0), 1.0 - exp(-8.0 * delta))
+			rock.position = rock.position.lerp(SCOOP - Vector3(0, 0.75 * _rocks[d.goal].size, 0), 1.0 - exp(-8.0 * delta))
 			if d.time > 0.75:
 				_begin(d, Arm.CARRY)
 		Arm.CARRY:
@@ -248,7 +251,7 @@ func _pick(i: int, d: Digger) -> int:
 ## The rock leaves the bucket and falls into the tray.
 func _drop(d: Digger) -> void:
 	var rock := _rocks[d.goal].node
-	var size: float = ROCKS[d.goal][2]
+	var size := _rocks[d.goal].size
 	d.goal = -1
 	rock.reparent(d.tray)
 	var n := d.load_count
@@ -308,6 +311,11 @@ func _pose(d: Digger) -> void:
 	d.stick.transform = Transform3D(Basis(Vector3.RIGHT, -second), Vector3(0, elbow.y, elbow.x))
 	d.scoop.transform = Transform3D(Basis(Vector3.RIGHT, d.tilt), Vector3(0, tip.y, tip.x))
 
+## The camera goes past the diggers, right up to the nest.
+func _show_find() -> void:
+	var x := -3.6 if _diggers.size() == 1 else -0.4
+	stage.move(to_scene(Vector3(x, 5.2, 13.6)), to_scene(Vector3(-1.5, 2.0, 1.0)), 46.0, 1.5)
+
 # --- The egg ---------------------------------------------------------------------------------
 
 func _tick_egg(delta: float) -> void:
@@ -363,7 +371,8 @@ func _process(delta: float) -> void:
 	flutter(delta)
 	_shake = maxf(0.0, _shake - delta * 2.4)
 	var idle := 0.03 if part == Part.EGG or fposmod(_time, 3.0) < 0.5 else 0.0
-	_egg.rotation.z = sin(_time * 30.0) * (0.10 * _shake + idle)
+	if _egg:
+		_egg.rotation.z = sin(_time * 30.0) * (0.10 * _shake + idle)
 	for twin in _doubles:
 		if twin.driver:
 			twin.driver.animate(delta, 0.0, 0.0, 0.0)

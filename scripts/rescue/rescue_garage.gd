@@ -19,6 +19,7 @@ const OUTSIDE := 1.35
 const FLEETS := {
 	"helpers": [["bay_police", "paper_polizei"], ["bay_fire", "feuerwehr"], ["bay_ambulance", "krankenwagen"]],
 	"yard": [["bay_digger", "bagger"], ["bay_tractor", "paper_traktor"], ["bay_bins", "muellauto"]],
+	"site": [["bay_digger", "bagger"], ["bay_mixer", "betonmischer"], ["bay_crane", "kran"]],
 }
 const SCALE := {"paper_traktor": 1.7, "paper_polizei": 1.5}   ## the police car is the biggest toy; the others ...
 const SCALE_KART := 2.05                ## ... need more to fill their bay (3.6 m wide)

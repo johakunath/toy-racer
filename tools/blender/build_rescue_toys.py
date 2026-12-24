@@ -27,7 +27,7 @@ k.COLOURS.update({
     "sand2": ("dcbc78", 0.7, 0.0), "roof": ("4fae8c", 0.5, 0.0), "beam": ("d98a3d", 0.5, 0.0), "rope": ("f3e3b4", 0.8, 0.0),
     "skin": ("f7c08d", 0.7, 0.0), "pad": ("fff4dc", 0.85, 0.0), "sheet": ("ffffff", 0.85, 0.0), "cover": ("6cc7f2", 0.8, 0.0),
     "asphalt": ("5b6277", 0.8, 0.0), "balloon": ("ffffff", 0.12, 0.0), "bay_yellow": ("ffb400", 0.3, 0.0), "bay_green": ("35a853", 0.3, 0.0),
-    "bay_orange": ("ff7a14", 0.3, 0.0),
+    "bay_orange": ("ff7a14", 0.3, 0.0), "bay_teal": ("14a9bd", 0.3, 0.0), "bay_lime": ("6cc227", 0.3, 0.0),
 })
 F = (0, 0, 1)
 UP = (0, 1, 0)
@@ -221,6 +221,13 @@ def bay(colour, number, ink, sign):
         for q in range(12):
             a = math.pi * q / 6
             box((math.cos(a) * 0.25, h + 0.5 + math.sin(a) * 0.25, 0.195), (0.05, 0.05, 0.05), "ink", 0.01, turn(rz=30 * q))
+    elif sign == "drum":    # the concrete mixer's drum with its swirl
+        ball((0, h + 0.5, 0.2), (0.24, 0.17, 0.07), "white", 28)
+        for q in (-1, 0, 1):
+            tube([(q * 0.13 - 0.05, h + 0.36 + abs(q) * 0.03, 0.25), (q * 0.13, h + 0.5, 0.285), (q * 0.13 + 0.05, h + 0.64 - abs(q) * 0.03, 0.25)], 0.022, "orange", 10)
+    elif sign == "hook":
+        box((0, h + 0.68, 0.2), (0.2, 0.08, 0.1), "red", 0.025)
+        tube([(0, h + 0.66, 0.2), (0, h + 0.55, 0.2), (0.11, h + 0.46, 0.2), (0.08, h + 0.32, 0.2), (-0.05, h + 0.29, 0.2), (-0.13, h + 0.38, 0.2)], 0.035, "ink", 12)
     elif sign == "bin":
         add([Vector(p) for p in ((-0.14, h + 0.3, 0.17), (0.14, h + 0.3, 0.17), (0.18, h + 0.62, 0.17), (-0.18, h + 0.62, 0.17), (-0.14, h + 0.3, 0.25), (0.14, h + 0.3, 0.25), (0.18, h + 0.62, 0.25), (-0.18, h + 0.62, 0.25))],
             [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "green", 0.02)
@@ -728,6 +735,7 @@ TOYS = {"ladder": ladder, "jumpsheet": jumpsheet, "paddle": paddle, "toothbrush"
         "roll": roll, "cupcake": cupcake, "hospital": hospital, "museum": museum, "swing": swing, "plaster": plaster, "bed": bed, "balloon": balloon,
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
         "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart"), "bay_digger": lambda: bay("bay_yellow", "", "ink", "helmet"),
+        "bay_mixer": lambda: bay("bay_teal", "", "ink", "drum"), "bay_crane": lambda: bay("bay_lime", "", "ink", "hook"),
         "bay_tractor": lambda: bay("bay_green", "", "ink", "wheel"), "bay_bins": lambda: bay("bay_orange", "", "ink", "bin")}
 os.makedirs(os.path.abspath(args.out), exist_ok=True)
 k.build_all(TOYS, args.only, args.out)

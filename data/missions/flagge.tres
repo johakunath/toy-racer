@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "flagge"
+display_name = "Der Flaggendieb"
+sort_order = 130
+phone = "112"
+vehicle = "krankenwagen"
+caller = "maehnenloewe"
+caller_height = 3.2
+guest = "baby_blue"
+guest_height = 1.7
+job = "heli"
+place = Vector2(31.4, -17.1)
+place_yaw = 0.2
+arrive_distance = 14.0
+home = Vector2(12.5, 34.5)
+home_yaw = 1.5

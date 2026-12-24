@@ -2,6 +2,22 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: a fifth evening: flag thief, mad traffic light, foam (cloud session)
+
+![](img/kiez-einsatz-5-2026-12-24.jpg)
+
+- **Flag thief (Krankenwagen):** a pteranodon stole the castle's flag. The driver jumps onto the hospital's roof into the rescue
+  helicopter and flies after it over the whole town; what the thief drops hangs on his rope. At the nest it turns out that its
+  baby was cold: it gets a blanket, the king gets his flag back.
+- **Mad traffic light (Polizei):** it pulled its own plug. Left and right wave the traffic through, car by car (and a T-Rex, a
+  snail, a bathtub). Every horn is a note of "Alle meine Entchen"; when the light works again it conducts the whole song.
+- **Foam (Feuerwehr):** a soap bottle fell on the car wash. The hose melts the foam, in every heap sits a toy with a foam beard,
+  soap bubbles lift them up, every key press pops one and the toy falls into soft foam.
+- **Fixed:** the car wash stood across its street since the first version of the town, its walls blocked the lanes.
+- Code `HeliJob` (`castle_flag.gdshader`), `LightsJob`, `FoamJob` (`foam.gdshader`); models `tools/blender/build_fifth_toys.py`;
+  the helicopter is `data/karts/heli.tres` (`missions_only`). New sounds in `make_sfx.py`: rotor, screech, whistle, fizz.
+- **Couch test:** does he recognise the song? Does he wave left and right on purpose, or just press?
+
 ## 24 Dec 2026: a fourth evening: moon rocket, long scarf, lost teddy (cloud session)
 
 ![](img/kiez-einsatz-4-2026-12-24.jpg)
@@ -12,7 +28,7 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
   Then he sneezes, everybody tumbles, and out flies the bee that was in his nose.
 - **Lost teddy (Polizei):** slide a magnifying glass over barrels, boxes and bushes. Frog, hedgehog, duckling and friends peep out;
   the teddy is always in the last one, asleep.
-- **Order of the evenings:** helpers, helpers, yard, helpers, then from the start (by `sort_order` of the missions).
+- **Order of the evenings:** helpers, helpers, yard, helpers, helpers, then from the start (by `sort_order` of the missions).
 - Code `RocketJob` (with `RocketFire`, shared with the Sternenbahn, and `space_shell.gdshader`), `ScarfJob` (`scarf.gdshader`),
   `SearchJob`; models `tools/blender/build_mission_toys.py`.
 - **Couch test:** does he count along? Dad can say the numbers aloud, the game only beeps.

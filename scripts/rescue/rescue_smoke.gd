@@ -22,6 +22,13 @@ const SHOTS := {
 		["moon", 1.8], ["moon", 3.6], ["down", 2.6], ["down", 7.6], ["party", 2.4], ["home", 3.0]],
 	"scarf": [["tell", 1.2], ["drive", 6.0], ["wrap", 3.0], ["wrap", 10.0], ["wrap", 20.0], ["tickle", 3.9], ["sneeze", 0.55], ["sneeze", 1.2], ["sneeze", 3.4], ["kiss", 2.9], ["kiss", 5.0], ["home", 3.0]],
 	"search": [["tell", 1.2], ["drive", 6.0], ["search", 2.0], ["search", 4.0], ["search", 8.0], ["search", 13.0], ["wake", 1.6], ["hug", 0.6], ["hug", 2.6], ["home", 3.0]],
+	"heli": [["tell", 1.2], ["hop", 1.5], ["start", 2.4], ["chase", 4.5], ["chase", 10.0], ["chase", 16.0], ["chase", 22.0], ["chase", 28.5], ["nest", 2.2], ["nest", 4.0],
+		["gift", 1.2], ["gift", 3.4], ["castle", 1.6], ["party", 1.6], ["party", 4.5]],
+	"lights": [["tell", 1.2], ["jam", 1.8], ["direct", 1.6], ["direct", 5.5], ["direct", 10.5], ["plug", 0.9], ["plug", 3.2], ["song", 2.5], ["song", 9.5]],
+	"foam": [["tell", 1.2], ["foam", 1.0], ["foam", 5.0], ["foam", 11.0], ["float", 1.8], ["pop", 2.0], ["pop", 5.0], ["party", 0.9], ["party", 3.5]],
+	"pit": [["tell", 1.2], ["dig", 1.5], ["dig", 7.0], ["dig", 14.0], ["egg", 2.6], ["egg", 4.6], ["hatch", 1.0], ["hatch", 3.4]],
+	"mixer": [["tell", 1.2], ["pour", 2.6], ["pour", 7.0], ["wait", 1.0], ["prints", 1.2], ["prints", 4.0], ["prints", 8.6], ["party", 1.4], ["party", 4.6]],
+	"crane": [["tell", 1.2], ["build", 4.5], ["build", 12.0], ["build", 20.0], ["build", 28.0], ["wake", 1.0], ["wake", 3.2], ["party", 1.2], ["party", 4.6]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 

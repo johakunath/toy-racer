@@ -609,6 +609,60 @@ def gargle():
     save("gargle.wav", y * env(len(n), 0.08, 0.2), 0.5)
 
 
+def rotor():
+    """The rescue helicopter: soft chopping blades over a purring engine. A seamless 0.96 s loop."""
+    seconds = 0.96
+    n = int(SR * seconds)
+    x = np.arange(n) / SR
+    beats = 12
+    phase = (x * beats / seconds) % 1.0
+    r = np.random.default_rng(11)
+    noise = np.convolve(np.tile(r.standard_normal(n), 3), np.ones(24) / 24, mode="same")[n:2 * n]
+    chop = np.exp(-7.0 * phase) * np.minimum(1.0, phase / 0.06)
+    y = chop * (2.6 * noise + 0.8 * np.sin(2 * np.pi * 75 / seconds * x))
+    y += 0.16 * np.sin(2 * np.pi * 120 / seconds * x) + 0.08 * np.sin(2 * np.pi * 241 / seconds * x)
+    save("rotor.wav", y, 0.6)
+
+
+def screech():
+    """The cheeky pteranodon: "kra-kra!", high and hoarse, not scary."""
+    buf = np.zeros(int(SR * 0.75))
+    for at, base, long in ((0.0, 780, 0.24), (0.3, 900, 0.36)):
+        x = t(long)
+        u = x / long
+        f = base * (1.0 + 0.35 * np.sin(np.pi * u) - 0.25 * u)
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        y = (np.sin(phase) + 0.5 * np.sin(2 * phase) + 0.25 * np.sin(3 * phase)) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 62 * x)))
+        mix_at(buf, y * np.sin(np.pi * u) ** 0.6, at, 0.6)
+    save("screech.wav", buf, 0.42)
+
+
+def whistle():
+    """The policeman's whistle: "trrriit"."""
+    buf = np.zeros(int(SR * 0.55))
+    for at, long in ((0.0, 0.14), (0.18, 0.34)):
+        x = t(long)
+        f = 2150 + 160 * np.sin(2 * np.pi * 34 * x)
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        y = np.sin(phase) * (0.75 + 0.25 * np.sin(2 * np.pi * 34 * x)) * env(len(x), 0.012, 0.06)
+        mix_at(buf, y, at, 0.8)
+    save("whistle.wav", buf, 0.3)
+
+
+def fizz():
+    """A heap of foam bursts: many tiny pops and a soft hiss."""
+    r = np.random.default_rng(5)
+    n = int(SR * 0.5)
+    x = np.arange(n) / SR
+    buf = 0.12 * np.convolve(r.standard_normal(n), np.ones(3) / 3, mode="same") * np.exp(-7 * x)
+    for k in range(46):
+        long = r.uniform(0.008, 0.022)
+        y = t(long)
+        pop = np.sin(2 * np.pi * r.uniform(700, 2600) * y) * np.exp(-y / long * 4)
+        mix_at(buf, pop, 0.42 * r.random() ** 1.6, r.uniform(0.1, 0.4))
+    save("fizz.wav", buf * env(n, 0.004, 0.1), 0.45)
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
@@ -658,4 +712,8 @@ if __name__ == "__main__":
     crack()
     plop()
     squelch()
+    rotor()
+    screech()
+    whistle()
+    fizz()
     print("sfx written to", SFX)
