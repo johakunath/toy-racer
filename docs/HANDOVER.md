@@ -4,7 +4,7 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
 
 ## 24 Dec 2026: "Garten entdecken" (cloud session)
 
-![](img/garten.jpg)
+![](img/garten.jpg) ![](img/garten-nacht.jpg)
 
 - **Third Entdecken world** (layout A, chosen by the owner; sketch in `mockups/garten.png`): a big oak with a tree
   house. A ramp winds up round the trunk into the hut, a long yellow slide leads down again. Round it: terrace with

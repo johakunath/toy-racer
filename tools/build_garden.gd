@@ -113,6 +113,7 @@ const C_BEAN := Color("3f9c35")
 var _models: Node3D
 var _flowers: Node3D
 var _path_lines: Array = []
+var _windows := PackedVector4Array()
 
 func _process(_delta: float) -> bool:
 	_root = Node3D.new()
@@ -219,28 +220,28 @@ func _add_faces(body: StaticBody3D, faces: PackedVector3Array) -> void:
 
 func _paths() -> void:
 	for path: Array in PATHS:
-		_path(path[1], path[0])
+		_path_lines.append([path[0], _smooth(path[1], 1.0)])
+	for n in _path_lines.size():
+		var half: float = _path_lines[n][0]
+		var line: PackedVector2Array = _path_lines[n][1]
+		_band(line, -half, half, 0.034 + 0.004 * n, func(_k: int) -> Color: return C_PATH)
+		# Round flat stones along both edges, none where another path (or its own end) joins.
+		for k in range(0, line.size(), 2):
+			for side: float in [-1.0, 1.0]:
+				var p := line[k] + _dir(line, k).orthogonal() * side * (half + 0.1)
+				if _on_path(p, 0.1, n, k) or p.y > TERRACE_Z - 1.0:
+					continue
+				_parts.ball(_v3(p, 0.02), Vector3(_rand(0.45, 0.75), 0.16, _rand(0.4, 0.6)), Surf.of(C_STONE if k % 4 else Color("c4bba8"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)), 0)
 
-func _path(points: Array, half: float) -> void:
-	var line := _smooth(points, 1.0)
-	_path_lines.append([half, line])
-	var y := 0.03 + 0.004 * _path_lines.size()
-	_band(line, -half, half, y, func(_k: int) -> Color: return C_PATH)
-	# Round flat stones along both edges.
-	for k in range(0, line.size(), 2):
-		for side: float in [-1.0, 1.0]:
-			var p := line[k] + _dir(line, k).orthogonal() * side * (half + 0.1)
-			if _on_path(p, 0.2, _path_lines.size() - 1) or p.y > TERRACE_Z - 1.0:
+## Is `p` on a path? `own`, `at`: not counting the stretch of its own path round that point.
+func _on_path(p: Vector2, margin: float, own := -1, at := -1) -> bool:
+	for n in _path_lines.size():
+		var half: float = _path_lines[n][0]
+		var line: PackedVector2Array = _path_lines[n][1]
+		for k in line.size():
+			if n == own and absi(k - at) < 10:
 				continue
-			_parts.ball(_v3(p, 0.02), Vector3(_rand(0.45, 0.75), 0.16, _rand(0.4, 0.6)), Surf.of(C_STONE if k % 4 else Color("c4bba8"), Surf.ROCK), Basis(Vector3.UP, _rand(0, 3)), 0)
-
-func _on_path(p: Vector2, margin: float, but := -1) -> bool:
-	for k in _path_lines.size():
-		if k == but:
-			continue
-		var half: float = _path_lines[k][0]
-		for q: Vector2 in _path_lines[k][1]:
-			if q.distance_to(p) < half + margin:
+			if line[k].distance_to(p) < half + margin:
 				return true
 	return false
 
@@ -353,7 +354,7 @@ func _ramp() -> void:
 			_flat_quad([o0 + under, o1 + under, o1, o0], C_WOOD_DARK, out)
 			if k % 5 == 2:
 				# A strut from the trunk carries every fifth plank.
-				_rod(at.call((a0 + a1) * 0.5, 5.0, mid_y - 3.4), at.call((a0 + a1) * 0.5, RAMP_OUT - 1.2, mid_y - 0.5), 0.26, Surf.of(C_LOG, Surf.WOOD_Y))
+				_rod(at.call((a0 + a1) * 0.5, 5.0, mid_y - 2.2), at.call((a0 + a1) * 0.5, RAMP_OUT - 1.2, mid_y - 0.5), 0.26, Surf.of(C_LOG, Surf.WOOD_Y))
 		# The railing: posts and two ropes.
 		if k % 3 == 0:
 			_parts.cylinder(foot + Vector3(0, mid_y + 0.65, 0), 0.2, 0.2, 1.5, Surf.of(C_LOG, Surf.WOOD_Y), Basis.IDENTITY, 8)
@@ -868,6 +869,7 @@ func _house_front() -> void:
 	var glass := Color("9fd6ff")
 	var window := func(x: float, y: float, w: float, h: float, bars: int) -> void:
 		_parts.box(Vector3(x, y, z - 0.1), Vector3(w, h, 0.3), glass)
+		_windows.append(Vector4(x, y, w, h))
 		_parts.box(Vector3(x, y + h * 0.5 + 0.3, z - 0.3), Vector3(w + 1.8, 0.9, 0.7), frame)
 		_parts.box(Vector3(x, y - h * 0.5 - 0.3, z - 0.5), Vector3(w + 2.2, 0.8, 1.2), frame)
 		for k in bars + 1:
@@ -1010,6 +1012,8 @@ func _life() -> void:
 	life.washing = PackedVector3Array([_v3(LINE[0], 12.4), _v3(LINE[1], 12.4)])
 	life.tunnel = Rect2(TUNNEL)
 	life.hut = Vector3(HUT.get_center().x, DECK_Y, HUT.get_center().y)
+	life.windows = _windows
+	life.house_z = G_HI.y + 1.0 - 0.28
 	var beds := PackedVector3Array()
 	for bed: Array in BEDS:
 		beds.append(_v3(bed[0], 0))

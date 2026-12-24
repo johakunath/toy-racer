@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/track/atmosphere.gd" id="1_xmn6t"]
 [ext_resource type="PackedScene" path="res://assets/models/garden/tomato_plant.glb" id="2_qbpv8"]
@@ -624,31 +624,31 @@ size = Vector3(3.4, 3.2, 27)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_ygd2c"]
 height = 3.0
-radius = 1.037715
+radius = 0.97846
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_eoilo"]
 height = 3.0
-radius = 0.81214
+radius = 0.793065
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_4aisn"]
 height = 3.0
-radius = 0.879865
+radius = 0.91273
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_qudhf"]
 height = 3.0
-radius = 0.93737
+radius = 0.936495
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_jkacg"]
 height = 3.0
-radius = 0.744975
+radius = 0.90636
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_g7xgt"]
 height = 3.0
-radius = 0.8442
+radius = 0.944405
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_bbti2"]
 height = 3.0
-radius = 0.843045
+radius = 0.90951
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_6vd5m"]
 height = 1.4
@@ -1410,100 +1410,100 @@ shape = SubResource("ConcavePolygonShape3D_2pev6")
 [node name="Plants" type="Node3D" parent="." unique_id=1408159413]
 
 [node name="TomatoPlant0" type="Node3D" parent="Plants" unique_id=1756774217 instance=ExtResource("2_qbpv8")]
-transform = Transform3D(-0.9075849, 0, 0.60436887, 0, 1.0904, 0, -0.60436887, 0, -0.9075849, -72, 0.1, -79)
+transform = Transform3D(-1.1002315, 0, 0.07894271, 0, 1.10306, 0, -0.07894271, 0, -1.1002315, -72, 0.1, -79)
 
 [node name="TomatoPlant1" type="Node3D" parent="Plants" unique_id=1756774219 instance=ExtResource("2_qbpv8")]
-transform = Transform3D(0.93644917, 0, -0.02412916, 0, 0.93676, 0, 0.02412916, 0, 0.93644917, -63.5, 0.1, -79)
+transform = Transform3D(-1.0216128, 0, -0.38383624, 0, 1.09134, 0, 0.38383624, 0, -1.0216128, -63.5, 0.1, -79)
 
 [node name="TomatoPlant2" type="Node3D" parent="Plants" unique_id=1756774221 instance=ExtResource("2_qbpv8")]
-transform = Transform3D(0.8189151, 0, -0.485, 0, 0.95176, 0, 0.485, 0, 0.8189151, -55, 0.1, -79)
+transform = Transform3D(-0.8937998, 0, -0.48699182, 0, 1.01786, 0, 0.48699182, 0, -0.8937998, -55, 0.1, -79)
 
 [node name="TomatoPlant3" type="Node3D" parent="Plants" unique_id=1756774223 instance=ExtResource("2_qbpv8")]
-transform = Transform3D(0.3428115, 0, -1.0137243, 0, 1.07012, 0, 1.0137243, 0, 0.3428115, -46.5, 0.1, -79)
+transform = Transform3D(-0.5275845, 0, -0.85972685, 0, 1.0087, 0, 0.85972685, 0, -0.5275845, -46.5, 0.1, -79)
 
 [node name="TomatoPlant4" type="Node3D" parent="Plants" unique_id=1756774225 instance=ExtResource("2_qbpv8")]
-transform = Transform3D(0.747699, 0, -0.8321543, 0, 1.11872, 0, 0.8321543, 0, 0.747699, -38, 0.1, -79)
+transform = Transform3D(-0.9485917, 0, 0.23974882, 0, 0.97842, 0, -0.23974882, 0, -0.9485917, -38, 0.1, -79)
 
 [node name="Cabbage5" type="Node3D" parent="Plants" unique_id=1200110033 instance=ExtResource("3_6q4q3")]
-transform = Transform3D(-0.20829907, 0, 0.897382, 0, 0.92124, 0, -0.897382, 0, -0.20829907, -72, 0.1, -70)
+transform = Transform3D(0.7455225, 0, 0.6826669, 0, 1.01086, 0, -0.6826669, 0, 0.7455225, -72, 0.1, -70)
 
 [node name="Cabbage6" type="Node3D" parent="Plants" unique_id=1200110035 instance=ExtResource("3_6q4q3")]
-transform = Transform3D(-0.95320016, 0, -0.06538387, 0, 0.95544, 0, 0.06538387, 0, -0.95320016, -63.5, 0.1, -70)
+transform = Transform3D(-1.0461658, 0, -0.36185852, 0, 1.10698, 0, 0.36185852, 0, -1.0461658, -63.5, 0.1, -70)
 
 [node name="Cabbage7" type="Node3D" parent="Plants" unique_id=1200110037 instance=ExtResource("3_6q4q3")]
-transform = Transform3D(-0.094362676, 0, 1.1097956, 0, 1.1138, 0, -1.1097956, 0, -0.094362676, -46.5, 0.1, -70)
+transform = Transform3D(0.31125182, 0, -0.9418004, 0, 0.9919, 0, 0.9418004, 0, 0.31125182, -46.5, 0.1, -70)
 
 [node name="Cabbage8" type="Node3D" parent="Plants" unique_id=1200110039 instance=ExtResource("3_6q4q3")]
-transform = Transform3D(0.43147662, 0, -0.9524219, 0, 1.0456, 0, 0.9524219, 0, 0.43147662, -38, 0.1, -70)
+transform = Transform3D(0.30381486, 0, 1.0170516, 0, 1.06146, 0, -1.0170516, 0, 0.30381486, -38, 0.1, -70)
 
 [node name="CarrotPlant9" type="Node3D" parent="Plants" unique_id=294486121 instance=ExtResource("4_domgi")]
-transform = Transform3D(-1.0312527, 0, -0.42564133, 0, 1.11564, 0, 0.42564133, 0, -1.0312527, -72, 0.1, -61)
+transform = Transform3D(1.0205675, 0, 0.38930872, 0, 1.0923, 0, -0.38930872, 0, 1.0205675, -72, 0.1, -61)
 
 [node name="CarrotPlant10" type="Node3D" parent="Plants" unique_id=1128107185 instance=ExtResource("4_domgi")]
-transform = Transform3D(-0.08344761, 0, -0.9262486, 0, 0.93, 0, 0.9262486, 0, -0.08344761, -63.5, 0.1, -61)
+transform = Transform3D(-1.0031523, 0, 0.16664636, 0, 1.0169, 0, -0.16664636, 0, -1.0031523, -63.5, 0.1, -61)
 
 [node name="CarrotPlant11" type="Node3D" parent="Plants" unique_id=1128107187 instance=ExtResource("4_domgi")]
-transform = Transform3D(0.2671182, 0, 0.8880983, 0, 0.9274, 0, -0.8880983, 0, 0.2671182, -55, 0.1, -61)
+transform = Transform3D(1.0554172, 0, -0.063738786, 0, 1.05734, 0, 0.063738786, 0, 1.0554172, -55, 0.1, -61)
 
 [node name="CarrotPlant12" type="Node3D" parent="Plants" unique_id=1128107189 instance=ExtResource("4_domgi")]
-transform = Transform3D(0.46700957, 0, 0.8983417, 0, 1.01248, 0, -0.8983417, 0, 0.46700957, -46.5, 0.1, -61)
+transform = Transform3D(0.992922, 0, -0.25626972, 0, 1.02546, 0, 0.25626972, 0, 0.992922, -46.5, 0.1, -61)
 
 [node name="CarrotPlant13" type="Node3D" parent="Plants" unique_id=1128107191 instance=ExtResource("4_domgi")]
-transform = Transform3D(0.9521096, 0, 0.56065637, 0, 1.10492, 0, -0.56065637, 0, 0.9521096, -38, 0.1, -61)
+transform = Transform3D(0.9970167, 0, 0.48146158, 0, 1.10718, 0, -0.48146158, 0, 0.9970167, -38, 0.1, -61)
 
 [node name="Pumpkin14" type="Node3D" parent="Plants" unique_id=136633167 instance=ExtResource("5_r2xr7")]
-transform = Transform3D(-0.86488175, 0, -0.7018683, 0, 1.11384, 0, 0.7018683, 0, -0.86488175, -70, 0.1, -52)
+transform = Transform3D(0.71519864, 0, 0.8153555, 0, 1.08458, 0, -0.8153555, 0, 0.71519864, -70, 0.1, -52)
 
 [node name="Pumpkin15" type="Node3D" parent="Plants" unique_id=136633169 instance=ExtResource("5_r2xr7")]
-transform = Transform3D(0.9202715, 0, 0.42110008, 0, 1.01204, 0, -0.42110008, 0, 0.9202715, -52, 0.1, -52)
+transform = Transform3D(0.794895, 0, 0.61498547, 0, 1.00502, 0, -0.61498547, 0, 0.794895, -52, 0.1, -52)
 
 [node name="RadishPlant16" type="Node3D" parent="Plants" unique_id=960094471 instance=ExtResource("6_w4lbn")]
-transform = Transform3D(0.40450066, 0, -0.99776393, 0, 1.07664, 0, 0.99776393, 0, 0.40450066, -61, 0.1, -52)
+transform = Transform3D(-0.969454, 0, 0.5602561, 0, 1.1197, 0, -0.5602561, 0, -0.969454, -61, 0.1, -52)
 
 [node name="RadishPlant17" type="Node3D" parent="Plants" unique_id=960094473 instance=ExtResource("6_w4lbn")]
-transform = Transform3D(-0.9969591, 0, 0.40126014, 0, 1.07468, 0, -0.40126014, 0, -0.9969591, -43, 0.1, -52)
+transform = Transform3D(0.72917414, 0, 0.5612154, 0, 0.92014, 0, -0.5612154, 0, 0.72917414, -43, 0.1, -52)
 
 [node name="Toadstool18" type="Node3D" parent="Plants" unique_id=448840809 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.7207532, 0, -0.7465702, 0, 1.037715, 0, 0.7465702, 0, -0.7207532, -56, 0, 37)
+transform = Transform3D(0.6030996, 0, -0.77049005, 0, 0.97846, 0, 0.77049005, 0, 0.6030996, -56, 0, 37)
 
 [node name="Toadstool19" type="Node3D" parent="Plants" unique_id=448840811 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.31257433, 0, -0.41413814, 0, 0.5188575, 0, 0.41413814, 0, -0.31257433, -53.4, 0, 38.1)
+transform = Transform3D(-0.13885054, 0, -0.4691125, 0, 0.48923, 0, 0.4691125, 0, -0.13885054, -53.4, 0, 38.1)
 
 [node name="Toadstool20" type="Node3D" parent="Plants" unique_id=448840833 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.64637923, 0, 0.4916963, 0, 0.81214, 0, -0.4916963, 0, -0.64637923, -79, 0, -21)
+transform = Transform3D(0.72011226, 0, 0.33225065, 0, 0.793065, 0, -0.33225065, 0, 0.72011226, -79, 0, -21)
 
 [node name="Toadstool21" type="Node3D" parent="Plants" unique_id=448840835 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.048361782, 0, 0.40317982, 0, 0.40607, 0, -0.40317982, 0, -0.048361782, -76.4, 0, -19.9)
+transform = Transform3D(0.38898596, 0, -0.07699314, 0, 0.3965325, 0, 0.07699314, 0, 0.38898596, -76.4, 0, -19.9)
 
 [node name="Toadstool22" type="Node3D" parent="Plants" unique_id=448840837 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.24228759, 0, -0.84584814, 0, 0.879865, 0, 0.84584814, 0, -0.24228759, 6, 0, -79)
+transform = Transform3D(0.6392862, 0, -0.6514516, 0, 0.91273, 0, 0.6514516, 0, 0.6392862, 6, 0, -79)
 
 [node name="Toadstool23" type="Node3D" parent="Plants" unique_id=448840839 instance=ExtResource("7_88ppr")]
-transform = Transform3D(0.17902082, 0, 0.40186086, 0, 0.4399325, 0, -0.40186086, 0, 0.17902082, 8.6, 0, -77.9)
+transform = Transform3D(-0.45636356, 0, -0.0011469616, 0, 0.456365, 0, 0.0011469616, 0, -0.45636356, 8.6, 0, -77.9)
 
 [node name="Toadstool24" type="Node3D" parent="Plants" unique_id=448840841 instance=ExtResource("7_88ppr")]
-transform = Transform3D(0.18084958, 0, 0.9197587, 0, 0.93737, 0, -0.9197587, 0, 0.18084958, 24, 0, -86)
+transform = Transform3D(-0.90736526, 0, 0.23175675, 0, 0.936495, 0, -0.23175675, 0, -0.90736526, 24, 0, -86)
 
 [node name="Toadstool25" type="Node3D" parent="Plants" unique_id=448840843 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.3359596, 0, 0.32679772, 0, 0.468685, 0, -0.32679772, 0, -0.3359596, 26.6, 0, -84.9)
+transform = Transform3D(-0.07528351, 0, -0.46215597, 0, 0.4682475, 0, 0.46215597, 0, -0.07528351, 26.6, 0, -84.9)
 
 [node name="Toadstool26" type="Node3D" parent="Plants" unique_id=448840845 instance=ExtResource("7_88ppr")]
-transform = Transform3D(0.74476266, 0, -0.017785344, 0, 0.744975, 0, 0.017785344, 0, 0.74476266, 33, 0, -26)
+transform = Transform3D(0.9008864, 0, -0.09945867, 0, 0.90636, 0, 0.09945867, 0, 0.9008864, 33, 0, -26)
 
 [node name="Toadstool27" type="Node3D" parent="Plants" unique_id=448840847 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.36836523, 0, 0.05526286, 0, 0.3724875, 0, -0.05526286, 0, -0.36836523, 35.6, 0, -24.9)
+transform = Transform3D(-0.44393662, 0, 0.09106251, 0, 0.45318, 0, -0.09106251, 0, -0.44393662, 35.6, 0, -24.9)
 
 [node name="Toadstool28" type="Node3D" parent="Plants" unique_id=448840849 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.36662602, 0, -0.76043344, 0, 0.8442, 0, 0.76043344, 0, -0.36662602, -3, 0, -92)
+transform = Transform3D(0.69006425, 0, -0.64475745, 0, 0.944405, 0, 0.64475745, 0, 0.69006425, -3, 0, -92)
 
 [node name="Toadstool29" type="Node3D" parent="Plants" unique_id=448840851 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.16666201, 0, -0.38780433, 0, 0.4221, 0, 0.38780433, 0, -0.16666201, -0.4000001, 0, -90.9)
+transform = Transform3D(-0.44844514, 0, 0.14789234, 0, 0.4722025, 0, -0.14789234, 0, -0.44844514, -0.4000001, 0, -90.9)
 
 [node name="Toadstool30" type="Node3D" parent="Plants" unique_id=448840867 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.83978546, 0, -0.07406253, 0, 0.843045, 0, 0.07406253, 0, -0.83978546, 80, 0, 68)
+transform = Transform3D(0.5915482, 0, -0.69085395, 0, 0.90951, 0, 0.69085395, 0, 0.5915482, 80, 0, 68)
 
 [node name="Toadstool31" type="Node3D" parent="Plants" unique_id=448840869 instance=ExtResource("7_88ppr")]
-transform = Transform3D(-0.35940704, 0, 0.22024487, 0, 0.4215225, 0, -0.22024487, 0, -0.35940704, 82.6, 0, 69.1)
+transform = Transform3D(-0.44417384, 0, 0.09752795, 0, 0.454755, 0, -0.09752795, 0, -0.44417384, 82.6, 0, 69.1)
 
 [node name="Flowers" type="Node3D" parent="." unique_id=1359236261]
 
@@ -1562,214 +1562,214 @@ transform = Transform3D(-0.36000004, 0, 0.6235383, 0, 0.72, 0, -0.6235383, 0, -0
 transform = Transform3D(-0.35999995, 0, -0.6235384, 0, 0.72, 0, 0.6235384, 0, -0.35999995, 19.5, 3.2, 94.13397)
 
 [node name="Sunflower18" type="Node3D" parent="Flowers" unique_id=380410981 instance=ExtResource("11_48gmc")]
-transform = Transform3D(-0.08485463, 0, 0.95957446, 0, 0.963319, 0, -0.95957446, 0, -0.08485463, -89, 0, -34)
+transform = Transform3D(-0.12719744, 0, 0.96281034, 0, 0.971176, 0, -0.96281034, 0, -0.12719744, -89, 0, -34)
 
 [node name="Sunflower19" type="Node3D" parent="Flowers" unique_id=380410983 instance=ExtResource("11_48gmc")]
-transform = Transform3D(-0.12319574, 0, 0.86358595, 0, 0.872329, 0, -0.86358595, 0, -0.12319574, -89, 0, -26.5)
+transform = Transform3D(0.09526515, 0, 0.96947664, 0, 0.974146, 0, -0.96947664, 0, 0.09526515, -89, 0, -26.5)
 
 [node name="Sunflower20" type="Node3D" parent="Flowers" unique_id=380411005 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.1250127, 0, 1.0229928, 0, 1.030603, 0, -1.0229928, 0, 0.1250127, -88.8, 0, 28)
+transform = Transform3D(-0.1788001, 0, 1.0247055, 0, 1.040188, 0, -1.0247055, 0, -0.1788001, -88.8, 0, 28)
 
 [node name="Sunflower21" type="Node3D" parent="Flowers" unique_id=380411007 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.02488172, 0, 0.9111933, 0, 0.911533, 0, -0.9111933, 0, 0.02488172, -89.2, 0, 34)
+transform = Transform3D(-0.23988408, 0, 1.0595421, 0, 1.086358, 0, -1.0595421, 0, -0.23988408, -89.2, 0, 34)
 
 [node name="Sunflower22" type="Node3D" parent="Flowers" unique_id=380411009 instance=ExtResource("11_48gmc")]
-transform = Transform3D(-0.13186988, 0, -1.0494584, 0, 1.057711, 0, 1.0494584, 0, -0.13186988, 89, 0, 18)
+transform = Transform3D(-0.07061058, 0, -0.9441312, 0, 0.946768, 0, 0.9441312, 0, -0.07061058, 89, 0, 18)
 
 [node name="Sunflower23" type="Node3D" parent="Flowers" unique_id=380411011 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.16529563, 0, -0.88181037, 0, 0.897169, 0, 0.88181037, 0, 0.16529563, 88.6, 0, 24)
+transform = Transform3D(0.029641453, 0, -1.0564582, 0, 1.056874, 0, 1.0564582, 0, 0.029641453, 88.6, 0, 24)
 
 [node name="Sunflower24" type="Node3D" parent="Flowers" unique_id=380411013 instance=ExtResource("11_48gmc")]
-transform = Transform3D(-0.06471306, 0, -0.9911246, 0, 0.993235, 0, 0.9911246, 0, -0.06471306, 89.2, 0, 52)
+transform = Transform3D(0.24766332, 0, -0.99670285, 0, 1.027012, 0, 0.99670285, 0, 0.24766332, 89.2, 0, 52)
 
 [node name="Sunflower25" type="Node3D" parent="Flowers" unique_id=380411015 instance=ExtResource("11_48gmc")]
-transform = Transform3D(-0.023965444, 0, -0.9779834, 0, 0.978277, 0, 0.9779834, 0, -0.023965444, 88.8, 0, -12)
+transform = Transform3D(-0.11805755, 0, -0.87212366, 0, 0.880078, 0, 0.87212366, 0, -0.11805755, 88.8, 0, -12)
 
 [node name="Sunflower26" type="Node3D" parent="Flowers" unique_id=380411017 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.9997485, 0, 0.039410487, 0, 1.000525, 0, -0.039410487, 0, 0.9997485, -6, 0, -101)
+transform = Transform3D(1.013047, 0, -0.10230889, 0, 1.0182, 0, 0.10230889, 0, 1.013047, -6, 0, -101)
 
 [node name="Sunflower27" type="Node3D" parent="Flowers" unique_id=380411019 instance=ExtResource("11_48gmc")]
-transform = Transform3D(1.0937638, 0, -0.06120516, 0, 1.095475, 0, 0.06120516, 0, 1.0937638, 10, 0, -101)
+transform = Transform3D(1.084338, 0, 0.1577312, 0, 1.09575, 0, -0.1577312, 0, 1.084338, 10, 0, -101)
 
 [node name="Sunflower28" type="Node3D" parent="Flowers" unique_id=380411021 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.9316784, 0, -0.17956674, 0, 0.948825, 0, 0.17956674, 0, 0.9316784, 16, 0, -101)
+transform = Transform3D(0.95870394, 0, 0.13740085, 0, 0.9685, 0, -0.13740085, 0, 0.95870394, 16, 0, -101)
 
 [node name="Sunflower29" type="Node3D" parent="Flowers" unique_id=380411023 instance=ExtResource("11_48gmc")]
-transform = Transform3D(0.8671183, 0, 0.10095144, 0, 0.872975, 0, -0.10095144, 0, 0.8671183, 29, 0, -101)
+transform = Transform3D(0.9491654, 0, -0.01267211, 0, 0.94925, 0, 0.01267211, 0, 0.9491654, 29, 0, -101)
 
 [node name="TulipRed30" type="Node3D" parent="Flowers" unique_id=703026435 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.59894, 0, 0.8510681, 0, 1.040695, 0, -0.8510681, 0, -0.59894, -74.901695, 0, 14)
+transform = Transform3D(-0.7861201, 0, 0.16279764, 0, 0.8028, 0, -0.16279764, 0, -0.7861201, -74.901695, 0, 14)
 
 [node name="TulipYellow31" type="Node3D" parent="Flowers" unique_id=1875273349 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.6620761, 0, -0.5029805, 0, 0.831465, 0, 0.5029805, 0, -0.6620761, -77.40271, 0, 16.42723)
+transform = Transform3D(0.8146731, 0, 0.5206046, 0, 0.96681, 0, -0.5206046, 0, 0.8146731, -77.40271, 0, 16.42723)
 
 [node name="TulipPink32" type="Node3D" parent="Flowers" unique_id=1651929243 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(-0.32211617, 0, -1.0832781, 0, 1.130155, 0, 1.0832781, 0, -0.32211617, -75.78531, 0, 9.37886)
+transform = Transform3D(-0.90191823, 0, -0.6968803, 0, 1.13978, 0, 0.6968803, 0, -0.90191823, -75.78531, 0, 9.37886)
 
 [node name="Daisy33" type="Node3D" parent="Flowers" unique_id=1674163831 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.8147714, 0, 0.13745727, 0, 0.826285, 0, -0.13745727, 0, -0.8147714, -74.23195, 0, 18.3559)
+transform = Transform3D(0.2639103, 0, -1.004252, 0, 1.03835, 0, 1.004252, 0, 0.2639103, -74.23195, 0, 18.3559)
 
 [node name="TulipRed34" type="Node3D" parent="Flowers" unique_id=703026439 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(0.3464904, 0, -0.75097555, 0, 0.827055, 0, 0.75097555, 0, 0.3464904, -79.24456, 0, 12.916016)
+transform = Transform3D(-0.085574955, 0, 0.8992575, 0, 0.90332, 0, -0.8992575, 0, -0.085574955, -79.24456, 0, 12.916016)
 
 [node name="TulipYellow35" type="Node3D" parent="Flowers" unique_id=1875273353 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.33754987, 0, 0.8077308, 0, 0.875425, 0, -0.8077308, 0, -0.33754987, -72.92651, 0, 10.306894)
+transform = Transform3D(0.113686085, 0, -0.9953385, 0, 1.00181, 0, 0.9953385, 0, 0.113686085, -72.92651, 0, 10.306894)
 
 [node name="TulipPink36" type="Node3D" parent="Flowers" unique_id=1651929247 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(-0.8834717, 0, -0.08911667, 0, 0.887955, 0, 0.08911667, 0, -0.8834717, -77.02796, 0, 21.223585)
+transform = Transform3D(-0.07370412, 0, 0.893425, 0, 0.89646, 0, -0.893425, 0, -0.07370412, -77.02796, 0, 21.223585)
 
 [node name="Daisy37" type="Node3D" parent="Flowers" unique_id=1674163835 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(0.6859231, 0, 0.5747423, 0, 0.894885, 0, -0.5747423, 0, 0.6859231, -77.960655, 0, 6.8696027)
+transform = Transform3D(0.66177666, 0, 0.5946128, 0, 0.88967, 0, -0.5946128, 0, 0.66177666, -77.960655, 0, 6.8696027)
 
 [node name="TulipRed38" type="Node3D" parent="Flowers" unique_id=703026443 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.63517207, 0, -0.7561103, 0, 0.987495, 0, 0.7561103, 0, -0.63517207, -71.74631, 0, 16.934048)
+transform = Transform3D(-1.0948495, 0, 0.22673242, 0, 1.11808, 0, -0.22673242, 0, -1.0948495, -71.74631, 0, 16.934048)
 
 [node name="TulipYellow39" type="Node3D" parent="Flowers" unique_id=1875273357 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.89464974, 0, 0.6346672, 0, 1.096905, 0, -0.6346672, 0, -0.89464974, -80.42516, 0, 17.450611)
+transform = Transform3D(0.38095757, 0, 1.0158894, 0, 1.08497, 0, -1.0158894, 0, 0.38095757, -80.42516, 0, 17.450611)
 
 [node name="TulipPink40" type="Node3D" parent="Flowers" unique_id=1651929275 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.75636476, 0, 0.47734132, 0, 0.894395, 0, -0.47734132, 0, 0.75636476, -73.866905, 0, 5.3891296)
+transform = Transform3D(0.23348525, 0, -0.90230036, 0, 0.93202, 0, 0.90230036, 0, 0.23348525, -73.866905, 0, 5.3891296)
 
 [node name="Daisy41" type="Node3D" parent="Flowers" unique_id=1674163861 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-1.1016505, 0, 0.118121326, 0, 1.107965, 0, -0.118121326, 0, -1.1016505, -74.42341, 0, 23.49319)
+transform = Transform3D(-0.17572135, 0, -0.9921084, 0, 1.00755, 0, 0.9921084, 0, -0.17572135, -74.42341, 0, 23.49319)
 
 [node name="TulipRed42" type="Node3D" parent="Flowers" unique_id=703026469 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.6175205, 0, -0.80651546, 0, 1.015775, 0, 0.80651546, 0, -0.6175205, -80.75144, 0, 8.799296)
+transform = Transform3D(0.6321057, 0, 0.6655419, 0, 0.91788, 0, -0.6655419, 0, 0.6321057, -80.75144, 0, 8.799296)
 
 [node name="TulipYellow43" type="Node3D" parent="Flowers" unique_id=1875273383 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.8551131, 0, 0.016120384, 0, 0.855265, 0, -0.016120384, 0, -0.8551131, -70.42619, 0, 11.68492)
+transform = Transform3D(0.8526042, 0, 0.61374205, 0, 1.05053, 0, -0.61374205, 0, 0.8526042, -70.42619, 0, 11.68492)
 
 [node name="TulipPink44" type="Node3D" parent="Flowers" unique_id=1651929279 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.69141746, 0, 0.7704891, 0, 1.035235, 0, -0.7704891, 0, 0.69141746, -79.40143, 0, 23.139633)
+transform = Transform3D(-0.32674283, 0, 0.8088795, 0, 0.87238, 0, -0.8088795, 0, -0.32674283, -79.40143, 0, 23.139633)
 
 [node name="Daisy45" type="Node3D" parent="Flowers" unique_id=1674163865 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(0.7825916, 0, -0.6326456, 0, 1.006325, 0, 0.6326456, 0, 0.7825916, -76.78615, 0, 2.545083)
+transform = Transform3D(0.5250045, 0, -0.9097744, 0, 1.05039, 0, 0.9097744, 0, 0.5250045, -76.78615, 0, 2.545083)
 
 [node name="TulipRed46" type="Node3D" parent="Flowers" unique_id=703026473 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.7841232, 0, 0.49761957, 0, 0.928695, 0, -0.49761957, 0, -0.7841232, -71.1754, 0, 21.679764)
+transform = Transform3D(1.0011547, 0, 0.26983237, 0, 1.03688, 0, -0.26983237, 0, 1.0011547, -71.1754, 0, 21.679764)
 
 [node name="TulipYellow47" type="Node3D" parent="Flowers" unique_id=1875273387 instance=ExtResource("10_a8xre")]
-transform = Transform3D(1.012122, 0, -0.15249087, 0, 1.023545, 0, 0.15249087, 0, 1.012122, -82.4921, 0, 14.50778)
+transform = Transform3D(0.70551544, 0, -0.6683864, 0, 0.97185, 0, 0.6683864, 0, 0.70551544, -82.4921, 0, 14.50778)
 
 [node name="TulipPink48" type="Node3D" parent="Flowers" unique_id=1651929283 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.63916224, 0, -0.9033895, 0, 1.106635, 0, 0.9033895, 0, 0.63916224, -71.26477, 0, 5.0981693)
+transform = Transform3D(0.890012, 0, -0.06329718, 0, 0.89226, 0, 0.06329718, 0, 0.890012, -71.26477, 0, 5.0981693)
 
 [node name="Daisy49" type="Node3D" parent="Flowers" unique_id=1674163869 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.2553624, 0, -0.9220571, 0, 0.956765, 0, 0.9220571, 0, -0.2553624, -76.3164, 0, 26.941948)
+transform = Transform3D(0.8683798, 0, 0.3622543, 0, 0.94091, 0, -0.3622543, 0, 0.8683798, -76.3164, 0, 26.941948)
 
 [node name="TulipRed50" type="Node3D" parent="Flowers" unique_id=703026501 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.48072886, 0, -0.98914343, 0, 1.099775, 0, 0.98914343, 0, -0.48072886, -80.5062, 0, 3.801486)
+transform = Transform3D(0.40470943, 0, 1.0203058, 0, 1.09764, 0, -1.0203058, 0, 0.40470943, -80.5062, 0, 3.801486)
 
 [node name="TulipYellow51" type="Node3D" parent="Flowers" unique_id=1875273415 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.7045506, 0, -0.7045505, 0, 0.996385, 0, 0.7045505, 0, -0.7045506, -68.862175, 0, 15.8131075)
+transform = Transform3D(0.95447963, 0, -0.124846235, 0, 0.96261, 0, 0.124846235, 0, 0.95447963, -68.862175, 0, 15.8131075)
 
 [node name="TulipPink52" type="Node3D" parent="Flowers" unique_id=1651929309 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.1339051, 0, 1.0389614, 0, 1.047555, 0, -1.0389614, 0, 0.1339051, -82.047516, 0, 21.949059)
+transform = Transform3D(-0.9289048, 0, 0.31023028, 0, 0.97934, 0, -0.31023028, 0, -0.9289048, -82.047516, 0, 21.949059)
 
 [node name="Daisy53" type="Node3D" parent="Flowers" unique_id=1674163897 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.34657022, 0, -1.0620904, 0, 1.117205, 0, 1.0620904, 0, -0.34657022, -74.34792, 0, 0.12397194)
+transform = Transform3D(-0.8970643, 0, 0.06946645, 0, 0.89975, 0, -0.06946645, 0, -0.8970643, -74.34792, 0, 0.12397194)
 
 [node name="TulipRed54" type="Node3D" parent="Flowers" unique_id=703026505 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(1.1073035, 0, -0.008349284, 0, 1.107335, 0, 0.008349284, 0, 1.1073035, -72.17709, 0, 26.59946)
+transform = Transform3D(-0.98567134, 0, 0.11258182, 0, 0.99208, 0, -0.11258182, 0, -0.98567134, -72.17709, 0, 26.59946)
 
 [node name="TulipYellow55" type="Node3D" parent="Flowers" unique_id=1875273419 instance=ExtResource("10_a8xre")]
-transform = Transform3D(0.85789514, 0, -0.48150682, 0, 0.983785, 0, 0.48150682, 0, 0.85789514, -83.47261, 0, 9.498197)
+transform = Transform3D(-0.5605741, 0, -0.71431, 0, 0.90801, 0, 0.71431, 0, -0.5605741, -83.47261, 0, 9.498197)
 
 [node name="Daisy56" type="Node3D" parent="Flowers" unique_id=1674163899 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.032169223, 0, -0.85290855, 0, 0.853515, 0, 0.85290855, 0, -0.032169223, 32.11671, 0, 4)
+transform = Transform3D(0.9463356, 0, 0.60977817, 0, 1.12578, 0, -0.60977817, 0, 0.9463356, 32.11671, 0, 4)
 
 [node name="TulipPink57" type="Node3D" parent="Flowers" unique_id=1651929315 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.3706126, 0, 0.9395081, 0, 1.009965, 0, -0.9395081, 0, 0.3706126, 27.29663, 0, 5.3758464)
+transform = Transform3D(-1.0189195, 0, -0.20567217, 0, 1.03947, 0, 0.20567217, 0, -1.0189195, 27.29663, 0, 5.3758464)
 
 [node name="Daisy58" type="Node3D" parent="Flowers" unique_id=1674163901 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.11209786, 0, 1.0580132, 0, 1.063935, 0, -1.0580132, 0, -0.11209786, 30.413765, 0, 1.380564)
+transform = Transform3D(0.86101425, 0, -0.34906167, 0, 0.92908, 0, 0.34906167, 0, 0.86101425, 30.413765, 0, 1.380564)
 
 [node name="Daisy59" type="Node3D" parent="Flowers" unique_id=1674163903 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-1.1192951, 0, 0.043625154, 0, 1.120145, 0, -0.043625154, 0, -1.1192951, 33.407475, 0, 6.469088)
+transform = Transform3D(0.58492357, 0, -0.7282265, 0, 0.93405, 0, 0.7282265, 0, 0.58492357, 33.407475, 0, 6.469088)
 
 [node name="TulipPink60" type="Node3D" parent="Flowers" unique_id=1651929341 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.8040005, 0, 0.53612053, 0, 0.966355, 0, -0.53612053, 0, 0.8040005, 23.74693, 0, 3.3855567)
+transform = Transform3D(-0.8109862, 0, -0.02395627, 0, 0.81134, 0, 0.02395627, 0, -0.8109862, 23.74693, 0, 3.3855567)
 
 [node name="Daisy61" type="Node3D" parent="Flowers" unique_id=1674163927 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(1.1185727, 0, 0.13988075, 0, 1.127285, 0, -0.13988075, 0, 1.1185727, 35.923378, 0, 1.9066081)
+transform = Transform3D(0.18875967, 0, 1.0657226, 0, 1.08231, 0, -1.0657226, 0, 0.18875967, 35.923378, 0, 1.9066081)
 
 [node name="Daisy62" type="Node3D" parent="Flowers" unique_id=1674163929 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(0.3107277, 0, -1.0546743, 0, 1.099495, 0, 1.0546743, 0, 0.3107277, 28.018866, 0, 8.094601)
+transform = Transform3D(-0.3985703, 0, -0.94871753, 0, 1.02904, 0, 0.94871753, 0, -0.3985703, 28.018866, 0, 8.094601)
 
 [node name="TulipYellow63" type="Node3D" parent="Flowers" unique_id=1875273449 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.25346473, 0, -0.8563415, 0, 0.893065, 0, 0.8563415, 0, -0.25346473, -27.41291, 0, 64)
+transform = Transform3D(-0.8731558, 0, -0.281887, 0, 0.91753, 0, 0.281887, 0, -0.8731558, -27.41291, 0, 64)
 
 [node name="TulipRed64" type="Node3D" parent="Flowers" unique_id=703026537 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(1.0343297, 0, 0.4772266, 0, 1.139115, 0, -0.4772266, 0, 1.0343297, -33.30412, 0, 65.10068)
+transform = Transform3D(-0.8567422, 0, 0.4011816, 0, 0.94602, 0, -0.4011816, 0, -0.8567422, -33.30412, 0, 65.10068)
 
 [node name="TulipYellow65" type="Node3D" parent="Flowers" unique_id=1875273451 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.8616367, 0, -0.6929719, 0, 1.105725, 0, 0.6929719, 0, -0.8616367, -29.494287, 0, 61.90445)
+transform = Transform3D(-0.9624589, 0, 0.37757114, 0, 1.03387, 0, -0.37757114, 0, -0.9624589, -29.494287, 0, 61.90445)
 
 [node name="TulipRed66" type="Node3D" parent="Flowers" unique_id=703026539 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-1.0364918, 0, -0.002604976, 0, 1.036495, 0, 0.002604976, 0, -1.0364918, -25.83531, 0, 65.97527)
+transform = Transform3D(1.0396919, 0, -0.18280211, 0, 1.05564, 0, 0.18280211, 0, 1.0396919, -25.83531, 0, 65.97527)
 
 [node name="TulipYellow67" type="Node3D" parent="Flowers" unique_id=1875273453 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-1.0207356, 0, 0.2607135, 0, 1.053505, 0, -0.2607135, 0, -1.0207356, -37.64264, 0, 63.508446)
+transform = Transform3D(0.8374781, 0, -0.68137705, 0, 1.07965, 0, 0.68137705, 0, 0.8374781, -37.64264, 0, 63.508446)
 
 [node name="TulipRed68" type="Node3D" parent="Flowers" unique_id=703026541 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.96734303, 0, -0.61048955, 0, 1.143875, 0, 0.61048955, 0, -0.96734303, -22.760315, 0, 62.325287)
+transform = Transform3D(1.0160565, 0, 0.48672557, 0, 1.12662, 0, -0.48672557, 0, 1.0160565, -22.760315, 0, 62.325287)
 
 [node name="TulipYellow69" type="Node3D" parent="Flowers" unique_id=1875273455 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-1.0231025, 0, 0.20986395, 0, 1.044405, 0, -0.20986395, 0, -1.0231025, -32.421387, 0, 67.27568)
+transform = Transform3D(-0.52510226, 0, 0.6503947, 0, 0.83591, 0, -0.6503947, 0, -0.52510226, -32.421387, 0, 67.27568)
 
 [node name="TulipPink70" type="Node3D" parent="Flowers" unique_id=1651929373 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.6994536, 0, -0.6535303, 0, 0.957255, 0, 0.6535303, 0, 0.6994536, 36.64, 0, 66)
+transform = Transform3D(0.94567966, 0, 0.40430328, 0, 1.02848, 0, -0.40430328, 0, 0.94567966, 36.64, 0, 66)
 
 [node name="Daisy71" type="Node3D" parent="Flowers" unique_id=1674163961 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.89715517, 0, -0.63984025, 0, 1.101945, 0, 0.63984025, 0, -0.89715517, 30.628307, 0, 67.02959)
+transform = Transform3D(-0.86280096, 0, -0.026571928, 0, 0.86321, 0, 0.026571928, 0, -0.86280096, 30.628307, 0, 67.02959)
 
 [node name="TulipRed72" type="Node3D" parent="Flowers" unique_id=703026569 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-1.0737754, 0, 0.23577055, 0, 1.099355, 0, -0.23577055, 0, -1.0737754, 34.516056, 0, 64.039795)
+transform = Transform3D(0.9660792, 0, 0.37619245, 0, 1.03674, 0, -0.37619245, 0, 0.9660792, 34.516056, 0, 64.039795)
 
 [node name="TulipPink73" type="Node3D" parent="Flowers" unique_id=1651929377 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.7515399, 0, -0.5303103, 0, 0.919805, 0, 0.5303103, 0, 0.7515399, 38.249866, 0, 67.847694)
+transform = Transform3D(-0.94034266, 0, 0.5192685, 0, 1.07419, 0, -0.5192685, 0, -0.94034266, 38.249866, 0, 67.847694)
 
 [node name="Daisy74" type="Node3D" parent="Flowers" unique_id=1674163963 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.03410925, 0, -1.1306206, 0, 1.131135, 0, 1.1306206, 0, -0.03410925, 26.201052, 0, 65.54019)
+transform = Transform3D(0.7724232, 0, 0.44186974, 0, 0.88988, 0, -0.44186974, 0, 0.7724232, 26.201052, 0, 65.54019)
 
 [node name="TulipRed75" type="Node3D" parent="Flowers" unique_id=703026571 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(0.9012724, 0, -0.63936555, 0, 1.105025, 0, 0.63936555, 0, 0.9012724, 41.387753, 0, 64.43345)
+transform = Transform3D(-0.4662819, 0, -0.83445007, 0, 0.95589, 0, 0.83445007, 0, -0.4662819, 41.387753, 0, 64.43345)
 
 [node name="TulipPink76" type="Node3D" parent="Flowers" unique_id=1651929379 instance=ExtResource("12_3o0vk")]
-transform = Transform3D(0.7608468, 0, -0.65230894, 0, 1.002195, 0, 0.65230894, 0, 0.7608468, 31.529093, 0, 69.06412)
+transform = Transform3D(0.12284118, 0, 0.87895745, 0, 0.8875, 0, -0.87895745, 0, 0.12284118, 31.529093, 0, 69.06412)
 
 [node name="Daisy77" type="Node3D" parent="Flowers" unique_id=1674163967 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.79833174, 0, 0.38923454, 0, 0.888165, 0, -0.38923454, 0, -0.79833174, 29.287176, 0, 62.97541)
+transform = Transform3D(0.13363503, 0, -1.0965974, 0, 1.10471, 0, 1.0965974, 0, 0.13363503, 29.287176, 0, 62.97541)
 
 [node name="Daisy78" type="Node3D" parent="Flowers" unique_id=1674163969 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(0.8093995, 0, -0.38087448, 0, 0.894535, 0, 0.38087448, 0, 0.8093995, 25.377419, 0, -70)
+transform = Transform3D(0.42348072, 0, 0.827269, 0, 0.92936, 0, -0.827269, 0, 0.42348072, 25.377419, 0, -70)
 
 [node name="TulipYellow79" type="Node3D" parent="Flowers" unique_id=1875273489 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.23972152, 0, 0.83293486, 0, 0.866745, 0, -0.83293486, 0, -0.23972152, 22.240822, 0, -67.92799)
+transform = Transform3D(-0.9403153, 0, -0.18243814, 0, 0.95785, 0, 0.18243814, 0, -0.9403153, 22.240822, 0, -67.92799)
 
 [node name="TulipRed80" type="Node3D" parent="Flowers" unique_id=703026599 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(0.9249955, 0, 0.074553356, 0, 0.927995, 0, -0.074553356, 0, 0.9249955, 24.26925, 0, -73.94484)
+transform = Transform3D(-0.9903349, 0, 0.15621592, 0, 1.00258, 0, -0.15621592, 0, -0.9903349, 24.26925, 0, -73.94484)
 
 [node name="Daisy81" type="Node3D" parent="Flowers" unique_id=1674163993 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(0.82132506, 0, 0.073474705, 0, 0.824605, 0, -0.073474705, 0, 0.82132506, 26.217365, 0, -66.281586)
+transform = Transform3D(-0.74981076, 0, -0.56003255, 0, 0.93587, 0, 0.56003255, 0, -0.74981076, 26.217365, 0, -66.281586)
 
 [node name="TulipYellow82" type="Node3D" parent="Flowers" unique_id=1875273515 instance=ExtResource("10_a8xre")]
-transform = Transform3D(-0.60207653, 0, 0.5856574, 0, 0.839935, 0, -0.5856574, 0, -0.60207653, 19.930904, 0, -70.92535)
+transform = Transform3D(0.8362827, 0, -0.095518805, 0, 0.84172, 0, 0.095518805, 0, 0.8362827, 19.930904, 0, -70.92535)
 
 [node name="TulipRed83" type="Node3D" parent="Flowers" unique_id=703026603 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.916352, 0, 0.06343478, 0, 0.918545, 0, -0.06343478, 0, -0.916352, 27.854553, 0, -73.152626)
+transform = Transform3D(-0.8357251, 0, 0.6457354, 0, 1.05613, 0, -0.6457354, 0, -0.8357251, 27.854553, 0, -73.152626)
 
 [node name="Daisy84" type="Node3D" parent="Flowers" unique_id=1674163997 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-1.0278454, 0, -0.29721642, 0, 1.069955, 0, 0.29721642, 0, -1.0278454, 22.710806, 0, -63.83358)
+transform = Transform3D(0.77223235, 0, 0.5031047, 0, 0.92166, 0, -0.5031047, 0, 0.77223235, 22.710806, 0, -63.83358)
 
 [node name="TulipYellow85" type="Node3D" parent="Flowers" unique_id=1875273517 instance=ExtResource("10_a8xre")]
-transform = Transform3D(0.9533835, 0, 0.3324511, 0, 1.009685, 0, -0.3324511, 0, 0.9533835, 21.541088, 0, -76.08687)
+transform = Transform3D(-0.38579124, 0, -0.93470335, 0, 1.01119, 0, 0.93470335, 0, -0.38579124, 21.541088, 0, -76.08687)
 
 [node name="TulipRed86" type="Node3D" parent="Flowers" unique_id=703026605 instance=ExtResource("8_3o7bo")]
-transform = Transform3D(-0.94172156, 0, -0.55215144, 0, 1.091655, 0, 0.55215144, 0, -0.94172156, 29.33468, 0, -67.495346)
+transform = Transform3D(0.8838568, 0, 0.56013393, 0, 1.0464, 0, -0.56013393, 0, 0.8838568, 29.33468, 0, -67.495346)
 
 [node name="Daisy87" type="Node3D" parent="Flowers" unique_id=1674163999 instance=ExtResource("9_dcgd3")]
-transform = Transform3D(-0.82332176, 0, -0.2618059, 0, 0.863945, 0, 0.2618059, 0, -0.82332176, 18.450274, 0, -67.05438)
+transform = Transform3D(0.90505326, 0, -0.33680227, 0, 0.96569, 0, 0.33680227, 0, 0.90505326, 18.450274, 0, -67.05438)
 
 [node name="RampDeck" type="StaticBody3D" parent="." unique_id=816312617 groups=["camera_ceiling", "deck", "drive"]]
 
@@ -1814,6 +1814,8 @@ pond = Vector3(52, 0, 44)
 pond_radius = 13.0
 sprinkler = Vector3(-22, 0, 24)
 washing = PackedVector3Array(75, 12.4, -44, 75, 12.4, -16)
+windows = PackedVector4Array(0, 12, 26, 22, -41, 13, 8.6, 11, -26.5, 13, 8.6, 11, 26.5, 13, 8.6, 11, 41, 13, 8.6, 11, -41, 27.5, 8, 8, -20.5, 27.5, 8, 8, 0, 27.5, 8, 8, 20.5, 27.5, 8, 8, 41, 27.5, 8, 8)
+house_z = 100.72
 tunnel = Rect2(-32.2, -88, 8.4, 27)
 beds = PackedVector3Array(-76, 0, 14, 30, 0, 4, -30, 0, 64, 34, 0, 66, 24, 0, -70)
 

@@ -23,6 +23,8 @@ const BULB_COLORS: Array[Color] = [Color("ff5a4a"), Color("ffd23c"), Color("4fc4
 @export var pond_radius := 14.0
 @export var sprinkler := Vector3.ZERO
 @export var washing := PackedVector3Array()   ## the two ends of the line
+@export var windows := PackedVector4Array()  ## the house: x, y, width, height of each window ...
+@export var house_z := 0.0                ## ... and where their glass is
 @export var tunnel := Rect2()               ## the bean tunnel on the ground (x, z)
 @export var beds := PackedVector3Array()
 
@@ -246,18 +248,19 @@ static func _leaf_material() -> StandardMaterial3D:
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.8
+	mat.roughness = 1.0
+	mat.metallic_specular = 0.12
 	return mat
 
 func _heap_leaves() -> void:
-	var core := ToyParts.new(0.9)
-	core.ball(leaves + Vector3(0, -0.6, 0), Vector3(MOUND - 1.4, 1.65, MOUND - 1.4), Color("a8541e"), Basis.IDENTITY, 2)
+	var core := ToyParts.new(1.0)
+	core.ball(leaves + Vector3(0, -0.6, 0), Vector3(MOUND - 1.4, 1.65, MOUND - 1.4), Color("b8621e"), Basis.IDENTITY, 2)
 	add_child(core.build(false))
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_colors = true
-	multi.mesh = _leaf_mesh(0.62)
-	multi.instance_count = 1700
+	multi.mesh = _leaf_mesh(0.55)
+	multi.instance_count = 2100
 	for k in multi.instance_count:
 		var r := MOUND * 1.35 * sqrt(_rng.randf())
 		var a := _rng.randf() * TAU
@@ -417,6 +420,7 @@ func _rainbow() -> void:
 	node.mesh = quad
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://assets/shaders/rainbow.gdshader")
+	mat.set_shader_parameter("strength", 0.3)
 	node.material_override = mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position = sprinkler
@@ -483,6 +487,24 @@ func go_to_bed() -> void:
 	for mat in _bulbs:
 		tween.tween_property(mat, "emission_energy_multiplier", 4.0, 2.0)
 	tween.tween_property((get_node("Rainbow") as MeshInstance3D).material_override, "shader_parameter/strength", 0.0, 2.0)
+	# An orange evening sun, warm light behind the windows of the house.
+	for sun in get_parent().find_children("*", "DirectionalLight3D", true, false):
+		tween.tween_property(sun, "light_color", Color("ff9a5c"), 2.0)
+	var glow_glass := StandardMaterial3D.new()
+	glow_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_glass.albedo_color = Color(1.0, 0.78, 0.42, 0.0)
+	tween.tween_property(glow_glass, "albedo_color:a", 0.85, 2.5)
+	for w in windows:
+		var pane := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(w.z, w.w)
+		pane.mesh = quad
+		pane.material_override = glow_glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pane.position = Vector3(w.x, w.y, house_z)
+		pane.rotation.y = PI
+		add_child(pane)
 	var flies := GPUParticles3D.new()
 	flies.amount = 130
 	flies.lifetime = 7.0
