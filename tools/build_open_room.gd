@@ -45,6 +45,7 @@ func _process(_delta: float) -> bool:
 	TrackBuildCommon.add_ground_collider(root)
 	var room := OpenRoom.build_open(root)
 	var merged := OpenRoom.merge(room)
+	OpenRoomDecor.dress(root)
 
 	var spots := _node(root, "Spots")
 	for i in STARTS.size():

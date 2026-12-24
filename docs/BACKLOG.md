@@ -145,7 +145,6 @@ builds. What is left:
 | UI | Pause menu: a kid can pick "Neustart" for everybody. A hold-to-confirm if it happens | If it happens |
 | Items | A leading kid's tickle has no target (bubble flies ahead at nobody) | Small |
 | Input | Two pads of one model start as Kind when their saved modes differ; a per-seat memory would avoid dad's two presses | If two equal pads are used |
-| Entdecken | A friend who gets the 8th thing is still spinning when it falls asleep | Small |
 | Checks | The menu check only walks through "Rennen"; free drive's two seats and the 4 s / 5 s waits have no check | Next menu change |
 
 ## Entdecken (open living room), 24 Nov 2026

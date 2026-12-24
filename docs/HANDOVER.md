@@ -2,6 +2,22 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: the open living room looks lived in (cloud session)
+
+![](img/entdecken-wohnzimmer-2026-12-24.jpg)
+
+- **Same room, same colours, same driving:** all 92 solid boxes are identical to before (compared by script), and so are the
+  hiding places, friends and parking spots. Only what stands on them is new.
+- **New:** padded sofa with cushions, throw and popcorn; play kitchen with a glowing oven; workbench with a tool wall; tent
+  with folds, pennants and fairy lights; dad's desk with a cartoon on the screen; laid dining table with velvet chairs;
+  real shelves; clear box full of bricks; striped bench on the veranda; rattan lamp.
+- **Invented, not in the real room:** the giraffe that measures how tall he is, and the world map on the play corner's wall.
+  To take them out: delete `_play_wall` from the list in `_dress()` and rebuild.
+- **Bedtime:** dusk over the river with moon, stars and lit windows; the tent glows (`RoomEvening`, `river_evening.gdshader`).
+- **Fixed:** a friend who gets the last thing finishes his jump for joy before he falls asleep.
+- Built by `tools/open_room_decor.gd` (one mesh, 345,000 triangles), called from `build_open_room.gd`.
+- **Not tested:** frame rate on the PC.
+
 ## 24 Dec 2026: the Kurvenkurs is a farm (cloud session)
 
 ![](img/kurvenkurs-farm-2026-12-24.jpg)
