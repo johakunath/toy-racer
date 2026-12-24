@@ -145,7 +145,6 @@ builds. What is left:
 | UI | Pause menu: a kid can pick "Neustart" for everybody. A hold-to-confirm if it happens | If it happens |
 | Items | A leading kid's tickle has no target (bubble flies ahead at nobody) | Small |
 | Input | Two pads of one model start as Kind when their saved modes differ; a per-seat memory would avoid dad's two presses | If two equal pads are used |
-| Entdecken | A friend who gets the 8th thing is still spinning when it falls asleep | Small |
 | Checks | The menu check only walks through "Rennen"; free drive's two seats and the 4 s / 5 s waits have no check | Next menu change |
 
 ## Entdecken (open living room), 24 Nov 2026
@@ -177,7 +176,6 @@ builds. What is left:
 | Look | More weather: rain with a wet road, snow, night with headlights | Later |
 | Look | A weather or time-of-day choice per track instead of one fixed mood | Later |
 | Tracks | Hills and banked curves on the generated track (needs a sloped floor collider) | Later |
-| Tracks | Scenery on Kurvenkurs: tents, signs (fans at the start exist since round 15) | Milestone 2 |
 | Tracks | Toy train on Kurvenkurs looks small from far away (bigger train needs bigger portals) | If he does not notice it |
 | Tech | Wohnzimmer draws many separate furniture pieces (~200 fps vs 300+ outdoors): merge into fewer meshes if the projector PC struggles | If needed |
 | Tech | Driving on the Kenney ramp and bump tiles (the kit's tile library has no collision for them) | With new tracks |

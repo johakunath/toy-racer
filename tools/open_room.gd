@@ -26,17 +26,13 @@ const DRAWINGS_TEXTURE := "res://assets/textures/room/photo_wall.png"
 static var C_WALL_OPEN := Surf.of(Color("e3e3e0"), Surf.PLASTER)
 static var C_OAK := Surf.of(Color("cfa56e"), Surf.VENEER_X)
 static var C_PLANK: Array[Color] = [Surf.of(Color("8d4a28"), Surf.VENEER_Z), Surf.of(Color("7f4224"), Surf.VENEER_Z), Surf.of(Color("98532f"), Surf.VENEER_Z), Surf.of(Color("884626"), Surf.VENEER_Z)]  ## reddish-brown laminate (photos/room)
-static var C_SOFA_GREY := Surf.of(Color("505256"), Surf.LINEN)
-static var C_SOFA_DARK := Surf.of(Color("3c3e42"), Surf.LINEN)
 static var C_BLACK := Color("26272e")
 static var C_WHITE := Color("f6f4ee")
 static var C_PLANT := Surf.of(Color("2fa84a"), Surf.LEAVES)
 static var C_PLANT_DARK := Surf.of(Color("1f7d3a"), Surf.LEAVES)
 static var C_POT := Surf.of(Color("2e3033"), Surf.CERAMIC)  ## dark pots, as in the photos (terracotta vanished on the red floor)
-static var C_VELVET := Surf.of(Color("7d1a35"), Surf.LINEN)
 static var C_TEAL := Surf.of(Color("1f5254"), Surf.LINEN)
 static var C_SAGE := Surf.of(Color("a8c2a8"), Surf.LINEN)
-static var C_CARDBOARD := Surf.of(Color("c99a5e"), Surf.PAPER)
 
 static var _solids: Node3D
 
@@ -240,6 +236,16 @@ static func _window_wall(room: Node3D) -> void:
 	_no_shadow(_place(group, view, Vector3(0, view_y + view_h * 0.5, z - 0.4), view_mat))
 	_no_shadow(_box(group, Vector3(w, view_y, 0.3), Vector3(0, 0, z - 0.5), Color8(91, 185, 246), 0.0, 0.2))
 	_no_shadow(_box(group, Vector3(w, HEIGHT - view_y - view_h + 1.0, 0.3), Vector3(0, view_y + view_h - 0.5, z - 0.5), Color8(136, 215, 249), 0.0, 0.3))
+	# At bedtime dusk falls over it, and the tent's fairy lights light the tent.
+	var evening := RoomEvening.new()
+	evening.name = "RoomEvening"
+	evening.position = Vector3(0, HEIGHT * 0.5, z - 0.15)
+	evening.view_texture = view_mat.albedo_texture
+	evening.size = Vector2(w, HEIGHT)
+	evening.picture = Vector2(view_y / HEIGHT, view_h / HEIGHT)
+	evening.tent = Vector3(-2.0, 12.5, -16.0)
+	group.add_child(evening)
+	_own(evening)
 	# Frames.
 	for k in 5:
 		var fx := lerpf(X0 + 0.8, X1 - 0.8, k / 4.0)
@@ -299,11 +305,6 @@ static func _veranda(room: Node3D) -> void:
 		_box(bench, Vector3(bx1 - bx0 - 1.0, 0.8, 1.9), Vector3((bx0 + bx1) * 0.5, 7.6, bz0 + 2.0 + k * 2.2), wood, 0.0, 0.6)
 	for k in 4:
 		_box(bench, Vector3(bx1 - bx0 - 1.0, 1.6, 0.6), Vector3((bx0 + bx1) * 0.5, 10.0 + k * 2.6, bz0 + 0.9), wood, 0.0, 0.6)
-	for x: float in [bx0 + 9.0, bx1 - 9.0]:
-		_box(bench, Vector3(15.0, 1.6, 10.0), Vector3(x, 8.4, (bz0 + bz1) * 0.5 + 0.4), Color("f3efe4"), 0.0, 0.95)
-	var box := _box(bench, Vector3(15.0, 12.0, 11.0), Vector3(3.0, 10.0, -50.0), C_CARDBOARD, 0.06, 0.95)
-	box.name = "MovingBox"
-	_box(bench, Vector3(15.2, 0.3, 2.0), Vector3(3.0, 22.0, -50.0), Color("8f939c"), 0.06, 0.6)
 	# Plant shelf in the north-west corner and a monstera beside it: the jungle.
 	var shelf := _group(group, "PlantShelf")
 	for x: float in [-37.0, -25.0]:
@@ -312,12 +313,8 @@ static func _veranda(room: Node3D) -> void:
 	# and a crate stand there): no pockets for a kart to get stuck in.
 	_solid(Vector3(-24.5 - X0, 34.0, 7.0), Vector3((X0 - 24.5) * 0.5, 0, Z0 + 3.5))
 	_box(shelf, Vector3(5.6, 5.0, 6.0), Vector3(-40.4, 0, -72.5), Color("2f8f4f"), 0.0, 0.6, 0.3)
-	for k in 2:
-		_cyl(shelf, 1.3, 1.3, 13.0, Vector3(-41.6 + k * 2.8, 5.0, -73.5), [Color("5a6f8a"), Color("3a8a9a")][k], 16)
 	for y: float in [6.0, 16.0, 26.0]:
 		_box(shelf, Vector3(12.0, 0.8, 6.0), Vector3(-31.0, y, -72.0), C_OAK, 0.0, 0.6)
-		_cyl(shelf, 1.6, 1.3, 2.6, Vector3(-33.0, y + 0.8, -72.0), C_POT, 12)
-		_cyl(shelf, 1.4, 1.1, 2.2, Vector3(-28.0, y + 0.8, -72.0), Color("e8483f"), 12)
 		for k in 3:
 			_ball(shelf, 2.4, Vector3(-34.0 + k * 3.0, y + 4.6, -72.0), C_PLANT if k != 1 else C_PLANT_DARK, 0.2).scale = Vector3(1.0, 0.6, 0.8)
 	_box(shelf, Vector3(0.4, 12.0, 14.0), Vector3(X0 + 0.3, 22.0, -60.0), Color("c03070"), 0.0, 0.7)  # the pink painting
@@ -380,26 +377,16 @@ static func _play_corner(room: Node3D) -> void:
 	var group := _group(room, "PlayCorner")
 	var kz := GLASS_Z + 1.6
 	# Play kitchen.
-	var red := Color("d1302e")
-	# It reaches from the west wall to the workbench (no gap for a kart to wedge into).
+	# It reaches from the west wall to the workbench (no gap for a kart to wedge into). Both are drawn
+	# by OpenRoomDecor.
 	var kw := -29.0 - X0
 	var kx := (X0 - 29.0) * 0.5
-	_block(group, Vector3(kw, 10.0, 6.0), Vector3(kx, 0, kz + 3.0), red, 0.5, 0.4)
-	_box(group, Vector3(kw, 0.8, 6.4), Vector3(kx, 10.0, kz + 3.0), C_WHITE, 0.0, 0.4, 0.4)
+	_solid(Vector3(kw, 10.0, 6.0), Vector3(kx, 0, kz + 3.0))
 	for x: float in [X0 + 0.4, -29.4]:
-		_block(group, Vector3(0.8, 10.0, 6.0), Vector3(x, 10.8, kz + 3.0), red, 0.5, 0.4)
-	_box(group, Vector3(kw, 4.0, 6.0), Vector3(kx, 17.0, kz + 3.0), red, 0.0, 0.5, 0.4)
-	_box(group, Vector3(5.0, 3.0, 0.3), Vector3(-38.0, 3.0, kz + 6.1), Color("2a2b33"), 0.0, 0.2, 0.6)  # oven door
-	_cyl(group, 1.4, 1.4, 0.3, Vector3(-33.0, 10.8, kz + 3.0), C_BLACK, 16)
-	_box(group, Vector3(5.0, 1.2, 2.0), Vector3(-39.0, 10.8, kz + 3.5), Color("f2b90f"), 0.4, 0.6)  # a toy dino on the stove
+		_solid(Vector3(0.8, 10.0, 6.0), Vector3(x, 10.8 + FLOOR_Y, kz + 3.0))
 	# Workbench.
-	var green := Color("23683c")
-	_block(group, Vector3(12.0, 9.0, 6.0), Vector3(-23.0, 0, kz + 3.0), Color("8f939c"), 0.5, 0.3)
-	_box(group, Vector3(12.4, 1.0, 6.4), Vector3(-23.0, 9.0, kz + 3.0), green, 0.0, 0.5, 0.3)
-	_block(group, Vector3(12.0, 13.0, 1.0), Vector3(-23.0, 10.0, kz + 0.6), green, 0.5, 0.3)
-	var tools: Array[Color] = [Color("e8483f"), Color("f2b90f"), Color("3b8beb"), Color("f08a24")]
-	for k in 4:
-		_box(group, Vector3(1.2, 4.0, 0.6), Vector3(-26.5 + k * 2.6, 15.0, kz + 1.3), tools[k], 0.3, 0.5)
+	_solid(Vector3(12.0, 9.0, 6.0), Vector3(-23.0, 0, kz + 3.0))
+	_solid(Vector3(12.0, 13.0, 1.0), Vector3(-23.0, 10.0 + FLOOR_Y, kz + 0.6))
 	# Puzzle mats: 6 m tiles (30 cm foam) in four colours, one tile missing.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -432,18 +419,11 @@ static func _play_corner(room: Node3D) -> void:
 	var clear := _place(group, _pane_mesh(Vector3(10.0, 6.5, 7.0)), Vector3(-31.0, 3.25, 31.0), _glass_mat())
 	_no_shadow(clear)
 	_solid(Vector3(10.0, 6.5, 7.0), Vector3(-31.0, 0, 31.0))
-	for k in 8:
-		_box(group, Vector3(2.0, 2.0, 2.0), Vector3(-34.5 + (k % 4) * 2.3, int(k / 4.0) * 2.0, 29.5 + (k % 2) * 2.4), TOY_COLORS[k % 6], k * 0.4, 0.5, 0.4)
-	_block(group, Vector3(7.0, 8.0, 7.0), Vector3(-19.0, 0, 29.0), C_CARDBOARD, 0.95)
-	_box(group, Vector3(7.2, 0.3, 2.4), Vector3(-19.0, 8.0, 26.6), C_CARDBOARD.darkened(0.15), 0.0, 0.95)
+	_solid(Vector3(7.0, 8.0, 7.0), Vector3(-19.0, 0, 29.0))
 	# The activity table: three blue legs, an orange top with a wheel. Drive under it.
-	var table := _group(group, "ActivityTable", Vector3(-15.0, 0, 17.0))
 	for k in 3:
 		var angle := TAU * k / 3.0
-		_block(table, Vector3(1.4, 8.0, 1.4), Vector3(cos(angle) * 4.0, 0, sin(angle) * 4.0), Color("2fa0e0"), 0.4, 0.5)
-	_cyl(table, 5.6, 5.6, 1.4, Vector3(0, 8.0, 0), Color("f08a24"))
-	_cyl(table, 1.6, 1.6, 1.0, Vector3(1.5, 9.4, 0), Color("e8483f"), 16)
-	_ball(table, 1.0, Vector3(-2.0, 10.0, 1.5), Color("3fbf5f"))
+		_solid(Vector3(1.4, 8.0, 1.4), Vector3(-15.0 + cos(angle) * 4.0, 0, 17.0 + sin(angle) * 4.0))
 
 ## The green sheet over a frame by the glass: a blanket tent to drive into.
 static func _tent(room: Node3D) -> void:
@@ -456,13 +436,14 @@ static func _tent(room: Node3D) -> void:
 	_box(group, Vector3(half.x * 2.0 + 2.0, 0.5, half.y * 2.0 + 2.0), Vector3(0, top, 0), C_SAGE, 0.0, 0.95)
 	# North and west sides hang to the floor; the east side stops above a kart; the south side
 	# is the door with two flaps.
-	_block(group, Vector3(half.x * 2.0 + 2.0, top, 0.4), Vector3(0, 0, -half.y - 1.0), C_SAGE.darkened(0.08), 0.95)
-	_block(group, Vector3(0.4, top, half.y * 2.0 + 2.0), Vector3(-half.x - 1.0, 0, 0), C_SAGE.darkened(0.12), 0.95)
-	_box(group, Vector3(0.4, top - 6.0, half.y * 2.0 + 2.0), Vector3(half.x + 1.0, 6.0, 0), C_SAGE.darkened(0.04), 0.0, 0.95)
+	_solid(Vector3(half.x * 2.0 + 2.0, top, 0.4), _to_world(group, Vector3(0, -FLOOR_Y, -half.y - 1.0)))
+	_solid(Vector3(0.4, top, half.y * 2.0 + 2.0), _to_world(group, Vector3(-half.x - 1.0, -FLOOR_Y, 0)))
+	_curtain(group, half.x * 2.0 + 2.4, top, Vector3(0, 0, -half.y - 1.0), C_SAGE)
+	_curtain(group, half.y * 2.0 + 2.4, top, Vector3(-half.x - 1.0, 0, 0), C_SAGE, PI * 0.5)
+	_curtain(group, half.y * 2.0 + 2.4, top - 6.0, Vector3(half.x + 1.0, 6.0, 0), C_SAGE, PI * 0.5)
 	for x: float in [-half.x + 2.0, half.x - 2.0]:
-		_block(group, Vector3(4.0, top - 8.0, 0.4), Vector3(x, 8.0, half.y + 1.0), Color("e89ab4"), 0.95)
-	# A pink duvet over one corner.
-	_box(group, Vector3(8.0, 10.0, 0.6), Vector3(half.x - 3.0, top - 10.0, half.y + 1.4), Color("e86e9a"), 0.0, 0.95)
+		_solid(Vector3(4.0, top - 8.0, 0.4), _to_world(group, Vector3(x, 8.0, half.y + 1.0)))
+		_curtain(group, 5.0, top - 8.0, Vector3(x, 8.0, half.y + 1.0), Surf.of(Color("e89ab4"), Surf.LINEN))
 
 ## The grey corner sofa along the east wall, raised: a dark cave underneath. The fox and the
 ## bear sit on the back rest.
@@ -476,26 +457,9 @@ static func _sofa_corner(room: Node3D) -> void:
 	for leg: Vector2 in [Vector2(bx.x + 1, bz.x + 1), Vector2(bx.y - 1, bz.x + 1), Vector2(bx.y - 1, bz.y - 1), Vector2(cx.x + 1, cz.x + 1),
 			Vector2(cx.x + 1, cz.y - 1), Vector2(bx.x + 1, cz.x - 2), Vector2(bx.x + 1, (bz.x + cz.x) * 0.5)]:
 		_block(group, Vector3(1.4, lift, 1.4), Vector3(leg.x, 0, leg.y), C_BLACK, 0.4, 0.4)
-	_box(group, Vector3(bx.y - bx.x, 5.0, bz.y - bz.x), Vector3((bx.x + bx.y) * 0.5, lift, (bz.x + bz.y) * 0.5), C_SOFA_GREY, 0.0, 0.95)
-	_box(group, Vector3(cx.y - cx.x, 5.0, cz.y - cz.x), Vector3((cx.x + cx.y) * 0.5, lift, (cz.x + cz.y) * 0.5), C_SOFA_GREY, 0.0, 0.95)
 	_solid(Vector3(bx.y - bx.x, 20.0, bz.y - bz.x), Vector3((bx.x + bx.y) * 0.5, lift, (bz.x + bz.y) * 0.5))
 	_solid(Vector3(cx.y - cx.x, 8.0, cz.y - cz.x), Vector3((cx.x + cx.y) * 0.5, lift, (cz.x + cz.y) * 0.5))
-	# Seat cushions, back cushions, the arm at the north end.
 	var seat := lift + 5.0
-	for z: float in [-17.5, -2.5, 12.5]:
-		_box(group, Vector3(bx.y - bx.x - 5.0, 2.6, 14.4), Vector3((bx.x + bx.y - 5.0) * 0.5, seat, z), C_SOFA_GREY.lightened(0.05), 0.0, 0.95)
-		_box(group, Vector3(5.0, 10.0, 14.4), Vector3(bx.y - 2.5, seat, z), C_SOFA_GREY.lightened(0.02), 0.0, 0.95)
-	_box(group, Vector3(cx.y - cx.x, 2.6, cz.y - cz.x - 0.6), Vector3((cx.x + cx.y) * 0.5, seat, (cz.x + cz.y) * 0.5), C_SOFA_GREY.lightened(0.05), 0.0, 0.95)
-	_box(group, Vector3(bx.y - bx.x, 6.0, 4.0), Vector3((bx.x + bx.y) * 0.5, seat, bz.x + 2.0), C_SOFA_GREY, 0.0, 0.95)
-	for k in 2:
-		var pillow := _box(group, Vector3(3.0, 6.0, 9.0), Vector3(bx.y - 7.0, seat + 2.4, -18.0 + k * 9.0), C_SOFA_DARK, 0.2 - k * 0.4, 0.95)
-		pillow.rotation.z = 0.3
-	# The blue throw blanket on the chaise.
-	_box(group, Vector3(11.0, 0.8, 9.0), Vector3(20.0, seat + 2.6, 12.0), Color("4f7fc8"), 0.3, 0.95)
-	_box(group, Vector3(10.0, 0.9, 2.0), Vector3(20.0, seat + 2.7, 10.0), Color("dfe9f7"), 0.3, 0.95)
-	# Duplo blocks on the seat.
-	for k in 3:
-		_box(group, Vector3(1.6, 1.2, 1.6), Vector3(33.0 + k * 1.8, seat + 2.6, 4.0), TOY_COLORS[k + 1], k * 0.5, 0.5, 0.4)
 	# The fox and the bear on the back rest.
 	var top := seat + 10.0
 	_toy(group, "katze", 7.0, Vector3(X1 - 3.0, top, -16.0), -PI * 0.5, ToyMotion.Kind.ROCK, 0.06, 0.35, 0.3)
@@ -509,8 +473,6 @@ static func _coffee_table_and_lamp(room: Node3D) -> void:
 	var z := Vector2(-12.0, 0.0)
 	_legs(group, x.x, x.y, z.x, z.y, 8.4, 0.7, C_BLACK, 0.2)
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5), Color("3b2416"), 0.0, 0.4, 0.5)
-	_box(group, Vector3(5.0, 0.3, 7.0), Vector3(15.0, 9.4, -8.0), Surf.of(Color("f3f0e6"), Surf.PAPER), 0.2, 0.9)  # newspaper
-	_box(group, Vector3(3.6, 0.3, 4.6), Vector3(16.0, 9.7, -4.0), Color("3b8beb"), -0.2, 0.4)  # picture book
 	var projector := _block(group, Vector3(4.4, 2.2, 3.6), Vector3(15.5, 0, -10.0), C_WHITE, 0.4, 0.5)
 	projector.name = "Projector"
 	_cyl(group, 0.9, 0.9, 0.4, Vector3(15.5, 0.9, -8.0), Color("2a2b33"), 16).rotation.x = PI * 0.5
@@ -556,33 +518,12 @@ static func _desk(room: Node3D) -> void:
 			_block(group, Vector3(2.0, top, 2.0), Vector3(lx, 0, lz), C_BLACK, 0.4, 0.4)
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, top, (z.x + z.y) * 0.5), C_OAK, 0.0, 0.4, 0.4)
 	_solid(Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, top, (z.x + z.y) * 0.5))
-	# Two screens, keyboard, a mug, headphones.
-	for k in 2:
-		var screen := _box(group, Vector3(0.6, 9.0, 12.0), Vector3(-41.0, top + 4.0, 42.0 + k * 13.0), C_BLACK, 0.0, 0.3, 0.6)
-		screen.rotation.y = 0.15 - k * 0.3
-		var glow := _box(group, Vector3(0.2, 8.0, 11.0), Vector3(-40.6, top + 4.5, 42.0 + k * 13.0), Color("5a3fd0"), 0.0, 0.3)
-		glow.material_override = _mat(Color("5a3fd0"), 0.3, 0.0, 1.2)
-		glow.rotation.y = 0.15 - k * 0.3
-		_box(group, Vector3(2.0, 4.0, 1.0), Vector3(-41.0, top + 1.0, 42.0 + k * 13.0), C_BLACK, 0.0, 0.4)
-	_box(group, Vector3(4.0, 0.5, 10.0), Vector3(-33.0, top + 1.0, 49.0), C_BLACK, 0.0, 0.3, 0.6)
-	_cyl(group, 1.2, 1.0, 2.4, Vector3(-32.0, top + 1.0, 58.0), Color("e9f2e2"), 16)
-	# PC tower and a speaker under the desk.
-	_block(group, Vector3(4.6, 9.0, 8.0), Vector3(X0 + 2.3, 0, 47.0), C_BLACK, 0.3, 0.6)
+	_solid(Vector3(4.6, 9.0, 8.0), Vector3(X0 + 2.3, 0, 47.0))  # the PC
 	# The chair mat (clear), and the white desk chair: five feet, seat, back.
 	var mat := _place(group, _pane_mesh(Vector3(20.0, 0.1, 26.0)), Vector3(-19.0, 0.08, 47.0), _glass_mat())
 	_no_shadow(mat)
-	var chair := _group(group, "Chair", Vector3(-22.0, 0, 46.0))
-	for k in 5:
-		var foot := _box(chair, Vector3(0.8, 0.8, 5.6), Vector3(0, 0.8, 0), Color("e4e6ea"), TAU * k / 5.0, 0.4, 0.4)
-		foot.position += Vector3(sin(TAU * k / 5.0), 0, cos(TAU * k / 5.0)) * 2.6
-		_ball(chair, 0.6, Vector3(sin(TAU * k / 5.0) * 5.2, 0.6, cos(TAU * k / 5.0) * 5.2), Color("e4e6ea"))
 	_solid(Vector3(10.0, 1.6, 10.0), Vector3(-22.0, 0, 46.0))
 	_solid(Vector3(1.6, 9.0, 1.6), Vector3(-22.0, 0, 46.0))
-	_cyl(chair, 0.6, 0.6, 8.0, Vector3(0, 1.2, 0), Color("c9ccd2"), 8)
-	_box(chair, Vector3(9.0, 1.6, 8.6), Vector3(0, 9.0, 0), Color("dfe1e6"), 0.0, 0.8)
-	var back := _box(chair, Vector3(8.0, 13.0, 1.2), Vector3(4.8, 10.0, 0), Color("dfe1e6"), PI * 0.5, 0.8)
-	back.rotation.z = -0.12
-	_box(chair, Vector3(5.0, 3.0, 1.2), Vector3(5.6, 24.0, 0), Color("dfe1e6"), PI * 0.5, 0.8)
 
 ## The oak dining table with four velvet tub chairs, the high chair, all on legs to drive under.
 static func _dining(room: Node3D) -> void:
@@ -593,33 +534,18 @@ static func _dining(room: Node3D) -> void:
 	_legs(group, x.x, x.y, z.x, z.y, top, 1.6, C_OAK, 1.0)
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, top, (z.x + z.y) * 0.5), C_OAK, 0.0, 0.35, 0.5)
 	_solid(Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, top, (z.x + z.y) * 0.5))
-	var glass := _cyl(group, 1.0, 0.8, 3.0, Vector3(24.0, top + 1.0, 52.0), C_WHITE)
-	glass.material_override = _glass_mat()
 	for spot: Array in [[Vector3(16.0, 0, 42.0), 0.0], [Vector3(28.0, 0, 42.0), 0.0], [Vector3(16.0, 0, 63.0), PI], [Vector3(28.0, 0, 63.0), PI]]:
-		_tub_chair(group, spot[0], spot[1])
+		_tub_chair(spot[0], spot[1])
 	# The high chair: white tray on four thin silver legs.
-	var high := _group(group, "HighChair", Vector3(-6.0, 0, 56.0))
 	for lx: float in [-3.0, 3.0]:
 		for lz: float in [-3.0, 3.0]:
-			var leg := _box(high, Vector3(0.5, 13.5, 0.5), Vector3(lx, 0, lz), Color("c9ccd2"), 0.0, 0.3, 0.6)
-			leg.rotation = Vector3(-lz * 0.03, 0, lx * 0.03)
 			_solid(Vector3(0.8, 13.0, 0.8), Vector3(-6.0 + lx * 1.1, 0, 56.0 + lz * 1.1))
-	_box(high, Vector3(7.0, 2.4, 6.0), Vector3(0, 13.0, 0), C_WHITE, 0.0, 0.4, 0.5)
-	_box(high, Vector3(7.0, 0.8, 4.0), Vector3(0, 15.4, -3.6), C_WHITE, 0.0, 0.4, 0.5)
-	_box(high, Vector3(7.0, 6.0, 0.8), Vector3(0, 15.4, 3.0), C_WHITE, 0.0, 0.4, 0.5)
 
-## A velvet tub chair on four wooden legs; its back faces `yaw` (0 = back to the north).
-static func _tub_chair(parent: Node3D, at: Vector3, yaw: float) -> void:
-	var chair := _group(parent, "TubChair", at)
-	chair.rotation.y = yaw
+## The feet of a velvet tub chair; its back faces `yaw` (0 = back to the north).
+static func _tub_chair(at: Vector3, yaw: float) -> void:
 	for lx: float in [-3.6, 3.6]:
 		for lz: float in [-3.6, 3.6]:
-			_box(chair, Vector3(0.7, 8.6, 0.7), Vector3(lx, 0, lz), C_OAK, 0.0, 0.4, 0.4)
 			_solid(Vector3(0.9, 8.6, 0.9), at + Vector3(lx, 0, lz).rotated(Vector3.UP, yaw))
-	_cyl(chair, 5.4, 4.8, 2.4, Vector3(0, 8.4, 0), C_VELVET)
-	var back := _cyl(chair, 5.6, 5.4, 6.0, Vector3(0, 10.8, -1.4), C_VELVET.darkened(0.1))
-	back.scale = Vector3(1.0, 1.0, 0.5)
-	_cyl(chair, 4.6, 4.6, 0.8, Vector3(0, 10.8, 0.6), C_VELVET.lightened(0.1))
 
 ## The south wall: the tall narrow shelf with blue drawers, the photo wall, and the two oak
 ## bookshelves with board games on top.
@@ -628,19 +554,7 @@ static func _south_wall(room: Node3D) -> void:
 	# Tall narrow shelf in the south-west corner.
 	var sx := Vector2(X0 + 0.2, -35.0)
 	var sz := Vector2(66.0, Z1 - 0.2)
-	_block(group, Vector3(sx.y - sx.x, 44.0, sz.y - sz.x), Vector3((sx.x + sx.y) * 0.5, 0, (sz.x + sz.y) * 0.5), C_OAK, 0.6)
-	for k in 5:
-		_box(group, Vector3(0.4, 3.4, sz.y - sz.x - 1.6), Vector3(sx.y + 0.1, 1.0 + k * 3.8, (sz.x + sz.y) * 0.5), Color("1f3f7a"), 0.0, 0.4, 0.4)
-		_cyl(group, 0.4, 0.4, 0.6, Vector3(sx.y + 0.4, 2.4 + k * 3.8, (sz.x + sz.y) * 0.5), C_WHITE, 8).rotation.z = PI * 0.5
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 404
-	for shelf in 4:
-		var y := 22.0 + shelf * 5.4
-		var z := sz.x + 1.0
-		while z < sz.y - 1.2:
-			var thick := rng.randf_range(0.6, 1.2)
-			_box(group, Vector3(0.4, rng.randf_range(3.0, 4.4), thick), Vector3(sx.y + 0.1, y, z + thick * 0.5), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
-			z += thick + 0.1
+	_solid(Vector3(sx.y - sx.x, 44.0, sz.y - sz.x), Vector3((sx.x + sx.y) * 0.5, 0, (sz.x + sz.y) * 0.5))
 	# His drawings taped to the wall (a FLUX picture, art/room/photo_wall_*.png).
 	var wall_pic := QuadMesh.new()
 	wall_pic.size = Vector2(15.0, 15.0 * 718.0 / 885.0)
@@ -652,28 +566,8 @@ static func _south_wall(room: Node3D) -> void:
 	var tall := Vector2(6.0, 21.0)
 	var low := Vector2(21.2, 34.0)
 	var bz := Vector2(70.5, Z1 - 0.2)
-	_block(group, Vector3(tall.y - tall.x, 40.0, bz.y - bz.x), Vector3((tall.x + tall.y) * 0.5, 0, (bz.x + bz.y) * 0.5), C_OAK, 0.6)
-	_block(group, Vector3(low.y - low.x, 21.0, bz.y - bz.x), Vector3((low.x + low.y) * 0.5, 0, (bz.x + bz.y) * 0.5), C_OAK, 0.6)
-	for k in 2:
-		_box(group, Vector3(6.8, 15.0, 0.3), Vector3(tall.x + 3.8 + k * 7.4, 0.8, bz.x - 0.1), C_OAK.lightened(0.12), 0.0, 0.6)
-	for row in 3:
-		var y := 17.0 + row * 7.6
-		var x := tall.x + 1.0
-		while x < tall.y - 1.0:
-			var thick := rng.randf_range(0.6, 1.3)
-			_box(group, Vector3(thick, rng.randf_range(4.0, 6.0), 4.0), Vector3(x + thick * 0.5, y, bz.x + 2.6), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
-			x += thick + 0.1
-	for row in 2:
-		var x := low.x + 1.0
-		while x < low.y - 1.0:
-			var thick := rng.randf_range(0.6, 1.3)
-			_box(group, Vector3(thick, rng.randf_range(3.5, 5.5), 4.0), Vector3(x + thick * 0.5, 2.0 + row * 9.5, bz.x + 2.6), Surf.of(TOY_COLORS[rng.randi_range(0, 5)], Surf.BOOK), 0.0, 0.7)
-			x += thick + 0.1
-	var gy := 40.0
-	for k in 5:
-		var game_box := _box(group, Vector3(rng.randf_range(9.0, 13.0), 1.6, 5.0), Vector3(13.5 + rng.randf_range(-1.0, 1.0), gy, bz.x + 2.8), TOY_COLORS[(k + 2) % 6], rng.randf_range(-0.1, 0.1), 0.6)
-		game_box.name = "Game%d" % k
-		gy += 1.6
+	_solid(Vector3(tall.y - tall.x, 40.0, bz.y - bz.x), Vector3((tall.x + tall.y) * 0.5, 0, (bz.x + bz.y) * 0.5))
+	_solid(Vector3(low.y - low.x, 21.0, bz.y - bz.x), Vector3((low.x + low.y) * 0.5, 0, (bz.x + bz.y) * 0.5))
 
 ## The balcony door on the east wall with teal curtains.
 static func _east_door(room: Node3D) -> void:
@@ -689,9 +583,7 @@ static func _east_door(room: Node3D) -> void:
 ## The rattan pendant over the sofa corner and the bare bulb over the dining table.
 static func _pendants(room: Node3D) -> void:
 	var group := _group(room, "Pendants")
-	_cyl(group, 0.15, 0.15, 8.0, Vector3(17.0, HEIGHT - 8.0, -6.0), C_WHITE, 6)
-	var shade := _ball(group, 6.0, Vector3(17.0, HEIGHT - 13.0, -6.0), Surf.of(Color("c8915a"), Surf.WOOL), 0.0)
-	shade.scale = Vector3(1.0, 0.9, 1.0)
+	_cyl(group, 0.15, 0.15, 2.4, Vector3(17.0, HEIGHT - 2.4, -6.0), C_WHITE, 6)
 	_cyl(group, 0.15, 0.15, 14.0, Vector3(22.0, HEIGHT - 14.0, 54.0), C_BLACK, 6)
 	var bulb := _ball(group, 1.6, Vector3(22.0, HEIGHT - 15.6, 54.0), Color("ffe7a8"), 0.0)
 	bulb.material_override = _mat(Color("ffe7a8"), 0.3, 0.0, 1.5)

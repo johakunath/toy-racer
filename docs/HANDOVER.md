@@ -2,6 +2,38 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: the open living room looks lived in (cloud session)
+
+![](img/entdecken-wohnzimmer-2026-12-24.jpg)
+
+- **Same room, same colours, same driving:** all 92 solid boxes are identical to before (compared by script), and so are the
+  hiding places, friends and parking spots. Only what stands on them is new.
+- **New:** padded sofa with cushions, throw and popcorn; play kitchen with a glowing oven; workbench with a tool wall; tent
+  with folds, pennants and fairy lights; dad's desk with a cartoon on the screen; laid dining table with velvet chairs;
+  real shelves; clear box full of bricks; striped bench on the veranda; rattan lamp.
+- **Invented, not in the real room:** the giraffe that measures how tall he is, and the world map on the play corner's wall.
+  To take them out: delete `_play_wall` from the list in `_dress()` and rebuild.
+- **Bedtime:** dusk over the river with moon, stars and lit windows; the tent glows (`RoomEvening`, `river_evening.gdshader`).
+- **Fixed:** a friend who gets the last thing finishes his jump for joy before he falls asleep.
+- **Fixed on all tracks with a jump:** a fast kart that left the ground one frame before the lip skipped the big leap
+  (`LIP_GRACE` in `kart.gd`; found by the full check, replay: Spielplatz, `--seed=266387`).
+- Built by `tools/open_room_decor.gd` (one mesh, 345,000 triangles), called from `build_open_room.gd`.
+- **Not tested:** frame rate on the PC.
+
+## 24 Dec 2026: the Kurvenkurs is a farm (cloud session)
+
+![](img/kurvenkurs-farm-2026-12-24.jpg)
+
+- **Theme chosen by Johannes** (sketch A, Bauernhof). The route, stars, arrows, jump, train and side lane are unchanged.
+- **Road:** a field track with loose straw between long straw rolls (`feldweg`, materials 31 and 32 in `road.gdshader`).
+- **Buildings and fields:** red barn with silo and weathercock, windmill, henhouse, hay wagon, corn with a scarecrow and
+  a crow, a ploughed field where his Traktor goes round, hay stacks where the side lane had brick towers.
+- **Animals:** 4 cows, 5 sheep, 4 pigs in the mud, 3 horses, 6 hens. They graze, turn their heads after the karts and
+  call (moo, baa, oink, cluck, neigh; one voice per kind, at most every 5 seconds).
+- Still parts: `tools/track_farm.gd` (config key `"farm"`); what moves: `scripts/track/farm_life.gd`; animals:
+  `tools/make_farm_toys.py` -> `assets/models/farm/`; voices: `tools/make_sfx.py --only farm_animals`.
+- **Not tested:** frame rate on the PC, and whether the animal voices sound right (made by calculation, nobody has heard them).
+
 ## 24 Dec 2026: Kiez-Einsatz, rescue missions in Spielzeugstadt (cloud session)
 
 ![](img/kiez-einsatz-2026-12-24.jpg)

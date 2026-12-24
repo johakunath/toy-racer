@@ -50,6 +50,7 @@ const SPRING_JUMP := 5.5         ## m/s straight up
 const TRIPLE_TURBO_CHARGES := 3  ## a triple turbo fires three turbos, one per press
 ## Jump ramps: at the lip the kart is thrown up and floats a little, about 1 s in the air at
 ## Kid speed, with a barrel roll of the picture (never the physics ball) and a landing boost.
+const LIP_GRACE := 0.08          ## seconds off the ground at a jump's lip that still count as on it
 const RAMP_LAUNCH_UP := 6.0      ## m/s straight up at the lip (at RAMP_FULL_SPEED or faster)
 const RAMP_FULL_SPEED := 8.0     ## m/s; slower karts get a smaller hop (down to half)
 const RAMP_AIR_GRAVITY := 1.0    ## gravity scale in the air after a ramp (the ball's normal: 1.5)
@@ -529,7 +530,8 @@ func _ride_step(delta: float) -> void:
 
 ## Thrown up at a jump ramp's lip (the racer calls this as the kart crosses it).
 func ramp_launch() -> void:
-	if frozen or not colliding or _ramp_air:
+	# A fast kart can lift off the lip a frame or two before the racer sees it cross: that counts.
+	if frozen or _ramp_air or (not colliding and _air_time > LIP_GRACE):
 		return
 	var up := RAMP_LAUNCH_UP * clampf(speed() / RAMP_FULL_SPEED, 0.5, 1.0)
 	sphere.linear_velocity.y = maxf(sphere.linear_velocity.y, up)
