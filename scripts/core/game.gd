@@ -188,6 +188,9 @@ func evening_missions() -> Array[MissionDef]:
 	var out: Array[MissionDef] = []
 	if evenings.is_empty():
 		return out
+	# In the order of their missions, so the yard has its turn between the helpers' evenings.
+	var first := func(evening: Array) -> int: return evening.map(func(def: MissionDef) -> int: return def.sort_order).min()
+	evenings.sort_custom(func(a: Array, b: Array) -> bool: return first.call(a) < first.call(b))
 	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
 	out.assign(evenings[evening % evenings.size()])
 	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)

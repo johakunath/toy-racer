@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "teddy"
+display_name = "Der Teddy ist weg"
+sort_order = 120
+phone = "110"
+vehicle = "paper_polizei"
+caller = "duplojunge"
+caller_height = 3.0
+guest = "baer"
+guest_height = 2.4
+job = "search"
+place = Vector2(-11, 13)
+place_yaw = 0.1
+arrive_distance = 15.0
+home = Vector2(77, 2)
+home_yaw = 0.0

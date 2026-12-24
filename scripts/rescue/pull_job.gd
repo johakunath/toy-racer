@@ -64,7 +64,8 @@ func build() -> void:
 
 func _smear(node: Node3D, coat: Material) -> void:
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		mi.material_overlay = coat
+		if mi.get_aabb().size.y > 0.03:      # not the flat shadow under a vehicle
+			mi.material_overlay = coat
 
 func _make_puddle() -> void:
 	var parts := ToyParts.new(0.8)
@@ -221,6 +222,7 @@ func _process(delta: float) -> void:
 	_jerk = maxf(0.0, _jerk - delta * 2.6)
 	_place_bus()
 	_coat.set_shader_parameter("level", lerpf(float(_coat.get_shader_parameter("level")), _level, 1.0 - exp(-5.0 * delta)))
+	_coat.set_shader_parameter("ground", maxf(0.0, _bus.position.y))
 	_toy_coat.set_shader_parameter("level", lerpf(float(_toy_coat.get_shader_parameter("level")), _toy_level, 1.0 - exp(-9.0 * delta)))
 	for k in _bubbles.size():
 		var t := fposmod(_time * 0.42 + k * 0.37, 1.0)

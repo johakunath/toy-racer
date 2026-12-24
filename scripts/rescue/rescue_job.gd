@@ -8,7 +8,8 @@ class_name RescueJob extends Node3D
 const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
 const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd",
 	"ladder": "res://scripts/rescue/ladder_job.gd", "ducks": "res://scripts/rescue/ducks_job.gd", "brush": "res://scripts/rescue/brush_job.gd",
-	"dig": "res://scripts/rescue/dig_job.gd", "pull": "res://scripts/rescue/pull_job.gd", "catch": "res://scripts/rescue/catch_job.gd"}
+	"dig": "res://scripts/rescue/dig_job.gd", "pull": "res://scripts/rescue/pull_job.gd", "catch": "res://scripts/rescue/catch_job.gd",
+	"rocket": "res://scripts/rescue/rocket_job.gd", "scarf": "res://scripts/rescue/scarf_job.gd", "search": "res://scripts/rescue/search_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef

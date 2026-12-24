@@ -145,7 +145,7 @@ func tick(delta: float) -> void:
 				_part_time = 0.0
 				# Past the diggers, right up to the nest.
 				var x := -3.6 if _diggers.size() == 1 else -0.4
-				stage.move(to_scene(Vector3(x, 4.8, 12.6)), to_scene(Vector3(-1.5, 2.0, 1.0)), 46.0, 1.5)
+				stage.move(to_scene(Vector3(x, 5.2, 13.6)), to_scene(Vector3(-1.5, 2.0, 1.0)), 46.0, 1.5)
 				for d in _diggers:
 					d.state = Arm.REST
 		Part.EGG:
@@ -344,9 +344,9 @@ func _hatch() -> void:
 		say("boing", -3.0, 1.3)
 		say("dino", -5.0, 2.1)
 		_baby.dancing = true
-		_mother.hop_to(Vector3(-4.6, 0, 3.4), 0.8, 0.8)
+		_mother.hop_to(Vector3(-5.4, 0, -1.6), 0.8, 0.8)
 		get_tree().create_timer(0.85, false).timeout.connect(func() -> void:
-			_mother.rotation.y = 1.0
+			_mother.rotation.y = 0.7
 			_mother.dancing = true
 			say("dino", -4.0, 0.9)))
 	get_tree().create_timer(1.6, false).timeout.connect(func() -> void:

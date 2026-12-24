@@ -156,6 +156,11 @@ if (-not $Quick) {
         @{ Name = 'Einsatz: 2 kids hold one key each, the egg still hatches'; Args = @('--mode=rescue', '--mission=felsen', '--players=2', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: kid holds one key, the bus still comes out of the mud'; Args = @('--mode=rescue', '--mission=matsch', '--players=1', '--input=right', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: kid mashing buttons feeds the bin lorry'; Args = @('--mode=rescue', '--mission=muell', '--players=1', '--input=random', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz, fourth evening (rocket, scarf, teddy): 1 kid (hands off), Feierabend'; Args = @('--mode=rescue', '--evening=3', '--players=1', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz, fourth evening: kid + Papa, Feierabend'; Args = @('--mode=rescue', '--evening=3', '--control=mixed', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: 2 kids mashing buttons fly to the moon and back'; Args = @('--mode=rescue', '--mission=rakete', '--players=2', '--input=random', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: kid holds one key, the brachiosaurus still gets his scarf'; Args = @('--mode=rescue', '--mission=schal', '--players=1', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
+        @{ Name = 'Einsatz: 2 kids hold one key each, the teddy is still found'; Args = @('--mode=rescue', '--mission=teddy', '--players=2', '--input=right', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: 2 kids mashing buttons for 200 s, Kid speed, no helicopter'; Args = @('--mode=rescue', '--players=2', '--input=random', '--speed=0', '--seconds=200') },
         @{ Name = 'Einsatz: two full-mode drivers at Fast speed'; Args = @('--mode=rescue', '--control=full', '--input=skilled', '--speed=2', '--finish=1', '--seconds=420') }
     )

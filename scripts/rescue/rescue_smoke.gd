@@ -18,6 +18,10 @@ const SHOTS := {
 	"dig": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["dig", 2.4], ["dig", 5.0], ["dig", 12.0], ["dig", 24.0], ["egg", 1.6], ["hatch", 1.6], ["hatch", 4.4], ["home", 3.0]],
 	"pull": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["pull", 1.4], ["pull", 5.0], ["pull", 9.0], ["pop", 0.5], ["pop", 1.5], ["shake", 1.2], ["party", 2.0], ["home", 3.0]],
 	"catch": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["catch", 3.0], ["catch", 6.0], ["catch", 12.0], ["surprise", 1.2], ["surprise", 2.6], ["burp", 0.7], ["burp", 3.0], ["home", 3.0]],
+	"rocket": [["tell", 1.2], ["drive", 6.0], ["fuel", 3.4], ["fuel", 8.0], ["board", 0.7], ["count", 1.2], ["count", 9.0], ["fly", 0.9], ["fly", 5.0], ["fly", 11.0], ["fly", 17.0],
+		["moon", 1.8], ["moon", 3.6], ["down", 2.6], ["down", 7.6], ["party", 2.4], ["home", 3.0]],
+	"scarf": [["tell", 1.2], ["drive", 6.0], ["wrap", 3.0], ["wrap", 10.0], ["wrap", 20.0], ["tickle", 3.9], ["sneeze", 0.55], ["sneeze", 1.2], ["sneeze", 3.4], ["kiss", 2.9], ["kiss", 5.0], ["home", 3.0]],
+	"search": [["tell", 1.2], ["drive", 6.0], ["search", 2.0], ["search", 4.0], ["search", 8.0], ["search", 13.0], ["wake", 1.6], ["hug", 0.6], ["hug", 2.6], ["home", 3.0]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 
