@@ -36,7 +36,10 @@ Spielzeugstadt.
 | Weihnachtsrunde | Lap course, indoor | Road spirals 1¼ times up the Christmas tree like a garland, jump from the branches onto the sofa, canyon of presents, candy-cane looping, toy train with a level crossing, cookie plate and cat watching | **Built 1 Dec 2026** (422 m, 2 laps, evening light) with the candy-cane looping; props: `docs/LOCAL_JOBS_2026-12.md` |
 | Sandburg-Strand | Lap course, outside | Dunes, up onto the sandcastle wall and along its top, jump over the moat, back in through the gate under the wall road, waves along the start straight, a crab | **Built 23 Dec 2026** (697 m, 5 laps), with a pier round a lighthouse and a loop round a giant umbrella |
 | Spielzeugstadt | Free roaming | The "kids' GTA" town, not a square grid: curvy streets, a river with a wooden and a stone bridge, roundabout with fountain, castle hill with hairpins and a tunnel. Drive into buildings: car-park spiral to the roof, fire station hall, Duplo shop, car wash. Paint shop, picture jobs, toy train. First version: river, bridges, 4 drive-in buildings | **First version built 1 Dec 2026**: river, wooden and stone bridge, roundabout with fountain, fire station, Duplo shop, car wash, car park, 8 finds, 3 friends; picked on the Entdecken options page ("Welt"). Since then: castle hill with tunnel, paint shop, town train, the car park with a spiral tower. Later: picture jobs |
-| Garten entdecken | Free roaming | Entdecken in the garden (8 lost things, hedgehog, snail, sunset); reuses the Gartenrunde props | Waits |
+| Garten entdecken | Free roaming | Entdecken in the garden (8 lost things, hedgehog, snail, sunset); reuses the Gartenrunde props. Two layouts sketched 23 Dec 2026: tree house in the middle, or four garden rooms | Waits for the owner's choice |
+| Dino-Vulkan | Lap course, outside | Round and up a volcano, jump over your own road, through a giant skeleton, under a brachiosaurus | **Built 23 Dec 2026** (776 m, 4 laps) |
+| Sternenbahn | Lap course, toy space | Rainbow road like a cloverleaf round planets, two long jumps, a rocket that starts and lands | **Built 23 Dec 2026** (738 m, 5 laps) |
+| Piratenbad | Lap course | The third sketch of 23 Dec 2026, a pirate bath | Idea, not decided |
 | Bergab-Abenteuer | A to B | One long downhill run from the tree house to a splash finish in the pond; needs races without laps | Idea, not decided |
 | Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | Idea, not decided |
 
@@ -95,7 +98,6 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
 | Spielzeugstadt | Picture jobs (bread from the bakery to the police ...). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
 | Spielzeugstadt | The hill over the tunnel is not in the floor map (its roof is not "drive"; it could be a `deck` now) | If the guide ever needs it |
-| Spielzeugstadt | World buttons show a small icon (house, town); a picture of each world would read better for him | Small |
 | Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |
 
@@ -157,7 +159,6 @@ builds. What is left:
 | Sound | Volume slider instead of only music on/off | If needed |
 | UI | Mouse support on the player selection page | If needed |
 | UI | 3D podium on the finish screen | Later |
-| Karts | More vehicles already in `assets/` and not wired up yet: future racer, speedster, two racers, drag racer | When he wants more |
 | Look | More weather: rain with a wet road, snow, night with headlights | Later |
 | Look | A weather or time-of-day choice per track instead of one fixed mood | Later |
 | Tracks | Hills and banked curves on the generated track (needs a sloped floor collider) | Later |

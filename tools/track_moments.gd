@@ -39,7 +39,6 @@ static var C_STONE_DARK := Surf.of(Color("7d8392"), Surf.COBBLE)
 static var C_BARK := Surf.of(Color("8b4f24"), Surf.BARK)
 static var C_BARK_LIGHT := Surf.of(Color("b06a32"), Surf.BARK)
 static var C_LEAF := Surf.of(Color("2fa83c"), Surf.LEAVES)
-static var C_LEAF_LIGHT := Surf.of(Color("5fd04a"), Surf.LEAVES)
 const PILLOW_COLORS: Array[Color] = [C_YELLOW, C_BLUE, C_GREEN, C_PURPLE, C_ORANGE, C_PINK]  ## linen (Surf)
 const RAINBOW: Array[Color] = [C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE, C_PURPLE]
 const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), Color("7dff5a"), Color("ff8a1e")]

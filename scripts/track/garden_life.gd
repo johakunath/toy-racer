@@ -1,21 +1,21 @@
 class_name GardenLife extends Node3D
 ## What moves in Gartenrunde (the still things come from tools/track_garden.gd): the lawn
 ## sprinkler's water sweeping back and forth over the road, a splash and a "plitsch" when a kart
-## drives through the puddle. The gnomes stand still (their head points are kept for later).
+## drives through the puddle. The gnomes look after the karts and nod.
 ## Nothing here has collision: it can never touch, stop or block a kart.
 
 @export var puddles: Array[Vector4] = []   ## x, y (road surface), z, radius
 @export var sprinkler := Vector3.INF       ## foot of the sprinkler (INF: none)
 @export var sprinkler_reach := 26.0        ## metres the water flies
-@export var gnome_heads: Array[Vector3] = []
+@export var gnomes := 0                    ## how many children named Gnome0, Gnome1 ...
 
 const C_WATER := Color(0.55, 0.8, 1.0, 0.75)
 const DROPS := 72
-const SPLASH_DROPS := 40
 const SPRINKLER_RATE := 30.0      ## drops per second
 const SPRINKLER_SWEEP := 1.1      ## radians to each side of its middle direction
 const SPRINKLER_SPEED := 0.45     ## sweeps per second (radians of phase)
 const FLIGHT := 1.6               ## seconds a sprinkler drop flies
+const GNOME_SEES := 24.0          ## metres from which the gnomes follow a kart
 const SPLASH_SPEED := 3.0         ## a kart must be at least this fast (m/s) to splash
 const SPLASH_GAP := 0.35          ## seconds between two splashes of one kart
 
@@ -31,9 +31,14 @@ var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _splash_at := {}              ## kart -> time of its last splash
 var _splash_sound: AudioStreamPlayer3D
+var _heads: Array[Node3D] = []     ## the gnomes' heads, and how far each is turned
+var _gnome_turn := PackedFloat32Array()
 var _floor_y := -1.0               ## drops vanish below this (the lawn)
 
 func _ready() -> void:
+	_gnome_turn.resize(gnomes)
+	for k in gnomes:
+		_heads.append(get_node("Gnome%d" % k).find_child("head", true, false) as Node3D)
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
@@ -79,6 +84,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_scan(delta)
+	_turn_gnomes(delta)
 	if sprinkler != Vector3.INF:
 		_sprinkle(delta)
 	for kart in _karts:
@@ -94,6 +100,26 @@ func _process(delta: float) -> void:
 		if drop.global_position.y < _floor_y or _age[k] > FLIGHT * 1.4:
 			_age[k] = 99.0
 			drop.visible = false
+
+## Each gnome turns its head after the nearest kart (as far as a neck goes) and nods to it.
+func _turn_gnomes(delta: float) -> void:
+	for k in _heads.size():
+		var head := _heads[k]
+		var stand := head.get_parent() as Node3D
+		var turn := 0.0
+		var nod := 0.0
+		var reach := GNOME_SEES
+		for kart in _karts:
+			var ball := kart.get("sphere") as Node3D if is_instance_valid(kart) else null
+			if ball == null:
+				continue
+			var to := stand.global_basis.inverse() * (ball.global_position - head.global_position)
+			if to.length() < reach:
+				reach = to.length()
+				turn = clampf(atan2(to.x, to.z), -1.3, 1.3)
+				nod = 0.05 + 0.09 * sin(_time * 7.0 + k)
+		_gnome_turn[k] = lerpf(_gnome_turn[k], turn, 1.0 - exp(-delta * 7.0))
+		head.basis = Basis(Vector3.UP, _gnome_turn[k]) * Basis(Vector3.RIGHT, nod) * Basis(Vector3.BACK, 0.05 * sin(_time * 1.6 + k * 2.0))
 
 func _scan(delta: float) -> void:
 	_scan_wait -= delta

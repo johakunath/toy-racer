@@ -111,6 +111,7 @@ func _spawn_things() -> void:
 func _spawn_explorers() -> void:
 	var karts := Node3D.new()
 	karts.name = "Karts"
+	karts.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON  # the world around them has it off
 	world.add_child(karts)
 	for i in Game.players.size():
 		var cfg := Game.players[i]

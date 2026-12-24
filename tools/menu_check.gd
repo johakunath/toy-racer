@@ -228,9 +228,6 @@ func _vehicle_driver() -> int:
 			return i
 	return -1
 
-func _driver_count() -> int:
-	return (_game.get("drivers") as Array).size()
-
 func _slot(i: int) -> Object:
 	return (current_scene.get("_slots") as Array)[i]
 

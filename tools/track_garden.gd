@@ -20,7 +20,7 @@ class_name TrackGarden extends RefCounted
 ##   }
 ## All replacements by nicer Blender models are listed in docs/BACKLOG.md (local jobs).
 
-const GNOME_SCALE := 2.6
+const GNOMES: Array[String] = ["gnome_wave", "gnome_flower", "gnome_can"]
 const TULIP_TOP := 8.2        ## apex of the tulip arches over the road (chase camera: at most ~3.4 m over the kart)
 const TULIP_FOOT := 6.0       ## stems stand this far from the centre line
 const TULIP_EVERY := 4        ## one arch every this many slices (3 m)
@@ -37,15 +37,9 @@ static var C_SOIL_DARK := Surf.of(Color("5e3518"), Surf.SOIL)
 static var C_MOLE := Surf.of(Color("3b3640"), Surf.PLUSH)
 const C_PINK := Color("ff8fb0")
 const C_WHITE := Color("f4f6fb")
-static var C_SKIN := Surf.of(Color("ffc9a0"), Surf.CERAMIC)
-static var C_HAT := Surf.of(Color("e3241b"), Surf.CERAMIC)
-static var C_COAT := Surf.of(Color("2f7fe8"), Surf.CERAMIC)
-static var C_COAT_2 := Surf.of(Color("3fb44a"), Surf.CERAMIC)
-static var C_BOOT := Surf.of(Color("6b3a1c"), Surf.CERAMIC)
 static var C_WOOD := Surf.of(Color("c98a4b"), Surf.WOOD_X)
 static var C_WOOD_DARK := Surf.of(Color("9a6532"), Surf.WOOD_X)
 static var C_HEDGE := Surf.of(Color("2a8a36"), Surf.LEAVES)
-static var C_HEDGE_LIGHT := Surf.of(Color("3fae46"), Surf.LEAVES)
 const C_WATER := Color("59b7f0")
 static var C_POT := Surf.of(Color("d0602e"), Surf.PAINTED)
 
@@ -110,18 +104,14 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 		_sprinkler_base(life.sprinkler)
 	if g.has("bench"):
 		_backrest(float(g["bench"]))
-	for gnome: Array in g.get("gnomes", []):
-		var foot := _lawn(_slice(float(gnome[0])), float(gnome[1]) * (_half + 0.6 + float(gnome[2])))
-		if not _b.call("_is_clear", foot, 1.2):
-			push_error("A garden gnome at s=%.0f stands on the road; move it." % float(gnome[0]))
-			continue
-		life.gnome_heads.append(_gnome(float(gnome[0]), float(gnome[1]), float(gnome[2]), life.gnome_heads.size()))
 	if g.has("terrace"):
 		_terrace(g["terrace"])
 	if g.has("hedge"):
 		_hedge(g["hedge"])
 	root.add_child(life)
 	life.owner = root
+	for gnome: Array in g.get("gnomes", []):
+		_gnome(root, life, float(gnome[0]), float(gnome[1]), float(gnome[2]))
 	var mesh := _parts.build().mesh as ArrayMesh
 	var water := _water.build().mesh as ArrayMesh
 	for k in water.get_surface_count():
@@ -134,7 +124,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	body.mesh = load(path)
 	root.add_child(body)
 	body.owner = root
-	print("garden: %d gnomes, puddles=%d, sprinkler=%s" % [life.gnome_heads.size(), life.puddles.size(), str(g.has("sprinkler"))])
+	print("garden: %d gnomes, puddles=%d, sprinkler=%s" % [life.gnomes, life.puddles.size(), str(g.has("sprinkler"))])
 
 # --- Helpers -------------------------------------------------------------------------------
 
@@ -381,31 +371,21 @@ func _sprinkler_base(at: Vector3) -> void:
 		_tube(_parts, prev, p, 0.22, C_HOSE)
 		prev = p
 
-## A garden gnome beside slice s, `out` metres beyond the barrier, looking at the road.
-## Returns the head point (GardenLife turns the heads toward passing karts).
-func _gnome(s: float, side: float, out: float, number: int) -> Vector3:
+## A garden gnome beside slice s, `out` metres beyond the barrier, looking at the road. The models come
+## from tools/make_garden_toys.py; GardenLife turns their heads.
+func _gnome(root: Node3D, life: GardenLife, s: float, side: float, out: float) -> void:
 	var i := _slice(s)
-	var foot := _lawn(i, side * (_half + 0.6 + out))
+	if not _b.call("_is_clear", _lawn(i, side * (_half + 0.6 + out)), 1.2):
+		push_error("A garden gnome at s=%.0f stands on the road; move it." % s)
+		return
+	var number := life.gnomes
 	var look := -_right[i] * side
-	var k := GNOME_SCALE
-	var coat := C_COAT if number % 2 == 0 else C_COAT_2
-	var across := look.cross(Vector3.UP).normalized()
-	for e: float in [-1.0, 1.0]:
-		_parts.ball(foot + across * e * 0.22 * k + look * 0.1 * k + Vector3(0, 0.08 * k, 0), Vector3(0.16, 0.1, 0.24) * k, C_BOOT)
-	_parts.cylinder(foot + Vector3(0, 0.5 * k, 0), 0.3 * k, 0.42 * k, 0.85 * k, coat)
-	_parts.ball(foot + Vector3(0, 0.55 * k, 0) + look * 0.12 * k, Vector3(0.36, 0.3, 0.3) * k, coat)
-	_parts.cylinder(foot + Vector3(0, 0.62 * k, 0), 0.4 * k, 0.4 * k, 0.08 * k, C_BOOT)  # belt
-	for e: float in [-1.0, 1.0]:
-		_parts.ball(foot + across * e * 0.38 * k + Vector3(0, 0.7 * k, 0) + look * 0.1 * k, Vector3(0.12, 0.25, 0.12) * k, coat)
-		_parts.ball(foot + across * e * 0.38 * k + Vector3(0, 0.5 * k, 0) + look * 0.15 * k, Vector3.ONE * 0.1 * k, C_SKIN)
-	var head := foot + Vector3(0, 1.1 * k, 0)
-	_parts.ball(head, Vector3.ONE * 0.28 * k, C_SKIN)
-	_parts.ball(head + look * 0.27 * k, Vector3.ONE * 0.08 * k, Color("ff9b8a"))
-	_parts.cylinder(head + Vector3(0, -0.28 * k, 0) + look * 0.17 * k, 0.24 * k, 0.04 * k, 0.45 * k, C_WHITE, Basis(across, PI))
-	_parts.cylinder(head + Vector3(0, 0.42 * k, 0), 0.0, 0.31 * k, 0.75 * k, C_HAT)
-	for e: float in [-1.0, 1.0]:
-		_parts.ball(head + look * 0.24 * k + across * e * 0.1 * k + Vector3(0, 0.06 * k, 0), Vector3.ONE * 0.04 * k, Color("1c1d24"))
-	return head
+	var node := (load("res://assets/models/garden/%s.glb" % GNOMES[number % GNOMES.size()]) as PackedScene).instantiate() as Node3D
+	node.name = "Gnome%d" % number
+	node.transform = Transform3D(Basis(Vector3.UP, atan2(look.x, look.z)), _lawn(i, side * (_half + 0.6 + out)))
+	life.add_child(node)
+	node.owner = root
+	life.gnomes += 1
 
 ## The wooden terrace along the map's top edge, with flower pots on it.
 func _terrace(t: Array) -> void:

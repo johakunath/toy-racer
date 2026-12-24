@@ -11,7 +11,6 @@ extends Node
 
 var _track: Track
 var _camera: Camera3D
-var _weather: Node3D
 var _karts: Array[Kart] = []
 
 func _ready() -> void:

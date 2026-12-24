@@ -16,6 +16,9 @@ checks never pay for it.
 | Waldkurs road | `tools/tile_road.gd` | Earth track along the old tile line. The Kenney tiles stay in the scene, invisible, for collision only, so driving is unchanged |
 | Playground | `tools/track_play.gd`, `PlayLife` | Net, tower, slides, seesaw, bridge; what swings and bounces |
 | Sea and beach | `BeachLife`, `sea.gdshader`, `beach.gdshader`, `Shore` | Waves that run up the sand and wet it, dunes, palms, dune grass, flags. `Shore` (GDScript) and `shore.gdshaderinc` hold the same coast line |
+| Volcano and jungle | `DinoLife`, `lava.gdshader`, `jungle.gdshader` | Lava lake and streams, smoke, dinosaurs that move |
+| Toy space | `SpaceLife`, `space.gdshader`, `saturn_ring.gdshader` | Night sky, planets, glowing road (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`) |
+| Fairground, Christmas room | `FairLife`, `XmasLife` | Rides, sleigh, flames (`flame.gdshader`); figures from `tools/make_fair_toys.py`, `make_xmas_toys.py` |
 | Kart effects | `KartFx`, `jet.gdshader`, `bubble.gdshader` | Boost jets, tyre smoke and dust, skid lines, shield bubble |
 | Frame rate | `SmoothPlay` | Under about 55 fps it removes one extra after the other: 1 soft bounce light, 2 reflections and 40 % of the turf, 3 less edge smoothing, 4 more turf, 5 and 6 lower resolution. Stays there until the game is closed |
 
@@ -30,6 +33,8 @@ checks never pay for it.
 `make_puffs.py`. They carry no colour of their own; the game's toy colours tint them.
 
 ## Good to know
+- `Surf.GLOW` makes a colour shine (lamps, neon). `ToyParts.thrifty = true` in a track builder gives small balls fewer
+  corners and big ones more; it halved the triangles of the biggest scenery meshes.
 - In shaders never use `pow()` on something that can be negative (vertex colours at edges too): the PC draws
   black dots with a white haze round them. Clamp with `max(x, 0.0)` or multiply.
 - `Game.quit_clean()` ends the process directly on a PC with a screen: Godot 4.7 can hang at exit while

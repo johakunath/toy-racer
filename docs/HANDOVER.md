@@ -2,6 +2,66 @@
 
 Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 23 Dec 2026: Sternenbahn (cloud session)
+
+![](img/sternenbahn-2026-12-23.jpg)
+
+- **New track** (738 m, 5 laps, about 6 minutes at Kid speed): a glowing rainbow road through toy space, laid like a
+  cloverleaf. It crosses itself three times and goes round a planet in each leaf. Two long jumps, the
+  second over Saturn's ring; coloured hoops and a star gate to drive through. Nobody can fall off.
+- **Space toys** (`assets/models/space/`, built by `tools/make_space_toys.py`, no paid tools): sleeping moon, Mars,
+  Saturn, Earth, three aliens, teddy astronaut, rocket, flying saucer, smiling stars. `SpaceLife` moves
+  them: planets look after the nearest kart, aliens hop and wave, the rocket takes off when karts pass
+  the start, flies a round and lands.
+- Station, landing pad, gates, islands: `tools/track_space.gd` (config key `"space"`). Road: style `regenbogen`
+  (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`). Light `Atmosphere.Look.SPACE`, sky `space.gdshader`. New toy
+  colour kind `Surf.GLOW` (lamps, neon). Music "Twinkle Rocket" (starts with "Twinkle, twinkle, little star").
+- **Garden gnomes** of the Gartenrunde are new models (`tools/make_garden_toys.py`); their heads follow the karts.
+- Scenery moves every drawn frame now (physics interpolation is off below the track, on for karts).
+
+## 23 Dec 2026: the Christmas room (cloud session)
+
+![](img/weihnachtsrunde-2026-12-23.jpg)
+
+- **Weihnachtsrunde, same road, a full room:** gingerbread village on cotton-wool snow with his toys skating on the
+  pond, gingerbread castle, brick fireplace with stockings, snow globe, Advent wreath, candle arches and stars in
+  the windows, nutcrackers and snowmen that look after the karts, a rocking horse, and Santa's sleigh that
+  flies round the room.
+- Still parts: `tools/track_xmas_room.gd` (config key `"xmas_room"`); what moves: `scripts/track/xmas_life.gd`;
+  figures: `tools/make_xmas_toys.py` -> `assets/models/xmas/` (no paid tools). `LivingRoom.build` takes wallpaper colours.
+- **Fairer co-op check:** the magic rope's pull is now measured on the same stretches of road with and without it.
+  Before, one seed in about ten failed by bad luck. 16 seeds: the kid is up to 13 % faster on the rope.
+
+- **Open: one crash in the checks.** One of about 190 headless races (Gartenrunde, seed 466328) ended early with
+  "caller thread can't call propagate_notification", which Godot prints when a background thread crashes. The
+  same seed passes, and about 280 more races did not crash. `check_linux.py` now prints the crash report if it comes back.
+
+## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
+
+![](img/riesenrunde-2026-12-23.jpg)
+
+- **Same road, new surroundings:** a Ferris wheel (his toys ride in it), a carousel with jumping horses, a swing
+  carousel, a dragon roller coaster that waits in its station and then crosses over the road twice, a circus
+  tent, booths with giant ice cream and popcorn, garlands over the road, hot-air balloons.
+- Still parts: `tools/track_fair.gd` (config key `"fair"`); what moves: `scripts/track/fair_life.gd`; horses, dragon
+  and sweets: `tools/make_fair_toys.py` -> `assets/models/fair/` (no paid tools). No colliders anywhere.
+
+## 23 Dec 2026: Dino-Vulkan (cloud session)
+
+![](img/dino-vulkan-2026-12-23.jpg)
+
+- **New track** (776 m, 4 laps, about 5 minutes at Kid speed): over the river, once and a half round the
+  volcano up to its rim, jump over your own road, down the back of a giant skeleton and out through its
+  jaws, past the nest, through the river, under a brachiosaurus.
+- **Dinosaurs** (`assets/models/dinos/`, built by `tools/make_dinos.py`, no paid tools): brachiosaurus, T-rex
+  (roars when a kart comes near), triceratops, stegosaurus, pteranodons that fly, hatchlings that pop out
+  of their eggs. `DinoLife` moves them; also lava lake, smoke, an eruption every 13 seconds or so.
+- Landscape, river, bones and nests: `tools/track_dino.gd` (its config key `"dino"` in `build_round_track.gd`).
+  Shaders: `lava.gdshader`, `jungle.gdshader`; light `Atmosphere.Look.JUNGLE`; music "Dinosaur Stomp".
+- **Menu:** from nine tracks on there are two rows of track buttons. The Entdecken buttons show a picture of each world.
+- **Cleaned up** (owner: "delete everything unused"): the Kenney mini characters, old kart models, unused
+  Kenney track parts and icons. Kept: `kenney_car_kit/race*.glb` with its textures (the racing car's source).
+
 ## 23 Dec 2026: new vehicles (cloud session)
 
 ![](img/vehicles-2026-12-23.jpg)
@@ -9,7 +69,7 @@ Updated 23 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Four new ones to sit in:** Buggy, Feuerwehr (honk: blue lights), Rakete (honk: a looping),
   Badewanne with foam and a rubber duck (honk: it hops). The computer toys drive them too.
 - **Kart, Oldtimer and Motorrad remodelled**; all three, the Buggy, the Rakete and the Badewanne take the player's colour.
-  The racing car is unchanged (local session). The old Kenney models stay in `assets/`.
+  The racing car is unchanged (local session).
 - All seven come from `tools/blender/build_open_karts.py` (Blender, no paid tools). A material in the colour of
   `paint_key` takes the player's colour (`KartPaint` now also handles plain materials).
 

@@ -92,6 +92,7 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 			body = wheel_parent
 			for wheel in wheels:
 				var local := body.transform * wheel.transform
+				wheel.owner = null  # the scene that owned it does not reach the new place
 				wheel.get_parent().remove_child(wheel)
 				body.get_parent().add_child(wheel)
 				wheel.transform = local

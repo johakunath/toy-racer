@@ -20,10 +20,9 @@ var _light: OmniLight3D
 var _time := 0.0
 var _leaving := false
 
-## The picture of a thing (Fundkiste, bubbles): rendered from its model (.png), else drawn (.svg).
+## The picture of a thing (Fundkiste, bubbles): rendered from its model.
 static func icon_path(thing_id: String) -> String:
-	var png := "res://assets/icons/find_%s.png" % thing_id
-	return png if ResourceLoader.exists(png) else "res://assets/icons/find_%s.svg" % thing_id
+	return "res://assets/icons/find_%s.png" % thing_id
 
 func setup(p_id: String, p_for: String) -> void:
 	id = p_id

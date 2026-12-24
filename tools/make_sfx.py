@@ -347,6 +347,23 @@ def crossing_bell():
     save("crossing_bell.wav", buf, 0.6)
 
 
+def dino():
+    """Dino-Vulkan: the T-rex says hello. A toy's roar: a throaty voice that swells, wobbles and
+    drops, with a little breath in it. Loud enough to be fun, round enough not to scare."""
+    r = np.random.default_rng(5)
+    n = t(1.25)
+    u = n / n[-1]
+    f = 105 + 105 * np.sin(np.pi * np.clip(u * 1.5, 0, 1)) ** 1.2 - 34 * u
+    f *= 1 + 0.045 * np.sin(2 * np.pi * 23 * n) + 0.02 * np.sin(2 * np.pi * 7 * n)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    voice = sum(np.sin(k * phase + 0.4 * k) * g for k, g in ((1, 1.0), (2, 0.8), (3, 0.62), (4, 0.4), (5, 0.3), (6, 0.18), (8, 0.1)))
+    voice += 0.5 * np.sin(phase / 2)                       # the growl below
+    voice *= 0.72 + 0.28 * np.sin(2 * np.pi * 31 * n + 2 * np.sin(2 * np.pi * 3 * n))
+    breath = np.convolve(r.standard_normal(len(n)), np.ones(14) / 14, mode="same")
+    y = np.tanh(1.1 * voice) + 0.9 * breath
+    save("dino.wav", y * np.sin(np.pi * u ** 0.55) ** 0.8 * env(len(n), 0.03, 0.2), 0.7)
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
@@ -374,6 +391,7 @@ if __name__ == "__main__":
     gift()
     splash()
     crossing_bell()
+    dino()
     found()
     friend_happy()
     sleepy()

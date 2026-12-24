@@ -7,8 +7,11 @@ shader_type spatial;
 //   14 wood of decks and legs  15 sign  16 fabric side  17 plain plastic
 //   18 log (UV.x 0..1 round it)  19 trodden earth (Waldkurs, tools/tile_road.gd)
 //   20 playground rubber  21 sand track  22 damp packed sand (castle walls, UV = metres)
+//   23 lava rock with glowing cracks (Dino-Vulkan)  24 rainbow of glowing glass (Sternenbahn)
+//   25 neon tube (UV.x 0..1 round it)
 #define USE_LAWN
 #include "surface.gdshaderinc"
+#include "lava.gdshaderinc"
 
 uniform sampler2D asphalt_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,6 +60,7 @@ void fragment() {
 	float spec = 0.5;
 	float ao = 1.0;
 	float coat = 0.0;
+	vec3 glow = vec3(0.0);
 
 	// Directions on the surface: across the road and along it (world space).
 	vec3 dpx = dFdx(world);
@@ -249,6 +253,61 @@ void fragment() {
 		}
 		rough = 0.95;
 		spec = 0.3;
+	} else if (mat == 23) {
+		// Plates of black lava rock, worn smooth in the middle; it still glows between them outside.
+		vec3 fine = texture(asphalt_detail, p * 0.5).rgb;
+		vec3 wide = texture(soil_detail, turn(p, 0.7) * 0.12).rgb;
+		vec2 cell = plates(p * 0.62 + (patches.rg - 0.5) * 1.4);
+		float crack = 1.0 - smoothstep(0.02, 0.09, cell.x);
+		base *= (0.72 + 0.5 * cell.y) * (1.0 + (fine.r - 0.5) * 0.8 + (wide.r - 0.5) * 0.5);
+		base *= 1.0 - crack * 0.75;
+		float track = max(bell(across - 0.95, 0.45), bell(across + 0.95, 0.45));
+		base = mix(base, base * 1.35 + 0.012, track * 0.6);
+		float outer = smoothstep(1.3, 2.7, abs(across) + (patches.b - 0.5) * 1.6);
+		glow = heat(0.5 + 0.22 * sin(TIME * 0.9 + cell.y * 6.28)) * crack * outer * 2.6;
+		n = bump_ground(n, unpack_bump(texture(asphalt_normal, p * 0.5)) + unpack_bump(texture(soil_normal, p * 0.2)), 0.5);
+		rough = 0.86;
+		spec = 0.35;
+		ao = mix(0.75, 1.0, fine.b) * mix(1.0, 0.6, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 24) {
+		// Six bands of glass lit from below; light runs along them, glitter twinkles inside.
+		float t = clamp(across / 6.9 + 0.5, 0.0, 0.9999) * 6.0;
+		int band = int(t);
+		vec3 hues[6] = {vec3(1.0, 0.045, 0.07), vec3(1.0, 0.24, 0.0), vec3(1.0, 0.66, 0.01), vec3(0.03, 0.62, 0.12), vec3(0.01, 0.3, 1.0), vec3(0.36, 0.05, 0.95)};
+		vec3 hue = hues[band];
+		float edge = min(fract(t), 1.0 - fract(t)) * 1.15;
+		float px = max(fwidth(across), 0.004);
+		float seam = 1.0 - smoothstep(0.025, 0.025 + px * 1.5, edge);
+		float tile = fract(along / 3.0) * 3.0;
+		float cut = 1.0 - smoothstep(0.02, 0.02 + fwidth(along) * 1.5, min(tile, 3.0 - tile));
+		// Waves of light that run ahead, each band a little later than its neighbour.
+		float run = fract((along - TIME * 9.0) / 27.0 + float(band) * 0.045);
+		float wave = smoothstep(0.55, 0.95, run) * (1.0 - smoothstep(0.95, 1.0, run));
+		float shine = 0.2 + 0.42 * wave + 0.06 * patches.r;
+		// Glitter: a few cells hold a small star that comes and goes.
+		vec2 g = vec2(across, along) * 1.7;
+		vec2 id = floor(g);
+		vec2 h = fract(sin(vec2(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)))) * 43758.5453);
+		vec2 q = abs(fract(g) - 0.25 - 0.5 * h);
+		float star = max(0.0, 1.0 - (q.x + q.y) * 7.0 - 26.0 * q.x * q.y) * step(0.62, h.x);
+		star *= pow(0.5 + 0.5 * sin(TIME * (1.2 + 2.0 * h.y) + h.x * 40.0), 3.0) / (1.0 + fwidth(along) * 14.0);
+		base = hue * 0.3;
+		glow = hue * shine * (1.0 - 0.6 * cut) + vec3(0.9, 0.95, 1.0) * star * 1.5;
+		glow = mix(glow, vec3(1.0, 0.97, 0.9) * 0.45, seam * 0.6);
+		rough = 0.34;
+		spec = 0.35;
+		coat = 0.12;
+		ao = mix(1.0, 0.7, smoothstep(3.25, 3.65, abs(across)));
+	} else if (mat == 25) {
+		// A neon tube in 6 m pieces; small lights chase each other along it.
+		float part = fract(along / 6.0) * 6.0;
+		float to_joint = min(part, 6.0 - part);
+		float collar = 1.0 - smoothstep(0.16, 0.18, to_joint);
+		float chase = smoothstep(0.7, 1.0, fract((along - TIME * 9.0) / 9.0));
+		glow = base * (0.4 + 0.9 * chase) * (1.0 - collar) * mix(0.35, 1.0, smoothstep(0.0, 0.3, across));
+		base = mix(base * 0.2, vec3(0.6, 0.62, 0.75), collar);
+		rough = 0.2;
+		coat = 0.8;
 	} else if (mat == 5) {
 		// A garland of fir needles.
 		vec3 fine = texture(grass_detail, p * 0.45 + world.y * 0.1).rgb;
@@ -279,6 +338,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = base;
+	EMISSION = glow;
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	SPECULAR = spec;
 	CLEARCOAT = coat;
