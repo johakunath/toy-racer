@@ -15,6 +15,8 @@ const WIDTH := 1.25              ## metres the stream spreads
 const REACH := 5.3
 const ALONE := 1.35              ## seconds until the next guest goes by himself
 const DRUM_SPIN := 2.6
+const HINGE := Vector3(0, 2.05, -0.92 * BIG)
+const ASIDE := Vector3(9.4, 0, 6.6)      ## there the first mixer waits when the floor is full
 ## Who leaves a print: [toy, height, where (x, z), kind in concrete.gdshader]
 const GUESTS := [["duckling", 1.7, Vector2(-4.4, 2.75), 1], ["frog", 1.7, Vector2(-2.75, 2.75), 4], ["hase", 2.1, Vector2(-1.1, 2.75), 2], ["baby_green", 2.1, Vector2(0.6, 2.75), 3],
 	["pig", 2.1, Vector2(2.2, 2.75), 5], ["mole", 2.7, Vector2(4.1, 2.55), 6]]
@@ -29,6 +31,8 @@ class Mixer:
 	var dry := 0.0
 	var open := 0.0              ## the stream, 0 shut .. 1
 	var fold := 0.0              ## the chute, 1 folded up
+	var from := Vector3.ZERO     ## where it stood while pouring
+	var away := 0.0              ## 1 = has driven aside
 	var rope: MeshInstance3D
 
 class Guest:
@@ -88,7 +92,8 @@ func start() -> void:
 		m.visual = double(i, BIG)
 		m.visual.transform = parking(i, explorers.size()) * Transform3D(Basis.from_scale(Vector3.ONE * BIG), Vector3.ZERO)
 		m.drum = m.visual.find_child("drum", true, false) as Node3D
-		m.hinge = m.visual.position + Vector3(0, 2.05, -0.92 * BIG)
+		m.from = m.visual.position
+		m.hinge = m.from + HINGE
 		m.trough = model("chute", 1.0, m.hinge)
 		(m.trough.find_child("hinge", true, false) as Node3D).hide()
 		m.x = m.hinge.x
@@ -208,6 +213,7 @@ func _tick_prints(delta: float) -> void:
 		say("boing", -6.0, 1.5 - 0.12 * _next)
 	if _next >= _guests.size() and _guests.all(func(g: Guest) -> bool: return g.state == 3 and g.time > 1.0):
 		_go(Part.PARTY)
+		stage.move(to_scene(Vector3(1.6, 9.6, 20.0)), to_scene(Vector3(1.4, 1.2, 1.4)), 44.0, 1.6)
 		UiKit.play(self, "fanfare", -3.0)
 		rain_confetti(self)
 		for g in _guests:
@@ -243,7 +249,19 @@ func _draw_mixer(i: int, m: Mixer, delta: float) -> void:
 		m.open = move_toward(m.open, 0.0, delta * 3.0)
 	# When it is empty the chute folds up, out of the picture.
 	m.fold = move_toward(m.fold, 0.0 if part == Part.POUR or m.open > 0.02 else 1.0, delta * 1.1)
-	var end := Vector3(m.x, 1.75, LAND_Z).lerp(m.hinge + Vector3(0, 1.7, -0.5), smoothstep(0.0, 1.0, m.fold))
+	if m.fold > 0.6 and m.away < 1.0:
+		# It makes room for the guests: a bend to the right, the last one goes first.
+		m.away = minf(1.0, m.away + delta / 1.7)
+		var s := smoothstep(0.0, 1.0, m.away)
+		var goal := ASIDE + Vector3(3.8, 0, -0.6) * i
+		var before := m.visual.position
+		m.visual.position = m.from.lerp(goal, s) + Vector3(0, 0, sin(s * PI) * 1.2)
+		m.visual.rotation.y = sin(s * PI) * PI * 0.5 - 0.35 * s
+		m.visual.scale = Vector3.ONE * BIG
+		roll(m.visual, m.visual.position.distance_to(before))
+		m.hinge = m.visual.position + Basis(Vector3.UP, m.visual.rotation.y) * HINGE
+	var turned := Basis(Vector3.UP, m.visual.rotation.y)
+	var end := Vector3(m.x, 1.75, LAND_Z).lerp(m.hinge + turned * Vector3(0, 1.7, -0.5), smoothstep(0.0, 1.0, m.fold))
 	var way := end - m.hinge
 	var forward := way.normalized()
 	var side := Vector3.UP.cross(forward).normalized()
@@ -296,7 +314,7 @@ func _draw_guest(k: int, g: Guest, delta: float) -> void:
 					say("friend_happy", -3.0, 0.8)
 		3:
 			var s := minf(1.0, g.time / 0.8)
-			var home := Vector3(-3.6 + 1.9 * k, 0, 5.3 + 0.35 * (k % 2)) if not last else Vector3(7.7, 0, 4.2)
+			var home := Vector3(-3.6 + 1.9 * k, 0, 5.3 + 0.35 * (k % 2)) if not last else Vector3(6.7, 0, 5.4)
 			g.actor.position = g.from.lerp(home, s) + Vector3(0, sin(s * PI) * 1.8, 0) if s < 1.0 else home
 			if last:
 				g.actor.body.rotation.x = PI * 0.5 * (1.0 - smoothstep(0.0, 0.6, s))
