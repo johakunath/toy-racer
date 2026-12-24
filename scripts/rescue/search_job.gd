@@ -6,6 +6,8 @@ class_name SearchJob extends RescueJob
 
 enum Part { SEARCH, WAKE, HUG, DONE }
 
+## Where the lost one sleeps in there: in the open barrel, trunk and box his paws lie over the rim.
+const SLEEPS := {"hide_bucket": Vector3(0, 0.1, 0.3), "hide_barrel": Vector3(0, 1.75, 0.1), "hide_log": Vector3(0, 1.45, 0.1), "hide_box": Vector3(0, 1.0, -0.1)}
 const KINDS_OF := ["hide_barrel", "hide_bush", "hide_box", "hide_log", "hide_bucket", "hide_bush", "hide_barrel"]
 const GUESTS := [["frog", 1.5, "boing", 1.5], ["hedgehog", 1.4, "giggle", 1.4], ["duckling", 1.5, "quack", 1.35], ["pig", 2.0, "oink", 1.2],
 	["hen", 1.9, "cluck", 1.1], ["sheep", 2.1, "baa", 1.2]]
@@ -220,7 +222,7 @@ func _reveal(hide: Hide) -> void:
 	burst(hide.at + Vector3(0, 2.6, 0.6), Color("ffe37a"), 14, 0.18, 6.0, 0.8, -8.0)
 	if found == _hides.size():
 		_last = hide
-		_teddy = actor(mission.guest, mission.guest_height, hide.at + (Vector3(0, 0.1, 0.3) if KINDS_OF[_hides.find(hide)] == "hide_bucket" else Vector3(0, 1.0, 0)), 0.0)
+		_teddy = actor(mission.guest, mission.guest_height, hide.at + SLEEPS.get(KINDS_OF[_hides.find(hide)], Vector3(0, 1.0, 0)), 0.0)
 		_teddy.body.rotation = Vector3(-0.25, 0, 0.35)
 		_teddy.breath = 3.4
 		hide.guest = _teddy

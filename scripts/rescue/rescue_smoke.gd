@@ -59,9 +59,9 @@ func _physics_process(delta: float) -> void:
 	var shots: Array = SHOTS[rescue.mission().job]
 	if args.has("shots") and _next < shots.size():
 		var spec: Array = shots[_next]
-		# Drawing is slow without a graphics card: only the moments before each picture are drawn.
-		RenderingServer.render_loop_enabled = spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
-			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3
+		# Drawing is slow without a graphics card: the world is only drawn just before each picture.
+		_draw_world(spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]) - float(args.get("lead", "0.7")) \
+			or rescue.phase == Rescue.Phase.CALL and rescue.phase_time > 6.0 and rescue.phase_time < 6.3)
 		if spec[0] in now and float(_seen[spec[0]]) >= float(spec[1]):
 			_save("%s/%02d_%s.png" % [args["shots"], _next, spec[0]])
 			_next += 1
@@ -83,6 +83,12 @@ func _physics_process(delta: float) -> void:
 	if rescue.play_time < float(args.get("seconds", "200")) and (_night < 1.0 or args.has("shots") or args.has("shot")):
 		return
 	_report()
+
+## The frames themselves go on, else everything that is sent to the graphics card piles up in memory.
+func _draw_world(on: bool) -> void:
+	get_viewport().disable_3d = not on
+	for view: SubViewport in get_tree().root.find_children("*", "SubViewport", true, false):
+		view.disable_3d = not on
 
 func _save(path: String) -> void:
 	var image := get_viewport().get_texture().get_image()

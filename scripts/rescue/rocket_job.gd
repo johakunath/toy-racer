@@ -226,7 +226,7 @@ func _make_sky() -> void:
 	_saucer.add_child(pilot)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
-	# Clouds to fly through: heaps of soft balls.
+	# Clouds to fly through: heaps of soft puffs.
 	var fluff := StandardMaterial3D.new()
 	fluff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fluff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -237,12 +237,12 @@ func _make_sky() -> void:
 	fluff.disable_fog = true
 	fluff.proximity_fade_enabled = true
 	fluff.proximity_fade_distance = 1.5
-	fluff.albedo_color = Color(0.86, 0.92, 1.0, 0.95)
+	fluff.albedo_color = Color(1.12, 1.18, 1.26, 0.95)     # over 1: the puffs in the picture are grey
 	var fluffs: Array[StandardMaterial3D] = []
 	for k in 4:
 		var one := fluff.duplicate() as StandardMaterial3D
 		one.uv1_offset = Vector3(0.5 * (k % 2), 0.5 * (k / 2), 0)
-		one.albedo_color = fluff.albedo_color.lerp(Color(1, 1, 1, 0.95), k / 3.0)
+		one.albedo_color = fluff.albedo_color.lerp(Color(1.3, 1.3, 1.3, 0.95), k / 3.0)
 		fluffs.append(one)
 	for k in 8:
 		var mid := Vector3([-13.0, 12.0, -3.0, 16.0, -17.0, 5.0, -9.0, 14.0][k], 27.0 + k * 5.5, [-6.0, -8.0, -5.0, -12.0, -11.0, -7.0, 3.5, 4.0][k])
