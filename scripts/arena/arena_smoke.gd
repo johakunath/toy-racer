@@ -86,6 +86,7 @@ func _report() -> void:
 			if (e.assist.kid or str(Game.smoke_args.get("input", "")) == "skilled") and float(_still.get(e, 0.0)) > 5.0:
 				print("SMOKE   %s stood still for %.1f s" % [e.display_name, _still[e]])
 				ok = false
+	ok = RaceSmoke.album_has(["world_" + Game.world.id]) and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	arena.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)

@@ -131,5 +131,6 @@ func _report() -> void:
 	var follow := rescue.jobs.filter(func(j: RescueJob) -> bool: return j is FollowJob)
 	if not follow.is_empty():
 		print("SMOKE   the baby dinosaur was left behind %d times" % (follow[0] as FollowJob).lost_count)
+	ok = RaceSmoke.album_has(rescue.missions.slice(0, rescue.done).map(func(m: MissionDef) -> String: return "mission_" + m.id)) and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop(0 if ok else 1)

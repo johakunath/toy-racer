@@ -333,6 +333,48 @@ func unlock_sticker() -> String:
 	last_sticker = STICKERS[count]
 	return last_sticker
 
+# --- The sticker album (Album) -------------------------------------------------------------
+
+## How often the family earned this sticker (0 = not yet).
+func album_count(id: String) -> int:
+	return _settings.get_value("album", id, 0)
+
+## Something was done: a race driven, a mission finished, a thing found. Returns the stickers
+## the album did not have yet (StickerPop shows them).
+func earn(ids: Array[String]) -> Array[String]:
+	var new_ones: Array[String] = []
+	for id in ids:
+		if Album.picture(id) == null:
+			continue
+		if album_count(id) == 0 and not new_ones.has(id):
+			new_ones.append(id)
+		_settings.set_value("album", id, album_count(id) + 1)
+	if not new_ones.is_empty():
+		var waiting := album_fresh()
+		waiting.append_array(new_ones)
+		_settings.set_value("family", "album_fresh", waiting)
+	_save()
+	return new_ones
+
+## Earned, but nobody has looked at them in the album yet.
+func album_fresh() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(_settings.get_value("family", "album_fresh", []))
+	return out
+
+func album_seen(ids: Array) -> void:
+	_settings.set_value("family", "album_fresh", album_fresh().filter(func(id: String) -> bool: return not ids.has(id)))
+	_save()
+
+## The stickers for what somebody drives: the vehicle, and the toy in it.
+static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
+	var out: Array[String] = []
+	if kart and not (driver and driver.is_vehicle):
+		out.append("kart_" + kart.id)
+	if driver:
+		out.append("toy_" + driver.id)
+	return out
+
 func _save() -> void:
 	if save_enabled:
 		_settings.save(SETTINGS_PATH)

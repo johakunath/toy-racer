@@ -52,6 +52,7 @@ var _countdown := COUNTDOWN_SECONDS + 1.0
 var _countdown_shown := 99
 var _finish_delay := -1.0
 var _finish_cap := -1.0           ## seconds until the finish screen comes although a grown-up still drives
+var _album_done := false
 var _bricks_banked := false
 var _kid_context := false
 var _bump_ready_at := {}         ## Kart -> race time when it can get the next bump boost
@@ -467,6 +468,9 @@ func _tick_countdown(delta: float) -> void:
 
 func _check_laps() -> void:
 	if Game.mode == Game.Mode.FREE_DRIVE:
+		# No finish here: the first whole round brings the stickers.
+		if not _album_done and humans.any(func(r: Racer) -> bool: return r.progress.laps_done() >= 1):
+			StickerPop.show_new(self, _earn_album_stickers())
 		return
 	for racer in racers:
 		if racer.finished:
@@ -645,11 +649,20 @@ func _show_finish_screen() -> void:
 		record = Game.submit_time(Game.speed_class, humans[0].finish_time)
 	var picked := _bank_bricks()
 	Game.unlock_sticker()  # a present after every race (the finish screen opens it)
+	StickerPop.show_new(self, _earn_album_stickers(), FinishScreen.LOCK_SECONDS + 0.6)
 	if Game.cup:
 		var order: Array[Racer] = racers.duplicate()
 		order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 		Game.award_cup_stars(order)
 	_finish_screen.open(racers, humans, record, picked, Game.team_race and Game.mode == Game.Mode.RACE)
+
+## The album: this track, and what the players drove.
+func _earn_album_stickers() -> Array[String]:
+	var ids: Array[String] = ["track_" + Game.track.id]
+	for racer in humans:
+		ids.append_array(Game.seat_stickers(racer.kart_def, racer.driver))
+	_album_done = true
+	return Game.earn(ids)
 
 ## Puts this race's bricks into the family jar, once. Also when the race is left through the
 ## pause menu, and in free drive, which has no finish screen.

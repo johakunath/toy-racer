@@ -1,6 +1,22 @@
 # Handover
 
-Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 25 Dec 2026: the sticker album (cloud session)
+
+![](img/album-2026-12-25.jpg)
+
+- **Album (main menu, red button):** a book on a wooden table with a sticker for every track, every open world, every rescue
+  mission, every lost thing, every vehicle and every toy. What is missing is a pale shape, so he sees what there is to win.
+- **How he gets them:** finish a race, do a mission, find a thing, drive with a toy. New ones land at the edge of the picture and
+  hop into the little book. In the album they are stuck in while he watches. From the third time on a sticker glitters.
+- **In the book:** the arrow keys (or pad) walk over the stickers and turn the pages, a press makes a sticker wobble and sing.
+- The 10 kart stickers in the present after a race stay as they are; the album is extra.
+- **Code:** `Album` (pages, names, sounds; it reads the lists of tracks, missions, karts and toys, so a new one gets its place by
+  itself), `Game.earn()` / `album_count()`, `AlbumBook`, `StickerView` (`sticker.gdshader`), `StickerPop`. Saved in `settings.cfg`, section `album`.
+- **Pictures:** `tools/album_art.tscn` takes them from the game's models, `tools/make_album_stickers.py` cuts them out with a white rim.
+  A new track, mission or toy needs a line in `album_art.gd`; `tools/menu_check.gd` fails when a picture is missing.
+- **Couch test:** does he open the album by himself? Does he then choose a track or mission because its sticker is missing?
 
 ## 24 Dec 2026: a seventh evening: the dinosaurs (cloud session)
 

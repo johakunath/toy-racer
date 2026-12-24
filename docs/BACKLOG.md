@@ -96,7 +96,6 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | --- | --- |
 | Our living room as a free-drive world | Rebuild the real living room at toy scale: drive under the sofa and the bed, around the room; a race track through it too. Builds on the Wohnzimmer track. Also a gameplay-design playground for Johannes |
 | Little toy city, "kids' GTA" | A small town to drive around freely: little missions, a paint shop for new kart colours, collectibles. Gentle, nothing violent. Now "Spielzeugstadt" above (1 Dec 2026) |
-| Collectibles | Things to find in free drive (pairs with stickers/presents) |
 
 ## From the new maps, 1 Dec 2026
 

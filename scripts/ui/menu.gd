@@ -25,6 +25,8 @@ var _pages := {}
 var _mode_buttons := {}  ## Game.Mode -> its card
 var _team_button: Button
 var _cup_button: Button
+var _album_button: Button
+var _album: AlbumBook
 var _track_block: Control
 var _world_block: Control
 var _world_buttons: Array[Button] = []
@@ -109,16 +111,75 @@ func _build_mode_page() -> void:
 			_cup_button = button
 		else:
 			_mode_buttons[spec[3]] = button
+	# The last row: the sticker album in the middle, "Ende" at the right.
 	var quit_row := HBoxContainer.new()
-	quit_row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(quit_row)
+	var balance := Control.new()
+	balance.custom_minimum_size.x = 220
+	quit_row.add_child(balance)
+	_album_button = _make_album_button()
+	var album_holder := MenuStyle.holder(_album_button)
+	album_holder.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	quit_row.add_child(album_holder)
 	# Two presses close the game: one stray press (down, then A) must not end the evening.
 	var quit := UiKit.pill_button("exit", "Ende", Vector2(220, 84))
 	_quit_button = quit
 	quit.pressed.connect(_on_quit_pressed)
 	quit.focus_exited.connect(_disarm_quit)
+	quit.size_flags_vertical = Control.SIZE_SHRINK_END
 	quit_row.add_child(quit)
 	MenuStyle.pop_on_focus(quit, 1.05)
+
+## The way into the album: a red book cover; stickers that wait to be stuck in peek out of it.
+func _make_album_button() -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(430, 136)
+	var color := Album.COVER
+	button.add_theme_stylebox_override("normal", MenuStyle.card(color, 34, color.darkened(0.35), 6, 14))
+	button.add_theme_stylebox_override("hover", MenuStyle.card(color.lightened(0.08), 34, Color.WHITE, 6, 16))
+	button.add_theme_stylebox_override("pressed", MenuStyle.card(color.darkened(0.12), 34, Color.WHITE, 6, 8))
+	button.add_theme_stylebox_override("focus", MenuStyle.focus_ring(34))
+	button.add_child(MenuStyle.lip(color, 34, 18.0))
+	button.add_child(MenuStyle.gloss(26))
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_bottom = -12
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(UiKit.icon_rect("album", 96, Color.WHITE))
+	row.add_child(UiKit.label("Album", 56, Color.WHITE, 14, color.darkened(0.55)))
+	button.add_child(row)
+	button.pressed.connect(_open_album)
+	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
+## Up to three new stickers look over the button's edge.
+func _show_waiting_stickers() -> void:
+	for old in _album_button.find_children("Waiting*", "", false, false):
+		old.queue_free()
+	var fresh := Game.album_fresh().slice(-3)
+	for k in fresh.size():
+		var view := StickerView.new(fresh[k], 120.0, 1)
+		view.name = "Waiting%d" % k
+		view.position = Vector2(350 + 62 * k, -34 + 14 * (k % 2))
+		view.rotation = 0.14 * (k - 1)
+		_album_button.add_child(view)
+		var wave := view.create_tween().set_loops()
+		wave.tween_property(view, "rotation", view.rotation + 0.16, 0.6).set_trans(Tween.TRANS_SINE)
+		wave.tween_property(view, "rotation", view.rotation - 0.16, 0.6).set_trans(Tween.TRANS_SINE)
+
+func _open_album() -> void:
+	UiKit.play(self, "select")
+	var book := AlbumBook.new()
+	(_pages[Page.MODE] as Control).hide()
+	add_child(book)
+	_album = book
+	book.closed.connect(func() -> void:
+		_album = null
+		(_pages[Page.MODE] as Control).show()
+		_show_waiting_stickers()
+		_album_button.grab_focus())
 
 func _on_quit_pressed() -> void:
 	if _quit_armed > 0.0:
@@ -609,6 +670,7 @@ func _show(page: Page) -> void:
 	MenuStyle.page_in(_pages[page] as Control)
 	match page:
 		Page.MODE:
+			_show_waiting_stickers()
 			(_cup_button if Game.cup or Game.came_from_cup else _team_button if Game.team_race else _mode_buttons[Game.mode] as Button).grab_focus()
 			Game.came_from_cup = false
 		Page.OPTIONS:
@@ -667,7 +729,25 @@ func _is_swap_press(event: InputEvent) -> bool:
 
 func _dev_shot() -> void:
 	var page_name: String = Game.smoke_args.get("page", "mode")
-	if page_name != "mode":
+	if page_name == "album" or Game.smoke_args.has("album"):
+		# "--page=album --album=N": double page N of an album that is about half full, two stickers new.
+		# "--page=mode --album=N": the button with waiting stickers.
+		Game.set("_settings", ConfigFile.new())
+		var earned: Array[String] = []
+		for page: Dictionary in Album.pages():
+			for id: String in page["stickers"]:
+				for times in [0, 1, 1, 2, 0, 4, 1][hash(id) % 7]:
+					earned.assign([id])
+					Game.earn(earned)
+		var here: Array = Album.pages()[int(Game.smoke_args.get("album", "0"))]["stickers"].filter(func(id: String) -> bool: return Game.album_count(id) > 0)
+		Game.album_seen(Game.album_fresh().filter(func(id: String) -> bool: return not here.slice(1, 4).has(id)))
+		_show_waiting_stickers()
+		if page_name == "album":
+			_open_album()
+		elif Game.smoke_args.has("pop"):
+			# "--pop=N": N new stickers land at the edge of the picture, as after a race.
+			StickerPop.show_new(self, Album.pages()[0]["stickers"].slice(0, int(Game.smoke_args["pop"])), 0.0)
+	elif page_name != "mode":
 		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
 		var mode_name: String = Game.smoke_args.get("mode", "race")
 		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE}.get(mode_name, Game.Mode.RACE)
