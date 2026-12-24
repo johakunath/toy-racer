@@ -2,13 +2,13 @@ extends Node
 ## Autoload "Game": what the next race should look like, the driver/kart catalog,
 ## saved settings, and scene switching. Menus write to it, the race scene reads it.
 
-enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE }
+enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE }
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
 
 const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
-const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken"]
+const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
 const MAX_AI := 3
 
@@ -21,6 +21,7 @@ const MENU_SCENE := "res://scenes/menu.tscn"
 const RACE_SCENE := "res://scenes/race.tscn"
 ## The open living room (mode "Entdecken"): no track, no laps.
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
+const RESCUE_SCENE := "res://scenes/rescue.tscn"
 const SETTINGS_PATH := "user://settings.cfg"
 
 var mode := Mode.RACE
@@ -51,6 +52,8 @@ var karts: Array[KartDef] = []
 var tracks: Array[TrackDef] = []
 ## Open worlds for Entdecken (data/worlds) and the one picked.
 var worlds: Array[WorldDef] = []
+## The Kiez-Einsatz's missions (data/missions), in their order.
+var missions: Array[MissionDef] = []
 var world: WorldDef
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
@@ -99,6 +102,13 @@ func _ready() -> void:
 		# Exclusive fullscreen: lowest input lag and smooth 144 Hz on the monitor.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 
+## Godot 4.7 bug (rare crash, about 1 race in 300 on a busy machine): when a 3D sound's volume
+## changes, the old values are freed a frame later even if the sound thread is still reading them.
+## Taking its lock once a frame waits until it is done; that is all it does.
+func _process(_delta: float) -> void:
+	AudioServer.lock()
+	AudioServer.unlock()
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length_squared() > 4.0:
 		_set_mouse_active(true)
@@ -137,6 +147,11 @@ func _load_catalog() -> void:
 		if res is WorldDef and ResourceLoader.exists((res as WorldDef).scene_path):
 			worlds.append(res)
 	worlds.sort_custom(func(a: WorldDef, b: WorldDef) -> bool: return a.sort_order < b.sort_order)
+	missions.clear()
+	for res in _load_dir("res://data/missions"):
+		if res is MissionDef and str(smoke_args.get("mission", (res as MissionDef).id)) == (res as MissionDef).id:
+			missions.append(res)
+	missions.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
 	for res in _load_dir("res://data/drivers"):
 		if res is DriverDef:
 			drivers.append(res)
@@ -341,7 +356,7 @@ func award_cup_stars(order: Array[Racer]) -> void:
 
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(EXPLORE_SCENE if mode == Mode.EXPLORE else RACE_SCENE)
+	get_tree().change_scene_to_file(EXPLORE_SCENE if mode == Mode.EXPLORE else RESCUE_SCENE if mode == Mode.RESCUE else RACE_SCENE)
 
 func go_to_menu() -> void:
 	came_from_cup = cup

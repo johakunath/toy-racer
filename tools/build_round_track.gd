@@ -131,13 +131,19 @@ const TRACKS := [
 		"zones": [[0.0, "rennbahn"], [24.0, "kanne"], [41.0, "rennbahn"], [134.0, "bank"], [240.0, "rennbahn"]],
 		"grass": true,
 		# Fruit trees round the lawn, none on the terrace, in the hedge or by the sprinkler.
-		"trees": {"max": 70, "z": [-38.0, 36.0], "pines": false, "clear": [[Vector2(40, 0), 9.0], [Vector2(-40, 0), 6.0]]},
+		"trees": {"max": 70, "z": [-38.0, 36.0], "pines": false, "clear": [[Vector2(40, 0), 12.0], [Vector2(-40, 0), 14.5], [Vector2(0, 31), 11.0], [Vector2(0, -32), 11.0]]},
 		"garden": {
 			"can": 40.0, "hose": 104.0, "molehill": 120.0, "tulips": [244.0, 270.0], "puddle": [64.0, 0.6],
 			"sprinkler": Vector2(40, 0), "bench": -1.0,
 			"gnomes": [[290.0, 1.0, 2.5], [300.0, 1.0, 5.0], [312.0, -1.0, 3.0], [8.0, -1.0, 3.5], [88.0, 1.0, 3.0],
 				[150.0, -1.0, 4.0]],
 			"terrace": [-44.0, -90.0, 90.0], "hedge": [44.0, -90.0, 90.0],
+			"house": -70.0, "fence": [91.0, -44.0, 50.0, 50.0], "patch": [Vector2(-42, 0), 12.0],
+			"beds": [[Vector2(40, -9), Vector2(5.5, 3.0), ["tulip_red", "tulip_yellow", "daisy"]], [Vector2(40, 9), Vector2(5.5, 3.0), ["tulip_pink", "daisy", "tulip_yellow"]],
+				[Vector2(78, 20), Vector2(4.5, 6.0), ["tulip_red", "daisy", "tulip_pink"]], [Vector2(-79, -20), Vector2(4.5, 6.0), ["tulip_yellow", "daisy", "tulip_red"]]],
+			"things": [["toadstool", Vector2(74, -26), 0.0, 0.9], ["toadstool", Vector2(77, -24), 1.0, 0.5], ["toadstool", Vector2(-20, 34), 0.0, 0.7], ["hedgehog", Vector2(20, 33), 2.6, 0.9],
+				["toadstool", Vector2(-76, 24), 0.0, 1.0], ["frog", Vector2(-20, -30), 0.6, 0.9], ["ladybird", Vector2(52, 4), -1.0, 0.8]],
+			"swing": [Vector2(0, 31), PI], "picnic": [Vector2(0, -32), 0.0],
 		},
 	},
 	{

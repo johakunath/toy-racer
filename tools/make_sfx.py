@@ -364,6 +364,85 @@ def dino():
     save("dino.wav", y * np.sin(np.pi * u ** 0.55) ** 0.8 * env(len(n), 0.03, 0.2), 0.7)
 
 
+def phone_ring():
+    """Kiez-Einsatz: the big red phone. Two rounds of a bright bell, ring-ring, a seamless 1.6 s loop."""
+    buf = np.zeros(int(SR * 1.6))
+    for start in (0.0, 0.42):
+        for k in range(9):
+            f = 1560 if k % 2 else 1980
+            for g, m, d in ((0.8, 1, 16), (0.3, 2.76, 26), (0.18, 5.4, 40)):
+                mix_at(buf, tone(f * m, 0.12, "sine", decay=d), start + k * 0.036, g)
+    save("phone_ring.wav", buf, 0.6)
+
+
+def siren():
+    """Kiez-Einsatz: a toy's "ta-tue-ta-ta": two soft brassy notes a fourth apart, a seamless 2.0 s loop."""
+    buf = np.zeros(int(SR * 2.0))
+    for k, f in enumerate((440.0, 587.33, 440.0, 587.33)):
+        x = t(0.5)
+        y = sum(np.sin(2 * np.pi * f * h * x) * g for h, g in ((1, 1.0), (2, 0.55), (3, 0.3), (4, 0.12), (5, 0.06)))
+        mix_at(buf, np.tanh(0.9 * y) * env(len(x), 0.02, 0.05), k * 0.5)
+    save("siren.wav", buf, 0.45)
+
+
+def hose():
+    """Kiez-Einsatz: water from the hose. Rushing noise with little bubbles in it, a seamless 1.5 s loop."""
+    r = np.random.default_rng(11)
+    n = int(SR * 1.5)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    shape = np.exp(-((np.log(np.maximum(f, 1)) - np.log(1500)) / 0.9) ** 2)
+    y = np.fft.irfft(np.fft.rfft(r.standard_normal(n)) * shape, n)  # whole turns only, so it loops without a click
+    y /= np.max(np.abs(y))
+    y *= 0.8 + 0.2 * np.sin(2 * np.pi * 8 * np.arange(n) / n)
+    for _ in range(26):
+        f0 = r.uniform(500, 1300)
+        x = t(0.05)
+        mix_at(y, np.sin(2 * np.pi * (f0 * x + f0 * 6 * x * x)) * np.exp(-60 * x), r.uniform(0, 1.42), 0.3)
+    save("hose.wav", y, 0.4)
+
+
+def steam():
+    """Kiez-Einsatz: a flame goes out: "pffft" and a small happy sigh on top."""
+    r = np.random.default_rng(3)
+    x = t(0.75)
+    noise = np.convolve(r.standard_normal(len(x)), np.ones(5) / 5, mode="same")
+    y = noise * np.exp(-6.5 * x) * np.minimum(1, x / 0.02)
+    sigh = t(0.4)
+    mix_at(y, np.sin(2 * np.pi * (760 * sigh - 420 * sigh ** 2)) * np.sin(np.pi * sigh / 0.4) ** 2, 0.24, 0.28)
+    save("steam.wav", y, 0.55)
+
+
+def giggle():
+    """Kiez-Einsatz: a flame gets tickled by the water: "hi-hi-hi-hi"."""
+    buf = np.zeros(int(SR * 0.72))
+    for k, f in enumerate((980, 1180, 1050, 1260, 1120)):
+        x = t(0.1)
+        phase = 2 * np.pi * np.cumsum(f * (1 + 0.16 * np.sin(np.pi * x / 0.1))) / SR
+        y = (np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)) * np.sin(np.pi * x / 0.1) ** 0.7
+        mix_at(buf, y, k * 0.125, 1.0 - 0.1 * k)
+    save("giggle.wav", buf, 0.42)
+
+
+def boing():
+    """Kiez-Einsatz: a hop, the big bed: a spring that wobbles down."""
+    x = t(0.6)
+    f = 190 + 240 * np.exp(-5 * x) + 46 * np.exp(-3 * x) * np.sin(2 * np.pi * 13 * x)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    save("boing.wav", (np.sin(phase) + 0.4 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * np.exp(-6 * x) * np.minimum(1, x / 0.004), 0.55)
+
+
+def garage_door():
+    """Kiez-Einsatz: the roller door: a run of soft clacks and a thud at the end."""
+    r = np.random.default_rng(8)
+    buf = np.zeros(int(SR * 1.15))
+    for k in range(13):
+        x = t(0.05)
+        mix_at(buf, (np.sin(2 * np.pi * (240 + 12 * (k % 3)) * x) + 0.4 * r.standard_normal(len(x))) * np.exp(-70 * x), k * 0.068, 0.5)
+    x = t(0.2)
+    mix_at(buf, np.sin(2 * np.pi * (95 * x - 90 * x * x)) * np.exp(-18 * x), 0.9, 1.0)
+    save("garage_door.wav", buf, 0.55)
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
@@ -395,4 +474,11 @@ if __name__ == "__main__":
     found()
     friend_happy()
     sleepy()
+    phone_ring()
+    siren()
+    hose()
+    steam()
+    giggle()
+    garage_door()
+    boing()
     print("sfx written to", SFX)

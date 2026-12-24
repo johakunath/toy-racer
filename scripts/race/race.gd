@@ -64,12 +64,12 @@ func _ready() -> void:
 		_rng.seed = Game.smoke_seed  # a test run can be replayed ("--seed=N")
 	if Game.players.is_empty():
 		_use_default_setup()
-	if Game.mode == Game.Mode.EXPLORE:
+	if Game.mode == Game.Mode.EXPLORE or Game.mode == Game.Mode.RESCUE:
 		# "--mode=explore" (checks) or a stale setting: the open living room has its own scene.
 		set_physics_process(false)
 		set_process(false)
 		set_process_unhandled_input(false)  # no pause menu exists in this frame
-		get_tree().change_scene_to_file.call_deferred(Game.EXPLORE_SCENE)
+		get_tree().change_scene_to_file.call_deferred(Game.EXPLORE_SCENE if Game.mode == Game.Mode.EXPLORE else Game.RESCUE_SCENE)
 		return
 	_build_world()
 	_spawn_racers()

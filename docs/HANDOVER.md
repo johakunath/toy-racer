@@ -2,6 +2,53 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: Kiez-Einsatz, rescue missions in Spielzeugstadt (cloud session)
+
+![](img/kiez-einsatz-2026-12-24.jpg)
+
+- **New mode "Einsatz"** (red card with the siren in the menu). The phone rings, he picks the vehicle, drives there with
+  siren and blue lights along golden arrows, does the job with left and right, drives home. After three missions the
+  garage closes and the town sleeps. About five minutes. No timer, no score, no losing, nothing waits for a press.
+- **Bakery (Feuerwehr, 112):** aim the hose, flames become smiling clouds, a rainbow; then the wall goes up brick by brick.
+- **Swing (Krankenwagen, 112):** the bunny fell off, hops into the ambulance, gets three big plasters in the hospital
+  and bounces on the bed until the balloons fly.
+- **Baby dinosaur (Polizei, 110; the second player rides the police motorbike):** it follows the police car home. Too far
+  ahead, and it sits down and calls; the arrows then lead back to it. Each time it learns to run faster.
+- **Hospital, dinosaur museum, swing and the bakery's front** stand in the town now, in Entdecken too
+  (`scripts/explore/town_landmarks.gd`). The other houses are untouched: the nicer ones from the local session are only on
+  Johannes' PC and must still be pushed.
+- **A new mission** is one `.tres` in `data/missions/`: caller, place, vehicle, job (`hose`, `plaster`, `follow`). A new kind
+  of job is one script next to `scripts/rescue/hose_job.gd` (`RescueJob`), listed in `RescueJob.KINDS`.
+- **He always arrives:** the pull is stronger than in Entdecken, and after 40 seconds of one drive it slowly wins over a
+  held key (`OpenAssist.insist`). Checked with a kid who holds one key all the time and with one who mashes buttons.
+- Models: `tools/blender/build_rescue_toys.py` -> `assets/models/rescue/`. Pictures without playing:
+  `--mode=rescue --mission=<id> --shots=<folder>`.
+- **The rare crash in the checks is explained and guarded.** Both crash reports point at the same place: Godot 4.7's sound
+  thread reads the volume of a 3D sound that the main thread has just freed. `Game._process` now waits for the sound thread
+  once a frame. With a machine under heavy load: 2 crashes in 66 runs without it, none in 66 with it. That fits, but is
+  too few to prove it.
+- **Not tested on the PC:** frame rate, how loud the siren is on the projector, `check.ps1` on Windows.
+
+**Five-minute couch test for the Einsatz**
+
+| Watch | What it tells us |
+| --- | --- |
+| Does he understand the phone's picture without a word from you? | If not, the picture has to show the accident happening |
+| Which vehicle does he pick first? | A wrong one only honks. Does he look at the flashing one next? |
+| Does he follow the golden arrows, or drive where he likes? | Where he gets lost: note the place in the town |
+| Does he find out by himself that left and right move the hose and the plaster? | If he waits, the game does it slowly for him; that must not feel like watching a film |
+| The baby dinosaur sits down and calls: does he turn round for it? | If he does not notice, it needs to call louder |
+| Which mission does he ask for again? | That one gets the next ideas from the backlog |
+
+## 24 Dec 2026: the Gartenrunde is a full garden (cloud session)
+
+![](img/gartenrunde-2026-12-24.jpg)
+
+- Same road. New round it: our house with shutters and a tiled roof behind the terrace, a parasol table, board fence with
+  sunflowers, a vegetable patch with a scarecrow, flower beds, toadstools, a picnic and a swing with his toys on it.
+- All in `tools/track_garden.gd` (config keys `house`, `fence`, `patch`, `beds`, `things`, `swing`, `picnic`), built from the
+  models of "Garten entdecken". The toys are placed by `GardenLife` at run time.
+
 ## 24 Dec 2026: Rennwagen, Krankenwagen and Zug are new (cloud session)
 
 ![](img/new-vehicles-2026-12-24.jpg)
@@ -15,8 +62,8 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
   was left as it is (local session).
 - All in `tools/blender/build_open_karts.py` (Blender needs `numpy`). `tools/vehicle_sheet.tscn` takes `--only=`,
   `--yaws=`; `tools/look_shot.tscn` takes `--vehicles=`.
-- `race*.glb` (Kenney) and `models/toys/zug.glb` are no longer used by the game; `models/toys/krankenwagen.glb` only
-  stands in the Wohnzimmer.
+- The old models are gone (owner's OK, 24 Dec 2026): `assets/kenney_car_kit/` and `models/toys/zug.glb`.
+  `models/toys/krankenwagen.glb` stays, it stands in the Wohnzimmer.
 - **Co-op check:** the rope's pull itself is measured now too; with too few comparable stretches the speeds alone
   could fail a good run.
 
@@ -85,9 +132,8 @@ Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **Fairer co-op check:** the magic rope's pull is now measured on the same stretches of road with and without it.
   Before, one seed in about ten failed by bad luck. 16 seeds: the kid is up to 13 % faster on the rope.
 
-- **Open: one crash in the checks.** One of about 190 headless races (Gartenrunde, seed 466328) ended early with
-  "caller thread can't call propagate_notification", which Godot prints when a background thread crashes. The
-  same seed passes, and about 280 more races did not crash. `check_linux.py` now prints the crash report if it comes back.
+- **One crash in the checks** (Gartenrunde, seed 466328): explained on 24 Dec, see Kiez-Einsatz above. `check_linux.py`
+  prints the crash report if it ever comes back.
 
 ## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
 

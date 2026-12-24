@@ -33,6 +33,7 @@ var resets := 0                  ## helicopter rescues so far (the checks want n
 var play_time := 0.0
 var end_time := -1.0             ## seconds since the last find (bedtime), -1 before
 
+var _karts: Node3D
 var _box: FindBox
 var _night: GoodNight
 var _pause: PauseMenu
@@ -42,8 +43,11 @@ func _ready() -> void:
 	Game.mode = Game.Mode.EXPLORE
 	if Game.players.is_empty():
 		_use_default_setup()
-	world = (load(Game.world.scene_path if Game.world else WORLD) as PackedScene).instantiate() as Node3D
+	var def := _world_def()
+	world = (load(def.scene_path if def else WORLD) as PackedScene).instantiate() as Node3D
 	add_child(world)
+	if def and def.id == TownLandmarks.TOWN:
+		TownLandmarks.build(world)
 	_spawn_things()
 	_spawn_explorers()
 	_build_views()
@@ -54,10 +58,17 @@ func _ready() -> void:
 		for e in explorers:
 			karts.append(e.kart)
 		SplitScreen.own_engines(karts)
-	Music.play_world(Game.world.id if Game.world else "wohnzimmer")
+	Music.play_world(def.id if def else "wohnzimmer")
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	if Game.smoke:
-		add_child(ExploreSmoke.new(self))  # watches, prints the result, quits
+		_add_smoke()
+
+## The world to drive in (Kiez-Einsatz always takes the town).
+func _world_def() -> WorldDef:
+	return Game.world
+
+func _add_smoke() -> void:
+	add_child(ExploreSmoke.new(self))  # watches, prints the result, quits
 
 # --- Setup ---------------------------------------------------------------------------------
 
@@ -109,39 +120,46 @@ func _spawn_things() -> void:
 			thing.for_friend = ""
 
 func _spawn_explorers() -> void:
-	var karts := Node3D.new()
-	karts.name = "Karts"
-	karts.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON  # the world around them has it off
-	world.add_child(karts)
+	_karts = Node3D.new()
+	_karts.name = "Karts"
+	_karts.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON  # the world around them has it off
+	world.add_child(_karts)
 	for i in Game.players.size():
 		var cfg := Game.players[i]
 		var e := Explorer.new()
-		var kart := KART_SCENE.instantiate() as Kart
-		karts.add_child(kart)
-		kart.setup(cfg.kart, cfg.driver, cfg.color())
-		kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
-		var start := world.get_node_or_null("Spots/Start%d" % i) as Marker3D
-		var xform := start.global_transform if start else Transform3D(Basis(Vector3.UP, PI), Vector3(i * 6.0, 0, 40.0))
-		kart.place(xform)
-		kart.frozen = false  # no countdown: he never has to wait
-		e.kart = kart
 		e.source = cfg.source
 		e.control_mode = cfg.control_mode
 		e.player_index = i
 		e.color = cfg.color()
 		e.display_name = cfg.driver.display_name if cfg.driver else "Spieler %d" % (i + 1)
-		e.assist.kid = cfg.control_mode == Game.ControlMode.KID
-		e.assist.map = map
-		if e.assist.kid:
-			kart.max_spark_tier = 2
-			kart.auto_trick = true
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.kart = kart
-		SplitScreen.dress_kart(kart, i, e.color)  # XRay: he sees his kart under the sofa
-		SplitScreen.wire_rumble(kart, e.source, e.assist.kid, func() -> bool: return state == State.PLAYING)
+		var start := world.get_node_or_null("Spots/Start%d" % i) as Marker3D
+		_seat(e, cfg.kart, cfg.driver, start.global_transform if start else Transform3D(Basis(Vector3.UP, PI), Vector3(i * 6.0, 0, 40.0)))
 		cfg.source.swallow_held()
 		explorers.append(e)
+
+## Puts a player into a vehicle at a place (a new kart; the one he had is gone).
+func _seat(e: Explorer, kart_def: KartDef, driver_def: DriverDef, xform: Transform3D) -> void:
+	if e.kart:
+		e.kart.queue_free()
+	var kart := KART_SCENE.instantiate() as Kart
+	_karts.add_child(kart)
+	kart.setup(kart_def, driver_def, e.color)
+	kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+	kart.place(xform)
+	kart.frozen = false  # no countdown: he never has to wait
+	e.kart = kart
+	e.assist = OpenAssist.new()
+	e.assist.kid = e.control_mode == Game.ControlMode.KID
+	e.assist.map = map
+	e.reset_tracking()
+	if e.assist.kid:
+		kart.max_spark_tier = 2
+		kart.auto_trick = true
+	var bot := e.source as ExploreBot
+	if bot:
+		bot.kart = kart
+	SplitScreen.dress_kart(kart, e.player_index, e.color)  # XRay: he sees his kart under the sofa
+	SplitScreen.wire_rumble(kart, e.source, e.assist.kid, func() -> bool: return state == State.PLAYING)
 
 func _build_views() -> void:
 	var row := SplitScreen.make_row(self)

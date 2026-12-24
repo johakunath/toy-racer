@@ -1,0 +1,146 @@
+class_name RescueJob extends Node3D
+## What there is to do at a mission's scene. The node stands at the scene (x to the right as seen
+## from the street, z toward the street). Built when the town loads, so smoke and callers can be
+## seen from afar. The Kiez-Einsatz (Rescue) parks the vehicles, shows the big stage and calls
+## tick() until `finished`. A job never fails and never waits for a press: it always gets done.
+
+## job id in MissionDef -> script
+const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
+const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd"}
+const MODEL := "res://assets/models/rescue/%s.glb"
+
+var mission: MissionDef
+var stage: RescueStage
+var explorers: Array[Explorer] = []
+var steer: Array[float] = []       ## what each player holds right now: -1 left .. +1 right
+var finished := false
+var stop := 0                      ## which place we are at, or on the way to (0 = the first)
+var _tints := {}
+var _holding := PackedFloat32Array()   ## seconds each player has held the same direction
+var _holding_way := PackedInt32Array()
+var there: Node3D                  ## the second place's own space (null without one)
+
+static func make(def: MissionDef) -> RescueJob:
+	var job := (load(KINDS[def.job]) as GDScript).new() as RescueJob
+	job.mission = def
+	job.name = "Job_%s" % def.id
+	job.transform = def.scene_transform()
+	return job
+
+## Builds the scene in the town (called once, before the floor map is made).
+func build() -> void:
+	if stops() > 1:
+		there = Node3D.new()
+		there.name = "There"
+		add_child(there)
+		there.global_transform = mission.scene_transform(1)
+
+## How many places the job has (2: the ambulance drives on to the hospital).
+func stops() -> int:
+	return 1
+
+## Which place the phone's picture shows.
+func picture_stop() -> int:
+	return 0
+
+## Driving to place `leg`: with the siren? How fast, as a share of the usual?
+func siren(_leg: int) -> bool:
+	return true
+
+func speed_share(_leg: int) -> float:
+	return 1.0
+
+## The drive to the next place begins; then every tick on the way.
+func set_off() -> void:
+	pass
+
+func drive(_delta: float) -> void:
+	pass
+
+## Somebody was left behind on the way: where (INF = nobody). The trail then leads back there.
+func lost() -> Vector3:
+	return Vector3.INF
+
+## Someone has called: the trouble starts (it can be seen from the street).
+func alarm() -> void:
+	pass
+
+## The picture in the phone's bubble: [camera at, looking at] in the job's space.
+func picture() -> Array[Vector3]:
+	return [Vector3(0, 5, 20), Vector3(0, 4, 0)]
+
+## Where player `index` of `count` parks for the job, in the job's space.
+func parking(_index: int, _count: int) -> Transform3D:
+	return Transform3D.IDENTITY
+
+## The vehicles are parked: opens the stage.
+func start() -> void:
+	finished = false
+
+func tick(_delta: float) -> void:
+	finished = true
+
+## The vehicles drive on or home: what is left of the scene.
+func leave() -> void:
+	for e in explorers:
+		e.kart.visual.scale = Vector3.ONE
+
+## What is going on right now, for the checks' pictures.
+func moment() -> String:
+	return ""
+
+# --- Helpers ---------------------------------------------------------------------------------
+
+func model(id: String, size := 1.0, at := Vector3.ZERO, parent: Node3D = null) -> Node3D:
+	var node := (load(MODEL % id) as PackedScene).instantiate() as Node3D
+	node.scale = Vector3.ONE * size
+	node.position = at
+	(parent if parent else self as Node3D).add_child(node)
+	ToyLook.apply(node, ToyLook.Kind.KART)
+	return node
+
+func to_scene(p: Vector3) -> Vector3:
+	return mission.scene_transform(stop) * p
+
+func landmark(id: String) -> Node3D:
+	return TownLandmarks.find(get_parent(), id)
+
+func actor(id: String, tall: float, at: Vector3, yaw := 0.0, parent: Node3D = null) -> RescueActor:
+	var one := RescueActor.new()
+	one.setup(id, tall)
+	one.position = at
+	one.rotation.y = yaw
+	(parent if parent else self as Node3D).add_child(one)
+	return one
+
+## Player i's left or right for something he moves with it. A key that is simply kept down stops
+## counting after a while: then it goes by itself, as if he had let go (nothing may get stuck).
+func hand(i: int, delta: float) -> float:
+	var held: float = steer[i] if i < steer.size() else 0.0
+	_holding.resize(steer.size())
+	_holding_way.resize(steer.size())
+	var way := int(signf(held)) if absf(held) > 0.15 else 0
+	if i >= steer.size():
+		return 0.0
+	_holding[i] = _holding[i] + delta if way != 0 and way == _holding_way[i] else 0.0
+	_holding_way[i] = way
+	return held * (1.0 - clampf((_holding[i] - HOLD_COUNTS) / 1.0, 0.0, 1.0))
+
+## Did somebody just press left or right? `was` keeps who held it before.
+func press(was: Array[bool]) -> bool:
+	var pressed := false
+	for i in steer.size():
+		var on := absf(steer[i]) > 0.4
+		pressed = pressed or (on and not was[i])
+		was[i] = on
+	return pressed
+
+func tint(node: Node3D, color: Color) -> void:
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var key := "%d:%s" % [mi.mesh.surface_get_material(i).get_instance_id(), color.to_html()]
+			if not _tints.has(key):
+				var mat := mi.get_active_material(i).duplicate() as BaseMaterial3D
+				mat.albedo_color = color
+				_tints[key] = mat
+			mi.set_surface_override_material(i, _tints[key])

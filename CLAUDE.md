@@ -7,7 +7,7 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 ## Stack
 - Godot 4.7.2 stable, standard build, GDScript 2.0, no C#. Forward+, Jolt physics, physics interpolation on.
 - Godot exe: `%LOCALAPPDATA%\Programs\Godot\Godot_v4.7.2-stable_win64_console.exe` (export templates installed).
-- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney: Car Kit (racing car),
+- Base: Kenney Starter Kit Racing (MIT code, CC0 assets). Also CC0 from Kenney:
   Toy Car Kit (trees, gate). Licences in `licenses/`.
 - Repo: github.com/johakunath/toy-racer (public). No GitHub Actions; all checks run locally.
 - `tools/.venv` (Python 3.12: rembg, Pillow) only for photo cut-outs and sound generation.
@@ -20,14 +20,14 @@ checks yourself. Give him steps only in the Godot editor or on websites.
 | `scripts/input/` | `Intent`, `InputSource` (keyboard, pad, AI, test, `ExploreBot`), `Assist` (kid/full), `OpenAssist` (no racing line), `LineFollow` |
 | `scripts/kart/` | `Kart` (rolling-ball arcade physics, items, tricks), `KartVisual`, `DriverRig` (3D model or paper card), `Items` (item set and odds), `ToyLook` (rim light, clear coat), `KartPaint` (Kart body in the player's colour), `LoopRide` (auto looping), `TubeRide` (tube slide), `KartFx` (boost jets, smoke, skid lines) |
 | `scripts/track/` | `Track` (racing line lookups), `TrackProgress` (laps), `BoostStar`, `BoostPad` (turbo arrows), `Brick` (toy bricks, placed by the race), `Atmosphere` (light, sky, weather), `SurfaceLook` + `Surf` (materials put on at load), `Foliage`, `TurfField`, `Horizon`, `StartGate`, `Scatter` (trees), `GrassField`, `Pond`, `ToyMotion` (background life), `Roadside` (props, watching toys), moments (`ToyTrain`, `Tunnel`, `PillowFort`, `ForestFriends`, `GardenLife`, `PlayLife`, `BeachLife` + `Shore`, `RoomLife`, `DinoLife`, `SpaceLife`, `BathLife`, `FairLife`, `XmasLife`, `LevelCrossing`) |
-| `scripts/explore/` | `explore.gd` (mode Entdecken: open living room, 8 lost things, friends, bedtime), `ExploreSmoke` (its checks), `Explorer`, `LostThing`, `ToyFriend`, `OpenMap` (floor grid with ground heights, ways round furniture), `TownLife` (fountain, car wash, paint shop), `TownTrain`, `TownLook` (town's and garden's lawn, trees, streets at load), `GardenWorld` (what lives in the garden) |
+| `scripts/explore/` | `explore.gd` (mode Entdecken: open living room, 8 lost things, friends, bedtime), `ExploreSmoke` (its checks), `Explorer`, `LostThing`, `ToyFriend`, `OpenMap` (floor grid with ground heights, ways round furniture), `TownLife` (fountain, car wash, paint shop), `TownTrain`, `TownLandmarks` (hospital, museum, swing), `TownLook` (town's and garden's lawn, trees, streets at load), `GardenWorld` (what lives in the garden) |
+| `scripts/rescue/` | `rescue.gd` (mode Einsatz: call, garage, drive, job, home), `RescueJob` + `HoseJob`, `PlasterJob`, `FollowJob`, `RescueStage` (one camera for both), `WayTrail`, `RescueSmoke` |
 | `scripts/race/` | `race.gd` (builds the race at runtime), `RaceSmoke` (its headless checks), `SplitScreen` (player halves, shared with Entdecken), `Racer`, `ChaseCamera`, `SmoothPlay` (quality steps when the frame rate drops), `CoopHelp` + `MagicRope` (rope and gifts from dad) |
 | `scripts/ui/` | `menu.gd`, `MenuStyle` (console look), `MenuBackdrop` (track flyover), `KeyHints` (key pictures), `PlayerSlot`, `PlayerHud`, `FinishScreen`, `PauseMenu`, `KartPreview`, `UiKit` |
 | `scenes/` | `menu.tscn` (main), `race.tscn`, `kart.tscn`, `boost_star.tscn`, `tracks/kurvenkurs.tscn`, `tracks/waldkurs.tscn`, `tracks/riesenrunde.tscn`, `tracks/wohnzimmer.tscn`, `tracks/gartenrunde.tscn`, `tracks/weihnachtsrunde.tscn`, `tracks/spielplatz.tscn`, `tracks/sandburg_strand.tscn`, `tracks/dino_vulkan.tscn`, `tracks/sternenbahn.tscn`, `tracks/piratenbad.tscn`, `explore.tscn` + `worlds/wohnzimmer_offen.tscn`, `worlds/spielzeugstadt.tscn`, `worlds/garten.tscn` |
-| `data/drivers/`, `data/karts/`, `data/tracks/`, `data/worlds/` | one `.tres` per driver / kart / track / Entdecken world; the game lists these folders at start |
-| `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `models/karts/` (built by `tools/blender/build_open_karts.py`), `models/dinos/` + `models/space/` (`tools/make_dinos.py`, `make_space_toys.py`), `models/bath/` (`make_bath_toys.py`), `kenney_racing/`, `kenney_car_kit/`, `kenney_toy_car_kit/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/`, `surfaces/` + `shaders/` |
-| `photos/toys/` | toy photos + `pairs.json` (which photo is front/back). Not imported by Godot |
-| `art/toys/` | drawn toy pictures (Codex); win over the photos. Brief: `docs/ART_BRIEF.md`. Not imported |
+| `data/drivers/`, `data/karts/`, `data/tracks/`, `data/worlds/`, `data/missions/` | one `.tres` per driver / kart / track / Entdecken world / rescue mission; the game lists these folders at start |
+| `assets/` | `ui/` (logo, splash, icon), `props/`, `models/toys/`, `models/karts/` (built by `tools/blender/build_open_karts.py`), `models/dinos/` + `models/space/` (`tools/make_dinos.py`, `make_space_toys.py`), `models/bath/` (`make_bath_toys.py`), `models/rescue/` (`tools/blender/build_rescue_toys.py`), `kenney_racing/`, `kenney_toy_car_kit/`, `paper/` (toy cut-outs), `sfx/`, `fx/`, `icons/`, `surfaces/` + `shaders/` |
+| `photos/toys/`, `art/toys/` | toy photos + `pairs.json` (front/back); drawn pictures (Codex) win over them, brief `docs/ART_BRIEF.md`. Not imported |
 | `tools/` | check (`check_linux.py` in the cloud), export, `look_shot.tscn` (pictures without driving), `requirements.txt` (venv), track builders (+ `living_room.gd`, `track_nature.gd`, `track_moments.gd`, `track_garden.gd`, `track_play.gd`, `track_beach.gd`, `track_dino.gd`, `track_space.gd`, `track_bath.gd`, `track_fair.gd`, `track_room.gd` (Wohnzimmer), `track_xmas.gd`, `track_xmas_room.gd`, `tile_road.gd`, `track_overview.gd` top view), `build_town.gd` (Spielzeugstadt), `build_garden.gd` (Garten), `vehicle_sheet.tscn`, cut-out and sound generators |
 | `docs/` | PLAN, DECISIONS, BACKLOG, HANDOVER; `mockups/` (track sketches, 1 Dec 2026) |
 | `builds/` | exported game (not in git) |
@@ -46,8 +46,8 @@ powershell -ExecutionPolicy Bypass -File tools\export.ps1       # builds\ToyRace
 ```
 - Headless race by hand: `godot --headless --path . --fixed-fps 60 res://scenes/race.tscn -- --smoke`
   Options after `--smoke`: `--players=1|2 --control=kid|full|mixed --input=none|left|right|random|gas|skilled
-  --mode=race|free|trial|explore --speed=0|1|2 --ai=0..3 --track=<id in data/tracks> --seconds=N --trace=T --driver=N --laps=N (default: the track's, at most 3)
-  --team=1 --cup=1 --coop=1 (dad tows and gifts) --finish=1 (Entdecken to the end) --world=<id in data/worlds> --seed=N`.
+  --mode=race|free|trial|explore|rescue --speed=0|1|2 --ai=0..3 --track=<id in data/tracks> --seconds=N --trace=T --driver=N --laps=N (default: the track's, at most 3)
+  --team=1 --cup=1 --coop=1 (dad tows and gifts) --finish=1 (Entdecken to the end) --world=<id in data/worlds> --mission=<id in data/missions> --seed=N`.
   Prints `SMOKE seed=N` (same seed = same run, to replay a failure) and `SMOKE RESULT: PASS|FAIL`.
 - Look at the game: same command without `--headless`, plus `--windowed --shot=<png> --shot_at=<s|finish>`
   (race) or `res://scenes/menu.tscn -- --windowed --shot=<png> --page=mode|options|players` (menu).

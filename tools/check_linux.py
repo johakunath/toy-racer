@@ -16,12 +16,14 @@ GODOT = os.environ.get("GODOT", shutil.which("godot") or "godot")
 SHEET = (ROOT / "tools" / "check.ps1").read_text(encoding="utf-8")
 
 
-def run(args: list, limit: int = 1500) -> tuple:
+def run(args: list, limit: int = 600) -> tuple:
     try:
         done = subprocess.run([GODOT, "--path", str(ROOT), "--headless", *args], capture_output=True, text=True, timeout=limit)
         return done.returncode, done.stdout + done.stderr
-    except subprocess.TimeoutExpired:
-        return 1, "ERROR: timed out"
+    except subprocess.TimeoutExpired as late:
+        # A crash can hang in Godot's own crash report (24 Dec 2026): show what it had printed so far.
+        said = b"".join(part if isinstance(part, bytes) else part.encode() for part in (late.stdout, late.stderr) if part)
+        return 1, said.decode(errors="replace") + f"\nERROR: still running after {limit} s (crashed and hung?)"
 
 
 def script_errors(text: str) -> list:

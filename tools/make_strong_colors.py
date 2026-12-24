@@ -17,7 +17,6 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KITS = {
-    "car_kit": "assets/kenney_car_kit/Textures/colormap.png",
     "racing": "assets/kenney_racing/models/Textures/colormap.png",
     "toy_car_kit": "assets/kenney_toy_car_kit/Textures/colormap.png",
 }

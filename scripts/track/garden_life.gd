@@ -7,6 +7,8 @@ class_name GardenLife extends Node3D
 @export var puddles: Array[Vector4] = []   ## x, y (road surface), z, radius
 @export var sprinkler := Vector3.INF       ## foot of the sprinkler (INF: none)
 @export var sprinkler_reach := 26.0        ## metres the water flies
+@export var swing := Vector4.INF           ## x, y, z, yaw: a swing with two of his toys (INF: none)
+@export var picnic := Vector4.INF          ## x, y, z, yaw: the blanket they sit round
 @export var gnomes := 0                    ## how many children named Gnome0, Gnome1 ...
 
 const C_WATER := Color(0.55, 0.8, 1.0, 0.75)
@@ -31,11 +33,14 @@ var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _splash_at := {}              ## kart -> time of its last splash
 var _splash_sound: AudioStreamPlayer3D
+var _seats: Array[Node3D] = []     ## the swing's seats
 var _heads: Array[Node3D] = []     ## the gnomes' heads, and how far each is turned
 var _gnome_turn := PackedFloat32Array()
 var _floor_y := -1.0               ## drops vanish below this (the lawn)
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		_build_toys()
 	_gnome_turn.resize(gnomes)
 	for k in gnomes:
 		_heads.append(get_node("Gnome%d" % k).find_child("head", true, false) as Node3D)
@@ -81,8 +86,35 @@ func _ready() -> void:
 	if sprinkler != Vector3.INF:
 		_floor_y = sprinkler.y - 0.3
 
+## His toys on the swing and round the picnic blanket.
+func _build_toys() -> void:
+	if swing != Vector4.INF:
+		var frame := (load("res://assets/models/rescue/swing.glb") as PackedScene).instantiate() as Node3D
+		frame.transform = Transform3D(Basis(Vector3.UP, swing.w), Vector3(swing.x, swing.y, swing.z))
+		add_child(frame)
+		ToyLook.apply(frame, ToyLook.Kind.KART)
+		for k in 2:
+			var seat := frame.find_child(["seat-a", "seat-b"][k], true, false) as Node3D
+			var rider := RescueActor.new()
+			rider.setup(["loewenjunges", "katze"][k], 2.7)
+			rider.position = Vector3(0, -6.4, 0)
+			seat.add_child(rider)
+			_seats.append(seat)
+	if picnic != Vector4.INF:
+		var turn := Basis(Vector3.UP, picnic.w)
+		for spec: Array in [["elch", 3.8, Vector3(-6.8, 0, 0)], ["hase", 3.2, Vector3(0.6, 0, -6.2)], ["loewe", 3.6, Vector3(6.9, 0, 1.0)], ["robbe", 2.2, Vector3(-2.6, 0, -6.0)]]:
+			var guest := RescueActor.new()
+			guest.setup(spec[0], spec[1])
+			var off := turn * (spec[2] as Vector3)
+			guest.position = Vector3(picnic.x, picnic.y, picnic.z) + off
+			guest.rotation.y = atan2(-off.x, -off.z)
+			guest.breath = 2.0
+			add_child(guest)
+
 func _process(delta: float) -> void:
 	_time += delta
+	for k in _seats.size():
+		_seats[k].rotation.x = sin(_time * (1.5 + 0.12 * k) + k * 1.7) * 0.55
 	_scan(delta)
 	_turn_gnomes(delta)
 	if sprinkler != Vector3.INF:
