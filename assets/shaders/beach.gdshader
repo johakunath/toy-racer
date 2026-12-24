@@ -1,12 +1,13 @@
 shader_type spatial;
 // The sand of Sandburg-Strand: pale and rippled by the wind on the dunes, dark and shining where
-// the waves and the moat wet it, shells and pebbles along the tide line. COLOR.g = dune grass.
+// the waves and the moat wet it, shells and pebbles along the tide line. COLOR.g = dune grass, COLOR.r = damp.
 render_mode cull_back;
 #include "surface.gdshaderinc"
 #include "shore.gdshaderinc"
 
 uniform sampler2D asphalt_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float inland = 0.0;   // 1 = no sea near (the Sandkasten)
 uniform vec3 sand_light : source_color = vec3(0.93, 0.78, 0.52);
 uniform vec3 sand_dark : source_color = vec3(0.80, 0.60, 0.34);
 uniform vec3 sand_wet : source_color = vec3(0.56, 0.40, 0.22);
@@ -27,7 +28,7 @@ void fragment() {
 	vec3 mid = texture(noise_tex, p * 0.05).rgb;
 	vec3 fine = texture(asphalt_detail, p * 0.45).rgb;
 	vec3 wide = texture(asphalt_detail, turn(p, 1.1) * 0.13).rgb;
-	float ds = p.y - shore_z(p.x);
+	float ds = mix(p.y - shore_z(p.x), -60.0, inland);
 
 	vec3 waves = sand_ripples(p, 1.0 - smoothstep(-10.0, -7.0, ds));
 	vec3 c = mix(sand_dark, sand_light, clamp(0.25 + big.r * 0.5 + mid.g * 0.4 + (waves.x - 1.0) * 5.0, 0.0, 1.0));
@@ -38,6 +39,7 @@ void fragment() {
 	float tide = ds + 3.6 + (mid.r - 0.5) * 1.6;
 	float wet = smoothstep(-0.5, 0.5, tide);
 	wet = max(wet, 1.0 - smoothstep(-0.42, -0.26, world.y + (mid.g - 0.5) * 0.08));
+	wet = max(wet, smoothstep(0.25, 0.75, COLOR.r + (mid.r - 0.5) * 0.7) * 0.75);   // damp sand round a castle
 	float fresh = smoothstep(-0.3, 1.6, ds + run_up(p.x, TIME - 0.9) + 0.6);
 	c = mix(c, sand_wet * (0.9 + 0.3 * mid.b), wet * 0.9);
 	// Shells and pebbles, thickest where the highest waves drop them.

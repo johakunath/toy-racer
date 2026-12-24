@@ -86,12 +86,21 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 func _on_ride_ended() -> void:
 	progress.update(kart.ground_position(), kart.forward())
 
+## How many laps (or parts of the way) the HUD counts.
+func display_laps() -> int:
+	return stages if stages > 0 else laps
+
 ## Laps of this race, set by the race (kept here so test tools can load this script
 ## before the Game autoload exists).
 var laps := 3
+## On a track from A to B the HUD counts parts of the way instead of laps (0: laps).
+var stages := 0
 
 ## Lap shown to the player: 1 on the first lap.
 func display_lap() -> int:
+	if stages > 0:
+		var share := progress.distance() / progress.track.finish_s
+		return stages if progress.laps_done() >= laps else clampi(int(share * stages) + 1, 1, stages)
 	return clampi(progress.lap + 1, 1, laps)
 
 func note_lap(race_time: float) -> void:

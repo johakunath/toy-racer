@@ -24,6 +24,25 @@ class Song:
 
 
 RACE_SONGS = {
+    # An alpine polka with yodel leaps; the accordion answers the flute.
+    "bergab": Song(
+        "Downhill Yodel", 128, 4, "flute", "reed", "polka",
+        "C3 C3 F3 C3 G2 G2 C3 G2 F3 C3 G2 C3",
+        """
+        G4 C5 E5 . G5 E5 C5 .
+        G4 E5 G4 E5 C5 ~ . G4
+        A4 C5 F5 . A5 F5 C5 .
+        G5 E5 G5 C6 G5 ~ . E5
+        D5 G5 B5 . A5 G5 D5 .
+        B4 D5 G5 D5 F5 ~ D5 B4
+        C5 E5 G5 C6 E5 C6 G5 .
+        B5 G5 A5 F5 D5 ~ . G5
+        A5 . F5 A5 C6 ~ A5 F5
+        G5 . E5 G5 C6 ~ G5 E5
+        F5 D5 B4 D5 G5 F5 D5 B4
+        C5 G5 E5 G5 C5 ~ . .
+        """,
+    ),
     "waldkurs": Song(
         "Pinecone Parade", 106, 3, "flute", "mallet", "trail",
         "G2 D3 Em2 Bm2 C3 G2 Am2 D3 C3 Am2 D3 G2",
@@ -208,6 +227,25 @@ RACE_SONGS = {
 }
 
 WORLD_SONGS = {
+    # Scoop, pat, plop: short notes with room for the bricks, a run up before the clock ends.
+    "sandkasten": Song(
+        "Scoop and Pop", 124, 4, "mallet", "tines", "skip",
+        "F3 Bb3 F3 C3 Dm2 Bb3 Gm2 C3 Bb3 F3 C3 F3",
+        """
+        F4 . A4 C5 . A4 C5 .
+        D5 . Bb4 D5 F5 ~ D5 .
+        C5 . A4 F4 . A4 C5 F5
+        E5 . C5 E5 G5 ~ . .
+        F5 . F5 D5 A4 . D5 F5
+        D5 . F5 Bb5 . A5 F5 .
+        G5 . Bb5 G5 D5 . G5 A5
+        G5 E5 C5 E5 G5 ~ C6 .
+        Bb5 . F5 D5 . F5 Bb5 .
+        A5 . C6 A5 F5 ~ C5 .
+        E5 F5 G5 A5 Bb5 G5 E5 C5
+        F5 . A5 . F5 ~ . .
+        """,
+    ),
     "wohnzimmer": Song(
         "Little Things", 77, 3, "tines", "flute", "waltz",
         "F2 C3 Dm3 Am2 Bb2 F2 Gm2 C3 Bb2 Gm2 C3 F2",
@@ -278,6 +316,7 @@ GROOVES = {
     "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
     "stomp": ((0, 2, 4, 6), (3, 7), (2, 6), 1.15),
     "glide": ((0, 3, 4, 6), (1, 2, 5, 6), (2, 6), .8),
+    "polka": ((0, 4), (2, 3, 6), (2, 6), .9),
     "stroll": ((0, 4, 7), (1, 3, 5), (2, 6), .48),
 }
 

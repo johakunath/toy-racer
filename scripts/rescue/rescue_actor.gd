@@ -2,7 +2,7 @@ class_name RescueActor extends Node3D
 ## A toy that takes part in a mission: one of his plush animals or a dinosaur, brought to a height,
 ## standing on the ground, looking to +z. It breathes, hops from place to place and dances.
 
-const FOLDERS := ["res://assets/models/toys/%s.glb", "res://assets/models/dinos/%s.glb"]
+const FOLDERS := ["res://assets/models/toys/%s.glb", "res://assets/models/dinos/%s.glb", "res://assets/models/farm/%s.glb"]
 
 var tall := 1.0
 var breath := 1.0                ## how lively it stands there (0 = like a statue)

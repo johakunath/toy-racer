@@ -22,6 +22,13 @@ class_name Track extends Node3D
 ## "top": share of the ride where the driver cheers, "view": the cameras' place beside the rail}.
 @export var tubes: Array[Dictionary] = []
 
+## A track from A to B (Bergab-Abenteuer): the race ends this many metres after the start instead
+## of at the start line. From there the road goes on to a lift, a tube slide with "lift": true that
+## takes everybody and carries them back up to the start. 0: a round track.
+@export var finish_s := 0.0
+## How many parts of the way the HUD shows on a track from A to B, in place of laps.
+const STAGES := 5
+
 ## Gap between the main road's wall and the lane's wall before the island counts as one.
 const ISLAND_GAP := 0.4
 ## Jump ramps are found on the racing line: a crest where a steep climb turns into a fall at
@@ -80,6 +87,8 @@ func _find_jump_lips(step: float) -> void:
 	jump_lips.clear()
 	var k := maxi(1, int(round(LIP_SPAN / step)))
 	for i in count:
+		if on_lift(i * step):
+			continue
 		var y := _pos[i].y
 		if y < _pos[(i - 1 + count) % count].y or y < _pos[(i + 1) % count].y:
 			continue
@@ -89,6 +98,16 @@ func _find_jump_lips(step: float) -> void:
 			var s := i * step
 			if jump_lips.is_empty() or s - jump_lips[-1] > 5.0:
 				jump_lips.append(s)
+
+## Metres of road: without the lift's part of the line.
+func road_length() -> float:
+	return finish_s if finish_s > 0.0 else length
+
+func on_lift(s: float) -> bool:
+	for tube in tubes:
+		if tube.get("lift", false) and s > float(tube["from"]) - 2.0 and s < float(tube["to"]) + 2.0:
+			return true
+	return false
 
 # --- Lookups by sample index ---------------------------------------------------------------
 

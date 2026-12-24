@@ -168,7 +168,61 @@ def horse():
     return [body, head]
 
 
-ALL = {f.__name__: f for f in (cow, sheep, pig, hen, horse)}
+def duck_mother():
+    """The Kiez-Einsatz's mother duck, 3 m tall: white, a blue headscarf with dots, big orange feet."""
+    A, O, H = "fffdf4", "ff9a1f", "3a86e8"
+    body = Part("body", (0, 0.75, 0), res=125, tris=5200)
+    body.ball((0, 1.25, -0.15), (0.82, 0.7, 1.12), A, 0.4).ball((0, 1.35, 0.5), (0.66, 0.68, 0.6), A, 0.4)
+    body.tube([(0, 1.45, -0.95), (0, 1.8, -1.35), (0, 2.02, -1.42)], [0.42, 0.24, 0.08], A, 0.3)
+    for s in (1, -1):
+        body.ball((s * 0.8, 1.35, -0.2), (0.2, 0.44, 0.74), "efe9da", 0.08, (-14, s * -8, 0))
+        body.ball((s * 0.84, 1.22, -0.72), (0.12, 0.2, 0.4), "efe9da", 0.1, (-24, 0, 0))
+    body.paint = [belly("ffe9b8", -0.35, 0.5)]
+    head = Part("head", (0, 1.75, 0.6), res=125, tris=5200)
+    head.tube([(0, 1.5, 0.55), (0, 2.1, 0.68)], [0.45, 0.36], A, 0.25).ball((0, 2.4, 0.74), (0.5, 0.48, 0.5), A, 0.2)
+    head.ball((0, 2.22, 1.32), (0.32, 0.09, 0.36), O, 0.1).ball((0, 2.12, 1.24), (0.26, 0.07, 0.28), "e87a12", 0.05)
+    head.ball((0, 2.26, 1.08), (0.24, 0.13, 0.2), O, 0.08)
+    scarf = Part("scarf", res=110, tris=3600)
+    scarf.ball((0, 2.5, 0.62), (0.57, 0.5, 0.56), H, 0.1).cut((0, 2.3, 1.12), (0.5, 0.62, 0.52), H, 0.05)
+    scarf.ball((0, 1.93, 1.14), (0.14, 0.12, 0.11), H, 0.05)
+    for s in (1, -1):
+        scarf.ball((s * 0.22, 1.82, 1.16), (0.22, 0.11, 0.07), H, 0.05, (0, 0, s * -28))
+    dots = [(np.sin(a) * np.cos(e) * 0.57, 2.5 + np.sin(e) * 0.5, 0.62 + np.cos(a) * np.cos(e) * 0.56) for e, n, o in ((1.1, 4, 0.4), (0.55, 8, 0.0), (0.0, 9, 0.35), (-0.5, 7, 0.1)) for a in [o + 2 * np.pi * q / n for q in range(n)]]
+    scarf.paint = [spots("fffdf4", dots, [0.075] * len(dots))]
+    head.extra += scarf.mesh()
+    for s in (1, -1):
+        head.eye((s * 0.21, 2.5, 1.1), 0.145, (s * 0.35, 0.05, 0.93), None)
+    head.paint = [spots("ffb0a0", [(0.4, 2.25, 1.0), (-0.4, 2.25, 1.0)], [0.12, 0.12])]
+    return [body, head] + [duck_leg(s, 0.36, 0.95, 1.0) for s in (1, -1)]
+
+
+def duck_leg(s, x, y, size):
+    leg = Part("leg_l" if s > 0 else "leg_r", (s * x, y, 0), res=60, tris=900)
+    leg.tube([(s * x, y, 0), (s * x, 0.12 * size, 0.02)], [0.11 * size, 0.08 * size], "ff9a1f", 0.05)
+    for q in (-0.22, 0.0, 0.22):
+        leg.tube([(s * x, 0.09 * size, 0.0), (s * x + q * size, 0.06 * size, (0.52 - abs(q) * 0.4) * size)], [0.1 * size, 0.08 * size], "ff9a1f", 0.16 * size)
+    return leg
+
+
+def duckling():
+    """Yellow fluff, 1.4 m tall, with a head as big as the rest."""
+    A, O = "ffd62e", "ff8a1a"
+    body = Part("body", (0, 0.35, 0), res=100, tris=2200)
+    body.ball((0, 0.55, -0.05), (0.4, 0.34, 0.5), A, 0.2).spike((0, 0.62, -0.45), (0, 0.86, -0.66), 0.13, A, 10)
+    for s in (1, -1):
+        body.ball((s * 0.38, 0.6, -0.08), (0.1, 0.18, 0.28), "ffc41a", 0.05, (-18, s * -10, 0))
+    body.paint = [belly("fff0a0", -0.3, 0.5)]
+    head = Part("head", (0, 0.8, 0.15), res=110, tris=2600)
+    head.ball((0, 1.06, 0.2), (0.38, 0.36, 0.37), A, 0.15).ball((0, 0.96, 0.6), (0.17, 0.06, 0.18), O, 0.06).ball((0, 0.92, 0.56), (0.13, 0.045, 0.14), "e36c10", 0.03)
+    for x, z, lean in ((0, 0.2, 0.0), (0.07, 0.16, 0.1), (-0.07, 0.16, -0.1)):
+        head.spike((x, 1.38, z), (x + lean, 1.6, z - 0.06), 0.05, A, 8)
+    for s in (1, -1):
+        head.eye((s * 0.17, 1.13, 0.5), 0.1, (s * 0.35, 0.08, 0.93), None)
+    head.paint = [spots("ffa24a", [(0.3, 0.96, 0.44), (-0.3, 0.96, 0.44)], [0.09, 0.09])]
+    return [body, head] + [duck_leg(s, 0.17, 0.4, 0.5) for s in (1, -1)]
+
+
+ALL = {f.__name__: f for f in (cow, sheep, pig, hen, horse, duck_mother, duckling)}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

@@ -69,7 +69,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process(false)
 		set_process_unhandled_input(false)  # no pause menu exists in this frame
-		get_tree().change_scene_to_file.call_deferred(Game.EXPLORE_SCENE if Game.mode == Game.Mode.EXPLORE else Game.RESCUE_SCENE)
+		get_tree().change_scene_to_file.call_deferred(Game.open_scene())
 		return
 	_build_world()
 	_spawn_racers()
@@ -190,6 +190,7 @@ func _spawn_racers() -> void:
 func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int, paint: Color) -> Racer:
 	var racer := Racer.new()
 	racer.laps = Game.race_laps()
+	racer.stages = Track.STAGES if track.finish_s > 0.0 else 0
 	racer.paint = paint
 	var kart := KART_SCENE.instantiate() as Kart
 	_karts.add_child(kart)
@@ -314,8 +315,10 @@ func _place_bricks() -> void:
 	_world.add_child(holder)
 	var patterns := [[-1.6, 0.0, 1.6], [-1.2, -0.4, 0.4, 1.2], [0.8, 1.6], [-1.6, -0.8]]
 	var number := 0
-	for row in BRICK_ROWS:
-		var s := (row + 0.5) * track.length / BRICK_ROWS
+	# A track from A to B is driven once: as many rows as in a whole race on a round one.
+	var rows := BRICK_ROWS if track.finish_s <= 0.0 else BRICK_ROWS * 3
+	for row in rows:
+		var s := (row + 0.5) * track.road_length() / rows
 		var clear := true
 		for t in taken:
 			if absf(s - t) < BRICK_CLEAR:
@@ -468,7 +471,7 @@ func _check_laps() -> void:
 	for racer in racers:
 		if racer.finished:
 			continue
-		var laps_done := racer.progress.lap
+		var laps_done := racer.progress.laps_done()
 		if laps_done > racer.lap_times.size():
 			racer.note_lap(race_time)
 			if laps_done >= Game.race_laps():

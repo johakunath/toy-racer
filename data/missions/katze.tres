@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "katze"
+display_name = "Die Katze sitzt im Baum"
+sort_order = 40
+phone = "112"
+vehicle = "feuerwehr"
+caller = "hase"
+caller_height = 4.2
+guest = "katze"
+guest_height = 3.5
+job = "ladder"
+place = Vector2(73, 25)
+place_yaw = -0.1
+arrive_distance = 13.0
+home = Vector2(12.5, 34.5)
+home_yaw = -2.97

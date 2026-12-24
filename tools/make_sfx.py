@@ -492,6 +492,57 @@ def garage_door():
     save("garage_door.wav", buf, 0.55)
 
 
+def meow():
+    """Kiez-Einsatz: the cat in the tree. A small, friendly miaow."""
+    n = t(0.75)
+    u = n / n[-1]
+    f = 520 + 330 * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** 1.2 - 60 * u + 9 * np.sin(2 * np.pi * 6.5 * n)
+    wide = np.clip(np.sin(np.pi * u ** 0.7), 0, 1)
+    y = _voice(f, n, ((900, 320, 1.0), (1500, 450, 0.5)), 0.04, 6) * (1 - wide) + _voice(f, n, ((1300, 420, 1.0), (2700, 700, 0.6)), 0.06, 6) * wide
+    save("meow.wav", y * np.sin(np.pi * u ** 0.6) ** 0.8 * env(len(n), 0.03, 0.15), 0.5)
+
+
+def quack():
+    """Kiez-Einsatz: the ducks. Two short quacks, the second lower."""
+    buf = np.zeros(int(SR * 0.46))
+    for start, f0, d in ((0.0, 330, 0.15), (0.2, 300, 0.2)):
+        n = t(d)
+        u = n / n[-1]
+        y = _voice(f0 * (1.12 - 0.3 * u), n, ((1100, 300, 1.0), (2300, 420, 0.8), (620, 160, 0.4)), 0.35, 8) * (0.75 + 0.25 * np.sin(2 * np.pi * 38 * n))
+        mix_at(buf, y * env(len(n), 0.01, 0.06), start)
+    save("quack.wav", buf, 0.5)
+
+
+def brush():
+    """Kiez-Einsatz: a giant toothbrush on giant teeth, scrub-scrub. A seamless loop of eight strokes."""
+    r = np.random.default_rng(31)
+    strokes, d = 8, 0.13
+    size = int(SR * d)
+    buf = np.zeros(size * strokes)
+    for k in range(strokes):
+        white = r.standard_normal(size)
+        soft = np.convolve(white, np.ones(5) / 5, mode="same")
+        y = soft - np.convolve(soft, np.ones(40) / 40, mode="same")
+        buf[k * size:(k + 1) * size] = y * np.sin(np.pi * np.arange(size) / size) ** 0.7 * (1.0 if k % 2 else 0.7)
+    save("brush.wav", buf, 0.4)
+
+
+def gargle():
+    """Kiez-Einsatz: the T-Rex rinses his mouth. Deep, wobbly, with bubbles."""
+    n = t(2.1)
+    r = np.random.default_rng(12)
+    f = 105 + 16 * np.sin(2 * np.pi * 1.7 * n) + 9 * np.sin(2 * np.pi * 3.1 * n)
+    flap = np.clip(np.sin(2 * np.pi * (17 + 3 * np.sin(2 * np.pi * 1.1 * n)) * n), -0.3, 1) + 0.35
+    y = _voice(f, n, ((420, 170, 1.0), (900, 260, 0.5)), 0.12, 9) * flap
+    y = y / np.max(np.abs(y))
+    for _ in range(46):
+        d = r.uniform(0.03, 0.08)
+        x = t(d)
+        f0 = r.uniform(300, 900)
+        mix_at(y, np.sin(2 * np.pi * (f0 * x + f0 * 4 * x * x)) * np.sin(np.pi * x / d), r.uniform(0, 2.0), 0.35)
+    save("gargle.wav", y * env(len(n), 0.08, 0.2), 0.5)
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
@@ -531,4 +582,8 @@ if __name__ == "__main__":
     giggle()
     garage_door()
     boing()
+    meow()
+    quack()
+    brush()
+    gargle()
     print("sfx written to", SFX)

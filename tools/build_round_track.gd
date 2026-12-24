@@ -278,6 +278,97 @@ const TRACKS := [
 		},
 	},
 	{
+		# Down the mountain, a race from A to B: start on the snowy summit, ski jump, ice cave, a spiral
+		# round a needle of rock over its own stone viaduct, forest, plank bridge over the waterfall,
+		# meadow with cows and a side lane, village, jump into the lake. The line goes on to a cable car
+		# that carries everybody back up ("lift"). Mountain and everything on it: tools/track_alpine.gd.
+		"id": "bergab", "name": "Bergab-Abenteuer", "sort": 47, "laps": 1, "look": Atmosphere.Look.ALPINE,
+		"points": [
+			Vector2(-66.0, -168.0), Vector2(-55.0, -168.0), Vector2(-44.0, -168.0), Vector2(-33.0, -168.0), Vector2(-22.0, -167.9), Vector2(-11.0, -168.1), Vector2(-0.0, -168.5),
+			Vector2(11.0, -169.0), Vector2(22.0, -169.5), Vector2(33.0, -169.9), Vector2(43.9, -169.4), Vector2(54.8, -167.8), Vector2(65.7, -166.6), Vector2(76.7, -165.8),
+			Vector2(87.0, -162.7), Vector2(94.7, -155.4), Vector2(98.3, -145.4), Vector2(96.9, -134.8), Vector2(90.8, -126.1), Vector2(81.4, -121.0), Vector2(70.8, -118.2),
+			Vector2(59.9, -117.4), Vector2(49.1, -119.3), Vector2(38.6, -122.4), Vector2(28.1, -125.7), Vector2(17.4, -127.8), Vector2(6.4, -127.7), Vector2(-4.5, -126.2),
+			Vector2(-15.1, -123.5), Vector2(-25.6, -120.3), Vector2(-36.3, -117.7), Vector2(-47.1, -115.7), Vector2(-58.1, -114.6), Vector2(-69.0, -114.1), Vector2(-80.0, -113.1),
+			Vector2(-90.8, -113.2), Vector2(-101.1, -110.5), Vector2(-108.8, -103.2), Vector2(-112.3, -93.2), Vector2(-110.8, -82.6), Vector2(-104.8, -73.8), Vector2(-95.3, -69.3),
+			Vector2(-84.4, -68.6), Vector2(-73.5, -69.3), Vector2(-62.7, -71.5), Vector2(-52.2, -74.6), Vector2(-41.3, -78.2), Vector2(-30.7, -81.2), Vector2(-19.9, -83.1),
+			Vector2(-8.9, -83.9), Vector2(2.0, -83.4), Vector2(12.9, -81.6), Vector2(23.3, -78.2), Vector2(33.5, -74.2), Vector2(43.8, -70.2), Vector2(54.2, -66.7),
+			Vector2(64.9, -64.4), Vector2(75.8, -63.1), Vector2(86.8, -62.3), Vector2(97.8, -62.0), Vector2(108.6, -60.8), Vector2(118.1, -55.9), Vector2(124.5, -47.4),
+			Vector2(126.3, -36.8), Vector2(124.4, -26.1), Vector2(121.2, -15.6), Vector2(118.1, -5.0), Vector2(115.4, 5.6), Vector2(112.4, 16.2), Vector2(108.2, 26.2),
+			Vector2(100.7, 33.8), Vector2(90.6, 37.3), Vector2(80.0, 36.1), Vector2(71.1, 30.3), Vector2(65.6, 21.1), Vector2(64.8, 10.5), Vector2(68.8, 0.6),
+			Vector2(76.7, -6.6), Vector2(87.0, -9.4), Vector2(97.5, -7.5), Vector2(106.0, -1.0), Vector2(110.8, 8.5), Vector2(110.9, 19.2), Vector2(106.2, 28.8),
+			Vector2(97.8, 35.3), Vector2(87.4, 37.5), Vector2(77.0, 35.0), Vector2(69.0, 28.0), Vector2(63.5, 18.6), Vector2(58.4, 8.8), Vector2(52.7, -0.5),
+			Vector2(45.1, -8.3), Vector2(35.4, -14.3), Vector2(25.5, -19.1), Vector2(15.0, -21.7), Vector2(4.1, -21.3), Vector2(-6.7, -19.2), Vector2(-17.2, -15.9),
+			Vector2(-27.7, -12.7), Vector2(-38.5, -11.9), Vector2(-49.4, -13.2), Vector2(-59.9, -16.4), Vector2(-69.8, -21.1), Vector2(-80.0, -25.1), Vector2(-90.7, -27.3),
+			Vector2(-101.4, -27.1), Vector2(-112.2, -27.1), Vector2(-122.2, -23.4), Vector2(-129.4, -15.5), Vector2(-132.4, -5.3), Vector2(-130.6, 5.2), Vector2(-124.3, 13.8),
+			Vector2(-114.9, 19.0), Vector2(-104.2, 21.6), Vector2(-93.4, 23.8), Vector2(-82.8, 26.6), Vector2(-72.2, 29.4), Vector2(-61.3, 31.2), Vector2(-50.4, 31.9),
+			Vector2(-39.5, 31.1), Vector2(-28.6, 29.2), Vector2(-17.8, 27.6), Vector2(-6.8, 26.8), Vector2(4.1, 27.9), Vector2(14.6, 31.0), Vector2(24.6, 35.5),
+			Vector2(34.1, 41.0), Vector2(43.4, 46.9), Vector2(52.7, 52.7), Vector2(62.4, 58.0), Vector2(72.5, 62.2), Vector2(83.1, 65.0), Vector2(94.0, 65.9),
+			Vector2(105.0, 66.2), Vector2(115.6, 68.3), Vector2(124.2, 74.6), Vector2(128.9, 84.1), Vector2(128.7, 94.7), Vector2(123.3, 104.4), Vector2(114.3, 110.2),
+			Vector2(103.6, 111.7), Vector2(92.7, 111.0), Vector2(81.9, 108.9), Vector2(71.4, 105.8), Vector2(61.1, 102.0), Vector2(50.9, 97.8), Vector2(40.6, 93.9),
+			Vector2(30.2, 90.5), Vector2(19.5, 88.0), Vector2(8.6, 86.5), Vector2(-2.4, 86.1), Vector2(-13.3, 86.9), Vector2(-24.2, 88.7), Vector2(-35.1, 90.2),
+			Vector2(-46.0, 90.8), Vector2(-57.0, 91.0), Vector2(-68.0, 90.9), Vector2(-78.7, 92.3), Vector2(-87.4, 98.4), Vector2(-91.7, 108.0), Vector2(-90.4, 118.5),
+			Vector2(-84.1, 126.9), Vector2(-74.3, 130.9), Vector2(-63.4, 131.8), Vector2(-52.4, 132.2), Vector2(-41.4, 132.7), Vector2(-30.4, 133.2), Vector2(-19.4, 133.7),
+			Vector2(-8.4, 134.0), Vector2(2.6, 134.0), Vector2(13.6, 134.0), Vector2(24.6, 134.0), Vector2(35.6, 134.0), Vector2(46.6, 134.0), Vector2(57.6, 134.0),
+			Vector2(68.6, 134.0), Vector2(79.6, 134.0), Vector2(90.6, 134.0), Vector2(101.6, 133.6), Vector2(112.6, 133.1), Vector2(123.6, 133.0), Vector2(134.6, 132.9),
+			Vector2(145.4, 132.0), Vector2(154.9, 127.3), Vector2(161.2, 118.2), Vector2(163.2, 107.5), Vector2(163.4, 96.5), Vector2(162.8, 85.5), Vector2(161.4, 74.6),
+			Vector2(159.4, 63.8), Vector2(156.3, 53.3), Vector2(150.8, 43.9), Vector2(143.5, 35.8), Vector2(135.7, 28.0), Vector2(128.1, 20.0), Vector2(120.6, 12.0),
+			Vector2(113.1, 3.9), Vector2(105.6, -4.1), Vector2(98.1, -12.2), Vector2(90.8, -20.3), Vector2(83.5, -28.6), Vector2(76.5, -37.1), Vector2(69.7, -45.7),
+			Vector2(62.9, -54.4), Vector2(56.2, -63.1), Vector2(49.3, -71.7), Vector2(42.2, -80.1), Vector2(35.0, -88.4), Vector2(27.7, -96.6), Vector2(20.3, -104.8),
+			Vector2(12.8, -112.8), Vector2(5.2, -120.8), Vector2(-2.6, -128.5), Vector2(-10.6, -136.1), Vector2(-18.8, -143.4), Vector2(-27.2, -150.5), Vector2(-35.7, -157.4),
+			Vector2(-44.4, -164.3), Vector2(-53.1, -170.9), Vector2(-62.0, -177.4), Vector2(-71.3, -183.3), Vector2(-81.1, -188.1), Vector2(-91.7, -191.1), Vector2(-102.5, -191.3),
+			Vector2(-112.0, -186.9), Vector2(-115.6, -178.1), Vector2(-109.9, -170.4), Vector2(-99.5, -168.1), Vector2(-88.5, -168.0), Vector2(-77.5, -168.0),
+		],
+		"point_heights": [
+			104, 104, 104, 103.93, 103.71, 103.36, 102.77, 102.07, 101.44, 100.8, 100.1, 99.36, 98.64, 97.96, 97.3, 96.65, 96.01, 95.37,
+			94.73, 94.09, 93.44, 92.78, 92.09, 91.44, 90.9, 90.36, 89.75, 89.09, 88.4, 87.69, 86.99, 86.3, 85.69, 85.14, 84.54, 83.88,
+			83.17, 82.46, 81.75, 81.07, 80.44, 79.9, 79.45, 78.94, 78.24, 77.49, 76.78, 76.11, 75.42, 74.75, 74.13, 73.55, 73, 72.42,
+			71.79, 71.12, 70.4, 69.59, 68.64, 67.72, 66.94, 66.23, 65.49, 64.63, 63.46, 61.99, 61.06, 60.53, 60.05, 59.42, 58.67, 57.92,
+			57.16, 56.41, 55.66, 54.9, 54.15, 53.4, 52.64, 51.89, 51.14, 50.38, 49.63, 48.88, 48.12, 47.37, 46.61, 45.95, 45.54, 45.22,
+			44.84, 44.27, 43.57, 42.95, 42.34, 41.71, 41.07, 40.42, 39.75, 39.04, 38.31, 37.59, 36.86, 36.08, 35.25, 34.48, 33.76, 33.05,
+			32.38, 31.73, 31.12, 30.53, 29.99, 29.5, 29.06, 28.66, 28.28, 27.91, 27.54, 27.19, 26.83, 26.42, 25.93, 25.39, 24.83, 24.22,
+			23.57, 22.89, 22.19, 21.48, 20.81, 20.12, 19.39, 18.72, 18.12, 17.57, 17.05, 16.53, 16, 15.48, 14.93, 14.35, 13.8, 13.27,
+			12.73, 12.17, 11.62, 11.08, 10.59, 10.15, 9.73, 9.32, 8.9, 8.47, 8.03, 7.62, 7.24, 6.87, 6.52, 6.18, 5.87, 5.59,
+			5.34, 5.14, 4.91, 4.62, 4.29, 3.93, 3.53, 3.05, 2.51, 1.92, 1.31, 0.73, 0.31, 0.07, 0.354498, 0.6, 0.6, 0.6,
+			0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.09, 1.84, 8.78, 16.27, 23.7, 34.38, 50.21, 65.09, 72.27, 74.58, 76.03, 77.1,
+			78.01, 78.95, 80.11, 81.38, 82.64, 83.91, 85.27, 86.77, 88.49, 90.56, 92.94, 95.51, 98.15, 100.74, 103.2, 105.84, 108.68, 111.29,
+			113.17, 113.93, 114, 114, 114, 113.94, 113.69, 113.24, 112.34, 110.54, 107.14, 104.38, 104.01, 104,
+		],
+		"stars": [[70.0, [-1.8, 0.0, 1.8]], [232.0, [-1.4, 1.4]], [430.0, [0.0]], [640.0, [-1.8, 0.0, 1.8]], [878.0, [-1.2, 1.2]], [1065.0, [1.4]],
+			[1236.0, [-1.8, 0.0, 1.8]], [1455.0, [-1.4, 1.4]], [1602.0, [0.0, -9.0]], [1768.0, [-1.8, 0.0, 1.8]]],
+		"pads": [[8.0, [-1.4, 1.4]], [178.0, [0.0]], [352.0, [-1.2, 1.2]], [590.0, [0.0]], [716.0, [-1.4, 1.4]], [1010.0, [0.0]],
+			[1140.0, [1.2]], [1330.0, [0.0]], [1530.0, [-1.4]], [1720.0, [0.0]], [1846.0, [-1.4, 1.4]]],
+		"jump": 282.0, "jump_height": 2.1, "jump_style": "plain",
+		"more_jumps": [[1396.0, 1.5], [1882.0, 1.4]],
+		"finish": 1962.0,
+		"lift": {"from": 2042.0, "to": 2519.0, "seconds": 16.0, "view": Vector3(13.0, 5.5, 12.0)},
+		"fork": {"from": 1535.0, "to": 1642.0, "side": -1.0, "offset": 9.0, "lane": 2.2, "ease": 30.0},
+		"zones": [[0.0, "piste"], [270.0, "piste"], [492.0, "eis"], [562.0, "piste"], [722.0, "pflaster"], [738.0, "viadukt"], [848.0, "pflaster"],
+			[985.0, "bergwald"], [1278.0, "bergbruecke"], [1311.0, "bergwald"], [1345.0, "almweg"], [1655.0, "bergbruecke"], [1685.0, "almweg"],
+			[1800.0, "bergbruecke"], [1829.0, "pflaster"], [1893.0, "see"], [1938.0, "pflaster"], [2048.0, "seilbahn"], [2515.0, "piste"]],
+		"alpine": {
+			"needle": Vector3(88, 86, 14), "cave": [492.0, 562.0], "viaduct": [738.0, 848.0],
+			"bridges": [[1278.0, 1311.0], [1655.0, 1685.0], [1800.0, 1829.0]],
+			"brook": [Vector3(-43, 35.2, -5), Vector3(-44, 34.6, 2), Vector3(-44.5, 33.6, 5), Vector3(-44.8, 28, 7), Vector3(-45, 22.4, 8.6), Vector3(-45, 21.2, 13), Vector3(-46, 20.6, 32),
+				Vector3(-44, 16.5, 48), Vector3(-38, 11.6, 62), Vector3(-33, 7, 78), Vector3(-32, 4.6, 90), Vector3(-31, 2.7, 106), Vector3(-30, 1.5, 120), Vector3(-30, 0.9, 133),
+				Vector3(-24, 0.35, 148), Vector3(-8, 0.05, 160), Vector3(12, -0.05, 168)],
+			"fall": [Vector3(-44.6, 33.4, 5.5), Vector3(-45, 21.2, 11.5)],
+			"lake": Vector4(70, 172, 62, 42),
+			"snowmen": [[22.0, -7.4, 1.15], [104.0, 8.6, 1.35], [262.0, -8.2, 1.2], [268.0, -10.6, 0.8], [462.0, 8.4, 1.3], [612.0, -8.6, 1.2], [668.0, 7.8, 1.0], [2526.0, 7.6, 1.2]],
+			"sledges": [[Vector2(-14, -160), Vector2(-22, -135)], [Vector2(26, -160), Vector2(20, -138)], [Vector2(-40, -108), Vector2(-46, -84)]],
+			"huts": [[Vector2(46, 78), 0.35, Vector3(9.0, 6.4, 8.0), Color("2f8f4a")], [Vector2(-70, 58), 2.4, Vector3(8.0, 6.0, 7.0), Color("c8281f")],
+				[Vector2(-4, 112), 0.1, Vector3(9.0, 7.0, 8.0), Color("c8281f")], [Vector2(18, 110), -0.12, Vector3(8.0, 6.4, 7.6), Color("1d6fe0")],
+				[Vector2(4, 152), 3.1, Vector3(9.0, 6.8, 8.0), Color("2f8f4a")], [Vector2(118, 154), -2.6, Vector3(9.0, 7.0, 8.0), Color("c8281f")],
+				[Vector2(22, -146), 0.5, Vector3(8.0, 6.0, 7.0), Color("c8281f"), true]],
+			"church": Vector2(42, 112),
+			"fences": [[1350.0, 1385.0, 5.4], [1420.0, 1500.0, 5.6], [1690.0, 1790.0, -5.6]],
+			"trough": Vector2(16, 62), "churns": [Vector2(40, 85), Vector2(41.2, 85.6), Vector2(39.4, 86.2)],
+			"animals": [["cow", Vector2(4, 58), 0.8, 1.0], ["cow", Vector2(12, 68), -1.2, 1.1], ["cow", Vector2(26, 60), 2.2, 1.0], ["cow", Vector2(-10, 66), 1.6, 0.95], ["cow", Vector2(66, 82), -0.6, 1.05],
+				["cow", Vector2(76, 90), 2.8, 1.0], ["sheep", Vector2(-58, 74), 0.4, 1.0], ["sheep", Vector2(-54, 78), 1.9, 0.9], ["sheep", Vector2(-62, 80), -1.0, 1.0], ["sheep", Vector2(-52, 70), 3.0, 0.85]],
+			"bunting": [[1842.0], [1872.0], [1950.0], [1974.0]],
+			"pier": [Vector2(112, 160), Vector2(100, 172)],
+		},
+	},
+	{
 		# A rainbow road through toy space, laid like a cloverleaf: it crosses over itself three times and
 		# goes round a planet in every leaf (the sleeping moon, Mars, Saturn). Two long jumps, the second
 		# over Saturn's ring. Station, rocket pad and star gates: tools/track_space.gd.
@@ -383,6 +474,28 @@ const TRACKS := [
 
 ## Looks of the road per zone ("zones": [[metres from the start, style], ...]; default "rennbahn").
 const STYLES := {
+	# Mountain (tools/track_alpine.gd): a groomed piste, blue ice, a stone viaduct, forest and
+	# meadow tracks, plank bridges, and the lift: no road at all, only the line the cabins follow.
+	"piste": {"road": Color("eef4ff"), "line": Color.TRANSPARENT, "kerb_a": Color("2f7fe8"), "kerb_b": Color("f3f6ff"),
+		"barrier": Color("f4f8ff"), "skirt": Color("eef4ff"), "deck": true, "legs": false, "solid": true, "deck_color": Color("dfe9f8"), "mat": MAT_SNOW, "barrier_mat": MAT_SNOW_WALL},
+	"eis": {"road": Color("8fd6f4"), "line": Color.TRANSPARENT, "kerb_a": Color("dff5ff"), "kerb_b": Color("5fb8ee"),
+		"barrier": Color("7fd0f5"), "skirt": Color("bfe6fa"), "deck": true, "legs": false, "solid": true, "deck_color": Color("a6dcf6"), "mat": MAT_ICE, "barrier_mat": MAT_ICE},
+	"viadukt": {"road": Color("b9b2a6"), "line": Color.TRANSPARENT, "kerb_a": Color("d8d0c2"), "kerb_b": Color("9c9488"),
+		"barrier": Color("a49c90"), "skirt": Color("8a8378"), "deck": true, "legs": false, "deck_color": Color("8f887c"), "mat": MAT_COBBLES, "barrier_mat": MAT_WALL_STONE, "deck_mat": MAT_WALL_STONE},
+	"pflaster": {"road": Color("b9b2a6"), "line": Color.TRANSPARENT, "kerb_a": Color("d8d0c2"), "kerb_b": Color("9c9488"),
+		"barrier": Color("a49c90"), "skirt": Color("8a8378"), "deck": true, "legs": false, "solid": true, "deck_color": Color("8f887c"), "mat": MAT_COBBLES, "barrier_mat": MAT_WALL_STONE},
+	"bergwald": {"road": Color("9a6c44"), "line": Color.TRANSPARENT, "kerb_a": Color("c98a4a"), "kerb_b": Color("8a5a30"),
+		"barrier": Color("7a4c28"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "solid": true, "deck_color": Color("6b4a2e"), "mat": MAT_FOREST_TRACK, "barrier_mat": MAT_LOG},
+	"almweg": {"road": Color("b08a5c"), "line": Color.TRANSPARENT, "kerb_a": Color("e3241b"), "kerb_b": Color("f7f1e3"),
+		"barrier": Color("a0692f"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "solid": true, "deck_color": Color("7a5a38"), "mat": MAT_FOREST_TRACK, "barrier_mat": MAT_LOG},
+	"bergbruecke": {"road": Color("b9803f"), "line": Color.TRANSPARENT, "kerb_a": Color("8a5a2c"), "kerb_b": Color("d9a35c"),
+		"barrier": Color("8a5a2c"), "skirt": Color("8a5a2c"), "deck": true, "legs": false, "deck_color": Color("7a4c24"), "mat": MAT_WOOD, "barrier_mat": MAT_LOG},
+	"luft_schnee": {"road": Color("eef4ff"), "line": Color.TRANSPARENT, "kerb_a": Color("2f7fe8"), "kerb_b": Color("f3f6ff"),
+		"barrier": Color("f4f8ff"), "skirt": Color("eef4ff"), "deck": true, "legs": false, "open": true, "bare_edge": true, "mat": MAT_SNOW},
+	"see": {"road": Color("d9b77c"), "line": Color.TRANSPARENT, "kerb_a": Color("e3241b"), "kerb_b": Color("f7f1e3"),
+		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "solid": true, "open": true, "bare_edge": true, "mat": MAT_SAND},
+	"seilbahn": {"road": Color("ffffff"), "line": Color.TRANSPARENT, "kerb_a": Color("ffffff"), "kerb_b": Color("ffffff"),
+		"barrier": Color("ffffff"), "skirt": Color("ffffff"), "deck": true, "legs": false, "open": true, "bare_edge": true, "flat": true, "lift": true},
 	"rennbahn": {"road": Color("4a4c5a"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a")},
 	# Farm: a trodden field track between long rolls of straw.
@@ -550,6 +663,13 @@ const MAT_SPONGE := 29
 const MAT_TISSUE := 30
 const MAT_FIELD_TRACK := 31
 const MAT_STRAW := 32
+const MAT_LOG := 18
+const MAT_FOREST_TRACK := 19
+const MAT_SNOW := 33
+const MAT_ICE := 34
+const MAT_SNOW_WALL := 35
+const MAT_COBBLES := 36
+const MAT_WALL_STONE := 37
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -651,6 +771,9 @@ func _build(cfg: Dictionary) -> Error:
 		_pos[i].y = 0.0
 	var min_radius := INF
 	var tight_at := 0.0
+	var cable: Dictionary = cfg.get("lift", {})
+	var lift_from: float = cable.get("from", -1.0)
+	var lift_to: float = cable.get("to", -1.0)
 	for i in _count:
 		var a := _pos[(i - 1 + _count) % _count]
 		var b := _pos[(i + 1) % _count]
@@ -660,6 +783,8 @@ func _build(cfg: Dictionary) -> Error:
 		var d0 := (_pos[i] - _pos[(i - 3 + _count) % _count]).normalized()
 		var d1 := (_pos[(i + 3) % _count] - _pos[i]).normalized()
 		var turn := absf(d0.signed_angle_to(d1, Vector3.UP))
+		if lift_from > 0.0 and i * STEP > lift_from and i * STEP < lift_to:
+			continue
 		if turn > 0.0001 and 3.0 * STEP / turn < min_radius:
 			min_radius = 3.0 * STEP / turn
 			tight_at = i * STEP
@@ -683,6 +808,7 @@ func _build(cfg: Dictionary) -> Error:
 		root.forks = [_fork]
 	if cfg.has("looping"):
 		root.loops = [cfg["looping"]]
+	root.finish_s = cfg.get("finish", 0.0)
 
 	var lo := Vector3(INF, 0, INF)
 	var hi := Vector3(-INF, 0, -INF)
@@ -710,6 +836,8 @@ func _build(cfg: Dictionary) -> Error:
 	elif cfg.has("space"):
 		TrackSpace.add(root, self, cfg)
 		_add_life(root, center, size)
+	elif cfg.has("alpine"):
+		TrackAlpine.add(root, self, cfg)
 	elif cfg.has("dino"):
 		TrackDino.add(root, self, cfg)
 		_add_life(root, center, size)
@@ -724,7 +852,9 @@ func _build(cfg: Dictionary) -> Error:
 		if not cfg.has("farm"):  # hay stands there
 			_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
 		_add_life(root, center, size)
-	_add_gate(root)
+	_add_gate(root, 0, "Gate")
+	if cfg.has("finish"):
+		_add_gate(root, int(round(float(cfg["finish"]) / STEP)), "FinishGate")
 	_add_moment(root, cfg)
 
 	# The racing line follows the hills: one point every 3 m on the floor's centre line.
@@ -752,7 +882,7 @@ func _build(cfg: Dictionary) -> Error:
 
 	var err := TrackBuildCommon.save_scene(root, _id)
 	if err == OK:
-		err = TrackBuildCommon.write_track_def(_id, cfg["name"], cfg["sort"], curve, cfg["laps"])
+		err = TrackBuildCommon.write_track_def(_id, cfg["name"], cfg["sort"], curve, cfg["laps"], cfg.get("finish", 0.0))
 	print("track written: res://scenes/tracks/%s.tscn  stars=%d  pads=%d  err=%d" % [_id, star_count, pad_count, err])
 	root.free()
 	if err == OK and _problems > 0:
@@ -823,7 +953,7 @@ func _profile(cfg: Dictionary, length: float) -> void:
 			elif s > at and s <= at + fall:
 				h += high * pow(1.0 - (s - at) / fall, 2.0)
 			by_a_jump = by_a_jump or (s > at - JUMP_RISE - 8.0 and s < at + fall + 4.0)
-		if h > 0.0 and _fork_c.size() > 0 and _fork_c[i] > 0.0:
+		if h > _base[i] and _fork_c.size() > 0 and _fork_c[i] > 0.0:
 			push_error("A hill or jump runs into the side lane (keep the fork on flat road).")
 			_problems += 1
 		# No banking on the start straight (grid, gate), on the jump and around a fork.
@@ -909,6 +1039,10 @@ func _setup_fork(cfg: Dictionary, length: float) -> void:
 	if tightest < _lane_w + 1.5:
 		push_error("The side lane bends tighter than it is wide.")
 		_problems += 1
+
+## The lift's part of the line: no road, walls or floor there.
+func _lift(i: int) -> bool:
+	return _st(i).get("lift", false)
 
 func _lane_c(i: int) -> float:
 	return _fork_c[posmod(i, _count)] if not _fork_c.is_empty() else 0.0
@@ -1086,7 +1220,7 @@ func _gap(i: int, side: float) -> bool:
 	return false
 
 func _road_color(i: int) -> Color:
-	if _open(i):
+	if _open(i) or _lift(i):
 		return Color.TRANSPARENT
 	if _on_cushion(i):
 		return C_CUSHION if (i >> 2) % 3 != 0 else C_CUSHION.darkened(0.14)  # quilted
@@ -1095,13 +1229,15 @@ func _road_color(i: int) -> Color:
 	return _st(i)["road"]
 
 func _kerb_color(i: int) -> Color:
-	if _open(i):
+	if _open(i) or _lift(i):
 		return Color.TRANSPARENT
 	if _on_cushion(i):
 		return C_PIPING if (i >> 1) % 2 == 0 else C_CUSHION.lightened(0.25)
 	return _st(i)["kerb_a"] if (i >> 1) % 2 == 0 else _st(i)["kerb_b"]
 
 func _barrier_color(i: int) -> Color:
+	if _lift(i):
+		return Color.TRANSPARENT
 	return C_PIPING if _on_cushion(i) else _st(i)["barrier"]
 
 func _add_road(root: Node3D) -> void:
@@ -1216,7 +1352,7 @@ func _add_skirts(st: SurfaceTool) -> void:
 	var edge := HALF_WIDTH + BARRIER[BARRIER.size() - 1].x
 	for side: float in [-1.0, 1.0]:
 		for i in _count:
-			if _deck[i] or _deck[(i + 1) % _count]:
+			if _deck[i] or _deck[(i + 1) % _count] or _lift(i):
 				continue  # a deck on legs instead (see _add_decks)
 			var a := _at(i, side * edge, -0.1)
 			var b := _at(i + 1, side * edge, -0.1)
@@ -1251,7 +1387,7 @@ func _add_chevrons(st: SurfaceTool) -> void:
 	var boards := 0
 	_mat = MAT_SIGN
 	for i in _count:
-		if absf(_curv[i]) < CHEVRON_CURVATURE or i - last < 8 or _deck[i]:
+		if absf(_curv[i]) < CHEVRON_CURVATURE or i - last < 8 or _deck[i] and not _st(i).get("solid", false) or _lift(i):
 			continue
 		if _fork_open(i) and -signf(_curv[i]) == _fork_side:
 			continue
@@ -1286,10 +1422,20 @@ func _add_floor(root: Node3D) -> void:
 	var faces := PackedVector3Array()
 	var w := HALF_WIDTH + 0.6
 	for i in _count:
-		var a := _at(i, -w, -ROAD_Y)
-		var b := _at(i, w, -ROAD_Y)
-		var c := _at(i + 1, w, -ROAD_Y)
-		var d := _at(i + 1, -w, -ROAD_Y)
+		if _lift(i):
+			continue
+		var left := Vector2(w, w)     # at this slice and the next
+		var right := Vector2(w, w)
+		if _raised_lane(i):
+			var wide := Vector2(_lane_outer(i), _lane_outer(i + 1)) + Vector2(0.6, 0.6)
+			if _fork_side < 0.0:
+				left = wide
+			else:
+				right = wide
+		var a := _at(i, -left.x, -ROAD_Y)
+		var b := _at(i, right.x, -ROAD_Y)
+		var c := _at(i + 1, right.y, -ROAD_Y)
+		var d := _at(i + 1, -left.y, -ROAD_Y)
 		# Wound so the top is the front face: the kart's ground ray ignores back faces.
 		faces.append_array([a, c, b, a, d, c])
 	var shape := ConcavePolygonShape3D.new()
@@ -1306,6 +1452,10 @@ func _add_floor(root: Node3D) -> void:
 	body.owner = root
 	collision.owner = root
 
+## Is there a side lane here that does not lie on the flat ground?
+func _raised_lane(i: int) -> bool:
+	return not _fork.is_empty() and _deck[posmod(i, _count)] == 1 and maxf(_lane_outer(i), _lane_outer(i + 1)) > HALF_WIDTH + 0.01
+
 func _wall_quad(faces: PackedVector3Array, i: int, da: float, db: float) -> void:
 	var a_low := _at(i, da, -0.4)
 	var a_high := _at(i, da, _wall_top(i, da))
@@ -1319,6 +1469,8 @@ func _add_walls(root: Node3D) -> void:
 	for side: float in [-1.0, 1.0]:
 		var on_fork := not _fork.is_empty() and side == _fork_side
 		for i in _count:
+			if _lift(i):
+				continue
 			var da := _lane_outer(i) if on_fork else HALF_WIDTH
 			var db := _lane_outer(i + 1) if on_fork else HALF_WIDTH
 			_wall_quad(faces, i, side * da, side * db)
@@ -1442,7 +1594,11 @@ func _add_decks(st: SurfaceTool) -> void:
 		func(i: int) -> Color: return _st(i).get("deck_color", C_DECK) if deck.call(i) else Color.TRANSPARENT)
 	for side: float in [-1.0, 1.0]:
 		_ribbon(st, side * edge, -0.1, Vector2(side, 0), side * edge, -DECK_THICK, Vector2(side, 0),
-			func(i: int) -> Color: return (_st(i).get("deck_color", C_DECK) as Color).lightened(0.12) if deck.call(i) else Color.TRANSPARENT)
+			func(i: int) -> Color: return (_st(i).get("deck_color", C_DECK) as Color).lightened(0.12) if deck.call(i) and not (_raised_lane(i) and side == _fork_side) else Color.TRANSPARENT)
+	if not _fork.is_empty():
+		var rim := func(i: int) -> float: return _fork_side * (_lane_outer(i) + edge - HALF_WIDTH)
+		_ribbon_v(st, rim, -0.1, Vector2(_fork_side, 0), rim, -DECK_THICK, Vector2(_fork_side, 0),
+			func(i: int) -> Color: return (_st(i).get("deck_color", C_DECK) as Color).lightened(0.12) if deck.call(i) and _raised_lane(i) else Color.TRANSPARENT)
 	var legs := 0
 	for i in range(0, _count, 4):
 		if not deck.call(i) or not _st(i).get("legs", true):
@@ -1548,13 +1704,13 @@ func _add_trees(root: Node3D, lo: Vector3, hi: Vector3, opts: Dictionary, bare: 
 		node.owner = root
 		print("%s: %d" % [kind["name"], mine.size()])
 
-func _add_gate(root: Node3D) -> void:
+func _add_gate(root: Node3D, i: int, title: String) -> void:
 	var gate := (load("res://assets/kenney_toy_car_kit/gate-finish.glb") as PackedScene).instantiate() as Node3D
-	gate.name = "Gate"
+	gate.name = title
 	# The gate spans the road and both barriers; its front faces the karts coming up to the line.
-	var forward := (_pos[1] - _pos[_count - 1]).normalized()
+	var forward := _pos[(i + 1) % _count] - _pos[posmod(i - 1, _count)]
 	var yaw := atan2(-forward.x, -forward.z)
-	gate.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 6.6), Vector3(_pos[0].x, ROAD_Y, _pos[0].z))
+	gate.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 6.6), _pos[i] + Vector3(0, ROAD_Y, 0))
 	root.add_child(gate)
 	gate.owner = root
 

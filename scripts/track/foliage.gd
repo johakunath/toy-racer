@@ -43,6 +43,20 @@ const PALETTES := {
 		Kind.SPRUCE: [Color("124630"), Color("428e4a"), Color("6cac50")],
 		Kind.BUSH: [Color("12501f"), Color("5fae30"), Color("9aca40")],
 	},
+	# High mountains: dark firs, golden larches; "snowy" firs carry snow on every bough.
+	"alpine": {
+		Kind.OAK: [Color("1f5a24"), Color("78ac34"), Color("a4bc40")],
+		Kind.LINDEN: [Color("2c6a26"), Color("8cbc3c"), Color("c0cc4c")],
+		Kind.BIRCH: [Color("8a7a1c"), Color("e8c83c"), Color("ffe070")],
+		Kind.BLOSSOM: [Color("c75c86"), Color("ffc3d8"), Color("fff0f4")],
+		Kind.FIR: [Color("0c3a2c"), Color("2f7a48"), Color("4d9450")],
+		Kind.SPRUCE: [Color("124432"), Color("3d8a4c"), Color("6aa650")],
+		Kind.BUSH: [Color("1f5f26"), Color("74ae38"), Color("a0c044")],
+	},
+	"snowy": {
+		Kind.FIR: [Color("0e3a34"), Color("2c6c50"), Color("4a8460")],
+		Kind.SPRUCE: [Color("123f38"), Color("357a58"), Color("5a9066")],
+	},
 	"house": {
 		Kind.BUSH: [Color("14502a"), Color("4fae4a"), Color("7cc95a")],
 		Kind.FIR: [Color("0b3a22"), Color("2f8a45"), Color("4ba35a")],
@@ -118,6 +132,8 @@ static func leaf_material(kind: int, palette: String) -> ShaderMaterial:
 	mat.set_shader_parameter("color_deep", colors[0])
 	mat.set_shader_parameter("color_bright", colors[1])
 	mat.set_shader_parameter("color_odd", colors[2])
+	if palette == "snowy":
+		mat.set_shader_parameter("snow", 1.0)
 	_materials[key] = mat
 	return mat
 

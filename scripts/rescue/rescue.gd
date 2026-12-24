@@ -2,7 +2,7 @@ class_name Rescue extends Explore
 ## The "Einsatz" mode (Kiez-Einsatz): rescue missions in Spielzeugstadt. The phone rings, he picks
 ## the vehicle that can help, drives there with blue lights along a glowing trail, does the job with
 ## the two keys he steers with, and drives home. After the last mission the garage closes and the
-## town sleeps. No timer, no score, no losing; nothing waits for a press.
+## town sleeps. An evening is one mission per vehicle, the next time another one. No timer, no score, no losing; nothing waits for a press.
 ##
 ## Missions are data (data/missions, MissionDef); what there is to do is a RescueJob. The town, the
 ## vehicles, the floor map and the steering help come from Entdecken (Explore).
@@ -72,7 +72,7 @@ static func seat_for(vehicle: String, own: DriverDef, seat := 0) -> Array:
 
 ## No lost things here: the scenes of the missions stand in the town instead.
 func _spawn_things() -> void:
-	missions = Game.missions.duplicate()
+	missions = Game.evening_missions()
 	for def in missions:
 		var job := RescueJob.make(def)
 		world.add_child(job)
@@ -268,6 +268,8 @@ func _park() -> void:
 		e.kart.intent.clear()
 	_garage.come_home(mission().vehicle, done, _pictures[current], explorers)
 	done += 1
+	if done == 1:
+		Game.evening_begun()
 
 func _after_parking() -> void:
 	if done < missions.size():

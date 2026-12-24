@@ -140,6 +140,8 @@ func _toy(id: String, at: Vector3, height: float, yaw: float, kind := ToyMotion.
 	model.owner = _toys.owner
 
 func _need_clear(at: Vector2, r: float, what: String) -> void:
+	if _b == null:
+		return  # no road here (the Sandkasten borrows these toys)
 	if not _b.call("_is_clear", Vector3(at.x, 0, at.y), r):
 		push_error("The playground's %s at %s stands on the road; move it." % [what, at])
 		_b.set("_problems", int(_b.get("_problems")) + 1)

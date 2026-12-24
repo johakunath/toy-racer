@@ -6,6 +6,8 @@ class_name WorldDef extends Resource
 @export var display_name := ""
 @export var sort_order := 100
 @export_file("*.tscn") var scene_path := ""
+## A world with a game of its own (the Sandkasten) names that game's scene; empty = Entdecken.
+@export_file("*.tscn") var mode_scene := ""
 ## Icon name in assets/icons/ for the menu button.
 @export var icon := "home"
 ## Picture of the world for the menu button (16:9, made with tools/look_shot.tscn).
