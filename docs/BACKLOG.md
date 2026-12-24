@@ -23,6 +23,22 @@ He had fun and likes it. Being fixed now unless marked "waits".
 | Track | New photos: blue police station and the Duplo shop become props beside the track, not vehicles | Done: photo cards beside the start straight (`scripts/track/roadside.gd`, `tools/make_props.py`, `docs/img/roadside-2026-11-23.png`). Then 3D models built in Blender (`tools/blender/build_duplo_buildings.py`); the tower card was the station's end view and is gone; trees in front are cleared |
 | Track | Toys that are not racing stand at the roadside and watch | Done: two rows beside the start grid, no colliders; they sway, hop when a human kart passes and cheer at a human finish |
 
+## Kiez-Einsatz: later missions (owner, 24 Dec 2026)
+
+First version: three missions (bakery fire, swing accident, runaway baby dinosaur); layout waits for the owner's
+choice. After that, each mission is one data file with a caller, a place, a vehicle and a job type:
+
+| Who | Missions |
+| --- | --- |
+| Dinosaurs | A triceratops blocks the level crossing and wants flowers; a stegosaurus egg must go to the nest slowly, without wobbling; a brachiosaurus lends its neck as a ladder; the T-Rex has toothache and needs the ambulance; a pteranodon stole the castle flag |
+| Fire engine | Cat in the tree (turntable ladder); flooded underpass, pump it dry |
+| Police | Help ducks across the street; find the lost teddy by its footprints; broken traffic light, direct the traffic |
+| More vehicles | Rescue helicopter to the castle hill; tow truck for a stuck bus; bin lorry round; Traktor pulls the train out of the mud; Bagger clears a rockfall; crane lifts a fallen tree |
+| Große Baustelle | A new district: dig, load, tip and build a house brick by brick |
+| Space | Get the rocket ready for launch: fuel, ladder, countdown from 10 |
+| Personal | Our own toys as callers, places that feel like our neighbourhood (public repo: no real names, address or photos) |
+| For dad | A control room with several calls at once, where he sends the vehicles |
+
 ## New tracks, 1 Dec 2026 (Johannes; mock-ups in `docs/mockups/tracks-2026-12-01.html`)
 
 Johannes wants height on every new map: ups and downs, big jumps, loopings that ride by
