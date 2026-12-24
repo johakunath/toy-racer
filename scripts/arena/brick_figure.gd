@@ -209,7 +209,7 @@ static func _shapes(id: String) -> Array:
 				["e", Vector3(0, 5.2, -4.6), Vector3(1.7, 1.9, 1.7), YELLOW],
 				["e", Vector3(0, 8.0, 2.2), Vector3(2.7, 2.7, 2.6), YELLOW],
 				["b", Vector3(-1, 7, 5), Vector3(1, 7, 6), ORANGE],
-				["b", Vector3(-2, 9, 4), Vector3(-1, 9, 4), BLACK], ["b", Vector3(1, 9, 4), Vector3(2, 9, 4), BLACK],
+				["b", Vector3(-2, 9, 4), Vector3(-2, 9, 4), BLACK], ["b", Vector3(2, 9, 4), Vector3(2, 9, 4), BLACK],
 				["b", Vector3(-4, 3, -2), Vector3(-4, 4, 1), ORANGE], ["b", Vector3(4, 3, -2), Vector3(4, 4, 1), ORANGE],
 			]
 		"pilz":

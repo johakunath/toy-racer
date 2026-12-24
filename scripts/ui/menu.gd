@@ -219,7 +219,7 @@ func _build_options_page() -> void:
 	var world_row := _option_row(column, "Welt")
 	_world_block = world_row.get_parent() as Control
 	for def in Game.worlds:
-		var button := _picture_button(def.picture, def.display_name, world_group) if def.picture \
+		var button := _picture_button(def.picture, def.display_name, world_group, 456 if Game.worlds.size() < 4 else 392) if def.picture \
 				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
 		button.pressed.connect(func() -> void: Game.world = def)
 		world_row.add_child(button)
@@ -332,12 +332,13 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 	return button
 
 ## An option with a big picture and the name under it: he picks by what he sees.
-func _picture_button(texture: Texture2D, text: String, group: ButtonGroup) -> Button:
-	var button := _option_button([], text, group, Vector2(500, 330))
+func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide: int) -> Button:
+	var high := roundi(wide * 0.5625)
+	var button := _option_button([], text, group, Vector2(wide + 44, high + 74))
 	var content := button.get_child(0) as BoxContainer
 	content.vertical = true
-	var picture := UiKit.rounded_picture(256, 20)
-	picture.custom_minimum_size = Vector2(456, 256)
+	var picture := UiKit.rounded_picture(high, 20)
+	picture.custom_minimum_size = Vector2(wide, high)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	(picture.get_child(0) as TextureRect).texture = texture
 	content.add_child(picture)

@@ -12,18 +12,18 @@ func _init(kind: String) -> void:
 	var tall := figure.height()
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.8, 0.6, 0)
-	sun.light_energy = 1.3
+	sun.light_energy = 0.9
 	add_child(sun)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0, 0, 0, 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.WHITE
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.6
 	var camera := Camera3D.new()
 	camera.environment = env
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = maxf(tall * 1.12, 8.6 if kind != "feuerwehr" else 14.0)
+	camera.size = maxf(tall * 1.12, {"feuerwehr": 14.0, "elefant": 11.5}.get(kind, 8.6))
 	add_child(camera)
 	var mid := Vector3(0, tall * 0.5, 0)
 	camera.look_at_from_position(mid + Vector3(14, 8, 22), mid, Vector3.UP)
