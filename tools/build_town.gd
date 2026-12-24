@@ -85,7 +85,9 @@ const POND := [Vector2(98, 98), 10.0]
 const CLEAR := [[Vector2(-86, -7), 14.0], [Vector2(30, -24), 15.0], [Vector2(35, -4), 15.0], [Vector2(-79, -73), 16.0], [Vector2(-60, -71), 15.0],
 	[Vector2(-70, -88), 7.0], [Vector2(74, 76), 9.0], [Vector2(69, 90), 14.0], [Vector2(-12, 50), 8.0], [Vector2(-7, 65), 11.0],
 	# The Kiez-Einsatz: the cat's tree, the ducks' crossing and pond, the T-Rex with toothache.
-	[Vector2(73, 25), 12.0], [Vector2(72, 35), 10.0], [Vector2(-7, 82), 11.0], [Vector2(-28, 85), 7.0], [Vector2(-20, -63), 13.0], [Vector2(-7, -58), 11.0]]
+	[Vector2(73, 25), 12.0], [Vector2(72, 35), 10.0], [Vector2(-7, 82), 11.0], [Vector2(-28, 85), 7.0], [Vector2(-20, -63), 13.0], [Vector2(-7, -58), 11.0],
+	# The yard's evening: the rockfall at the foot of the hill, the bus in the mud, the hungry bin lorry.
+	[Vector2(47, -64), 15.0], [Vector2(52, -53), 11.0], [Vector2(38, 62), 14.0], [Vector2(32, 66), 9.0], [Vector2(-84, 52), 12.0], [Vector2(-86, 60), 9.0]]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).

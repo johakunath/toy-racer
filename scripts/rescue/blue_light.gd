@@ -1,6 +1,7 @@
 class_name BlueLight extends Node3D
 ## Blue lights and siren on a vehicle on its way to help: two lamps that take turns, a blue glow on
-## the street, and a toy's "ta-tue-ta-ta" that steps back after the first seconds.
+## the street, and a toy's "ta-tue-ta-ta" that steps back after the first seconds. The yard's
+## vehicles (digger, tractor, bin lorry) have orange ones and no siren.
 
 const FLASH := 2.6               ## turns a second
 const LOUD := -11.0
@@ -13,13 +14,13 @@ var _siren: AudioStreamPlayer3D
 var _time := 0.0
 
 ## `top` and `width` of the vehicle; `sound` for the first vehicle only (two sirens are a racket).
-func _init(top: float, width: float, sound: bool) -> void:
+func _init(top: float, width: float, sound: bool, blue := true) -> void:
 	name = "BlueLight"
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var at := Vector3(side * width * 0.3, top + 0.03, 0.1)
 		var light := OmniLight3D.new()
-		light.light_color = Color(0.2, 0.45, 1.0)
+		light.light_color = Color(0.2, 0.45, 1.0) if blue else Color(1.0, 0.55, 0.1)
 		light.omni_range = 7.0
 		light.position = at + Vector3(side * 0.3, 0.3, 0)
 		add_child(light)
@@ -30,15 +31,15 @@ func _init(top: float, width: float, sound: bool) -> void:
 		ball.height = 0.18
 		lamp.mesh = ball
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.1, 0.4, 1.0)
+		mat.albedo_color = Color(0.1, 0.4, 1.0) if blue else Color(1.0, 0.5, 0.05)
 		mat.emission_enabled = true
-		mat.emission = Color(0.15, 0.45, 1.0)
+		mat.emission = Color(0.15, 0.45, 1.0) if blue else Color(1.0, 0.45, 0.05)
 		lamp.material_override = mat
 		lamp.position = at
 		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(lamp)
 		_lamps.append(mat)
-	if sound:
+	if sound and blue:
 		_siren = AudioStreamPlayer3D.new()
 		var stream := load("res://assets/sfx/siren.wav") as AudioStreamWAV
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD

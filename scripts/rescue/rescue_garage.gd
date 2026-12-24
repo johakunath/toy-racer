@@ -1,6 +1,6 @@
 class_name RescueGarage extends Control
-## The garage of the helpers, full screen: three bays side by side (police 110, fire engine 112,
-## ambulance 112) with the real vehicles in them. Left / right picks one, the gas (or OK) drives off.
+## The garage, full screen: three bays side by side (police 110, fire engine 112, ambulance 112; or
+## the yard: digger, tractor, bin lorry) with the real vehicles in them. Left / right picks one, the gas (or OK) drives off.
 ## A wrong pick is no mistake: that vehicle honks hello and the right gate flashes. Left alone, the
 ## right one comes forward and goes by itself.
 ## After a mission its vehicle rolls home here and a picture badge lights up. In the evening the
@@ -15,7 +15,12 @@ const GO_SECONDS := 12.0         ## ... and then it goes
 const BAY_GAP := 4.3
 const INSIDE := -1.7             ## where a vehicle stands in its bay (z)
 const OUTSIDE := 1.35
-const SCALE := {"paper_polizei": 1.5}   ## the police car is the biggest toy; the others ...
+## fleet -> its bays from left to right: [model of the bay, vehicle]
+const FLEETS := {
+	"helpers": [["bay_police", "paper_polizei"], ["bay_fire", "feuerwehr"], ["bay_ambulance", "krankenwagen"]],
+	"yard": [["bay_digger", "bagger"], ["bay_tractor", "paper_traktor"], ["bay_bins", "muellauto"]],
+}
+const SCALE := {"paper_traktor": 1.7, "paper_polizei": 1.5}   ## the police car is the biggest toy; the others ...
 const SCALE_KART := 2.05                ## ... need more to fill their bay (3.6 m wide)
 
 enum Part { SHUT, CHOOSE, LEAVE, HOME, NIGHT }
@@ -49,7 +54,7 @@ var _badges := HBoxContainer.new()
 var _badge_cards: Array[Control] = []
 var _touched := false
 
-func _init(missions: int) -> void:
+func _init(missions: int, fleet: String) -> void:
 	name = "Garage"
 	visible = false
 	theme = UiKit.theme()
@@ -76,7 +81,7 @@ func _init(missions: int) -> void:
 	camera.look_at_from_position(Vector3(0, 3.6, 14.2), Vector3(0, 2.75, 0), Vector3.UP)
 	camera.current = true
 	_build_yard()
-	for spec: Array in [["bay_police", "paper_polizei"], ["bay_fire", "feuerwehr"], ["bay_ambulance", "krankenwagen"]]:
+	for spec: Array in FLEETS[fleet]:
 		_build_bay(spec[0], spec[1])
 	_build_bubble()
 	_keys.add_theme_constant_override("separation", 30)

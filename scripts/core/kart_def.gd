@@ -10,6 +10,8 @@ class_name KartDef extends Resource
 @export var model_yaw_degrees := 0.0
 ## Parts of the model to hide, for example a built-in driver figure.
 @export var hide_nodes: PackedStringArray = []
+## Only the Kiez-Einsatz uses it (digger, bin lorry): not in the menu, not in races.
+@export var missions_only := false
 ## AI karts only pick vehicles with this ticked.
 @export var ai_can_use := true
 ## The body's own colour in the model's palette texture. Set (alpha 1): the body is painted in

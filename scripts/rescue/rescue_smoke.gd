@@ -15,6 +15,9 @@ const SHOTS := {
 		["reunion", 4.5], ["dance", 1.5], ["dance", 4.0], ["home", 3.0]],
 	"ladder": [["tell", 1.2], ["drive", 6.0], ["tree", 2.0], ["tree", 4.6], ["slide", 0.5], ["slide", 1.8], ["slide", 3.2], ["party", 2.4], ["home", 3.0]],
 	"ducks": [["tell", 1.2], ["drive", 6.0], ["waiting", 1.8], ["waiting", 5.2], ["crossing", 2.6], ["crossing", 6.6], ["ballet", 1.0], ["ballet", 3.0], ["ballet", 6.0], ["home", 3.0]],
+	"dig": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["dig", 2.4], ["dig", 5.0], ["dig", 12.0], ["dig", 24.0], ["egg", 1.6], ["hatch", 1.6], ["hatch", 4.4], ["home", 3.0]],
+	"pull": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["pull", 1.4], ["pull", 5.0], ["pull", 9.0], ["pop", 0.5], ["pop", 1.5], ["shake", 1.2], ["party", 2.0], ["home", 3.0]],
+	"catch": [["tell", 1.2], ["garage", 7.6], ["drive", 6.0], ["catch", 3.0], ["catch", 6.0], ["catch", 12.0], ["surprise", 1.2], ["surprise", 2.6], ["burp", 0.7], ["burp", 3.0], ["home", 3.0]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 

@@ -7,7 +7,8 @@ class_name RescueJob extends Node3D
 ## job id in MissionDef -> script
 const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
 const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd",
-	"ladder": "res://scripts/rescue/ladder_job.gd", "ducks": "res://scripts/rescue/ducks_job.gd", "brush": "res://scripts/rescue/brush_job.gd"}
+	"ladder": "res://scripts/rescue/ladder_job.gd", "ducks": "res://scripts/rescue/ducks_job.gd", "brush": "res://scripts/rescue/brush_job.gd",
+	"dig": "res://scripts/rescue/dig_job.gd", "pull": "res://scripts/rescue/pull_job.gd", "catch": "res://scripts/rescue/catch_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef
@@ -22,6 +23,7 @@ var _holding_way := PackedInt32Array()
 var _resting := PackedFloat32Array()   ## seconds each player has held nothing
 var _confetti: Array[Dictionary] = []
 var _flutter := 0.0
+var _doubles: Array[KartVisual] = []
 var there: Node3D                  ## the second place's own space (null without one)
 
 static func make(def: MissionDef) -> RescueJob:
@@ -88,6 +90,10 @@ func tick(_delta: float) -> void:
 func leave() -> void:
 	for e in explorers:
 		e.kart.visual.scale = Vector3.ONE
+		e.kart.visual.visible = true
+	for twin in _doubles:
+		twin.queue_free()
+	_doubles.clear()
 
 ## What is going on right now, for the checks' pictures.
 func moment() -> String:
@@ -102,6 +108,59 @@ func model(id: String, size := 1.0, at := Vector3.ZERO, parent: Node3D = null) -
 	(parent if parent else self as Node3D).add_child(node)
 	ToyLook.apply(node, ToyLook.Kind.KART)
 	return node
+
+## Player i's vehicle as an actor of this scene, big, free to be moved about; the parked one hides.
+func double(i: int, size: float) -> KartVisual:
+	var parked := explorers[i].kart.visual
+	var twin := KartVisual.new()
+	add_child(twin)
+	twin.build(parked.kart_def, parked.driver_def, parked.paint_color)
+	twin.scale = Vector3.ONE * size
+	parked.visible = false
+	_doubles.append(twin)
+	return twin
+
+## Turns a double's wheels for `metres` driven.
+func roll(twin: KartVisual, metres: float) -> void:
+	for wheel in twin.wheels:
+		wheel.rotate_object_local(Vector3.RIGHT, twin.wheel_spin_sign * metres / (0.17 * twin.scale.x))
+
+## A soft burst of round bits (sand, mud, crumbs) at a point of the scene; removes itself.
+func burst(at: Vector3, color: Color, count := 14, size := 0.3, speed := 5.0, seconds := 0.9, fall := -14.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var bits := CPUParticles3D.new()
+	bits.one_shot = true
+	bits.emitting = false
+	bits.amount = count
+	bits.lifetime = seconds
+	bits.explosiveness = 0.95
+	bits.direction = Vector3.UP
+	bits.spread = 65.0
+	bits.initial_velocity_min = speed * 0.5
+	bits.initial_velocity_max = speed
+	bits.gravity = Vector3(0, fall, 0)
+	bits.scale_amount_min = 0.5
+	bits.scale_amount_max = 1.2
+	var ball := SphereMesh.new()
+	ball.radius = size
+	ball.height = size * 1.7
+	ball.radial_segments = 12
+	ball.rings = 6
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.8
+	ball.material = mat
+	bits.mesh = ball
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(0.6, 0.8))
+	curve.add_point(Vector2(1, 0))
+	bits.scale_amount_curve = curve
+	add_child(bits)
+	bits.position = at
+	bits.emitting = true
+	get_tree().create_timer(seconds + 0.3, false).timeout.connect(bits.queue_free)
 
 func to_scene(p: Vector3) -> Vector3:
 	return mission.scene_transform(stop) * p

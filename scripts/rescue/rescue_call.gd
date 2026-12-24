@@ -70,7 +70,8 @@ func open(mission: MissionDef, job: RescueJob, players: Array[Explorer]) -> void
 	_part = Part.RINGING
 	_time = 0.0
 	visible = true
-	_number.text = mission.phone
+	_number.text = mission.phone if mission.phone != "" else "Bauhof"
+	_number.add_theme_font_size_override("font_size", 170 if mission.phone != "" else 120)
 	var view := job.picture()
 	var scene := mission.scene_transform(job.picture_stop())
 	_camera.look_at_from_position(scene * view[0], scene * view[1], Vector3.UP)

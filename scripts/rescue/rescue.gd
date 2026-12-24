@@ -15,8 +15,8 @@ const ARRIVE := 11.0             ## metres from the scene's doorstep (flat) that
 const HOME_RADIUS := 10.0
 const SECOND := {"paper_polizei": "paper_motorrad"}   ## what the second player drives with it
 const PULL := 0.6                ## steering of the gentle pull, stick at rest (Entdecken: 0.22)
-const INSIST_AFTER := 40.0       ## seconds of one drive (they take 10 to 25) before the way slowly wins
-const INSIST_RAMP := 25.0        ## over a held stick ...
+const INSIST_AFTER := 24.0       ## seconds of one drive (they take 10 to 25) before the way slowly wins
+const INSIST_RAMP := 18.0        ## over a held stick ...
 const INSIST_MAX := 0.75         ## ... but never quite
 const WIPE := 0.28               ## seconds to dark, and back
 
@@ -98,7 +98,7 @@ func _build_overlay() -> void:
 	add_child(overlay)
 	_call = RescueCall.new(self)
 	overlay.add_child(_call)
-	_garage = RescueGarage.new(missions.size())
+	_garage = RescueGarage.new(missions.size(), missions[0].fleet if not missions.is_empty() else "helpers")
 	overlay.add_child(_garage)
 	_wipe.color = Color(UiKit.INK, 0.0)
 	_wipe.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -174,7 +174,7 @@ func _drive_off() -> void:
 		var seat := seat_for(mission().vehicle, own, e.player_index)
 		_seat(e, seat[0], seat[1], mission().home_transform(_side(e)))
 		var box := e.kart.visual.outline()
-		e.kart.visual.add_child(BlueLight.new(box.end.y, box.size.x, e.player_index == 0))
+		e.kart.visual.add_child(BlueLight.new(box.end.y, box.size.x, e.player_index == 0, mission().fleet == "helpers"))
 	_own_engines()
 	_set_off()
 

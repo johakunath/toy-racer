@@ -6,7 +6,9 @@ class_name MissionDef extends Resource
 @export var id := ""
 @export var display_name := ""
 @export var sort_order := 100
-## The number on the phone: 112 (fire, ambulance) or 110 (police).
+## The garage its vehicle stands in (RescueGarage.FLEETS): "helpers" or "yard".
+@export var fleet := "helpers"
+## The number on the phone: 112 (fire, ambulance) or 110 (police); "" for the yard (no emergency).
 @export var phone := "112"
 ## Who can help: a kart id (data/karts) or a toy vehicle's driver id (data/drivers).
 @export var vehicle := "feuerwehr"

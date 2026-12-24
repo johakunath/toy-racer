@@ -527,6 +527,72 @@ def brush():
     save("brush.wav", buf, 0.4)
 
 
+def burp():
+    """Kiez-Einsatz: the bin lorry has eaten enough. Deep, bubbly, rising a little at the end."""
+    n = t(1.25)
+    u = n / n[-1]
+    f = 74 + 26 * u + 10 * np.sin(2 * np.pi * 5 * n) * (1 - u)
+    flap = np.clip(np.sin(2 * np.pi * np.cumsum(23 + 9 * u) / SR), -0.2, 1) + 0.3
+    y = _voice(f, n, ((360, 150, 1.0), (780, 220, 0.7), (1500, 400, 0.2)), 0.18, 4) * flap
+    save("burp.wav", y * env(len(n), 0.02, 0.22), 0.7)
+
+
+def munch():
+    """Kiez-Einsatz: something falls into the bin lorry's mouth: crunch, gulp."""
+    r = np.random.default_rng(5)
+    buf = np.zeros(int(SR * 0.42))
+    for k, at in enumerate((0.0, 0.11)):
+        x = t(0.1)
+        mix_at(buf, np.convolve(r.standard_normal(len(x)), np.ones(3) / 3, mode="same") * np.exp(-34 * x) * (0.6 + 0.4 * np.sin(2 * np.pi * 55 * x)), at, 0.5 - 0.1 * k)
+    x = t(0.17)
+    mix_at(buf, np.sin(2 * np.pi * (240 * x - 420 * x * x)) * np.sin(np.pi * x / 0.17), 0.24, 0.9)
+    save("munch.wav", buf, 0.5)
+
+
+def rock():
+    """Kiez-Einsatz: a rock drops into the tipper: a low thud and rolling pebbles."""
+    r = np.random.default_rng(14)
+    buf = np.zeros(int(SR * 0.7))
+    x = t(0.35)
+    mix_at(buf, np.sin(2 * np.pi * (92 * x - 60 * x * x)) * np.exp(-13 * x) + 0.3 * r.standard_normal(len(x)) * np.exp(-45 * x), 0.0, 1.0)
+    for k in range(9):
+        x = t(0.05)
+        mix_at(buf, np.sin(2 * np.pi * r.uniform(500, 1300) * x) * np.exp(-90 * x), 0.12 + 0.05 * k + r.uniform(0, 0.03), 0.22 * (1 - k / 10))
+    save("rock.wav", buf, 0.62)
+
+
+def crack():
+    """Kiez-Einsatz: the eggshell gets a crack."""
+    r = np.random.default_rng(21)
+    buf = np.zeros(int(SR * 0.3))
+    for k, at in enumerate((0.0, 0.035, 0.06, 0.11)):
+        x = t(0.05)
+        mix_at(buf, (r.standard_normal(len(x)) + np.sin(2 * np.pi * (2300 - 300 * k) * x)) * np.exp(-110 * x), at, 0.8 - 0.15 * k)
+    save("crack.wav", buf, 0.4)
+
+
+def plop():
+    """Kiez-Einsatz: the bus comes out of the mud: a long suck and a fat plop."""
+    r = np.random.default_rng(17)
+    buf = np.zeros(int(SR * 0.85))
+    x = t(0.42)
+    u = x / x[-1]
+    phase = 2 * np.pi * np.cumsum(120 + 210 * u ** 2) / SR
+    mix_at(buf, (np.sin(phase) + 0.5 * np.convolve(r.standard_normal(len(x)), np.ones(30) / 30, mode="same") * 4) * u * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * x)), 0.0, 0.5)
+    x = t(0.3)
+    mix_at(buf, np.sin(2 * np.pi * np.cumsum(620 * np.exp(-9 * x) + 95) / SR) * np.exp(-9 * x), 0.42, 1.2)
+    save("plop.wav", buf, 0.7)
+
+
+def squelch():
+    """Kiez-Einsatz: one tug at the bus in the mud."""
+    r = np.random.default_rng(19)
+    x = t(0.34)
+    u = x / x[-1]
+    y = np.sin(2 * np.pi * np.cumsum(150 + 90 * np.sin(np.pi * u) + 40 * np.sin(2 * np.pi * 26 * x)) / SR) + 2.2 * np.convolve(r.standard_normal(len(x)), np.ones(22) / 22, mode="same")
+    save("squelch.wav", y * np.sin(np.pi * u) ** 0.8, 0.45)
+
+
 def gargle():
     """Kiez-Einsatz: the T-Rex rinses his mouth. Deep, wobbly, with bubbles."""
     n = t(2.1)
@@ -586,4 +652,10 @@ if __name__ == "__main__":
     quack()
     brush()
     gargle()
+    burp()
+    munch()
+    rock()
+    crack()
+    plop()
+    squelch()
     print("sfx written to", SFX)

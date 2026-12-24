@@ -26,7 +26,8 @@ k.COLOURS.update({
     "berry": ("d8304f", 0.3, 0.0), "clinic": ("fbfcff", 0.4, 0.0), "clinic2": ("bfe6f2", 0.45, 0.0), "sand": ("f0d9a0", 0.7, 0.0),
     "sand2": ("dcbc78", 0.7, 0.0), "roof": ("4fae8c", 0.5, 0.0), "beam": ("d98a3d", 0.5, 0.0), "rope": ("f3e3b4", 0.8, 0.0),
     "skin": ("f7c08d", 0.7, 0.0), "pad": ("fff4dc", 0.85, 0.0), "sheet": ("ffffff", 0.85, 0.0), "cover": ("6cc7f2", 0.8, 0.0),
-    "asphalt": ("5b6277", 0.8, 0.0), "balloon": ("ffffff", 0.12, 0.0),
+    "asphalt": ("5b6277", 0.8, 0.0), "balloon": ("ffffff", 0.12, 0.0), "bay_yellow": ("ffb400", 0.3, 0.0), "bay_green": ("35a853", 0.3, 0.0),
+    "bay_orange": ("ff7a14", 0.3, 0.0),
 })
 F = (0, 0, 1)
 UP = (0, 1, 0)
@@ -190,7 +191,13 @@ def bay(colour, number, ink, sign):
     box((0, h + 0.05, -d / 2 + 0.05), (w + 0.24, 0.2, d + 0.35), colour, 0.05)
     box((0, h - 0.3, 0.08), (w - 0.2, 0.66, 0.24), colour, 0.05)
     box((0, h - 0.28, 0.22), (1.55, 0.6, 0.06), "white", 0.06)
-    text(number, (0, h - 0.30, 0.25), R, UP, 0.56, ink, 0.02)
+    if number:
+        text(number, (0, h - 0.30, 0.25), R, UP, 0.56, ink, 0.02)
+    else:    # no emergency number here: the yard's cones
+        for q in (-1, 0, 1):
+            lathe((q * 0.45, h - 0.52, 0.27), UP, [(0, 0.17), (0.05, 0.17), (0.055, 0.12), (0.2, 0.08)], "orange", 24)
+            lathe((q * 0.45, h - 0.32, 0.27), UP, [(0, 0.08), (0.09, 0.055)], "white", 24, 40, False)
+            lathe((q * 0.45, h - 0.23, 0.27), UP, [(0, 0.055), (0.12, 0.02), (0.13, 0)], "orange", 24)
     # A gable with the sign of who lives here.
     add([Vector(p) for p in ((-1.5, h + 0.14, 0.12), (1.5, h + 0.14, 0.12), (0, h + 1.15, 0.12), (-1.5, h + 0.14, -0.12), (1.5, h + 0.14, -0.12), (0, h + 1.15, -0.12))],
         [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], colour, 0.04)
@@ -204,6 +211,21 @@ def bay(colour, number, ink, sign):
             r = 0.22 if q % 2 == 0 else 0.1
             pts.append(Vector((math.cos(a) * r, h + 0.5 + math.sin(a) * r, 0.17)))
         add(pts + [p + Vector((0, 0, 0.03)) for p in pts], [tuple(range(10)), tuple(range(10, 20))] + [(q, (q + 1) % 10, 10 + (q + 1) % 10, 10 + q) for q in range(10)], "blue", 0.004)
+    elif sign == "helmet":
+        ball((0, h + 0.47, 0.17), (0.21, 0.2, 0.09), "yellow", 28)
+        box((0, h + 0.41, 0.2), (0.56, 0.06, 0.12), "yellow", 0.025)
+        box((0, h + 0.56, 0.2), (0.07, 0.24, 0.13), "yellow", 0.03)
+    elif sign == "wheel":
+        lathe((0, h + 0.5, 0.17), F, [(0, 0.24), (0.05, 0.24), (0.06, 0.15), (0.03, 0.14)], "ink", 32)
+        lathe((0, h + 0.5, 0.17), F, [(0, 0.14), (0.05, 0.14), (0.06, 0.05), (0.07, 0)], "yellow", 24)
+        for q in range(12):
+            a = math.pi * q / 6
+            box((math.cos(a) * 0.25, h + 0.5 + math.sin(a) * 0.25, 0.195), (0.05, 0.05, 0.05), "ink", 0.01, turn(rz=30 * q))
+    elif sign == "bin":
+        add([Vector(p) for p in ((-0.14, h + 0.3, 0.17), (0.14, h + 0.3, 0.17), (0.18, h + 0.62, 0.17), (-0.18, h + 0.62, 0.17), (-0.14, h + 0.3, 0.25), (0.14, h + 0.3, 0.25), (0.18, h + 0.62, 0.25), (-0.18, h + 0.62, 0.25))],
+            [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "green", 0.02)
+        box((0, h + 0.67, 0.21), (0.42, 0.06, 0.12), "green", 0.02)
+        box((0, h + 0.72, 0.21), (0.12, 0.05, 0.05), "green", 0.015)
     else:
         lathe((0, h + 0.33, 0.18), F, [(0, 0.0), (0.02, 0.0)], "red", 8)
         rings = []
@@ -214,7 +236,7 @@ def bay(colour, number, ink, sign):
         loops(rings, "fire", angle=80)
     # Shelf, helmets, tools, a lamp.
     box((0.0, 2.0, -d + 0.25), (2.6, 0.08, 0.4), "wood", 0.02)
-    hats = {"bay_red": "red", "bay_blue": "navy", "bay_white": "white"}[colour]
+    hats = {"bay_red": "red", "bay_blue": "navy", "bay_white": "white", "bay_orange": "orange"}.get(colour, "yellow")
     for q in range(3):
         x = -0.85 + q * 0.85
         lathe((x, 2.05, -d + 0.27), UP, [(0, 0.24), (0.03, 0.24), (0.04, 0.18), (0.14, 0.165), (0.22, 0.1), (0.24, 0)], hats, 28)
@@ -705,6 +727,7 @@ TOYS = {"ladder": ladder, "jumpsheet": jumpsheet, "paddle": paddle, "toothbrush"
         "front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
         "roll": roll, "cupcake": cupcake, "hospital": hospital, "museum": museum, "swing": swing, "plaster": plaster, "bed": bed, "balloon": balloon,
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
-        "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart")}
+        "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart"), "bay_digger": lambda: bay("bay_yellow", "", "ink", "helmet"),
+        "bay_tractor": lambda: bay("bay_green", "", "ink", "wheel"), "bay_bins": lambda: bay("bay_orange", "", "ink", "bin")}
 os.makedirs(os.path.abspath(args.out), exist_ok=True)
 k.build_all(TOYS, args.only, args.out)

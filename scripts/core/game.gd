@@ -49,6 +49,8 @@ var cup_ai_karts: Array[KartDef] = []
 
 var drivers: Array[DriverDef] = []
 var karts: Array[KartDef] = []
+## Vehicles only the Kiez-Einsatz uses (KartDef.missions_only).
+var mission_karts: Array[KartDef] = []
 var tracks: Array[TrackDef] = []
 ## Open worlds for Entdecken (data/worlds) and the one picked.
 var worlds: Array[WorldDef] = []
@@ -137,6 +139,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _load_catalog() -> void:
 	drivers.clear()
 	karts.clear()
+	mission_karts.clear()
 	tracks.clear()
 	for res in _load_dir("res://data/tracks"):
 		if res is TrackDef:
@@ -157,25 +160,36 @@ func _load_catalog() -> void:
 			drivers.append(res)
 	for res in _load_dir("res://data/karts"):
 		if res is KartDef:
-			karts.append(res)
+			(mission_karts if (res as KartDef).missions_only else karts).append(res)
 	drivers.sort_custom(func(a: DriverDef, b: DriverDef) -> bool:
 		return a.sort_order < b.sort_order or (a.sort_order == b.sort_order and a.id < b.id))
 	karts.sort_custom(func(a: KartDef, b: KartDef) -> bool:
 		return a.sort_order < b.sort_order or (a.sort_order == b.sort_order and a.id < b.id))
 
-## Tonight's missions: one per vehicle, in their order. Each evening the next one of every vehicle,
-## so three evenings in a row are not the same. Checks: "--evening=N", or "--mission=<id>" alone.
+## Tonight's missions: one per vehicle of a garage (MissionDef.fleet), in their order. First the
+## police, fire engine and ambulance through all their missions, then the yard, then from the start.
+## "--evening=N" picks the evening in checks.
 func evening_missions() -> Array[MissionDef]:
-	var by_vehicle := {}
+	var evenings: Array[Array] = []
+	var fleets: Array[String] = []
 	for def in missions:
-		if not by_vehicle.has(def.vehicle):
-			by_vehicle[def.vehicle] = []
-		(by_vehicle[def.vehicle] as Array).append(def)
-	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
+		if not fleets.has(def.fleet):
+			fleets.append(def.fleet)
+	for fleet in fleets:
+		var by_vehicle := {}
+		for def in missions:
+			if def.fleet == fleet:
+				by_vehicle.get_or_add(def.vehicle, []).append(def)
+		var rounds := 0
+		for all: Array in by_vehicle.values():
+			rounds = maxi(rounds, all.size())
+		for n in rounds:
+			evenings.append(by_vehicle.values().map(func(all: Array) -> MissionDef: return all[n % all.size()]))
 	var out: Array[MissionDef] = []
-	for vehicle: String in by_vehicle:
-		var all: Array = by_vehicle[vehicle]
-		out.append(all[evening % all.size()])
+	if evenings.is_empty():
+		return out
+	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
+	out.assign(evenings[evening % evenings.size()])
 	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
 	return out
 
@@ -217,7 +231,7 @@ func world_by_id(id: String) -> WorldDef:
 	return worlds[0] if not worlds.is_empty() else null
 
 func kart_by_id(id: String) -> KartDef:
-	for k in karts:
+	for k: KartDef in karts + mission_karts:
 		if k.id == id:
 			return k
 	return karts[0] if not karts.is_empty() else null
