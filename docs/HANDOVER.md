@@ -2,6 +2,20 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: the Kurvenkurs is a farm (cloud session)
+
+![](img/kurvenkurs-farm-2026-12-24.jpg)
+
+- **Theme chosen by Johannes** (sketch A, Bauernhof). The route, stars, arrows, jump, train and side lane are unchanged.
+- **Road:** a field track with loose straw between long straw rolls (`feldweg`, materials 31 and 32 in `road.gdshader`).
+- **Buildings and fields:** red barn with silo and weathercock, windmill, henhouse, hay wagon, corn with a scarecrow and
+  a crow, a ploughed field where his Traktor goes round, hay stacks where the side lane had brick towers.
+- **Animals:** 4 cows, 5 sheep, 4 pigs in the mud, 3 horses, 6 hens. They graze, turn their heads after the karts and
+  call (moo, baa, oink, cluck, neigh; one voice per kind, at most every 5 seconds).
+- Still parts: `tools/track_farm.gd` (config key `"farm"`); what moves: `scripts/track/farm_life.gd`; animals:
+  `tools/make_farm_toys.py` -> `assets/models/farm/`; voices: `tools/make_sfx.py --only farm_animals`.
+- **Not tested:** frame rate on the PC, and whether the animal voices sound right (made by calculation, nobody has heard them).
+
 ## 24 Dec 2026: Kiez-Einsatz, rescue missions in Spielzeugstadt (cloud session)
 
 ![](img/kiez-einsatz-2026-12-24.jpg)

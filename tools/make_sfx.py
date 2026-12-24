@@ -364,6 +364,55 @@ def dino():
     save("dino.wav", y * np.sin(np.pi * u ** 0.55) ** 0.8 * env(len(n), 0.03, 0.2), 0.7)
 
 
+def _voice(f, n, formants, rough=0.0, seed=1):
+    """An animal's throat: a buzzing tone of pitch f(t) through two or three soft resonances."""
+    r = np.random.default_rng(seed)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    y = np.zeros(len(n))
+    for k in range(1, 40):
+        fk = f * k
+        g = sum(a * np.exp(-((fk - c) / w) ** 2) for c, w, a in formants) + 0.05 / k
+        y += np.where(fk < SR * 0.45, g, 0) * np.sin(k * phase + k * k * 0.3) / k ** 0.35
+    if rough:
+        y += rough * np.convolve(r.standard_normal(len(n)), np.ones(9) / 9, mode="same")
+    return y
+
+
+def farm_animals():
+    """Kurvenkurs: the farm says hello as the karts pass. Friendly toy voices: moo, baa, oink, cluck, neigh."""
+    n = t(1.5)
+    u = n / n[-1]
+    f = 118 + 38 * np.sin(np.pi * np.clip(u * 1.25, 0, 1)) - 14 * u
+    open_ = np.clip((u - 0.1) / 0.25, 0, 1)
+    y = _voice(f, n, ((230, 130, 1.3), (520, 180, 0.7)), 0.05) * (1 - open_) + _voice(f, n, ((480, 200, 1.0), (850, 260, 0.6)), 0.08) * open_
+    save("moo.wav", y * np.sin(np.pi * u ** 0.7) ** 0.7 * env(len(n), 0.05, 0.25), 0.6)
+    n = t(0.95)
+    u = n / n[-1]
+    wob = np.sin(2 * np.pi * 9.5 * n)
+    f = 300 + 24 * wob - 45 * u
+    y = _voice(f, n, ((820, 260, 1.0), (1700, 420, 0.7)), 0.12, 2) * (0.7 + 0.3 * wob)
+    save("baa.wav", y * env(len(n), 0.04, 0.22), 0.5)
+    buf = np.zeros(int(SR * 0.75))
+    for start, lo, hi, d in ((0.0, 190, 330, 0.2), (0.3, 170, 380, 0.32)):
+        n = t(d)
+        u = n / n[-1]
+        y = _voice(lo + (hi - lo) * np.sin(np.pi * u) ** 0.8, n, ((620, 240, 1.0), (1350, 380, 0.8)), 0.5, 3) * (0.65 + 0.35 * np.sin(2 * np.pi * 46 * n))
+        mix_at(buf, y * env(len(n), 0.02, 0.08), start)
+    save("oink.wav", buf, 0.5)
+    buf = np.zeros(int(SR * 1.15))
+    for start, d, top in ((0.0, 0.09, 560), (0.2, 0.09, 580), (0.38, 0.09, 560), (0.56, 0.42, 900)):
+        n = t(d)
+        u = n / n[-1]
+        y = _voice(420 + (top - 420) * np.sin(np.pi * u) ** 0.7, n, ((950, 300, 1.0), (2100, 500, 0.5)), 0.15, 4)
+        mix_at(buf, y * env(len(n), 0.008, 0.05), start)
+    save("cluck.wav", buf, 0.4)
+    n = t(1.35)
+    u = n / n[-1]
+    f = 620 + 330 * np.exp(-3 * u) - 260 * u + 55 * np.sin(2 * np.pi * 11 * n) * np.clip(u * 3, 0, 1)
+    y = _voice(f, n, ((1100, 420, 1.0), (2300, 600, 0.5)), 0.2, 5) * (0.75 + 0.25 * np.sin(2 * np.pi * 11 * n))
+    save("neigh.wav", y * env(len(n), 0.04, 0.4), 0.45)
+
+
 def phone_ring():
     """Kiez-Einsatz: the big red phone. Two rounds of a bright bell, ring-ring, a seamless 1.6 s loop."""
     buf = np.zeros(int(SR * 1.6))
@@ -471,6 +520,7 @@ if __name__ == "__main__":
     splash()
     crossing_bell()
     dino()
+    farm_animals()
     found()
     friend_happy()
     sleepy()

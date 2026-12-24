@@ -36,7 +36,20 @@ const TRACKS := [
 		"pads": [[12.0, [-1.4, 1.4]], [106.0, [0.0]], [200.0, [1.2]], [220.0, [-9.5]]],
 		"hills": [[112.0, 182.0, 2.2]],
 		"jump": 24.0,
-		"grass": true, "water": [[Vector2(13, -16), 7.0]],  # tools/track_nature.gd
+		"grass": true, "zones": [[0.0, "feldweg"]],
+		"bare": [[Vector2(-20, -21), Vector2(7.5, 9.5)], [Vector2(-60, 5), Vector2(13, 10)], [Vector2(60, 17), Vector2(16, 11)], [Vector2(28, -61.5), 6.0]],
+		"farm": {"barn": [Vector2(-20, -21), 0.0], "silo": Vector2(-31.5, -25), "mill": [Vector2(-3, -19), 0.25],
+			"corn": [Vector2(-60, 5), Vector2(13, 10)], "scarecrow": Vector2(-43, 3.5), "field": [Vector2(60, 17), Vector2(16, 11)],
+			"mud": [Vector2(28, -61.5), 6.0], "coop": [Vector2(-10.5, -8.5), 0.7], "wagon": [Vector2(43, 11), 0.5],
+			"fences": [[Vector2(24, 9.0), Vector2(-16, -70), false], [9.0, Vector2(28, -61.5), true], [Vector2(11, 8), Vector2(68, -57), true]],
+			"bales": [[Vector2(-3, -44), 0.4, 0], [Vector2(-7.5, -46.5), 1.2, 1], [Vector2(4, -41.5), -0.3, 2], [Vector2(63, -36), 0.9, 0], [Vector2(65, -31), 0.3, 1],
+				[Vector2(33, -9), 0.2, 2], [Vector2(-60.5, -21), 1.4, 0], [Vector2(-61, -40), 0.5, 2], [Vector2(-50, -58), 1.0, 1], [Vector2(-34, 3), 0.9, 1], [Vector2(-10, -12.5), 0.3, 0]],
+			"sunflowers": [[Vector2(-28.5, -10), Vector2(-28.5, -17), 4], [Vector2(-59, -17), Vector2(-61, -34), 7], [Vector2(37, 5), Vector2(41, 3), 2], [Vector2(-46, -60.5), Vector2(-54, -54), 4]],
+			"animals": [["cow", Vector2(-30, -65), 0.5, 1.0], ["cow", Vector2(-19, -64), -0.4, 1.0], ["cow", Vector2(-7, -66), 0.9, 1.05], ["cow", Vector2(-24, -73), 1.8, 1.0],
+				["sheep", Vector2(10, -45), 0.3, 1.0], ["sheep", Vector2(17, -51), -0.6, 1.05], ["sheep", Vector2(4.5, -47.5), 0.9, 0.95], ["sheep", Vector2(10, -54), 2.2, 1.0], ["sheep", Vector2(6.8, -50.5), -1.2, 0.7],
+				["pig", Vector2(26, -59), 0.4, 1.0], ["pig", Vector2(30.5, -60.5), -0.3, 1.1], ["pig", Vector2(28, -64.5), 1.6, 1.0], ["pig", Vector2(22, -62.5), 0.9, 0.7],
+				["horse", Vector2(63, -54), -0.7, 1.0], ["horse", Vector2(71, -55), -1.0, 1.05], ["horse", Vector2(-20, -11.4), 0.0, 0.95],
+				["hen", Vector2(-7.5, -8), 0.6, 1.0], ["hen", Vector2(-12.5, -8.8), -0.5, 0.95], ["hen", Vector2(-15, -7.5), 0.2, 1.0], ["hen", Vector2(-9, -11), 2.0, 0.6], ["hen", Vector2(-8, -12), 1.2, 0.6]]}, "water": [[Vector2(13, -16), 7.0]],  # tools/track_nature.gd
 		"moment": {"kind": "train", "at": 68.0, "left": 18.0, "right": 20.0, "clearance": 5.0},
 		# A side lane on the inside of the west bend after the hill, round brick towers.
 		"fork": {"from": 194.0, "to": 248.0, "side": -1.0, "offset": 9.5, "lane": 2.6, "ease": 17.0},
@@ -372,6 +385,9 @@ const TRACKS := [
 const STYLES := {
 	"rennbahn": {"road": Color("4a4c5a"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a")},
+	# Farm: a trodden field track between long rolls of straw.
+	"feldweg": {"road": Color("a87848"), "line": Color.TRANSPARENT, "kerb_a": Color("c8281f"), "kerb_b": Color("f7f1e3"),
+		"barrier": Color("e8bf55"), "skirt": Color("3fb44a"), "mat": MAT_FIELD_TRACK, "barrier_mat": MAT_STRAW},
 	# Living room: a blue toy road on the wooden floor ...
 	"holz": {"road": Color("2a6ae0"), "line": Color("f3f4f8"), "kerb_a": Color("ffc81e"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("e3241b"), "skirt": Color("c9874a"), "mat": MAT_PLASTIC},
@@ -532,6 +548,8 @@ const MAT_TOWEL := 27
 const MAT_ENAMEL := 28
 const MAT_SPONGE := 29
 const MAT_TISSUE := 30
+const MAT_FIELD_TRACK := 31
+const MAT_STRAW := 32
 
 const C_KERB_RED := Color("e3241b")
 const C_KERB_WHITE := Color("f3f4f8")
@@ -701,8 +719,10 @@ func _build(cfg: Dictionary) -> Error:
 		TrackGarden.add(root, self, cfg)
 		TrackPlay.add(root, self, cfg)
 		TrackFair.add(root, self, cfg)
-		_add_trees(root, lo, hi, cfg.get("trees", {}), cfg.get("bare", []) + TrackFair.no_trees(cfg))
-		_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
+		TrackFarm.add(root, self, cfg)
+		_add_trees(root, lo, hi, cfg.get("trees", {}), cfg.get("bare", []) + TrackFair.no_trees(cfg) + TrackFarm.no_trees(cfg))
+		if not cfg.has("farm"):  # hay stands there
+			_add_world_marks(root, cfg, length)  # brick towers on a side lane's island
 		_add_life(root, center, size)
 	_add_gate(root)
 	_add_moment(root, cfg)
@@ -1163,8 +1183,11 @@ func _add_lane(st: SurfaceTool) -> void:
 	var inner := func(i: int) -> float: return sd * (_lane_c(i) - _lane_w + kerb if _has_island(i) else HALF_WIDTH)
 	var outer := func(i: int) -> float: return sd * (_lane_c(i) + _lane_w - kerb)
 	var open := func(i: int) -> bool: return _lane_c(i) + _lane_w - kerb > HALF_WIDTH + 0.05 and _lane_c(i + 1) + _lane_w - kerb > HALF_WIDTH + 0.05
+	if int(_st(0).get("mat", 0)) == MAT_FIELD_TRACK:
+		_uv_across = Vector2(-2.3, 2.3)  # wheel tracks and weeds measured from the lane's own middle
 	_ribbon_v(st, inner, 0.0, up, outer, 0.0, up,
 		func(i: int) -> Color: return _road_color(i) if open.call(i) else Color.TRANSPARENT)
+	_uv_across = Vector2(NAN, NAN)
 	# A dashed middle line, so the lane reads as a road of its own.
 	_mat = MAT_LINE
 	_ribbon_v(st, func(i: int) -> float: return sd * _lane_c(i) - 0.07, 0.012, up,

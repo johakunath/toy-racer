@@ -10,6 +10,7 @@ shader_type spatial;
 //   23 lava rock with glowing cracks (Dino-Vulkan)  24 rainbow of glowing glass (Sternenbahn)
 //   25 neon tube (UV.x 0..1 round it)  26 wet glass mosaic  27 terry towel  28 enamel of the bathtub
 //   29 bath sponge  30 quilted toilet paper (Piratenbad)
+//   31 field track with straw  32 rolls of straw (Kurvenkurs)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 #include "lava.gdshaderinc"
@@ -48,6 +49,26 @@ float bell(float x, float w) {
 
 float dice(vec2 cell) {
 	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Loose straw on the ground: thin golden blades.
+vec4 straw_litter(vec2 p, float much) {
+	vec4 found = vec4(0.0);
+	for (int layer = 0; layer < 3; layer++) {
+		vec2 q = turn(p, 0.4 + float(layer) * 0.9) * (3.0 + float(layer)) + float(layer) * 9.7;
+		vec2 cell = floor(q);
+		float h = dice(cell);
+		if (h > much) {
+			continue;
+		}
+		float g = dice(cell + 31.7);
+		vec2 f = turn(fract(q) - 0.5, g * 6.28);
+		float blade = step(abs(f.x), 0.4) * smoothstep(0.045, 0.02, abs(f.y + 0.1 * f.x * f.x));
+		if (blade > found.a) {
+			found = vec4(mix(vec3(0.78, 0.55, 0.17), vec3(0.95, 0.76, 0.36), dice(cell + 7.3)), blade);
+		}
+	}
+	return found;
 }
 
 void fragment() {
@@ -184,7 +205,7 @@ void fragment() {
 		rough = 0.24 + 0.16 * fine.g + marks * 0.3;
 		coat = 0.8;
 		ao = mix(0.45, 1.0, smoothstep(0.0, 0.22, across));
-	} else if (mat == 19) {
+	} else if (mat == 19 || mat == 31) {
 		// Trodden earth: two smooth tracks, stones and crumbs between and beside them, fallen leaves
 		// blown to the edges.
 		vec3 fine = texture(soil_detail, p * 0.75).rgb;
@@ -205,8 +226,25 @@ void fragment() {
 		rough = mix(0.92, 0.75, damp);
 		spec = 0.25;
 		ao = mix(0.65, 1.0, fine.b) * mix(1.0, 0.6, smoothstep(2.6, 2.85, a));
-		vec4 leaf = leaf_litter(p, (0.03 + 0.4 * smoothstep(1.5, 2.9, a)) * (0.3 + patches.g));
+		vec4 leaf = mat == 31 ? straw_litter(p, (0.1 + 0.45 * smoothstep(1.2, 2.8, a)) * (0.35 + patches.g)) : leaf_litter(p, (0.03 + 0.4 * smoothstep(1.5, 2.9, a)) * (0.3 + patches.g));
 		base = mix(base, leaf.rgb, leaf.a);
+	} else if (mat == 32) {
+		// Rolls of pressed straw laid end to end, 2.4 m each, tied with red twine.
+		float part = fract(along / 2.4) * 2.4;
+		float roll = floor(along / 2.4);
+		float to_joint = min(part, 2.4 - part);
+		float fine = texture(noise_tex, vec2(across * 3.1 + roll * 0.37, along * 0.12)).r;
+		float thin = texture(noise_tex, vec2(across * 9.0 + roll * 0.61, along * 0.4 + across)).g;
+		float tone = fract(sin(roll * 12.9898) * 43758.5453);
+		base *= (0.86 + 0.2 * tone) * (0.62 + 0.5 * fine + 0.36 * thin);
+		base = mix(base, base * vec3(0.8, 0.95, 0.6), 0.35 * patches.r);
+		n = normalize(n + t_across * (thin - 0.5) * 1.1 + t_along * (fine - 0.5) * 0.35);
+		float twine = 1.0 - smoothstep(0.035, 0.05, abs(to_joint - 0.6));
+		base = mix(base, vec3(0.55, 0.04, 0.02), twine);
+		base *= 1.0 - 0.75 * (1.0 - smoothstep(0.0, 0.09, to_joint));
+		rough = 0.9;
+		spec = 0.2;
+		ao = mix(0.5, 1.0, smoothstep(0.0, 0.25, across)) * mix(0.75, 1.0, fine);
 	} else if (mat == 18) {
 		// Logs laid end to end, 3 m each, with pale sawn ends.
 		float part = fract(along / 3.0);
