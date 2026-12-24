@@ -96,6 +96,8 @@ const HILL_ROAD := [Vector2(62, -42), Vector2(70, -50), Vector2(90, -47), Vector
 const TUNNEL_Z := Vector2(-93.0, -81.0)
 const PORTAL_X := Vector2(73.0, 103.0)
 const TUNNEL_HEIGHT := 3.6
+## Trees in front of the station's big plain roof, behind the T-Rex with toothache.
+const SCREEN_TREES := [Vector2(-29, -75.5), Vector2(-22, -76.5), Vector2(-15, -75.5), Vector2(-8, -74)]
 ## The toy train's rail: a closed loop round the town and through the tunnel (z = -91 inside).
 const RAIL := [Vector2(52, -91), Vector2(88, -91), Vector2(126, -91), Vector2(133, -82), Vector2(134, -58),
 	Vector2(134, 0), Vector2(134, 60), Vector2(130, 96), Vector2(114, 104), Vector2(40, 104), Vector2(-40, 104),
@@ -1174,29 +1176,33 @@ func _open(p: Vector2, r: float) -> bool:
 	return true
 
 func _trees() -> void:
+	for p: Vector2 in SCREEN_TREES:
+		_tree(p, 2.6, 10.5, C_HEDGE)
 	var placed := 0
 	for attempt in 900:
 		var p := Vector2(_rand(LO.x + 4, HI.x - 4), _rand(LO.y + 4, HI.y - 4))
 		var r := _rand(1.4, 2.2)
 		if not _open(p, r + 1.0):
 			continue
-		var c := Vector3(p.x, 0, p.y)
-		var h := _rand(5.0, 8.0)
-		_parts.cylinder(c + Vector3(0, h * 0.3, 0), 0.4, 0.5, h * 0.6, C_WOOD_DARK)
-		_parts.ball(c + Vector3(0, h * 0.75, 0), Vector3(r * 1.5, r * 1.4, r * 1.5), C_HEDGE if placed % 3 else C_GREEN)
-		_parts.ball(c + Vector3(r * 0.5, h * 0.9, 0.2), Vector3(r, r, r), C_GREEN)
-		var shape := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.6
-		cyl.height = 4.0
-		shape.shape = cyl
-		shape.position = c + Vector3(0, 2.0, 0)
-		_solids.add_child(shape)
-		shape.owner = _root
+		_tree(p, r, _rand(5.0, 8.0), C_HEDGE if placed % 3 else C_GREEN)
 		placed += 1
 		if placed >= 70:
 			break
 	print("trees: %d" % placed)
+
+func _tree(p: Vector2, r: float, h: float, color: Color) -> void:
+	var c := Vector3(p.x, 0, p.y)
+	_parts.cylinder(c + Vector3(0, h * 0.3, 0), 0.4, 0.5, h * 0.6, C_WOOD_DARK)
+	_parts.ball(c + Vector3(0, h * 0.75, 0), Vector3(r * 1.5, r * 1.4, r * 1.5), color)
+	_parts.ball(c + Vector3(r * 0.5, h * 0.9, 0.2), Vector3(r, r, r), C_GREEN)
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.6
+	cyl.height = 4.0
+	shape.shape = cyl
+	shape.position = c + Vector3(0, 2.0, 0)
+	_solids.add_child(shape)
+	shape.owner = _root
 
 # --- Markers, meshes, pads ------------------------------------------------------------------
 
