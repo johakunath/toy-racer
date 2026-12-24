@@ -22,6 +22,7 @@ var trick: HornTrick
 ## own X axis. Purely visual. Shut by default (menus too); a honk opens it, the next one shuts it.
 var roof: Node3D
 var roof_open := false
+var roof_locked := false     ## somebody rides on it (Kiez-Einsatz): honks leave it shut
 var _roof_rest := Vector3.ZERO
 var _roof_angle := 0.0       ## radians open
 var _roof_speed := 0.0
@@ -44,6 +45,7 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 	body = null
 	roof = null
 	roof_open = false
+	roof_locked = false
 	_roof_sound = null
 	fork = null
 	lean_node = null
@@ -253,7 +255,7 @@ func animate_roof(delta: float, speed_share: float) -> void:
 ## Honk: the vehicle's trick. The roof flips open or shut; every other kart's driver hops.
 func play_trick() -> void:
 	if roof:
-		if _roof_wait <= 0.0:
+		if _roof_wait <= 0.0 and not roof_locked:
 			roof_open = not roof_open
 			_roof_wait = ROOF_TOGGLE_GAP
 		if driver:

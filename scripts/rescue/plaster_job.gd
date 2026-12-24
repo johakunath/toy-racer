@@ -6,7 +6,7 @@ class_name PlasterJob extends RescueJob
 
 enum Part { FALLEN, BOARDING, PLASTERS, BOUNCE, DONE }
 
-const SPOTS := [Vector2(-0.02, 0.86), Vector2(-0.2, 0.42), Vector2(0.2, 0.14)]   ## shares of its height: forehead, arm, foot
+const SPOTS := [Vector2(0.0, 0.73), Vector2(-0.2, 0.42), Vector2(0.2, 0.14)]   ## shares of its height: forehead, arm, foot
 const HOPS := [Vector3(-0.4, 0, 5.6), Vector3(1.6, 0, 6.8), Vector3(3.6, 0, 7.6), Vector3(5.6, 0, 8.4)]
 const BED := Vector3(0, 0, 7.6)
 const MATTRESS := 1.78
@@ -41,6 +41,7 @@ var _bounce := -1
 var _bounce_time := 0.0
 var _balloons: Array[Dictionary] = []
 var _rider: RescueActor
+var _rider_hop: Tween
 
 func stops() -> int:
 	return 2
@@ -98,6 +99,10 @@ func start() -> void:
 		e.kart.visual.scale = Vector3.ONE * 2.0
 	if stop == 0:
 		part = Part.BOARDING
+		var ambulance := explorers[0].kart.visual
+		ambulance.roof_locked = true
+		ambulance.roof_open = false
+		ambulance.set_roof_open(0.0)
 		var up := create_tween().set_parallel(true)
 		up.tween_property(_patient.body, "rotation", Vector3.ZERO, 0.5).set_delay(0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		up.tween_property(_patient.body, "position:y", 0.0, 0.5).set_delay(0.7)
@@ -106,6 +111,8 @@ func start() -> void:
 		return
 	part = Part.PLASTERS
 	if _rider:
+		explorers[0].kart.honked.disconnect(_hop_on_roof)
+		explorers[0].kart.visual.roof_locked = false
 		_rider.queue_free()
 		_rider = null
 	_patient.reparent(there, false)
@@ -184,7 +191,13 @@ func _climb_in() -> void:
 		kart.visual.add_child(_rider)
 		_rider.position = Vector3(0, top, 0)
 		UiKit.play(self, "giggle", -4.0)
+		kart.honked.connect(_hop_on_roof)
 		kart.honk())
+
+## The horn makes the patient on the roof hop (the roof itself stays shut under it).
+func _hop_on_roof() -> void:
+	if _rider and not (_rider_hop and _rider_hop.is_running()):
+		_rider_hop = _rider.hop_to(_rider.position, 0.7, 0.4, false)
 
 # --- On the bed ------------------------------------------------------------------------------
 

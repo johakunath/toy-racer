@@ -277,7 +277,7 @@ def text(words, at, right, up, size, colour, deep=0.006):
     c.align_x, c.align_y = "CENTER", "CENTER"
     c.size = size
     c.extrude = deep
-    c.offset = size * 0.008
+    c.offset = 0.0 if "M" in words else size * 0.008  # thicker letters; an M fills up
     c.resolution_u = 3
     o = bpy.data.objects.new("text", c)
     bpy.context.scene.collection.objects.link(o)

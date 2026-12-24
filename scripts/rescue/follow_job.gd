@@ -6,7 +6,9 @@ class_name FollowJob extends RescueJob
 
 enum Part { PLAYING, LURE, FOLLOW, REUNION, DANCE, DONE }
 
-const GAP := 3.6                 ## metres the baby keeps behind the police car
+const GAP := 0.6                 ## metres the baby keeps behind the police car ...
+const BESIDE := 2.5              ## ... and to its right: behind it, it would stand in front of the camera
+const SMALL := 0.62              ## its size on the road (in the scenes it is bigger)
 const TOO_FAR := 17.0            ## of way behind: it sits down and calls
 const FOUND := 7.0               ## this near again: it gets up
 const RUN := 0.84                ## its top speed, as a share of the car's ...
@@ -32,6 +34,8 @@ var _hop := 0
 var _hop_wait := 0.0
 var _was: Array[bool] = []
 var _speed := 0.0
+var _at := Vector3.ZERO          ## where it is on the car's track (it runs beside it)
+var _side := 0.0
 var _confetti: Array[Dictionary] = []
 var lost_count := 0              ## how often it was left behind (for the checks)
 
@@ -69,7 +73,7 @@ func speed_share(leg: int) -> float:
 func parking(index: int, _count: int) -> Transform3D:
 	if stop == 0:
 		var side := 1.0 if index == 0 else -1.0
-		return Transform3D(Basis(Vector3.UP, PI - side * 0.7), Vector3(side * 5.2, 0, 8.0))
+		return Transform3D(Basis(Vector3.UP, PI - side * 0.7), Vector3(side * 4.6, 0, 5.0))
 	return Transform3D(Basis(Vector3.UP, PI + 0.6), Vector3(-9.0 - index * 5.0, 0, 15.5 - index * 1.5))
 
 func start() -> void:
@@ -83,8 +87,8 @@ func start() -> void:
 		e.kart.visual.scale = Vector3.ONE * 1.7
 	if stop == 0:
 		part = Part.LURE
-		stage.open(to_scene(Vector3(0, 6.4, 26)), to_scene(Vector3(0, 3.2, 0)), 38.0)
-		stage.move(to_scene(Vector3(0, 5.0, 20)), to_scene(Vector3(0, 2.6, 1)), 38.0, 1.4)
+		stage.open(to_scene(Vector3(0, 6.0, 24)), to_scene(Vector3(0, 2.8, 0)), 38.0)
+		stage.move(to_scene(Vector3(0, 3.6, 15.5)), to_scene(Vector3(0, 1.9, 1)), 38.0, 1.4)
 		return
 	part = Part.REUNION
 	_call.visible = false
@@ -92,6 +96,9 @@ func start() -> void:
 	_baby.top_level = false
 	_baby.reparent(there, false)
 	_baby.position = Vector3(-7.0, 0, 13.0)
+	_baby.scale = Vector3.ONE
+	_baby.body.position = Vector3.ZERO
+	_baby.body.rotation = Vector3.ZERO
 	stage.open(to_scene(Vector3(0, 9.5, 40)), to_scene(Vector3(0, 6.6, 2)), 42.0)
 	stage.move(to_scene(Vector3(0, 7.6, 33)), to_scene(Vector3(0.5, 5.6, 2)), 42.0, 1.6)
 
@@ -118,7 +125,7 @@ func _tick_lure(pressed: bool) -> void:
 		_hop_wait = 0.0
 		_hop += 1
 		if _hop <= 3:
-			_baby.hop_to(Vector3([0.8, -0.7, 1.4][_hop - 1], 0, _hop * 1.8), 1.3, 0.42, false)
+			_baby.hop_to(Vector3([0.8, -0.7, 0.4][_hop - 1], 0, _hop * 1.2), 1.3, 0.42, false)
 			_chirp(0.0)
 			explorers[0].kart.honk()
 		elif _hop == 4:
@@ -153,8 +160,11 @@ func set_off() -> void:
 		return
 	_baby.top_level = true
 	var from := leader().kart.ground_position()
-	_baby.global_transform = Transform3D(Basis.IDENTITY, from - leader().kart.forward() * GAP)
-	_crumbs = [_baby.global_position]
+	_at = from - leader().kart.forward() * (GAP + 0.5)
+	_side = 0.0
+	_baby.global_transform = Transform3D(Basis.IDENTITY, _at)
+	_baby.scale = Vector3.ONE * SMALL
+	_crumbs = [_at]
 	_speed = 0.0
 
 func drive(delta: float) -> void:
@@ -164,13 +174,13 @@ func drive(delta: float) -> void:
 	var ahead := car.ground_position()
 	if ahead.distance_to(_crumbs.back()) > CRUMB:
 		_crumbs.append(ahead)
-	var here := _baby.global_position
+	var here := _at
 	if _sitting:
 		_call_wait -= delta
 		if _call_wait <= 0.0:
 			_call_wait = 2.2
 			_chirp(4.0)
-			_baby.hop_to(here, 0.9, 0.4, false)
+			_baby.hop_to(_baby.position, 0.9, 0.4, false)
 		if here.distance_to(ahead) < FOUND:
 			_sitting = false
 			_call.visible = false
@@ -195,16 +205,18 @@ func drive(delta: float) -> void:
 		else:
 			here += to.normalized() * step
 			step = 0.0
-	var moved := here - _baby.global_position
-	_baby.global_position = here
+	var moved := here - _at
+	_at = here
 	if Vector2(moved.x, moved.z).length() > 0.002:
 		_baby.rotation.y = lerp_angle(_baby.rotation.y, atan2(moved.x, moved.z), 1.0 - exp(-10.0 * delta))
+	_side = move_toward(_side, BESIDE, delta * 2.5)
+	_baby.global_position = _at - Basis(Vector3.UP, _baby.rotation.y).x * _side
 	var gait := clampf(_speed / 6.0, 0.0, 1.0)
 	_baby.body.position.y = absf(sin(_time * 11.0)) * 0.34 * gait
 	_baby.body.rotation.z = sin(_time * 11.0) * 0.16 * gait
 
 func lost() -> Vector3:
-	return _baby.global_position if _sitting and stop == 1 else Vector3.INF
+	return _at if _sitting and stop == 1 else Vector3.INF
 
 # --- At the museum ---------------------------------------------------------------------------
 
