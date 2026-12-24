@@ -227,6 +227,25 @@ RACE_SONGS = {
 }
 
 WORLD_SONGS = {
+    # Scoop, pat, plop: short notes with room for the bricks, a run up before the clock ends.
+    "sandkasten": Song(
+        "Scoop and Pop", 124, 4, "mallet", "tines", "skip",
+        "F3 Bb3 F3 C3 Dm2 Bb3 Gm2 C3 Bb3 F3 C3 F3",
+        """
+        F4 . A4 C5 . A4 C5 .
+        D5 . Bb4 D5 F5 ~ D5 .
+        C5 . A4 F4 . A4 C5 F5
+        E5 . C5 E5 G5 ~ . .
+        F5 . F5 D5 A4 . D5 F5
+        D5 . F5 Bb5 . A5 F5 .
+        G5 . Bb5 G5 D5 . G5 A5
+        G5 E5 C5 E5 G5 ~ C6 .
+        Bb5 . F5 D5 . F5 Bb5 .
+        A5 . C6 A5 F5 ~ C5 .
+        E5 F5 G5 A5 Bb5 G5 E5 C5
+        F5 . A5 . F5 ~ . .
+        """,
+    ),
     "wohnzimmer": Song(
         "Little Things", 77, 3, "tines", "flute", "waltz",
         "F2 C3 Dm3 Am2 Bb2 F2 Gm2 C3 Bb2 Gm2 C3 F2",

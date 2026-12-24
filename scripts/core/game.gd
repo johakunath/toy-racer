@@ -377,7 +377,13 @@ func award_cup_stars(order: Array[Racer]) -> void:
 
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(EXPLORE_SCENE if mode == Mode.EXPLORE else RESCUE_SCENE if mode == Mode.RESCUE else RACE_SCENE)
+	get_tree().change_scene_to_file(open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+
+## The scene of a mode without a race track (Entdecken's worlds, the Einsatz).
+func open_scene() -> String:
+	if mode == Mode.RESCUE:
+		return RESCUE_SCENE
+	return world.mode_scene if world and world.mode_scene != "" else EXPLORE_SCENE
 
 func go_to_menu() -> void:
 	came_from_cup = cup

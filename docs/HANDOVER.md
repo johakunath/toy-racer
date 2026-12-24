@@ -2,6 +2,47 @@
 
 Updated 24 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 24 Dec 2026: Sandkasten, everybody fills one jar (cloud session)
+
+![](img/sandkasten-2026-12-24.jpg)
+
+- **New arena**, picked like a world: Entdecken, then "Sandkasten". Bricks pop out of the sand, everybody drives through
+  them, they fly into the family's jar. After 90 seconds the bricks build a figure (duck or toadstool, dinosaur or elephant,
+  rocket or fire engine: the more bricks, the bigger). There is always one; nobody loses and no player's number is shown.
+- A mole with a helmet throws bricks and ducks when a kart comes; golden bricks count five; in the last 15 seconds it
+  rains bricks. Traktor and Bauarbeiterin drive along and help, slower than the players.
+- **A kid who gets no brick for a while** reaches farther and the next bricks pop up beside him (holding one key all the
+  time: 45 bricks in a round, 9 without this).
+- Code `scripts/arena/` (`BrickArena` extends `Explore`; `BrickFigure` holds the figures as simple shapes); the sandbox is
+  built by `tools/build_sandbox.gd`. A world with a game of its own names its scene in `mode_scene` (`WorldDef`).
+  Pictures: `--mode=explore --world=sandkasten --shots=<folder> --quick=26 --stock=120 --figure=dino --sharp=0.5`.
+- **Tune after playing:** `GOALS`, `HELPER_SPEED`, `SECONDS` at the top of `brick_arena.gd`.
+
+## 24 Dec 2026: Bergab-Abenteuer, a race from A to B (cloud session)
+
+![](img/bergab-2026-12-24.jpg)
+
+- **New track** (sketch B): 1.96 km from a snowy summit (114 m) down to the lake. Piste with sledges and snowmen, ice cave,
+  a spiral on a viaduct round a rock needle, waterfall, forest, a meadow with cows (and a side lane), the village, a splash
+  through the lake, finish. About 3.5 minutes at Kid speed.
+- **No laps:** the race ends at `finish_s` in the track's `.tres`; the screen shows five dots, one per stage, instead of laps.
+- **Behind the finish a cable car** carries everybody back up in 16 seconds (free drive, or `--laps=2`).
+- Builder config `"bergab"` in `build_round_track.gd`; still parts `tools/track_alpine.gd`; what moves
+  `scripts/track/alpine_life.gd`; shaders `alpine`, `brook`, `ice`, road materials 33 to 37; light `Look.ALPINE`. Music
+  "Downhill Yodel" (`map_music.py bergab`).
+- **Not tested:** frame rate on the PC (this is the biggest outdoor map so far), and nobody has heard the music.
+
+## 24 Dec 2026: three more Einsätze (cloud session)
+
+![](img/kiez-einsatz-2-2026-12-24.jpg)
+
+- **Cat in the tree (Feuerwehr):** left and right turn the ladder, the cat climbs onto the basket and rides down.
+- **Ducks on the street (Polizei):** the duck family follows him across while the cars wait.
+- **T-Rex with toothache (Krankenwagen):** brush left and right, he rinses, then roars with shining teeth.
+- **Every evening is different:** one mission per vehicle, the next evening another one (`Game.evening_missions()`).
+  For checks: `--evening=N`, `--mission=<id>`; one job is `LadderJob`, `DucksJob`, `BrushJob` in `scripts/rescue/`.
+- **Couch test:** does he say who has to come before he sees the vehicles? Does he laugh at the T-Rex or is the roar too loud?
+
 ## 24 Dec 2026: the open living room looks lived in (cloud session)
 
 ![](img/entdecken-wohnzimmer-2026-12-24.jpg)

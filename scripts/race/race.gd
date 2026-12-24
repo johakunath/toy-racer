@@ -69,7 +69,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process(false)
 		set_process_unhandled_input(false)  # no pause menu exists in this frame
-		get_tree().change_scene_to_file.call_deferred(Game.EXPLORE_SCENE if Game.mode == Game.Mode.EXPLORE else Game.RESCUE_SCENE)
+		get_tree().change_scene_to_file.call_deferred(Game.open_scene())
 		return
 	_build_world()
 	_spawn_racers()

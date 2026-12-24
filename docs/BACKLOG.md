@@ -56,7 +56,7 @@ Spielzeugstadt.
 | Sternenbahn | Lap course, toy space | Rainbow road like a cloverleaf round planets, two long jumps, a rocket that starts and lands | **Built 23 Dec 2026** (738 m, 5 laps) |
 | Piratenbad | Lap course | A bathroom: over the bathtub's rim, across a pirate ship, through a washing machine | **Built 24 Dec 2026** (716 m, 4 laps) |
 | Bergab-Abenteuer | A to B | From a snowy summit down to the lake (sketch B): ice cave, spiral on a viaduct, waterfall, meadow, splash. A cable car carries everybody back up | **Built 24 Dec 2026** (1.96 km down, about 3.5 minutes at Kid speed) |
-| Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | Idea, not decided |
+| Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | **Built 24 Dec 2026**: the bricks build a figure at the end |
 
 Building blocks these need (build once, reuse):
 
