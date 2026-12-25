@@ -2,6 +2,21 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: rain and night in the open worlds (cloud session)
+
+![](img/nachts-2026-12-25.jpg)
+
+The choice "Wetter" (Sonne, Regen, Nacht) is now on the Entdecken page too, for all five worlds and for Verstecken.
+
+- **Night:** up to 40 paper lanterns stand along walls and hedges, one beside every friend. The karts have headlights and a glow in the
+  player's colour, the lost things shine from far away. Garden: fairy lights, fireflies and warm windows. Living room: dusk over the
+  river, lamps and the tent are lit. **Kinderzimmer:** the ceiling lamp is just off; his light switch works as always.
+- **Rain:** outside it rains with puddles and a rainbow, inside soap bubbles float, as on the tracks.
+- Kiez-Einsatz still has only day: its scenes are lit for it.
+- Code: `scripts/explore/open_weather.gd`; what lights up in a world: `evening_falls()` (group "bedtime"). A world with its own light
+  switch: `own_night` in its `.tres`. Checks: six of the existing runs now drive at night or in the rain. By hand: `--weather=1|2`.
+- **Not tested:** the frame rate with 40 lanterns and two players. If it is too low, `SmoothPlay` switches off every other lantern light.
+
 ## 25 Dec 2026: the podium after every race (cloud session)
 
 ![](img/siegertreppe-2026-12-25.jpg)

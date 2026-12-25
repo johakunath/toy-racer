@@ -27,7 +27,7 @@ const BRICK_CLEAR := 7.0         ## metres kept free around stars, turbo pads an
 ## count as last place (strong catch-up items).
 const ITEM_GAP_FROM := 10.0
 const ITEM_GAP_FULL := 50.0
-const PODIUM_CLEAR := 7.0        ## metres round the podium without stars and bricks
+const PODIUM_CLEAR := 18.0       ## metres round the podium (up to the camera) without stars and bricks
 const FINISH_WAIT := 30.0        ## a finished kid waits at most this long for a grown-up
 ## Nodes of a track scene (written by the track builders) that the race looks up by name.
 const STARS_NODE := "Stars"
