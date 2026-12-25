@@ -33,6 +33,8 @@ const CARD_RIM := Vector2i(24, 60)
 var _track_block: Control
 var _world_block: Control
 var _world_buttons: Array[Button] = []
+var _hide_block: Control         ## Entdecken: look for the lost things, or play hide-and-seek
+var _hide_buttons: Array[Button] = []
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
@@ -268,7 +270,9 @@ func _build_options_page() -> void:
 	for def in Game.worlds:
 		var button := _picture_button(def.picture, def.display_name, world_group, [456, 392, 300][clampi(Game.worlds.size() - 3, 0, 2)]) if def.picture \
 				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
-		button.pressed.connect(func() -> void: Game.world = def)
+		button.pressed.connect(func() -> void:
+			Game.world = def
+			_hide_block.visible = def.mode_scene == "")
 		world_row.add_child(button)
 		_world_buttons.append(button)
 
@@ -281,6 +285,16 @@ func _build_options_page() -> void:
 	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	settings_row.add_theme_constant_override("separation", 70)
 	column.add_child(settings_row)
+
+	# Spiel (Entdecken only): the lost things or hide-and-seek. The Sandkasten has its own game.
+	var hide_group := ButtonGroup.new()
+	var hide_row := _option_row(settings_row, "Spiel")
+	_hide_block = hide_row.get_parent()
+	for i in 2:
+		var button := _small_option([["search", "hide"][i]], ["Suchen", "Verstecken"][i], hide_group, 218)
+		button.pressed.connect(func() -> void: Game.hiding = i == 1)
+		hide_row.add_child(button)
+		_hide_buttons.append(button)
 
 	# Tempo: one, two or three arrows.
 	var speed_group := ButtonGroup.new()
@@ -751,6 +765,8 @@ func _show(page: Page) -> void:
 			var world_index := Game.worlds.find(Game.world)
 			if world_index >= 0:
 				_world_buttons[world_index].button_pressed = true
+			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
+			_hide_buttons[1 if Game.hiding else 0].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			# Rain and night are for the tracks; the open worlds have their own evening.
@@ -825,6 +841,7 @@ func _dev_shot() -> void:
 		var mode_name: String = Game.smoke_args.get("mode", "race")
 		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
+		Game.hiding = Game.smoke_args.get("hiding", "0") == "1"
 		if mode_name == "draw":  # an album of painted tracks to look at
 			Game.set("_settings", ConfigFile.new())
 			for k in 4:

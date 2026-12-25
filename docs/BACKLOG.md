@@ -145,7 +145,7 @@ builds. What is left:
 | --- | --- | --- |
 | World | A door between the living room and the Kinderzimmer (drive from one open world into the other) | Later |
 | World | A race track that runs through the open room | Later (Johannes) |
-| Play | Hide-and-seek: dad hides the remote, son finds it | Later (Johannes) |
+| Play | Hide-and-seek: built on 25 Dec 2026 as "Verstecken" (the players themselves hide). Dad hiding the remote control is still open | Done |
 | Play | "Catch Papa", bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows) | When he wants more to do |
 | Play | A cushion ramp up onto the sofa (in the brief; left out of the first version) | Next Entdecken round |
 | Tuning | Pull toward the next thing: 22 % now; hands off he finds about 5 of 8 in 90 s. Lower it if it feels like autopilot | After he plays it |

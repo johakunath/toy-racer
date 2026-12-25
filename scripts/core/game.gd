@@ -22,6 +22,7 @@ const RACE_SCENE := "res://scenes/race.tscn"
 ## The open living room (mode "Entdecken"): no track, no laps.
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
 const RESCUE_SCENE := "res://scenes/rescue.tscn"
+const HIDE_SCENE := "res://scenes/hide.tscn"
 ## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
 const DRAW_SCENE := "res://scenes/draw.tscn"
 const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
@@ -62,6 +63,8 @@ var worlds: Array[WorldDef] = []
 ## The Kiez-Einsatz's missions (data/missions), in their order.
 var missions: Array[MissionDef] = []
 var world: WorldDef
+## In Entdecken: "Verstecken" (hide-and-seek) instead of looking for the lost things.
+var hiding := false
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
 var smoke := false
@@ -106,6 +109,7 @@ func _ready() -> void:
 	weather = clampi(int(smoke_args.get("weather", _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
 	music_on = _settings.get_value("options", "music", true)
 	rumble_on = _settings.get_value("options", "rumble", true)
+	hiding = _settings.get_value("options", "hiding", false)
 	_load_catalog()
 	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
 	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
@@ -281,6 +285,7 @@ func save_options() -> void:
 	_settings.set_value("options", "weather", weather)
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
+	_settings.set_value("options", "hiding", hiding)
 	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
 	_settings.set_value("options", "world", world.id if world else "")
 	_save()
@@ -488,6 +493,7 @@ func play_sticker(id: String) -> bool:
 			track = track_by_id(what)
 		"world":
 			mode = Mode.EXPLORE
+			hiding = false
 			world = world_by_id(what)
 		"mission":
 			mode = Mode.RESCUE
@@ -512,7 +518,9 @@ func race_on(painted: TrackDef) -> void:
 func open_scene() -> String:
 	if mode == Mode.RESCUE:
 		return RESCUE_SCENE
-	return world.mode_scene if world and world.mode_scene != "" else EXPLORE_SCENE
+	if world and world.mode_scene != "":
+		return world.mode_scene
+	return HIDE_SCENE if hiding else EXPLORE_SCENE
 
 func go_to_menu() -> void:
 	came_from_cup = cup
