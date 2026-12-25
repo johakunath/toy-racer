@@ -167,7 +167,7 @@ func _make_popcorn() -> void:
 		var a := TAU * k / 4.0
 		corn.ball(Vector3(cos(a) * 0.13, 0.05 * float(k % 2), sin(a) * 0.13), Vector3.ONE * 0.17, Color("fff3cf"))
 	_popcorn = GPUParticles3D.new()
-	_popcorn.draw_pass_1 = corn.build().mesh
+	_popcorn.draw_pass_1 = corn.mesh()
 	_popcorn.process_material = move
 	_popcorn.amount = 12
 	_popcorn.lifetime = 1.2

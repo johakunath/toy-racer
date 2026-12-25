@@ -126,18 +126,22 @@ func add(arrays: Array, xform: Transform3D, color: Color) -> void:
 
 ## The finished figure as one MeshInstance3D (empty parts are fine).
 func build(shadow := true) -> MeshInstance3D:
-	var mesh := ArrayMesh.new()
-	for color: Color in _parts:
-		var st := _parts[color] as SurfaceTool
-		st.index()
-		st.commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, material(color, _rough, _coat))
-	_parts.clear()
 	var node := MeshInstance3D.new()
-	node.mesh = mesh
+	node.mesh = mesh()
 	if not shadow:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
+
+## Only the mesh, for things that stand about many times.
+func mesh() -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for color: Color in _parts:
+		var st := _parts[color] as SurfaceTool
+		st.index()
+		st.commit(made)
+		made.surface_set_material(made.get_surface_count() - 1, material(color, _rough, _coat))
+	_parts.clear()
+	return made
 
 static func material(color: Color, rough := 0.6, coat := 0.0) -> StandardMaterial3D:
 	var key := "%s/%.2f/%.2f" % [color.to_html(), rough, coat]

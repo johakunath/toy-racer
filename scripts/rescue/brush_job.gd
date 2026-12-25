@@ -92,6 +92,9 @@ func build() -> void:
 	if not Surf.unseen():
 		_build_water()
 		_build_twinkles()
+	else:
+		add_child(_water)
+		add_child(_bubbles)
 
 ## A white bandage round his cheeks with a bow on top: toothache, as in the picture books.
 func _tie() -> Node3D:

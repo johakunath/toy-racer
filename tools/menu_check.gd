@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 20:
+	if _album_step < 22:
 		_album_step += 1
 		_check_album()
 		return false
