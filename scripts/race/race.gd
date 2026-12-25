@@ -65,12 +65,12 @@ func _ready() -> void:
 		_rng.seed = Game.smoke_seed  # a test run can be replayed ("--seed=N")
 	if Game.players.is_empty():
 		_use_default_setup()
-	if Game.mode == Game.Mode.EXPLORE or Game.mode == Game.Mode.RESCUE:
+	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW]:
 		# "--mode=explore" (checks) or a stale setting: the open living room has its own scene.
 		set_physics_process(false)
 		set_process(false)
 		set_process_unhandled_input(false)  # no pause menu exists in this frame
-		get_tree().change_scene_to_file.call_deferred(Game.open_scene())
+		Game.start_race.call_deferred()
 		return
 	_build_world()
 	_spawn_racers()
@@ -121,7 +121,10 @@ func _build_world() -> void:
 	_world.name = "World"
 	add_child(_world)
 	Atmosphere.weather = Game.weather
-	track = (load(Game.track.scene_path) as PackedScene).instantiate() as Track
+	if Game.track.drawing:
+		track = DrawnTrack.build(Game.track.drawing)
+	else:
+		track = (load(Game.track.scene_path) as PackedScene).instantiate() as Track
 	_world.add_child(track)
 	_karts = Node3D.new()
 	_karts.name = "Karts"

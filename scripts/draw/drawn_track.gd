@@ -10,8 +10,10 @@ const GROUND := -0.18
 const EDGE := HALF_WIDTH + 0.6
 const CARDS := 95                ## pictures on the track, the painted ones among them
 
+static var _lines := {}
+
 var line: PaintedLine
-var bent := {}                   ## picture number -> where it stands now (Vector3), for the show
+var bent := {}                   ## number of a painted picture -> where it stands now (Vector3)
 
 var _rng := RandomNumberGenerator.new()
 var _taken: Array[Vector3] = []  ## x, z, radius
@@ -24,10 +26,34 @@ static func build(drawing: Drawing) -> Track:
 	return DrawnTrack.new().make(drawing)
 
 static func laps(length: float) -> int:
-	return clampi(roundi(RACE_METRES / maxf(length, 1.0)), 3, 7)
+	return clampi(roundi(RACE_METRES / maxf(length, 1.0)), 3, 6)
+
+## What the race and the menu need to know about a painted track.
+static func def_for(drawing: Drawing) -> TrackDef:
+	var def := TrackDef.new()
+	def.id = ID
+	def.display_name = "Unsere Strecke"
+	def.drawing = drawing
+	var painted := line_of(drawing)
+	def.laps = laps(painted.length())
+	var far := 1.0
+	for p in painted.points:
+		far = maxf(far, maxf(absf(p.x), absf(p.y)))
+	for p in painted.points:
+		def.outline.append(p / far)
+	return def
+
+## The drivable line of a drawing. The last few are remembered: the show, the race and the menu ask.
+static func line_of(drawing: Drawing) -> PaintedLine:
+	var key := hash(drawing.line)
+	if not _lines.has(key):
+		if _lines.size() > 8:
+			_lines.clear()
+		_lines[key] = PaintedLine.from(drawing.line)
+	return _lines[key]
 
 func make(drawing: Drawing) -> Track:
-	line = PaintedLine.from(drawing.line)
+	line = line_of(drawing)
 	var cfg := {"id": ID, "points": Array(line.points), "point_heights": Array(line.heights), "zones": [[0.0, "buntstift"]]}
 	if line.jump_s > 0.0:
 		cfg["jump"] = line.jump_s

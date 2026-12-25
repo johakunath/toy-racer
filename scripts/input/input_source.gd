@@ -45,6 +45,10 @@ func read(control_mode: int) -> Intent:
 	_prev_gift = gift_now
 	return _intent
 
+## What it read last (before any assist): the stamp of "Strecke malen" looks at the buttons.
+func latest() -> Intent:
+	return _intent
+
 ## Called once per frame by menus. Returns which menu buttons were pressed this frame.
 func menu_poll() -> Dictionary:
 	var raw := _read_menu_raw()

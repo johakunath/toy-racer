@@ -298,12 +298,26 @@ def vogel(s):
     s.dot(66, 47, 2.4, INK)
 
 
+def flagge(s):
+    """The chequered flag at the start of the sheet."""
+    s.line([(22, 1), (22, 50), (23, 96)], DARK_BROWN, 5.0)
+    s.line([(22, 1), (22, 50), (23, 96)], GOLD, 2.6)
+    s.fill([(25, 93), (55, 88), (92, 94), (91, 52), (56, 46), (25, 51)], (245, 245, 240), 20)
+    for row in range(4):
+        for col in range(6):
+            if (row + col) % 2 == 0:
+                x, y = 25 + col * 11.1, 82 - row * 10.4 + 2.6 * math.cos(col * 0.95)
+                s.fill([(x, y), (x + 11, y), (x + 11, y + 10.4), (x, y + 10.4)], (36, 36, 46), 60, 1.7, 0.7, False)
+    s.line([(25, 93), (55, 88), (92, 94), (91, 52), (56, 46), (25, 51)], INK, 2.4, True)
+    s.dot(23, 96, 3.4, RED)
+
+
 def herz(s):
     s.shaped([(50, 14), (14, 48), (14, 72), (30, 84), (46, 78), (50, 68), (54, 78), (70, 84), (86, 72), (86, 48)], RED, DARK_RED, 40, 3.2)
     face(s, 50, 58, 1.2)
 
 
-PICTURES = [baum, tanne, blume, haus, pilz, dino, katze, rakete, schnecke, auto, eis, herz, sonne, wolke, regenbogen, vogel]
+PICTURES = [baum, tanne, blume, haus, pilz, dino, katze, rakete, schnecke, auto, eis, herz, sonne, wolke, regenbogen, vogel, flagge]
 
 
 def main():
