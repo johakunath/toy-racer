@@ -26,6 +26,11 @@ const LATE_SECONDS := Vector2(5.0, 13.0)  ## with the gentle pull alone a kart c
 const DOOR_HAND := 0.3            ## how much a door's opening helps him in ...
 const DOOR_SECONDS := 0.8         ## ... and for how long after he let go of the stick (never a kid who only watches)
 const STICK_FEEL := 0.9
+## A fast kart that turns toward the thing eases off, or it circles round a narrow way in for ever
+## (Kid speed is never this fast): from this angle on, down to this many m/s, with this much gas.
+const TURN_OFF := 0.7
+const TURN_SPEED := 13.0
+const TURN_GAS := 0.4
 const STUCK_SPEED := 1.2          ## m/s
 const KID_STUCK_SECONDS := 1.0    ## then back out ...
 const OTHER_STUCK_SECONDS := 4.0   ## grown-ups and bots: only when really stuck (like the race rescue)
@@ -129,6 +134,10 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	var want := lerpf(CRUISE, 1.0, clampf(raw.accelerate, 0.0, 1.0))
 	if ahead > 0.0:
 		want = minf(want, lerpf(CRUISE, SLOW_NEAR, ahead))
+	if guide != Vector3.ZERO and kart.speed() > TURN_SPEED:
+		var side := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
+		if absf(side) > TURN_OFF and (_rest > PULL_AFTER or raw.steer * side < -0.15):
+			want = minf(want, TURN_GAS)
 	_out.accelerate = want
 	_out.brake = 0.0
 	_out.drift = false

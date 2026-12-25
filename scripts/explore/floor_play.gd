@@ -300,6 +300,7 @@ func _tip(delta: float) -> void:
 func domino_drill() -> bool:
 	if _at.is_empty():
 		_make_dominoes()
+	_karts.clear()   # nobody drives on in this drill: a kart standing there would keep them down for ever
 	_start_chain(_at.size() / 3)
 	var down := _ends_at
 	var fell := 0
