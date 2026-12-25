@@ -131,6 +131,11 @@ func quiet() -> void:
 func holder() -> Node3D:
 	return _holder
 
+## He got his thing before they went through a door: no bubble, he is happy.
+func has_it_already() -> void:
+	state = State.HAPPY
+	_bubble.visible = false
+
 ## The thing arrived: the bubble pops, three jumps and a spin.
 func be_happy() -> void:
 	state = State.HAPPY

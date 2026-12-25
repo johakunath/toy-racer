@@ -113,6 +113,9 @@ func _build_overlay() -> void:
 	_garage.parked.connect(_after_parking)
 	_garage.asleep.connect(_sleep)
 
+func _with_doors() -> bool:
+	return false
+
 ## Its scenes are lit for the day.
 func _weather() -> Atmosphere.Weather:
 	return Atmosphere.Weather.OWN

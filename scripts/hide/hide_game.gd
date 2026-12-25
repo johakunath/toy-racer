@@ -118,6 +118,9 @@ func _new_place(kind: String, at: Vector3, guest: int) -> HidePlace:
 	_place_fields[place] = map.field_to(at)
 	return place
 
+func _with_doors() -> bool:
+	return false
+
 func no_lantern_spots() -> Array[Vector3]:
 	var out := super()
 	for place in places:

@@ -8,9 +8,15 @@ class_name ExploreSmoke extends Node
 ##   --top=1, --look=x,y,z,tx,ty,tz   a fixed camera on the first player's screen, for pictures
 ##   --found=N     the first N things are found at once (ending pictures); --leave=<id> keeps that one
 ##   --expect=<id> this lost thing must be found (a way up somewhere: "sock" on the car park roof)
+##   --tour=1      through a PictureDoor into every world and back; what was found must stay found
 ##   --perf=1      frame rate report (run with a window and --disable-vsync)
 
 var explore: Explore
+
+static var _tour_start := ""     ## the world a tour began in
+static var _tour_found := {}      ## world id -> how many things were found when they left it
+static var _tour_seconds := 0.0
+static var _tour_resets := 0
 
 var _night_time := 0.0
 var _shot_done := false
@@ -71,16 +77,11 @@ func _physics_process(delta: float) -> void:
 		var n := clampi(int(args["found"]), 0, explore.things.size())
 		for k in n:
 			var thing := explore.things[k]
-			if thing.found or thing.carrier != null or thing.id == str(args.get("leave", "")):
-				continue
-			var friend: ToyFriend = explore.friends.get(thing.for_friend)
-			if friend:
-				# A friend's thing goes to the friend, as if it had been carried there.
-				thing.fly_to(friend.hand_spot())
-				friend.be_happy()
-			else:
-				thing.celebrate()
-			explore.mark_found(thing, explore.explorers[0])
+			if not thing.found and thing.carrier == null and thing.id != str(args.get("leave", "")):
+				_find_now(thing)
+	if args.has("tour"):
+		_tour(delta)
+		return
 	if explore.state == Explore.State.NIGHT:
 		_night_time += delta
 	if args.has("shot") and not _shot_done:
@@ -108,6 +109,55 @@ func _physics_process(delta: float) -> void:
 	if not done and time < limit:
 		return
 	_report()
+
+func _find_now(thing: LostThing) -> void:
+	var friend: ToyFriend = explore.friends.get(thing.for_friend)
+	if friend:
+		# A friend's thing goes to the friend, as if it had been carried there.
+		thing.fly_to(friend.hand_spot())
+		friend.be_happy()
+	else:
+		thing.celebrate()
+	explore.mark_found(thing, explore.explorers[0])
+
+## "--tour=1": from door to door until they are back where they began. In every world two things
+## are found: one that lies about and one for a friend.
+func _tour(delta: float) -> void:
+	var here := Game.world.id
+	if explore._leaving or not explore.map.is_ready():
+		return
+	if explore.aim == null:
+		if _tour_start == "":
+			_tour_start = here
+		print("SMOKE   door %d: in %s with %d found" % [PictureDoor.trips, here, explore.found])
+		if explore.found != int(_tour_found.get(here, 0)):
+			_end_tour("%d things should be in the box" % int(_tour_found.get(here, 0)))
+			return
+		if PictureDoor.trips > 0 and here == _tour_start:
+			_end_tour("" if _tour_found.size() == 4 and _tour_resets == 0 else "%d worlds, %d helicopter rescues" % [_tour_found.size(), _tour_resets])
+			return
+		for wanted: bool in [true, false]:
+			for thing in explore.things:
+				if not thing.found and (thing.for_friend != "") == wanted:
+					_find_now(thing)
+					break
+		_tour_found[here] = explore.found
+		for door in explore.doors:
+			if explore.aim == null or not _tour_found.has(door.target.id) or (_tour_found.size() > 3 and door.target.id == _tour_start):
+				explore.aim = door
+		for e in explore.explorers:
+			e.assist.insist = 1.0
+	_tour_seconds += delta
+	if explore.play_time > 100.0:
+		_end_tour("nobody got through the door to %s" % explore.aim.target.id)
+	_tour_resets += explore.resets
+	explore.resets = 0
+
+func _end_tour(problem: String) -> void:
+	print("SMOKE mode=Entdecken tour: %d doors in %.0f s%s" % [PictureDoor.trips, _tour_seconds, "" if problem == "" else ": " + problem])
+	print("SMOKE RESULT: ", "PASS" if problem == "" else "FAIL")
+	_stop()
+	Game.quit_clean(0 if problem == "" else 1)
 
 func _stop() -> void:
 	set_physics_process(false)

@@ -30,6 +30,8 @@ var friends := {}                ## id -> ToyFriend
 var state := State.PLAYING
 var found := 0
 var views: Array[ChaseCamera] = []
+var doors: Array[PictureDoor] = []
+var aim: PictureDoor             ## for the checks: everybody is led to this door
 var resets := 0                  ## helicopter rescues so far (the checks want none at Kid speed)
 var play_time := 0.0
 var end_time := -1.0             ## seconds since the last find (bedtime), -1 before
@@ -38,13 +40,16 @@ var _karts: Node3D
 var _box: FindBox
 var _night: GoodNight
 var _pause: PauseMenu
-var _fields := {}                ## LostThing or ToyFriend -> PackedInt32Array
+var _fields := {}                ## LostThing, ToyFriend or PictureDoor -> PackedInt32Array
+var _came_from := ""             ## the world they left through a door ("" = a start from the menu)
+var _leaving := false            ## the picture of the next world is closing over the screen
 
 func _ready() -> void:
 	Game.mode = Game.Mode.EXPLORE
 	if Game.players.is_empty():
 		_use_default_setup()
 	var def := _world_def()
+	_came_from = PictureDoor.arrive()
 	var weather := _weather()
 	var dark_room := def != null and def.own_night and weather == Atmosphere.Weather.NIGHT
 	Atmosphere.weather = Atmosphere.Weather.OWN if dark_room else weather
@@ -57,9 +62,12 @@ func _ready() -> void:
 	if def and def.id == TownLandmarks.TOWN:
 		TownLandmarks.build(world)
 	_spawn_things()
+	if def and _with_doors():
+		_spawn_doors(def)
 	_spawn_explorers()
 	_build_views()
 	_build_overlay()
+	_remember_found()
 	if explorers.size() > 1:
 		SplitScreen.cheaper_shadows(world)
 		var karts: Array[Kart] = []
@@ -78,6 +86,10 @@ func _world_def() -> WorldDef:
 ## The weather picked in the menu. (Kiez-Einsatz and Malen keep their own light.)
 func _weather() -> Atmosphere.Weather:
 	return Game.weather
+
+## Doors into the other worlds (not while somebody hides, or on a rescue).
+func _with_doors() -> bool:
+	return true
 
 func _exit_tree() -> void:
 	Atmosphere.weather = Atmosphere.Weather.OWN  # the menu and the next world have their own light
@@ -137,6 +149,34 @@ func _spawn_things() -> void:
 			push_warning("Entdecken: %s is for %s, who is not in the room." % [thing.id, thing.for_friend])
 			thing.for_friend = ""
 
+func _spawn_doors(def: WorldDef) -> void:
+	for id: String in def.doors:
+		var other := Game.world_by_id(id)
+		if other == null or other.id != id:
+			push_warning("Entdecken: a door leads to %s, which is not there." % id)
+			continue
+		var door := PictureDoor.new(other)
+		var at := def.doors[id]
+		door.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(at.w)), Vector3(at.x, at.y, at.z))
+		world.add_child(door)
+		doors.append(door)
+
+## Back in a world of this trip: what they found here is still in the box.
+func _remember_found() -> void:
+	for id: String in PictureDoor.found.get(Game.world.id if Game.world else "", []):
+		for thing in things:
+			if thing.id != id:
+				continue
+			thing.found = true
+			found += 1
+			_box.fill(id, false)
+			var friend: ToyFriend = friends.get(thing.for_friend)
+			if friend:
+				friend.has_it_already()
+				thing.lie_at(friend.hand_spot())
+			else:
+				thing.hide()
+
 func _spawn_explorers() -> void:
 	_karts = Node3D.new()
 	_karts.name = "Karts"
@@ -151,7 +191,11 @@ func _spawn_explorers() -> void:
 		e.color = cfg.color()
 		e.display_name = cfg.driver.display_name if cfg.driver else "Spieler %d" % (i + 1)
 		var start := world.get_node_or_null("Spots/Start%d" % i) as Marker3D
-		_seat(e, cfg.kart, cfg.driver, start.global_transform if start else Transform3D(Basis(Vector3.UP, PI), Vector3(i * 6.0, 0, 40.0)))
+		var xform := start.global_transform if start else Transform3D(Basis(Vector3.UP, PI), Vector3(i * 6.0, 0, 40.0))
+		for door in doors:
+			if door.target.id == _came_from:
+				xform = door.way_out(i, Game.players.size())
+		_seat(e, cfg.kart, cfg.driver, xform)
 		cfg.source.swallow_held()
 		explorers.append(e)
 
@@ -194,6 +238,10 @@ func _build_overlay() -> void:
 		ids.append(thing.id)
 	_box = FindBox.new(ids)
 	overlay.add_child(_box)
+	if _came_from != "" and _world_def():
+		var wipe := DoorWipe.new(_world_def().picture)
+		overlay.add_child(wipe)
+		wipe.open()
 	_night = GoodNight.new()
 	overlay.add_child(_night)
 	_pause = PauseMenu.new()
@@ -205,10 +253,13 @@ func _physics_process(delta: float) -> void:
 	if not map.is_ready():
 		_build_map()
 	play_time += delta
+	if _leaving:
+		return
 	if state == State.PLAYING:
 		for e in explorers:
 			var guide := _guide(e)
 			e.assist.guide = guide
+			e.assist.door = _door_ahead(e.kart)
 			var bot := e.source as ExploreBot
 			if bot:
 				bot.guide = guide
@@ -218,6 +269,7 @@ func _physics_process(delta: float) -> void:
 		_check_pickups()
 		_check_gifts()
 		_soft_bumps()
+		_check_doors()
 	else:
 		_tick_ending(delta)
 
@@ -230,6 +282,9 @@ func no_lantern_spots() -> Array[Vector3]:
 		out.append(friend.global_position)
 	for marker in world.get_node("Spots").get_children():
 		out.append((marker as Node3D).global_position)
+	for door in doors:
+		out.append(door.global_position)
+		out.append(door.to_global(Vector3(0, 0, PictureDoor.OUT)))
 	return out
 
 func _build_map() -> void:
@@ -241,6 +296,8 @@ func _build_map() -> void:
 	for id: String in friends:
 		var friend: ToyFriend = friends[id]
 		_fields[friend] = map.field_to(friend.global_position + friend.global_basis.z * (friend.radius() + 2.0))
+	for door in doors:
+		_fields[door] = map.field_to(door.to_global(Vector3(0, 0, PictureDoor.OUT)))
 
 ## Which way to the next thing for this player: the friend while carrying, otherwise the
 ## nearest thing nobody has found or picked up yet (by the way round the furniture).
@@ -249,6 +306,10 @@ func _guide(e: Explorer) -> Vector3:
 		return Vector3.ZERO
 	var pos := e.kart.ground_position()
 	var target: Object = null
+	if aim:
+		var to := aim.global_position - pos
+		to.y = 0.0
+		return to.normalized() if aim.to_local(pos).length() < PictureDoor.OUT + 4.0 else map.direction(_fields[aim], pos)
 	if e.carrying:
 		target = friends.get(e.carrying.for_friend)
 	else:
@@ -282,6 +343,44 @@ func _check_pickups() -> void:
 				_box.carrying(thing.id, e.color)
 				UiKit.play(self, "gift", -2.0)
 				_hop(e)
+
+func _door_ahead(kart: Kart) -> Vector3:
+	for door in doors:
+		if door.aimed_at(kart):
+			return door.global_position
+	return Vector3.INF
+
+## Somebody drives into the picture: everybody goes along.
+func _check_doors() -> void:
+	if doors.is_empty() or state != State.PLAYING:
+		return
+	var karts: Array[Kart] = []
+	for e in explorers:
+		karts.append(e.kart)
+	for door in doors:
+		door.watch(karts)
+		if karts.any(func(kart: Kart) -> bool: return door.takes(kart)):
+			_go_through(door)
+			return
+
+func _go_through(door: PictureDoor) -> void:
+	_leaving = true
+	for e in explorers:
+		e.kart.intent.clear()
+		e.kart.frozen = true
+	Input.joy_connection_changed.disconnect(_on_joy_connection_changed)
+	UiKit.play(self, "chime", -3.0)
+	Music.stop(0.6)
+	var wipe := DoorWipe.new(door.target.picture)
+	_night.get_parent().add_child(wipe)
+	wipe.close(func() -> void:
+		while not door.is_loaded():
+			await get_tree().process_frame
+		var ids: Array[String] = []
+		for thing in things:
+			if thing.found:
+				ids.append(thing.id)
+		door.go_through(_world_def(), ids))
 
 func _check_gifts() -> void:
 	for id: String in friends:
@@ -429,7 +528,7 @@ func _dim_lights() -> void:
 # --- Pause ---------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if SplitScreen.is_pause_press(event) and state == State.PLAYING and not _pause.visible:
+	if SplitScreen.is_pause_press(event) and state == State.PLAYING and not _leaving and not _pause.visible:
 		_pause.open()
 		get_viewport().set_input_as_handled()
 
