@@ -13,14 +13,18 @@ const ROUNDS := 6
 const HEAD_START := 3            ## seconds, counted aloud; only the one with the hand waits
 const CATCH_RADIUS := 3.7        ## metres, flat: early, a hug and no crash
 const CAUGHT_SECONDS := 3.4
+const NOT_BEFORE := 1.5          ## seconds: who drives right back into the hand gets a moment
 ## Seconds of a chase after which he who drives away gets slower, and how slow in the end.
-const TIRED := Vector2(12.0, 45.0)
+const TIRED := Vector2(10.0, 36.0)
 const TIRED_SPEED := 0.55
 const INSIST := Vector2(18.0, 38.0)   ## the pull wins over a held stick
 const PULL := 0.42
 ## A toy lets a kid catch it, and does not catch him at once.
 const TOY_AWAY := 0.84
 const TOY_AFTER := 0.9
+## Papa gives a kid some room first: this slow at the start, full speed after so many seconds.
+const KIND_START := 0.62
+const KIND_UNTIL := Vector2(5.0, 16.0)
 const STRAIGHT := 20.0           ## this near and nothing between them: straight at him
 const POSTS := 20                ## places to drive to while fleeing
 const POST_GAP := 15.0
@@ -227,8 +231,9 @@ func _count_down() -> void:
 
 func _chase(delta: float) -> void:
 	var base := Game.SPEED_FACTOR[Game.speed_class]
-	runner.kart.class_factor = base * lerpf(1.0, TIRED_SPEED, smoothstep(TIRED.x, TIRED.y, part_time)) * (TOY_AWAY if runner == buddy else 1.0)
-	catcher.kart.class_factor = base * (TOY_AFTER if catcher == buddy else 1.0)
+	runner.kart.class_factor = base * _strength(runner, lerpf(1.0, TIRED_SPEED, smoothstep(TIRED.x, TIRED.y, part_time)) * (TOY_AWAY if runner == buddy else 1.0))
+	var kind := lerpf(KIND_START, 1.0, smoothstep(KIND_UNTIL.x, KIND_UNTIL.y, part_time)) if runner.assist.kid and not catcher.assist.kid else 1.0
+	catcher.kart.class_factor = base * _strength(catcher, kind * (TOY_AFTER if catcher == buddy else 1.0))
 	catcher.assist.pull_hand = lerpf(OpenAssist.PULL_HAND, PULL, smoothstep(10.0, 20.0, part_time))
 	catcher.assist.insist = smoothstep(INSIST.x, INSIST.y, part_time)
 	_giggle -= delta
@@ -236,8 +241,12 @@ func _chase(delta: float) -> void:
 		_giggle = 5.5
 		HidePlace.say(runner.kart, "giggle", -3.0, 1.0 + 0.3 * _rng.randf())
 	var gap := runner.kart.ground_position() - catcher.kart.ground_position()
-	if Vector2(gap.x, gap.z).length() < CATCH_RADIUS and absf(gap.y) < SAME_FLOOR:
+	if part_time > NOT_BEFORE and Vector2(gap.x, gap.z).length() < CATCH_RADIUS and absf(gap.y) < SAME_FLOOR:
 		_caught()
+
+## Slowed down on the flat, but never uphill: a tired kart stood still on the castle hill.
+func _strength(e: Explorer, share: float) -> float:
+	return lerpf(share, 1.0, smoothstep(0.03, 0.12, e.kart.container.global_basis.z.y))
 
 func _guide(e: Explorer) -> Vector3:
 	return _way_to_him(e) if e == catcher else _way_out(e)
