@@ -12,9 +12,11 @@ shader_type spatial;
 //   29 bath sponge  30 quilted toilet paper (Piratenbad)
 //   31 field track with straw  32 rolls of straw (Kurvenkurs)
 //   33 groomed snow  34 ice  35 snow wall  36 cobbles  37 stone wall (Bergab-Abenteuer)
+//   38 road scribbled with wax  39 wax crayons laid end to end  40 folded card  41 wax line (DrawnTrack)
 #define USE_LAWN
 #include "surface.gdshaderinc"
 #include "lava.gdshaderinc"
+#include "crayon.gdshaderinc"
 
 global uniform float wetness;
 global uniform float night;
@@ -51,6 +53,10 @@ void vertex() {
 // Soft bell curve, 1 at x = 0.
 float bell(float x, float w) {
 	return exp(-x * x / (w * w));
+}
+
+float hash_c(float x) {
+	return fract(sin(x * 91.17) * 43758.5453);
 }
 
 float dice(vec2 cell) {
@@ -569,13 +575,66 @@ void fragment() {
 			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
 		}
 	}
+	if (mat == 38 || mat == 41) {
+		// Wax on paper, rubbed along the road; pressed hard where everybody drives.
+		vec2 q = vec2(along, across);
+		float a = abs(across);
+		vec3 ground = sheet(q);
+		float much = mat == 41 ? 0.85 : 0.62 + 0.2 * bell(a - 0.8, 0.6) - 0.16 * patches.g;
+		float on = wax(mat == 41 ? q : vec2(along, across + sin(along * 0.05) * 0.4), much, mat == 41 ? 0.16 : 0.42);
+		if (mat == 38) {
+			// A second layer crosswise, as children do to get it really dark.
+			on = max(on, wax(vec2(across, along) + 5.0, 0.36 + 0.12 * patches.r, 0.4) * 0.7);
+		}
+		base = mix(ground, base * (0.86 + 0.3 * patches.b), on);
+		rough = mix(0.95, 0.55, on);
+		spec = mix(0.2, 0.45, on);
+		n = normalize(n + t_across * (texture(noise_tex, q * vec2(0.05, 1.3)).b - 0.5) * 0.35 * on);
+		ao *= mix(1.0, 0.55, smoothstep(3.25, 3.65, a));
+	} else if (mat == 39) {
+		// Wax crayons, 5.25 m each: paper sleeve with two wavy rings, bare wax at the end, a cone.
+		float nr = floor(along / 5.25);
+		float part = fract(along / 5.25) * 5.25;
+		float pick = floor(fract(sin(nr * 78.233 + 3.0) * 43758.5453) * 8.0);
+		vec3 own = pick < 1.0 ? vec3(0.8, 0.04, 0.03) : pick < 2.0 ? vec3(0.02, 0.2, 0.75) : pick < 3.0 ? vec3(0.95, 0.52, 0.01)
+				: pick < 4.0 ? vec3(0.04, 0.45, 0.07) : pick < 5.0 ? vec3(0.9, 0.2, 0.01) : pick < 6.0 ? vec3(0.32, 0.07, 0.6)
+				: pick < 7.0 ? vec3(0.9, 0.12, 0.35) : vec3(0.02, 0.45, 0.6);
+		if (mod(nr, 2.0) < 1.0) {
+			own = base;   // every second one in the colour he paints with
+		}
+		float sleeve = smoothstep(0.42, 0.44, part) * smoothstep(4.12, 4.1, part);
+		float ring_at = min(abs(part - 0.95), abs(part - 3.6));
+		float rings_on = smoothstep(0.09, 0.07, abs(ring_at + sin(across * 18.0) * 0.03 - 0.05)) + smoothstep(0.035, 0.025, abs(ring_at - 0.2));
+		vec3 bare = own * (0.6 + 0.25 * texture(noise_tex, vec2(along, across) * 0.6).b);
+		vec3 paper_c = mix(own, vec3(0.9), 0.025);
+		paper_c = mix(paper_c, vec3(0.025, 0.025, 0.04), clamp(rings_on, 0.0, 1.0));
+		// Its name, as a row of small dark letters nobody can read from the kart.
+		float word = step(1.45, part) * step(part, 3.1) * step(0.44, across) * step(across, 0.62);
+		float letters = step(0.45, fract(part * 5.0)) * step(0.25, hash_c(floor(part * 5.0) + nr * 13.0));
+		paper_c = mix(paper_c, vec3(0.025, 0.025, 0.04), word * letters);
+		base = mix(bare, paper_c, sleeve);
+		// The cone at the front and the joint to the next crayon.
+		float tip = smoothstep(4.45, 5.2, part);
+		base *= 1.0 - tip * 0.35 * smoothstep(0.55, 0.2, abs(across - 0.5));
+		base *= 1.0 - 0.82 * smoothstep(0.1, 0.0, min(part, 5.25 - part));
+		n = normalize(n + t_along * tip * 0.25);
+		rough = mix(0.42, 0.7, sleeve);
+		spec = 0.45;
+		coat = 0.25 * (1.0 - sleeve);
+		ao = mix(0.5, 1.0, smoothstep(0.0, 0.22, across));
+	} else if (mat == 40) {
+		// Folded card.
+		base *= sheet(vec2(along, world.y * 1.3 + across)) / 0.88;
+		rough = 0.92;
+		spec = 0.2;
+	}
 	if (wetness > 0.0 && mat != 33 && mat != 34 && mat != 35) {
 		// Rain: open ground gets dark and shiny, water stands in the hollows.
 		vec3 up_n = normalize(world_n) * (FRONT_FACING ? 1.0 : -1.0);
 		float open = smoothstep(0.35, 0.9, up_n.y);
 		bool soft = mat == 2 || mat == 16 || mat == 19 || mat == 21 || mat == 22 || mat == 31 || mat == 32 || mat == 13;
 		float pool = smoothstep(0.5, 0.62, texture(noise_tex, p * 0.047).r * 0.65 + patches.g * 0.45) * smoothstep(0.9, 0.99, up_n.y);
-		if (mat == 12 || mat == 13 || mat == 18 || mat == 32 || mat == 37) {
+		if (mat == 12 || mat == 13 || mat == 18 || mat == 32 || mat == 37 || mat == 39) {
 			pool = 0.0;
 		}
 		base *= mix(1.0, soft ? 0.62 : 0.55, wetness * (0.35 + 0.65 * open));
@@ -591,12 +650,12 @@ void fragment() {
 		// What shows the way in the dark: glowing rings on the barrier, a shimmer on paint and signs.
 		float to_ring = min(fract(along / 3.0), 1.0 - fract(along / 3.0)) * 3.0;
 		vec3 warm = mod(floor(along / 3.0 + 0.5), 2.0) < 0.5 ? vec3(1.0, 0.5, 0.07) : vec3(0.08, 0.5, 1.0);
-		if (mat == 12) {
+		if (mat == 12 || mat == 39) {
 			glow += warm * (1.0 - smoothstep(0.17, 0.212, to_ring)) * 1.7 * night;
 			base *= mix(1.0, 0.3, (1.0 - smoothstep(0.17, 0.212, to_ring)) * night);
 		} else if (mat == 18 || mat == 32 || mat == 35 || mat == 37) {
 			glow += warm * smoothstep(0.17, 0.1, length(vec2(to_ring, (across - 0.33) * 1.8))) * 2.6 * night;
-		} else if (mat == 10) {
+		} else if (mat == 10 || mat == 41) {
 			glow += base * 0.22 * night;
 		} else if (mat == 11) {
 			glow += base * 0.1 * night;

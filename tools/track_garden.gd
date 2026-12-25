@@ -78,7 +78,7 @@ func _setup(builder: Object) -> void:
 	_right = builder.get("_right")
 	_bank = builder.get("_bank")
 	_count = builder.get("_count")
-	var consts := (builder.get_script() as Script).get_script_constant_map()
+	var consts := TrackBuildCommon.consts(builder)
 	_step = consts["STEP"]
 	_road_y = consts["ROAD_Y"]
 	_ground = _road_y - 0.03

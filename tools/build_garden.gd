@@ -120,8 +120,8 @@ func _process(_delta: float) -> bool:
 	_root.name = "OpenWorld"
 	_root.set_meta("room_lo", G_LO)
 	_root.set_meta("room_hi", G_HI)
-	TrackBuildCommon.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, Vector3(0, 0, -2), Vector3(G_HI.x - G_LO.x, 0, G_HI.y - G_LO.y))
-	TrackBuildCommon.add_ground_collider(_root)
+	TrackKit.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, Vector3(0, 0, -2), Vector3(G_HI.x - G_LO.x, 0, G_HI.y - G_LO.y))
+	TrackKit.add_ground_collider(_root)
 	(_root.get_node("Ground") as Node).add_to_group(&"drive", true)
 	_parts = ToyParts.new(0.6, 0.1)
 	_parts.thrifty = true

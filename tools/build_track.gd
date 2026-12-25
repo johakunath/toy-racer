@@ -67,7 +67,7 @@ func _build(def: Dictionary) -> Error:
 	root.name = "Track"
 	root.half_width = 4.5 * SCALE
 
-	TrackBuildCommon.add_ground_collider(root)
+	TrackKit.add_ground_collider(root)
 
 	# --- Tiles ---
 	var grid := GridMap.new()
@@ -173,7 +173,7 @@ func _build(def: Dictionary) -> Error:
 
 	for node in [grid, path, stars]:
 		node.owner = root
-	TrackBuildCommon.add_pads(root, curve, def["pads"], -0.15)
+	TrackKit.add_pads(root, curve, def["pads"], -0.15)
 	if def.has("moment"):
 		_add_moment(root, def, curve, _cell_center(moment_tile["cell"]))
 
@@ -187,7 +187,7 @@ func _build(def: Dictionary) -> Error:
 
 	# Warm evening light with long tree shadows across the road.
 	var area := woods._bounds()
-	TrackBuildCommon.add_atmosphere(root, Atmosphere.Look.GOLDEN_EVENING,
+	TrackKit.add_atmosphere(root, Atmosphere.Look.GOLDEN_EVENING,
 		Vector3(area.get_center().x, 0, area.get_center().y), Vector3(area.size.x, 0, area.size.y))
 
 	var err := TrackBuildCommon.save_scene(root, def["name"])
