@@ -11,6 +11,7 @@ class_name Explore extends Node
 
 enum State { PLAYING, ENDING, NIGHT }
 
+const DOOR_WAIT := 3.0           ## seconds after a pick-up in which no door takes him along
 const WORLD := "res://scenes/worlds/wohnzimmer_offen.tscn"  ## without a picked world
 const KART_SCENE := preload("res://scenes/kart.tscn")
 const PICK_RADIUS := 3.4         ## metres from a thing (flat) to pick it up
@@ -260,7 +261,7 @@ func _physics_process(delta: float) -> void:
 		for e in explorers:
 			var guide := _guide(e)
 			e.assist.guide = guide
-			e.assist.door = _door_ahead(e.kart)
+			e.assist.door = _door_ahead(e)
 			var bot := e.source as ExploreBot
 			if bot:
 				bot.guide = guide
@@ -345,9 +346,15 @@ func _check_pickups() -> void:
 				UiKit.play(self, "gift", -2.0)
 				_hop(e)
 
-func _door_ahead(kart: Kart) -> Vector3:
+## Not right after he has fetched something: he looks at that, not at where he rolls.
+func _wants_out(e: Explorer) -> bool:
+	return play_time - e.fetched_at > DOOR_WAIT
+
+func _door_ahead(e: Explorer) -> Vector3:
+	if not _wants_out(e):
+		return Vector3.INF
 	for door in doors:
-		if door.aimed_at(kart):
+		if door.aimed_at(e.kart):
 			return door.global_position
 	return Vector3.INF
 
@@ -360,7 +367,7 @@ func _check_doors() -> void:
 		karts.append(e.kart)
 	for door in doors:
 		door.watch(karts)
-		if karts.any(func(kart: Kart) -> bool: return door.takes(kart)):
+		if explorers.any(func(e: Explorer) -> bool: return _wants_out(e) and door.takes(e.kart)):
 			_go_through(door)
 			return
 
@@ -423,6 +430,7 @@ func earn_world_stickers() -> void:
 	StickerPop.show_new(self, Game.earn(ids), 1.5)
 
 func _hop(e: Explorer) -> void:
+	e.fetched_at = play_time
 	if e.kart.visual.driver:
 		e.kart.visual.driver.hop(1.5)
 
