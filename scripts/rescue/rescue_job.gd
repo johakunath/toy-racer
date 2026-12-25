@@ -12,7 +12,8 @@ const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://sc
 	"rocket": "res://scripts/rescue/rocket_job.gd", "scarf": "res://scripts/rescue/scarf_job.gd", "search": "res://scripts/rescue/search_job.gd",
 	"heli": "res://scripts/rescue/heli_job.gd", "lights": "res://scripts/rescue/lights_job.gd", "foam": "res://scripts/rescue/foam_job.gd",
 	"pit": "res://scripts/rescue/pit_job.gd", "mixer": "res://scripts/rescue/mixer_job.gd", "crane": "res://scripts/rescue/crane_job.gd",
-	"egg": "res://scripts/rescue/egg_job.gd", "flowers": "res://scripts/rescue/flower_job.gd", "neck": "res://scripts/rescue/neck_job.gd"}
+	"egg": "res://scripts/rescue/egg_job.gd", "flowers": "res://scripts/rescue/flower_job.gd", "neck": "res://scripts/rescue/neck_job.gd",
+	"pump": "res://scripts/rescue/pump_job.gd", "tow": "res://scripts/rescue/tow_job.gd", "tree": "res://scripts/rescue/tree_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef
@@ -255,7 +256,10 @@ func say(sound: String, db := 0.0, pitch := 1.0) -> void:
 	player.play()
 
 func tint(node: Node3D, color: Color) -> void:
-	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+	var meshes := node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		meshes.append(node)
+	for mi: MeshInstance3D in meshes:
 		for i in mi.mesh.get_surface_count():
 			var key := "%d:%s" % [mi.mesh.surface_get_material(i).get_instance_id(), color.to_html()]
 			if not _tints.has(key):

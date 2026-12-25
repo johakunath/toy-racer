@@ -21,10 +21,7 @@ const FAMILY := [["hase", 2.0], ["frog", 1.6], ["duckling", 1.5], ["pig", 2.0]]
 
 class Crane:
 	var visual: KartVisual
-	var boom: Node3D
-	var turret: Node3D
-	var arms: Array[Node3D] = []
-	var hinge := Vector3.ZERO
+	var rig: CraneRig
 	var side := -1.0
 	var state := Hook.REST
 	var time := 0.0
@@ -36,8 +33,6 @@ class Crane:
 	var swing_speed := 0.0
 	var dry := 0.0
 	var still := 0.0
-	var hook: Node3D
-	var cable: MeshInstance3D
 
 var part := Part.BUILD
 
@@ -115,27 +110,7 @@ func _make_crane(i: int) -> Crane:
 	c.side = -1.0 if i == 0 else 1.0
 	c.visual = double(i, BIG)
 	c.visual.transform = parking(i, explorers.size()) * Transform3D(Basis.from_scale(Vector3.ONE * BIG), Vector3.ZERO)
-	var folded := c.visual.find_child("on-boom", true, false) as Node3D
-	if folded:
-		folded.hide()
-	c.boom = model("boom", 1.0)
-	c.turret = c.boom.find_child("turret", true, false) as Node3D
-	for id: String in ["boom-a", "boom-b", "boom-c"]:
-		c.arms.append(c.boom.find_child(id, true, false) as Node3D)
-	c.hinge = c.visual.transform * Vector3(0, 0.86, -0.36)
-	c.boom.position = c.hinge
-	c.hook = model("hook", 1.0)
-	c.cable = MeshInstance3D.new()
-	var line := CylinderMesh.new()
-	line.top_radius = 0.05
-	line.bottom_radius = 0.05
-	line.height = 1.0
-	line.radial_segments = 8
-	var black := StandardMaterial3D.new()
-	black.albedo_color = Color("2b2f3c")
-	line.material = black
-	c.cable.mesh = line
-	add_child(c.cable)
+	c.rig = CraneRig.new(self, c.visual)
 	c.at = Vector3(c.side * SIDE, 8.0, STORE_Z)
 	return c
 
@@ -393,21 +368,7 @@ func _draw_crane(c: Crane, delta: float) -> void:
 	# The load swings behind.
 	c.swing_speed += (-c.swing * 14.0 - c.swing_speed * 1.6 - (c.speed if c.state == Hook.CARRY else 0.0) * 0.9) * delta
 	c.swing = clampf(c.swing + c.swing_speed * delta, -0.5, 0.5)
-	var tip := Vector3(c.at.x, HIGH + 1.9, c.at.z)
-	var way := tip - c.hinge
-	var flat := Vector2(way.x, way.z).length()
-	c.boom.rotation.y = atan2(way.x, way.z)
-	var up := atan2(way.y, flat)
-	var long := way.length()
-	var out := maxf(0.0, long - 6.0)
-	for k in 3:
-		c.arms[k].transform = Transform3D(Basis(Vector3.RIGHT, -up), Basis(Vector3.RIGHT, -up) * Vector3(0, 0, out * 0.5 * k))
-	var end := tip + Vector3(0, -0.5, 0)
-	var drop := maxf(0.2, end.y - c.at.y)
-	var lean := Basis(Vector3(0, 0, 1), c.swing * 0.5)
-	var hook := end + lean * Vector3(0, -drop, 0)
-	c.cable.transform = Transform3D(lean.scaled_local(Vector3(1, drop, 1)), (end + hook) * 0.5)
-	c.hook.transform = Transform3D(lean, hook + Vector3(0, 0.1, 0))
+	var hook := c.rig.draw(c.at, HIGH + 1.9, c.swing * 0.5)
 	if c.load == "" or c.state in [Hook.REST, Hook.BACK]:
 		return
 	var tilt := Basis(Vector3(0, 0, 1), c.swing)
@@ -435,9 +396,7 @@ func leave() -> void:
 	super()
 	sweep_confetti()
 	for c in _cranes:
-		c.boom.queue_free()
-		c.hook.queue_free()
-		c.cable.queue_free()
+		c.rig.remove()
 	_cranes.clear()
 	_cow.stop_dancing()
 	_site.cheer(false)

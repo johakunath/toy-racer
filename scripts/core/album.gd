@@ -64,6 +64,7 @@ static func sound(id: String) -> Array:
 		"mission_katze": ["meow", 1.0], "mission_enten": ["quack", 0.9], "mission_schal": ["dino", 0.7], "mission_flagge": ["screech", 1.0], "mission_felsen": ["crack", 1.0],
 		"mission_baeckerei": ["giggle", 1.0], "mission_schaum": ["fizz", 1.0], "mission_muell": ["burp", 1.0], "mission_zahnweh": ["brush", 1.0],
 		"mission_ampel": ["beep_low", 1.0], "mission_wackelei": ["boing", 1.0], "mission_blumen": ["dino", 1.2], "mission_rutsche": ["slide", 1.0],
+		"mission_pumpe": ["squelch", 1.0], "mission_eiswagen": ["munch", 1.0], "mission_baum": ["sleepy", 0.8],
 		"mission_grube": ["sleepy", 1.0], "mission_haus": ["found", 1.0], "find_duck": ["quack", 1.3], "find_dino": ["dino", 1.6], "toy_paper_katze": ["meow", 1.0],
 		"toy_paper_dino": ["dino", 1.4], "kart_feuerwehr": ["siren", 1.0], "kart_krankenwagen": ["siren", 1.15], "toy_paper_polizei": ["whistle", 1.0], "kart_heli": ["rotor", 1.0]}
 	if OWN.has(id):

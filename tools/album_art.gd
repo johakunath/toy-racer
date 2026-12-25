@@ -48,6 +48,9 @@ const MODELS := {
 	"mission_wackelei": [["dinos/stego", Vector3.ZERO, 1.0, 50.0]],
 	"mission_blumen": [["dinos/tricera", Vector3.ZERO, 1.0, 35.0]],
 	"mission_rutsche": [["rescue/pool", Vector3.ZERO, 1.0, 0.0], ["garden/frog", Vector3(0, 0.7, 0.3), 2.4, 15.0]],
+	"mission_pumpe": [["rescue/handpump", Vector3.ZERO, 1.0, 15.0]],
+	"mission_eiswagen": [["rescue/icevan", Vector3.ZERO, 1.0, -35.0]],
+	"mission_baum": [["rescue/bigtree", Vector3.ZERO, 1.0, 10.0]],
 }
 
 var _view := SubViewport.new()

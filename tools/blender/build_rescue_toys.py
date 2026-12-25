@@ -27,7 +27,7 @@ k.COLOURS.update({
     "sand2": ("dcbc78", 0.7, 0.0), "roof": ("4fae8c", 0.5, 0.0), "beam": ("d98a3d", 0.5, 0.0), "rope": ("f3e3b4", 0.8, 0.0),
     "skin": ("f7c08d", 0.7, 0.0), "pad": ("fff4dc", 0.85, 0.0), "sheet": ("ffffff", 0.85, 0.0), "cover": ("6cc7f2", 0.8, 0.0),
     "asphalt": ("5b6277", 0.8, 0.0), "balloon": ("ffffff", 0.12, 0.0), "bay_yellow": ("ffb400", 0.3, 0.0), "bay_green": ("35a853", 0.3, 0.0),
-    "bay_orange": ("ff7a14", 0.3, 0.0), "bay_teal": ("14a9bd", 0.3, 0.0), "bay_lime": ("6cc227", 0.3, 0.0),
+    "bay_orange": ("ff7a14", 0.3, 0.0), "bay_teal": ("14a9bd", 0.3, 0.0), "bay_lime": ("6cc227", 0.3, 0.0), "bay_violet": ("8a4be8", 0.3, 0.0),
 })
 F = (0, 0, 1)
 UP = (0, 1, 0)
@@ -736,6 +736,7 @@ TOYS = {"ladder": ladder, "jumpsheet": jumpsheet, "paddle": paddle, "toothbrush"
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
         "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart"), "bay_digger": lambda: bay("bay_yellow", "", "ink", "helmet"),
         "bay_mixer": lambda: bay("bay_teal", "", "ink", "drum"), "bay_crane": lambda: bay("bay_lime", "", "ink", "hook"),
+        "bay_tow": lambda: bay("bay_violet", "", "ink", "hook"),
         "bay_tractor": lambda: bay("bay_green", "", "ink", "wheel"), "bay_bins": lambda: bay("bay_orange", "", "ink", "bin")}
 os.makedirs(os.path.abspath(args.out), exist_ok=True)
 k.build_all(TOYS, args.only, args.out)

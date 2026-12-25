@@ -1,5 +1,5 @@
 class_name MudSplat extends Control
-## Mud on the camera's glass: fat blobs land on the picture, slide down slowly and are gone.
+## Mud (or water, in other colours) on the camera's glass: fat blobs land on the picture, slide down slowly and are gone.
 
 const STAY := 1.3
 const GO := 1.7
@@ -10,10 +10,14 @@ class Blob:
 	var late: float
 	var bits: Array[Vector3] = []    ## x, y, radius in shares of the size
 
+var _dark: Color
+var _light: Color
 var _blobs: Array[Blob] = []
 var _time := 0.0
 
-func _init(count := 7) -> void:
+func _init(count := 7, dark := Color(0.23, 0.13, 0.06), light := Color(0.36, 0.22, 0.11)) -> void:
+	_dark = dark
+	_light = light
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rng := RandomNumberGenerator.new()
@@ -46,8 +50,8 @@ func _draw() -> void:
 		var gone := smoothstep(STAY, STAY + GO, t)
 		var r := blob.size * size.x * grow
 		var mid := blob.at * size + Vector2(0, (0.012 * t + 0.16 * gone * gone) * size.y)
-		var dark := Color(0.23, 0.13, 0.06, 1.0 - gone)
-		var light := Color(0.36, 0.22, 0.11, 1.0 - gone)
+		var dark := Color(_dark, _dark.a * (1.0 - gone))
+		var light := Color(_light, _light.a * (1.0 - gone))
 		for pass_nr in 2:
 			var color := dark if pass_nr == 0 else light
 			var share := 1.0 if pass_nr == 0 else 0.8

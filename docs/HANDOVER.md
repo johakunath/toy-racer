@@ -18,6 +18,23 @@ Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-s
   A new track, mission or toy needs a line in `album_art.gd`; `tools/menu_check.gd` fails when a picture is missing.
 - **Couch test:** does he open the album by himself? Does he then choose a track or mission because its sticker is missing?
 
+## 25 Dec 2026: an eighth evening: flooded tunnel, ice-cream van, sleepy tree (cloud session)
+
+![](img/kiez-einsatz-8-2026-12-25.jpg)
+
+- **Pump (Feuerwehr):** the tunnel under the castle hill is full of water behind a wall of sandbags, a snorkel goes round in it.
+  Every press is a stroke of the hand pump and sends a fat lump through the hose into a water balloon. When the tunnel is dry
+  the snorkel turns out to be a moose, and a hedgehog comes to have a sniff at the balloon. The town train waits meanwhile.
+- **Ice-cream van (Abschlepper, new):** its wheels have run away and chase each other round it. The tow truck lifts it, a doughnut
+  and a pizza go on, then a biscuit and half a melon; it hops along on them until they are eaten. The real wheels come home by
+  themselves, and every press throws a scoop on somebody's head.
+- **Sleepy tree (Kran):** a big tree has lain down for a nap. The crane pulls it up by the roots, apples and sleepyheads tumble out.
+  It is planted upside down first, pops out like a carrot, turns a somersault, sneezes its leaves away and blossoms at every press.
+- Code `PumpJob`, `TowJob`, `TreeJob`, `CraneRig` (the crane's long arm, now shared with `CraneJob`); models
+  `tools/blender/build_eighth_toys.py`; garage `RescueGarage.FLEETS["tow"]`; kart `abschlepper` (`missions_only`).
+- `tools/menu_check.gd` now checks that every mission's vehicle has a bay and every evening is one mission per bay.
+- **Couch test:** which wheel makes him laugh? Does he count the scoops?
+
 ## 24 Dec 2026: a seventh evening: the dinosaurs (cloud session)
 
 ![](img/kiez-einsatz-7-2026-12-24.jpg)
