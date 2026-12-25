@@ -1,8 +1,8 @@
 class_name XmasLife extends Node3D
 ## What moves and burns in the Christmas room of the Weihnachtsrunde (the still things come from
 ## tools/track_xmas_room.gd): Santa's sleigh flies round the room, his toys skate on the pond, snow
-## whirls in the globe, the rocking horse rocks, fire and candles flicker, nutcrackers and snowmen
-## look after the karts.
+## whirls in the globe, the rocking horse rocks, fire and candles flicker, the Christmas pyramid
+## turns, a machine wraps toys as presents, nutcrackers and snowmen look after the karts.
 ## Only to look at: nothing here has a collider, and nothing is built in the headless checks.
 
 @export var figures := 0                     ## children of the track named Figure0, Figure1 ...
@@ -12,9 +12,16 @@ class_name XmasLife extends Node3D
 @export var horse := Vector3.INF
 @export var hearth := Vector3.INF
 @export var wreath := Vector3.INF
+@export var pyramid := Vector3.INF
+@export var machine := Transform3D()         ## x along its belt, the way the presents go
 @export var flames := PackedVector4Array()   ## foot x, y, z and height
 
 const TOY := "res://assets/models/toys/%s.glb"
+const FLOORS: Array[Vector2] = [Vector2(6.6, 2.0), Vector2(5.0, 8.2), Vector2(3.6, 13.0), Vector2(2.3, 16.8)]   ## the pyramid's: radius, height
+const PAPERS: Array[Color] = [Color("e3202c"), Color("2a7de1"), Color("2fae5a"), Color("ffbf1f"), Color("8a4fd8"), Color("ff7fb0")]
+const RIDERS: Array[String] = ["hase", "loewe", "elch", "dino", "katze", "baer", "schnecke"]
+const BELT := 1.7                 ## metres per second
+const BELT_GAP := 3.4             ## metres from one toy to the next
 const SEES := 34.0                ## metres from which a figure follows a kart
 const FLIGHT := Vector3(-4, 15.5, -40)       ## middle of the sleigh's round
 const FLIGHT_SIZE := Vector2(37, 27)
@@ -28,6 +35,10 @@ var _sleigh: Node3D
 var _deer: Array[Node3D] = []
 var _skaters: Array[Node3D] = []
 var _horse: Node3D
+var _discs: Array[Node3D] = []
+var _wings: Node3D
+var _goods: Array[Node3D] = []
+var _parcels: Array[Node3D] = []
 var _fire: OmniLight3D
 var _candles: OmniLight3D
 var _karts: Array[Node3D] = []
@@ -52,6 +63,8 @@ func _ready() -> void:
 	_make_globe()
 	_make_horse()
 	_make_flames()
+	_make_pyramid()
+	_load_machine()
 	set_process(true)
 
 func _process(delta: float) -> void:
@@ -79,6 +92,11 @@ func _process(delta: float) -> void:
 	if _horse:
 		var rock := 0.17 * sin(_time * 2.0)
 		_horse.transform = Transform3D(Basis(Vector3.UP, 1.1) * Basis(Vector3.RIGHT, rock), horse + Vector3(0, 0.12, 0) + Basis(Vector3.UP, 1.1) * Vector3(0, 0, rock * 4.0))
+	for k in _discs.size():
+		_discs[k].rotation.y = _time * (0.42 if k % 2 == 0 else -0.5)
+	if _wings:
+		_wings.rotation.y = _time * 1.1
+	_wrap()
 	if _fire:
 		_fire.light_energy = 7.0 + 1.0 * sin(_time * 9.0) + 0.8 * sin(_time * 23.0 + 1.0)
 	if _candles:
@@ -309,3 +327,107 @@ func _light(at: Vector3, color: Color, reach: float) -> OmniLight3D:
 	light.omni_attenuation = 1.2
 	add_child(light)
 	return light
+
+# --- Christmas pyramid, present machine --------------------------------------------------------------
+
+## A present with a ribbon both ways and a bow, standing on `at`.
+static func gift(parts: ToyParts, at: Vector3, size: Vector3, turn: Basis, k: int) -> void:
+	var paper := Surf.of(PAPERS[k % PAPERS.size()], Surf.SATIN)
+	var band := Surf.of(Color("fff4d8") if k % 2 else Color("ffc81e"), Surf.SATIN)
+	parts.box(at + turn * Vector3(0, size.y * 0.5, 0), size, paper, turn)
+	parts.box(at + turn * Vector3(0, size.y * 0.5, 0), Vector3(size.x * 0.18, size.y + 0.04, size.z + 0.04), band, turn)
+	parts.box(at + turn * Vector3(0, size.y * 0.5, 0), Vector3(size.x + 0.04, size.y + 0.04, size.z * 0.18), band, turn)
+	var bow := size.x * 0.2
+	for s: float in [-1.0, 1.0]:
+		parts.ball(at + turn * Vector3(s * bow, size.y + bow * 0.5, 0), Vector3(bow, bow * 0.55, bow * 0.45), band, turn * Basis(Vector3.BACK, s * 0.45))
+	parts.ball(at + turn * Vector3(0, size.y + bow * 0.4, 0), Vector3.ONE * bow * 0.42, band)
+
+func _make_pyramid() -> void:
+	if pyramid == Vector3.INF:
+		return
+	var wood := Surf.of(Color("a8683a"), Surf.VENEER_X)
+	for k in FLOORS.size():
+		var disc := Node3D.new()
+		disc.position = pyramid + Vector3(0, FLOORS[k].y, 0)
+		add_child(disc)
+		var parts := ToyParts.new(0.5, 0.35)
+		parts.cylinder(Vector3(0, -0.12, 0), FLOORS[k].x, FLOORS[k].x, 0.25, wood, Basis.IDENTITY, 48)
+		parts.cylinder(Vector3(0, 2.0, 0), 0.28, 0.28, 4.4, Surf.of(Color("fbf4e6"), Surf.PAINTED), Basis.IDENTITY, 14)
+		if k == 3:       # up there a ring of bells
+			for q in 5:
+				var a := TAU * q / 5.0
+				var at := Vector3(cos(a) * 1.5, 1.1, sin(a) * 1.5)
+				parts.turned(at - Vector3(0, 0.5, 0), PackedVector2Array([Vector2(0.6, 0.0), Vector2(0.42, 0.35), Vector2(0.34, 0.8), Vector2(0.05, 1.0)]), [Surf.of(Color("ffc81e"), Surf.BAUBLE)] as Array[Color], 12, true)
+				parts.ball(at - Vector3(0, 0.55, 0), Vector3.ONE * 0.16, Surf.of(Color("e3202c"), Surf.BAUBLE))
+		disc.add_child(parts.build())
+		var n: int = [6, 5, 5, 0][k]
+		for q in n:
+			var a := TAU * q / n
+			var at: Vector3 = Vector3(cos(a), 0, sin(a)) * (FLOORS[k].x - float([1.7, 1.2, 1.0, 0.0][k]))
+			var yaw := -a if k % 2 == 0 else PI - a      # they walk the way they turn
+			match k:
+				0:
+					_toy(disc, RIDERS[q], at, 3.0, yaw + PI)
+				1:
+					_statue(disc, "nutcracker" if q % 2 == 0 else "gingerbread_man", at, 2.9, yaw + PI)
+				2:
+					_statue(disc, "snowman_small" if q % 2 == 0 else "reindeer", at, 2.1, yaw + PI)
+		_discs.append(disc)
+	_wings = Node3D.new()
+	_wings.position = pyramid + Vector3(0, FLOORS[3].y + 4.9, 0)
+	add_child(_wings)
+	var fan := ToyParts.new(0.5, 0.3)
+	fan.cylinder(Vector3(0, 0.3, 0), 0.7, 0.9, 0.8, wood, Basis.IDENTITY, 20)
+	fan.ball(Vector3(0, 1.0, 0), Vector3.ONE * 0.6, Surf.of(Color("ffc81e"), Surf.BAUBLE), Basis.IDENTITY, 2)
+	for k in 12:
+		var turn := Basis(Vector3.UP, TAU * k / 12.0)
+		fan.box(turn * Vector3(4.1, 0.3, 0), Vector3(6.4, 0.1, 1.7), Surf.of(Color("fbf4e6") if k % 2 else Color("e3202c"), Surf.PAINTED), turn * Basis(Vector3.RIGHT, 0.6))
+	_wings.add_child(fan.build())
+
+## A figure of the Christmas set, `tall` metres high whatever its model's size.
+func _statue(parent: Node3D, id: String, at: Vector3, tall: float, yaw: float) -> void:
+	var node := (load("res://assets/models/xmas/%s.glb" % id) as PackedScene).instantiate() as Node3D
+	var high := 0.1
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.get_aabb()
+		var lift := 0.0
+		var up: Node3D = mesh
+		while up and up != node:
+			lift += up.position.y
+			up = up.get_parent() as Node3D
+		high = maxf(high, lift + box.end.y)
+	node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * tall / high), at)
+	parent.add_child(node)
+
+func _load_machine() -> void:
+	if machine == Transform3D():
+		return
+	for k in RIDERS.size():
+		var stand := Node3D.new()
+		add_child(stand)
+		_toy(stand, RIDERS[k], Vector3.ZERO, 1.9, PI * 0.5)
+		_goods.append(stand)
+		var parts := ToyParts.new(0.5, 0.35)
+		gift(parts, Vector3.ZERO, Vector3(1.7, 1.5, 1.6), Basis.IDENTITY, k)
+		var parcel := parts.build()
+		add_child(parcel)
+		_parcels.append(parcel)
+
+## In as a toy, out as a present; at the end of the belt it hops onto the heap.
+func _wrap() -> void:
+	var round := BELT_GAP * RIDERS.size()
+	for k in _goods.size():
+		var s := fposmod(_time * BELT + k * BELT_GAP, round) - 9.4
+		var toy := s < 0.0
+		_goods[k].visible = toy and s > -9.3
+		_parcels[k].visible = not toy and s < 11.8
+		var up := 1.82
+		var x := s
+		if s > 9.4:
+			var u := (s - 9.4) / 2.4
+			up = 1.82 + 1.4 * u * (2.0 - u) * 2.0 - 0.6 * u
+			x = 9.4 + 3.0 * u
+		var wobble := 0.06 * sin(_time * 8.0 + k)
+		_goods[k].transform = machine * Transform3D(Basis(Vector3.BACK, wobble), Vector3(x, up + 0.08 * absf(sin(_time * 8.0 + k)), 0))
+		var grow := 1.0 + 0.25 * exp(-maxf(s - 2.9, 0.0) * 2.5) * sin(maxf(s - 2.9, 0.0) * 9.0)
+		_parcels[k].transform = machine * Transform3D(Basis(Vector3.BACK, -maxf(s - 9.4, 0.0) * 0.5).scaled(Vector3(1.0 / grow, grow, 1.0 / grow)), Vector3(x, up, 0))

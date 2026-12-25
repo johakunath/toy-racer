@@ -251,6 +251,14 @@ const TRACKS := [
 			"castle": Rect2(27.0, -103.4, 64.4, 49.4), "moat": 8.6, "island": Vector3(103.5, 27.0, 7.0),
 			"wall": [233.0, 332.0], "keep": Vector2(69, -71), "small_keep": Vector2(38, -85),
 			"umbrella": Vector2(-9, -113), "crab": [Vector2(66, 0), 0.75],
+			# What fills the dunes and the water (tools/track_cove.gd).
+			"cove": {
+				"wreck": [Vector2(-8, -50), PI * 0.5], "chest": [Vector2(-25, -52), -2.4], "serpent": [Vector2(-2, -140), 0.0], "tiki": [Vector2(-45, -115), 1.45],
+				"volley": [Vector2(-61, -34), PI * 0.5], "cafe": [Vector2(110, -46), -PI * 0.5], "kites": [Vector3(-66, -72, 15), Vector3(122, -80, 17), Vector3(60, -146, 16)],
+				"fish": [78.0, 83.0, 88.0], "whale": [Vector2(152, 66), Vector2(140, 36)], "galleon": [Vector2(158, 92), -0.9],
+				"ducks": [Vector2(22.7, -86), Vector2(22.7, -62), Vector2(34, -49.7), Vector2(95.8, -62), Vector2(95.8, -86), Vector2(64, -107.7)], "shark": [Vector2(42, -49.7), Vector2(86, -49.7)],
+				"flat": [Vector3(-8, -50, 12), Vector3(-25, -52, 4), Vector3(2, -140, 6), Vector3(12, -140, 7), Vector3(22, -140, 7), Vector3(31, -140, 7), Vector3(-45, -115, 11), Vector3(-61, -34, 10.5), Vector3(-68.4, -34, 7), Vector3(110, -46, 9)],
+			},
 		},
 	},
 	{
@@ -480,7 +488,8 @@ const TRACKS := [
 		},
 		"xmas_room": {   # tools/track_xmas_room.gd
 			"village": Vector2(1, -25), "castle": Vector2(39, -50), "fire": -66.0, "globe": Vector2(-72, -17), "wreath": Vector2(-37, 24),
-			"snowmen": Vector2(75, 6), "horse": Vector2(-64, -58),
+			"snowmen": Vector2(75, 6), "horse": Vector2(-64, -58), "pyramid": Vector2(76, -80), "machine": [Vector2(34, -65.5), PI],
+			"wall_gifts": [[Vector2(61, -88), 4.2, 0.0], [Vector2(56, -89.6), 3.4, 0.0], [Vector2(60, -88.4), 2.6, 4.3], [Vector2(50.5, -90), 3.8, 0.0], [Vector2(65.5, -88.5), 3.2, 0.0], [Vector2(79, -66), 4.6, 0.0], [Vector2(82.5, -61), 3.4, 0.0], [Vector2(79.5, -65.4), 2.8, 4.7]],
 			"guards": [[Vector2(-49, -74), 1.2], [Vector2(-52, -66), 1.4], [Vector2(-49, -27), 1.4], [Vector2(-49, -33), 1.4], [Vector2(18, -72), 0.2], [Vector2(-8, -72), 0.0]],
 			"stars": [Vector3(-14, 27, -58), Vector3(22, 24, -40), Vector3(-68, 25, 8), Vector3(72, 24, -30), Vector3(8, 23, 24), Vector3(70, 28, -70)],
 		},

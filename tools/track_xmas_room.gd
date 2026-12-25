@@ -6,7 +6,7 @@ class_name TrackXmasRoom extends TrackPlay
 ## belong to tools/track_xmas.gd. No collision anywhere: the karts stay between the track's walls.
 ##
 ## "xmas_room": {"village": middle, "castle": middle, "fire": z on the west wall, "globe": middle,
-##   "wreath": middle, "snowmen": middle, "guards": [[middle, yaw] ...], "stars": [Vector3 ...], "horse": middle}
+##   "wreath": middle, "snowmen": middle, "pyramid": middle, "machine": [middle, yaw], "guards": [[middle, yaw] ...], "stars": [Vector3 ...], "horse": middle}
 
 static var C_COTTON := Surf.of(Color("f4f8ff"), Surf.PLUSH)
 static var C_BISCUIT := Surf.of(Color("c07a3e"), Surf.SOIL)
@@ -50,6 +50,11 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_globe(x["globe"])
 	_wreath(x["wreath"])
 	_snowmen(x["snowmen"])
+	_christmas_pyramid(x["pyramid"])
+	_gift_machine(x["machine"][0], x["machine"][1])
+	for g: Array in x["wall_gifts"]:      # [middle, size, height it stands at]
+		_need_clear(g[0], float(g[1]) * 0.75, "A big present")
+		XmasLife.gift(_parts, _spot(g[0], g[2]), Vector3(1.0, _roll.randf_range(0.8, 1.05), 0.95) * float(g[1]), Basis(Vector3.UP, _roll.randf_range(-0.5, 0.5)), _roll.randi() % 6)
 	_windows()
 	_wall_lights()
 	for star: Vector3 in x["stars"]:
@@ -409,6 +414,97 @@ func _wreath(p: Vector2) -> void:
 		_candle(foot, 1.25, 6.0, C_WAX, 1.25)
 		_ribbon_bow(at + Vector3(cos(a + PI * 0.25) * 8.4, 2.0, sin(a + PI * 0.25) * 8.4), Basis(Vector3.UP, PI * 0.25 - a), 1.1)
 	_xmas.wreath = at + Vector3(0, 11.0, 0)
+
+## A Christmas pyramid from the Ore Mountains, 24 m high: floors on arches, candles round its foot.
+## The discs with the figures and the wings on top turn in XmasLife.
+func _christmas_pyramid(p: Vector2) -> void:
+	_need_clear(p, 10.5, "The Christmas pyramid")
+	var at := _spot(p)
+	_parts.turned(at, PackedVector2Array([Vector2(9.2, 0.0), Vector2(9.2, 0.7), Vector2(8.6, 0.8), Vector2(8.6, 1.4), Vector2(0.1, 1.45)]), [C_WOODY] as Array[Color], 8)
+	_roll_ring(at + Vector3(0, 1.45, 0), Basis.IDENTITY, 8.6, 0.2, C_SHINE)
+	for k in XmasLife.FLOORS.size():
+		var floor: Vector2 = XmasLife.FLOORS[k]
+		var r := floor.x + 0.75
+		var tall := (XmasLife.FLOORS[k + 1].y if k + 1 < XmasLife.FLOORS.size() else floor.y + 3.6) - floor.y - 0.45
+		var posts := 8 - k
+		for q in posts:
+			var a := TAU * (q + 0.5) / posts
+			var foot := at + Vector3(cos(a) * r, floor.y - 0.1, sin(a) * r)
+			_parts.cylinder(foot + Vector3(0, tall * 0.5, 0), 0.2, 0.2, tall, C_CANDY if k % 2 else C_WHITE_WOOD, Basis.IDENTITY, 14)
+			for y: float in [0.25, tall * 0.5, tall - 0.3]:
+				_parts.ball(foot + Vector3(0, y, 0), Vector3(0.34, 0.24, 0.34), C_SHINE)
+			# A little arch from post to post.
+			var b := TAU * (q + 1.5) / posts
+			var there := at + Vector3(cos(b) * r, floor.y - 0.1, sin(b) * r)
+			var last := foot + Vector3(0, tall * 0.62, 0)
+			for j in range(1, 9):
+				var u := j / 8.0
+				var here := foot.lerp(there, u) + Vector3(0, tall * (0.62 + 0.33 * sin(PI * u)), 0)
+				_pole(last, here, 0.13, C_WOODY)
+				last = here
+			_glowing(foot.lerp(there, 0.5) + Vector3(0, tall * 0.8, 0), 0.2, q)
+		_parts.turned(at + Vector3(0, floor.y + tall - 0.1, 0), PackedVector2Array([Vector2(r + 0.45, 0.0), Vector2(r + 0.55, 0.2), Vector2(r + 0.45, 0.45), Vector2(maxf(r - 1.7, 0.1), 0.5)]), [C_WOODY] as Array[Color], posts, true)
+		_roll_ring(at + Vector3(0, floor.y + tall + 0.36, 0), Basis.IDENTITY, r + 0.45, 0.11, C_SHINE)
+	for q in 8:        # candles on curved arms round the foot
+		var a := TAU * q / 8.0
+		var out := Vector3(cos(a), 0, sin(a))
+		var last := at + out * 8.4 + Vector3(0, 0.9, 0)
+		for j in range(1, 7):
+			var u := j / 6.0
+			var here := at + out * (8.4 + 1.9 * sin(u * PI * 0.5)) + Vector3(0, 0.9 + 1.5 * u * u, 0)
+			_pole(last, here, 0.17, C_WOODY)
+			last = here
+		_parts.cylinder(last + Vector3(0, 0.1, 0), 0.72, 0.5, 0.25, C_SHINE, Basis.IDENTITY, 20)
+		_candle(last + Vector3(0, 0.2, 0), 0.45, 2.5, C_WAX, 1.5)
+	_xmas.pyramid = at
+
+## Toys ride in on the left, presents come out on the right.
+func _gift_machine(p: Vector2, yaw: float) -> void:
+	_need_clear(p, 7.0, "The present machine")
+	var x := Transform3D(Basis(Vector3.UP, yaw), _spot(p))
+	var red := Surf.of(Color("e3202c"), Surf.PAINTED)
+	var green := Surf.of(Color("1f8f4a"), Surf.PAINTED)
+	# The belt on its frame.
+	_parts.box(x * Vector3(0, 1.55, 0), Vector3(19.0, 0.5, 2.7), green, x.basis)
+	for s: float in [-1.0, 1.0]:
+		_parts.box(x * Vector3(0, 1.72, s * 1.42), Vector3(19.2, 0.3, 0.2), C_SHINE, x.basis)
+		for k in 6:
+			_parts.box(x * Vector3(-8.6 + k * 3.44, 0.7, s * 1.1), Vector3(0.35, 1.5, 0.35), C_WHITE_WOOD, x.basis)
+	for s: float in [-1.0, 1.0]:
+		_parts.cylinder(x * Vector3(s * 9.5, 1.55, 0), 0.42, 0.42, 2.9, C_SHINE, x.basis * Basis(Vector3.RIGHT, PI * 0.5), 20)
+	# The machine: striped like candy, a door on either side, a big ribbon, lamps, a dial.
+	for k in 7:
+		_parts.box(x * Vector3(-2.4 + k * 0.8, 3.5, 0), Vector3(0.81, 5.4, 4.2), red if k % 2 == 0 else C_WHITE_WOOD, x.basis)
+	_parts.box(x * Vector3(0, 6.35, 0), Vector3(6.2, 0.4, 4.7), green, x.basis)
+	_parts.box(x * Vector3(0, 0.55, 0), Vector3(6.2, 1.1, 4.7), green, x.basis)
+	for s: float in [-1.0, 1.0]:
+		_parts.box(x * Vector3(s * 2.75, 3.3, 0), Vector3(0.3, 3.2, 2.9), C_SHINE, x.basis)
+		_parts.box(x * Vector3(s * 2.86, 3.2, 0), Vector3(0.2, 2.8, 2.5), Surf.of(Color("2a1210"), Surf.SATIN), x.basis)
+		for q in 6:
+			_parts.box(x * Vector3(s * 2.98, 3.75, -1.03 + q * 0.41), Vector3(0.06, 1.7, 0.34), red if q % 2 else C_WHITE_WOOD, x.basis)
+		_ribbon_bow(x * Vector3(0, 7.5, s * 0.9), x.basis, 1.1)
+		for q in 15:
+			_glowing(x * Vector3(-2.9 + q * 0.414, 6.35, s * 2.4), 0.16, q)
+		_parts.cylinder(x * Vector3(0, 4.1, s * 2.12), 1.35, 1.35, 0.2, C_SHINE, x.basis * Basis(Vector3.RIGHT, PI * 0.5), 32)
+		_parts.cylinder(x * Vector3(0, 4.1, s * 2.18), 1.15, 1.15, 0.2, C_ICING, x.basis * Basis(Vector3.RIGHT, PI * 0.5), 32)
+		for e: float in [-1.0, 1.0]:       # a face for the machine
+			_parts.ball(x * Vector3(e * 0.42, 4.4, s * 2.32), Vector3(0.18, 0.25, 0.08), Color("1c1d24"), x.basis)
+			_parts.ball(x * Vector3(e * 0.75, 3.95, s * 2.3), Vector3(0.2, 0.14, 0.06), Surf.of(Color("ff9aa8"), Surf.CERAMIC), x.basis)
+		var last := Vector3.ZERO
+		for q in 9:
+			var a := lerpf(-1.1, 1.1, q / 8.0)
+			var here := x * Vector3(sin(a) * 0.55, 4.05 - cos(a) * 0.45, s * 2.32)
+			if q:
+				_pole(last, here, 0.06, Color("a01420"))
+			last = here
+	_parts.cylinder(x * Vector3(-1.8, 7.4, -1.2), 0.5, 0.42, 2.0, C_SHINE, Basis.IDENTITY, 20)
+	_parts.cylinder(x * Vector3(-1.8, 8.4, -1.2), 0.66, 0.66, 0.3, red, Basis.IDENTITY, 20)
+	# The heap at the end of the belt.
+	var roll := RandomNumberGenerator.new()
+	roll.seed = 9
+	for g: Array in [[11.6, 0.0, 0.0, 2.2], [13.6, 0.0, 1.2, 1.9], [12.2, 0.0, -2.2, 1.8], [13.9, 0.0, -1.1, 2.1], [11.5, 0.0, 2.4, 1.7], [12.6, 2.0, -0.6, 1.7], [12.9, 1.9, 1.0, 1.6], [15.6, 0.0, 0.3, 1.6]]:
+		XmasLife.gift(_parts, x * Vector3(g[0], g[1], g[2]), Vector3(g[3], float(g[3]) * roll.randf_range(0.8, 1.05), float(g[3]) * roll.randf_range(0.85, 1.1)), x.basis * Basis(Vector3.UP, roll.randf_range(-0.6, 0.6)), roll.randi() % 6)
+	_xmas.machine = x
 
 func _snowmen(p: Vector2) -> void:
 	_need_clear(p, 9.0, "The snowmen")

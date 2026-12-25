@@ -2,6 +2,31 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the older tracks, filled with things to see (cloud session)
+
+![](img/spielplatz-2026-12-25.jpg)
+![](img/riesenrunde-2026-12-25.jpg)
+![](img/sandburg-2026-12-25.jpg)
+
+Pictures were taken all round the 12 tracks; the five plainest got new scenery. **Roads, walls, stars and laps are unchanged**, and
+nothing new has a collider.
+
+- **Waldkurs, the animals' forest** ([picture](img/waldkurs-2026-12-25.jpg)): tree houses with rope bridges and a zip line, a hollow
+  log to drive through, toadstool houses, a waterfall with a beaver, a sleeping bear, an oak with a face, a feast table. Deer, fox,
+  badger, squirrel and woodpecker look at the karts. `tools/track_forest.gd`, `ForestLife`, models `tools/make_forest_toys.py`.
+- **Spielplatz-Runde:** bouncy castle, pirate ship, marble run, splash area with a tipping bucket, trampolines, ball pit, climbing
+  rocket, kiosk, football match, a fence of crayons. **27 chime bars along the straight play "Alle meine Entchen"** as a player
+  drives past them; the music gets quiet meanwhile (`Music.hush`). `tools/track_park.gd`, `ParkLife`, sound `chime`.
+- **Riesenrunde:** drop tower, octopus ride, helter-skelter, bumper cars, swinging dragon ship, "Hau den Lukas" and a ring of market
+  tents. `tools/track_rides.gd`, `RideLife`.
+- **Sandburg-Strand:** a stranded galleon with an octopus, a treasure chest that opens and throws coins when a kart comes near, a sea
+  serpent of sand, a tiki party, beach volleyball, an ice cream van, fish that leap over the pier, a whale, a galleon at sea, a
+  shark and ducks in the moat. `tools/track_cove.gd`, `CoveLife`.
+- **Weihnachtsrunde** ([picture](img/weihnacht-2026-12-25.jpg)): a Christmas pyramid that turns, and a machine that wraps toys as presents.
+- **Still plain:** the houses in Spielzeugstadt. Nicer ones exist only on the PC (never pushed), so nobody touched them here.
+- **Not tested:** the frame rate on the PC. These tracks draw more than before; `SmoothPlay` steps in when it drops.
+- **Couch test:** does he recognise the song? Does he stop to look (he may), and at what?
+
 ## 25 Dec 2026: the sticker album (cloud session)
 
 ![](img/album-2026-12-25.jpg)
