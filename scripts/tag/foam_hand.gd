@@ -2,7 +2,8 @@ class_name FoamHand extends Node3D
 ## The big yellow foam hand over the kart of the one who catches ("Fangen"). It waves, and it claps
 ## down when he has got somebody.
 
-const HIGH := 3.5         ## metres over the ground
+const HIGH := 3.2         ## metres over the ground
+const SIZE := 0.8
 
 var _hand: Node3D
 var _time := 0.0
@@ -46,4 +47,4 @@ func clap() -> void:
 func appear() -> void:
 	show()
 	scale = Vector3.ONE * 0.05
-	create_tween().tween_property(self, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(self, "scale", Vector3.ONE * SIZE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
