@@ -52,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File tools\export.ps1       # builds\ToyRace
 - Look at the game: same command without `--headless`, plus `--windowed --shot=<png> --shot_at=<s|finish>`
   (race) or `res://scenes/menu.tscn -- --windowed --shot=<png> --page=mode|options|players` (menu).
   Read only the saved PNG, never asset files.
-- Frame rate: windowed with `--disable-vsync` and `-- --smoke --perf=1 --seconds=25` prints a `PERF` line.
+- Frame rate: windowed with `--disable-vsync` and `-- --smoke --perf=1 --seconds=25` prints a `PERF` line. All maps, slowest first: `tools\.venv\Scripts\python.exe tools\frame_rates.py` (PC, 20 min).
 - Test and screenshot runs never write `user://settings.cfg` (`Game.save_enabled`).
 - Tool scripts run with `--script` are compiled before autoloads exist: do the work in `_process`,
   and do not name classes that use `Game` (see `tools/menu_check.gd`).

@@ -146,7 +146,7 @@ builds. What is left:
 | World | A race track that runs through the open room | Later (Johannes) |
 | Play | Hide-and-seek: built on 25 Dec 2026 as "Verstecken" (the players themselves hide). Dad hiding the remote control is still open | Done |
 | Play | Bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows). "Catch Papa" is built: "Fangen", 25 Dec 2026 | When he wants more to do |
-| Play | A cushion ramp up onto the sofa (in the brief; left out of the first version) | Next Entdecken round |
+| Play | A way up onto the sofa: built on 25 Dec 2026 (board, live film on the wall) | Done |
 | Tuning | Pull toward the next thing: 22 % now; hands off he finds about 5 of 8 in 90 s. Lower it if it feels like autopilot | After he plays it |
 | World | The race track "Wohnzimmer" was rebuilt on 23 Dec 2026 (over the sofa and the coffee table) in our room's colours; its layout is made up for the race | Done |
 | Tech | Once on 24 Nov windowed runs quit silently with Vulkan for a while (D3D12 worked, later Vulkan too) | If it comes back |

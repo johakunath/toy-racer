@@ -11,10 +11,15 @@ var game: TagGame
 var _night := 0.0
 var _taken := {}
 var _done := false
+var _perf_frames: Array[float] = []
 
 func _init(p_game: TagGame) -> void:
 	game = p_game
 	name = "TagSmoke"
+
+func _process(delta: float) -> void:
+	if Game.smoke_args.has("perf") and game.state == Explore.State.PLAYING:
+		_perf_frames.append(delta)
 
 func _physics_process(delta: float) -> void:
 	if _done:
@@ -71,6 +76,7 @@ func _report(enough: bool) -> void:
 		print("SMOKE   the helicopter had to come")
 		ok = false
 	ok = OpenWeather.lit(game) and ok
+	RaceSmoke.print_perf(_perf_frames, get_window().size, game.explorers.size())
 	print("SMOKE RESULT: ", "PASS" if ok else "FAIL")
 	game.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)

@@ -15,6 +15,7 @@ var _build_shots := 0
 var _still := {}                 ## explorer -> longest time without moving
 var _slow := {}
 var _done := false
+var _perf_frames: Array[float] = []
 
 func _init(p_arena: BrickArena) -> void:
 	arena = p_arena
@@ -34,6 +35,10 @@ func _ready() -> void:
 	if arena.landed > 0:
 		arena._hud.set_count(arena.landed)
 
+func _process(delta: float) -> void:
+	if Game.smoke_args.has("perf"):
+		_perf_frames.append(delta)
+
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
@@ -51,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		_build_shots = maxi(_build_shots, 2) + 1
 		_save("party_%d" % _build_shots)
 	var over := arena.phase == BrickArena.Round.PARTY and arena._phase_time > (8.0 if _shots != "" else 5.5)
-	if over or arena.play_time > LIMIT:
+	if over or arena.play_time > float(Game.smoke_args.get("seconds", str(LIMIT))):
 		_report()
 
 func _save(title: String) -> void:
@@ -88,6 +93,7 @@ func _report() -> void:
 				ok = false
 	ok = RaceSmoke.album_has(["world_" + Game.world.id]) and ok
 	ok = OpenWeather.lit(arena) and ok
+	RaceSmoke.print_perf(_perf_frames, get_window().size, arena.explorers.size())
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	arena.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)
