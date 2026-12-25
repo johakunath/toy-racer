@@ -310,7 +310,7 @@ func _crown_point() -> Vector3:
 
 ## Flat leaves that sail down slowly.
 func _puff(at: Vector3, color: Color, count: int, speed: float, seconds: float) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true
@@ -441,7 +441,7 @@ func _draw_crane(i: int, crane: Crane, delta: float) -> void:
 	crane.rig.draw(crane.at, 16.4)
 
 func _zzz() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	say("sleepy", -17.0, 0.55)
 	var z := Label3D.new()

@@ -102,7 +102,7 @@ func stand(kind: int, place: Transform3D) -> void:
 func _ready() -> void:
 	add_to_group(&"bedtime")
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_put_up()
 	_open_zoo()

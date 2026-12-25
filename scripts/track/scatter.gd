@@ -27,7 +27,7 @@ var _kinds: Array = []
 var _trees: Array[Transform3D] = []
 
 func _ready() -> void:
-	if source_scene and TREES.has(source_scene.resource_path.get_file()) and DisplayServer.get_name() != "headless":
+	if source_scene and TREES.has(source_scene.resource_path.get_file()) and not Surf.unseen():
 		_plant_trees()
 		return
 	var mesh := source_mesh

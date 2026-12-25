@@ -160,8 +160,8 @@ func _change(what: Callable) -> void:
 ## The day goes by with the missions: the last one is at sunset, with lamps and headlights on.
 func _turn_the_day() -> void:
 	var u := float(current) / (missions.size() - 1) if missions.size() > 1 else 0.0
-	if Game.smoke_args.has("evening"):
-		u = float(Game.smoke_args["evening"])
+	if Game.smoke_args.has("dusk"):
+		u = clampf(float(Game.smoke_args["dusk"]), 0.0, 1.0)
 	var air := world.get_node_or_null("Atmosphere") as Atmosphere
 	if air == null or u <= 0.0:
 		return

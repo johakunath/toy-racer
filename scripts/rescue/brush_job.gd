@@ -89,7 +89,7 @@ func build() -> void:
 	paste.rotation.y = 0.35
 	_babies.append(actor("baby_pink", 2.6, Vector3(-10.4, 0, 4.4), 0.7))
 	_babies.append(actor("baby_blue", 2.2, Vector3(-5.6, 0, 5.6), 0.3))
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_build_water()
 		_build_twinkles()
 
@@ -313,7 +313,7 @@ func _fly_off(crumb: Crumb) -> void:
 
 func _add_foam(at: Vector3, delta: float) -> void:
 	_foam_wait -= delta
-	if _foam_wait > 0.0 or DisplayServer.get_name() == "headless" or _foam.size() > 110:
+	if _foam_wait > 0.0 or Surf.unseen() or _foam.size() > 110:
 		return
 	_foam_wait = 0.05
 	var blob := MeshInstance3D.new()

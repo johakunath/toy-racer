@@ -72,7 +72,7 @@ var _mobile: Node3D
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	add_to_group(&"bedtime")
 	_rng.seed = 31
@@ -340,6 +340,7 @@ func _remember_day() -> void:
 
 ## "Nacht" in the menu: it starts with the lamp off. His switch works as always.
 func lamp_off() -> void:
+	_remember_day()
 	_go_to(1.0, 1.2)
 
 func _go_to(night: float, seconds: float) -> void:

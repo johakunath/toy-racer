@@ -55,7 +55,7 @@ var _pips: Array[Node3D] = []           ## aliens standing on Mars
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_make_planets()
 	_make_ring()

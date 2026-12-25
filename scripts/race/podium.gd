@@ -166,7 +166,7 @@ func _give_trophy(guest: Guest, color: Color) -> void:
 	node.transform = Transform3D(turn, guest.spot + turn * Vector3(WIDE * 0.33, 0, DEEP * 0.4))
 
 func _light() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var dark := Atmosphere.weather == Atmosphere.Weather.NIGHT
 	for side: float in [-1.0, 1.0]:
@@ -254,7 +254,7 @@ func _hear(guest: Guest) -> void:
 
 ## Round sparks in one colour, high behind the arch.
 func _firework(at: Vector3) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true

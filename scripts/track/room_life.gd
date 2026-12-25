@@ -57,7 +57,7 @@ static func rail_point(half: Vector2, u: float) -> Vector2:
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_make_train()
 	_make_screen()

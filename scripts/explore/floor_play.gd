@@ -59,7 +59,7 @@ var _splat: AudioStreamPlayer3D
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_rng.seed = 9
 	_make_piano()

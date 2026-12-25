@@ -175,7 +175,7 @@ func _surprise() -> void:
 	var top := float(KINDS[kind]["top"]) * SIZE
 	if what.size() == 1:
 		UiKit.play(self, {"balloons": "pop", "bubbles": "plop", "butterflies": "chime", "stars": "star"}[what[0]], -2.0)
-		if DisplayServer.get_name() != "headless":
+		if not Surf.unseen():
 			call("_let_" + str(what[0]), top)
 		return
 	say(self, what[2], -1.0, what[3])
@@ -294,7 +294,7 @@ static func say(from: Node3D, sound: String, db := 0.0, pitch := 1.0) -> void:
 
 ## Little balls flying out of the lid.
 static func puff(into: Node3D, at: Vector3, color: Color, count: int, size := 1.0) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true
@@ -323,7 +323,7 @@ static func puff(into: Node3D, at: Vector3, color: Color, count: int, size := 1.
 
 ## Coloured paper bits shooting up and fluttering down.
 static func confetti(into: Node3D, at: Vector3, count := 90, size := 1.0) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true

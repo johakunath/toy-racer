@@ -144,7 +144,7 @@ func _build_overlay() -> void:
 	overlay.add_child(_end)
 	_pause = PauseMenu.new()
 	overlay.add_child(_pause)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	for lvl in 3:
 		var photo := FigurePicture.new(_kinds[lvl])
@@ -399,7 +399,7 @@ func _sand_y(p: Vector3) -> float:
 
 ## Sand sprays up where bricks come out.
 func _puff(at: Vector3) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -496,7 +496,7 @@ func _begin_party() -> void:
 		_hop(e)
 
 func _confetti(at: Vector3, color: Color) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var p := CPUParticles3D.new()
 	p.amount = 40

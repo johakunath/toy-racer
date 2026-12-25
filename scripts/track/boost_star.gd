@@ -23,7 +23,7 @@ func _ready() -> void:
 		_shared_mesh = _build_star_mesh(0.6, 0.31, 0.2)
 	mesh_instance.mesh = _shared_mesh
 	_time = randf() * TAU
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_dress()
 	var shape := ($Shape as CollisionShape3D).shape as SphereShape3D
 	if shape and shape.radius != PICKUP_RADIUS:

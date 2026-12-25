@@ -256,12 +256,12 @@ func _ready() -> void:
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
-	if outdoors() and look != Look.PAPER and DisplayServer.get_name() != "headless":
+	if outdoors() and look != Look.PAPER and not Surf.unseen():
 		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette(), 0.5 if look == Look.BEACH_DAY else 1.0))
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
-		if not outdoors() and look != Look.SPACE and DisplayServer.get_name() != "headless":
+		if not outdoors() and look != Look.SPACE and not Surf.unseen():
 			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
 
 func _exit_tree() -> void:
@@ -606,7 +606,7 @@ func _build_clouds() -> void:
 func make_camera_weather() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Weather"
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return holder
 	if (_cfg["mote_color"] as Color).a > 0.0:
 		holder.add_child(_make_motes())

@@ -39,7 +39,7 @@ var _gnome_turn := PackedFloat32Array()
 var _floor_y := -1.0               ## drops vanish below this (the lawn)
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_build_toys()
 	_gnome_turn.resize(gnomes)
 	for k in gnomes:

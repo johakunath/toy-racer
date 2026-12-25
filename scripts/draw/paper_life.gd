@@ -19,7 +19,7 @@ var _scan := 0.0
 var _time := 0.0
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		set_process(false)
 		return
 	for k in SKY.size():

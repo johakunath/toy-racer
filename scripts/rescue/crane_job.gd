@@ -340,7 +340,7 @@ func _process(delta: float) -> void:
 			_heart()
 
 func _heart() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var heart := Label3D.new()
 	heart.text = "♥"

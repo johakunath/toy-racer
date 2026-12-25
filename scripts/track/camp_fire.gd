@@ -6,7 +6,7 @@ var _light: OmniLight3D
 var _phase := 0.0
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		set_process(false)
 		return
 	_phase = position.x * 1.7 + position.z

@@ -34,6 +34,15 @@ enum {
 
 const STEP := 8
 
+static var _unseen := -1
+
+## Nobody looks: the checks skip everything that is only there for the eye. With `--looks=1` it is
+## built all the same, so a mistake in that code shows without a graphics card.
+static func unseen() -> bool:
+	if _unseen < 0:
+		_unseen = 1 if DisplayServer.get_name() == "headless" and not "--looks=1" in OS.get_cmdline_user_args() else 0
+	return _unseen == 1
+
 static func of(color: Color, kind: int) -> Color:
 	return Color(color.r, color.g, color.b, (255.0 - kind * STEP) / 255.0)
 

@@ -53,7 +53,7 @@ var _look := Vector3.ZERO
 
 ## True when the menu should show the flyover (a real window, not switched off).
 static func wanted() -> bool:
-	return DisplayServer.get_name() != "headless" and Game.smoke_args.get("backdrop", "1") != "0" \
+	return not Surf.unseen() and Game.smoke_args.get("backdrop", "1") != "0" \
 		and not Game.tracks.is_empty()
 
 func _ready() -> void:

@@ -53,7 +53,7 @@ func _ready() -> void:
 	_make_little_seesaw()
 	if tyre != Vector3.INF:
 		_make_tyre()
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		(get_parent() as Node).ready.connect(_lay_boards, CONNECT_ONE_SHOT)
 
 func _process(delta: float) -> void:

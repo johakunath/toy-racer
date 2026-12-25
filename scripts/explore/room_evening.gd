@@ -11,7 +11,7 @@ var _night: ShaderMaterial
 var _lamp: OmniLight3D
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	add_to_group(&"bedtime")
 	_night = ShaderMaterial.new()

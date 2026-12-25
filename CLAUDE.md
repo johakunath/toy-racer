@@ -47,7 +47,7 @@ powershell -ExecutionPolicy Bypass -File tools\export.ps1       # builds\ToyRace
 - Headless race by hand: `godot --headless --path . --fixed-fps 60 res://scenes/race.tscn -- --smoke`
   Options after `--smoke`: `--players=1|2 --control=kid|full|mixed --input=none|left|right|random|gas|skilled
   --mode=race|free|trial|explore|hide|rescue|draw --speed=0|1|2 --weather=0|1|2 (sun, rain, night) --ai=0..3 --track=<id in data/tracks> --seconds=N --trace=T --driver=N --laps=N (default: the track's, at most 3)
-  --team=1 --cup=1 --coop=1 (dad tows and gifts) --finish=1 (Entdecken to the end) --world=<id in data/worlds> --mission=<id in data/missions> --wish=<id> (evening that begins with it) --drawing=0..3 (race on a painted track) --seed=N`.
+  --team=1 --cup=1 --coop=1 (dad tows and gifts) --finish=1 (Entdecken to the end) --world=<id in data/worlds> --mission=<id in data/missions> --wish=<id> (evening that begins with it) --drawing=0..3 (race on a painted track) --looks=1 (build the decoration too, so its script errors show) --seed=N`.
   Prints `SMOKE seed=N` (same seed = same run, to replay a failure) and `SMOKE RESULT: PASS|FAIL`.
 - Look at the game: same command without `--headless`, plus `--windowed --shot=<png> --shot_at=<s|finish>`
   (race) or `res://scenes/menu.tscn -- --windowed --shot=<png> --page=mode|options|players` (menu).

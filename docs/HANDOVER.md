@@ -10,7 +10,7 @@ The first mission is by day, the second in the late afternoon, the third at suns
 road, somebody is at home in every house, headlights on, and the blue lights colour the walls. Then Feierabend, as before.
 
 - The light changes behind the dark blink between two missions. It stays bright enough to see every job (no real night).
-- Code: `Atmosphere.turn_to_evening(0..1)` with the look `DUSKY`, called by `Rescue._turn_the_day()`. By hand: `--evening=0..1`.
+- Code: `Atmosphere.turn_to_evening(0..1)` with the look `DUSKY`, called by `Rescue._turn_the_day()`. By hand: `--dusk=0..1`.
 - The town's street lamps and windows (`TownQuartersLife.evening_falls`) are lit in Entdecken at night too. The windows are the panes in
   the colour `9fd6ff` of `build_town.gd`: if the nicer houses from the PC use another colour for glass, change `GLASS` there.
 

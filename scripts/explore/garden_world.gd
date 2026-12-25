@@ -47,7 +47,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group(&"bedtime")
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		set_process(false)
 		return
 	_rng.seed = 5
@@ -482,7 +482,7 @@ func _hang_lights() -> void:
 ## frogs sit still, the hedgehog sleeps, lights glow and fireflies rise from the lawn.
 func go_to_bed() -> void:
 	_asleep = true
-	if DisplayServer.get_name() == "headless" or _lit:
+	if Surf.unseen() or _lit:
 		return
 	# An orange evening sun.
 	for sun in get_parent().find_children("*", "DirectionalLight3D", true, false):
@@ -491,7 +491,7 @@ func go_to_bed() -> void:
 
 ## Fairy lights, warm windows, fireflies: at bedtime, or from the start when it is night.
 func evening_falls() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_lit = true
 	var tween := create_tween().set_parallel(true)

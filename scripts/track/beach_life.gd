@@ -28,7 +28,7 @@ var _crab: Node3D
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_dress_sand()
 	_make_sea()

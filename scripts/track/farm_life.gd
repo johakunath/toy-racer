@@ -46,7 +46,7 @@ var _along := 0.0
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_wake_animals()
 	_make_sails()

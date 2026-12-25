@@ -121,7 +121,7 @@ func build() -> void:
 func alarm() -> void:
 	# The jam can be seen (and heard) from afar.
 	_make_guests()
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_smoke = CPUParticles3D.new()
 		_smoke.amount = 14
 		_smoke.lifetime = 1.8

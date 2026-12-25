@@ -46,7 +46,7 @@ var _scan := 0.0
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	for k in figures:
 		var figure := get_parent().get_node_or_null("Figure%d" % k) as Node3D

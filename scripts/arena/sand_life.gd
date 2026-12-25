@@ -11,7 +11,7 @@ var _cab: Node3D
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_dress_sand()
 	var sand := get_parent().get_node_or_null("Sand") as MeshInstance3D

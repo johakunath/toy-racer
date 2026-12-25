@@ -116,7 +116,7 @@ func build() -> void:
 	_soap.rotation = Vector3(0.1, -0.35, 0.42)
 	_pig = actor(mission.caller, mission.caller_height, Vector3(-14.2, 0, 7.4), 0.75)
 	_beard(_pig)
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_build_free(rng)
 
 func _heap(at: Vector3, radius: float, count: int, rng: RandomNumberGenerator) -> Heap:

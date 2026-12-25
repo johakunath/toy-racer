@@ -45,7 +45,7 @@ var _flames: Array[Node3D] = []
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_king = _creature("octopus", 1.0)
 	_bird = _creature("parrot", 0.6)

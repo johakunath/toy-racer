@@ -61,7 +61,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_rng.seed = 5
 	_shark = _make("shark", 1.0)

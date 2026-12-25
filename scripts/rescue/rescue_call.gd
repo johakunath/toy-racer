@@ -99,7 +99,7 @@ func close() -> void:
 
 ## The picture as it is now, for the garage's badge (null in a headless run).
 func snapshot() -> Texture2D:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return null
 	var image := picture.get_texture().get_image()
 	return ImageTexture.create_from_image(image) if image else null

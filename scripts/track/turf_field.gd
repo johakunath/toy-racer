@@ -24,7 +24,7 @@ const FAR := [104.0, 2.6, 1.9]
 var _picture: ImageTexture
 
 func _ready() -> void:
-	if map == null or DisplayServer.get_name() == "headless":
+	if map == null or Surf.unseen():
 		return
 	add_to_group(&"turf")
 	_picture = ImageTexture.create_from_image(map)
