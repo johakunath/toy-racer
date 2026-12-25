@@ -9,3 +9,8 @@ class_name TrackDef extends Resource
 @export var laps := 5
 ## The shape of the track for the menu button: points in a -1..1 box, in driving order.
 @export var outline := PackedVector2Array()
+
+## The picture on the menu button: assets/ui/tracks/<id>.jpg (null: none made yet).
+func picture() -> Texture2D:
+	var path := "res://assets/ui/tracks/%s.jpg" % id
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null

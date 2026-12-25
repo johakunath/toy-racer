@@ -6,6 +6,7 @@ shader_type spatial;
 #define USE_LAWN
 #include "surface.gdshaderinc"
 
+global uniform float wetness;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float kind = 0.0;
 uniform bool vertex_colors = false;
@@ -389,6 +390,11 @@ void fragment() {
 		coat = 0.2;
 	}
 
+	// In the rain everything is darker and shines, most where it lies open to the sky.
+	float soaked = wetness * (0.45 + 0.55 * smoothstep(0.2, 0.9, (turned * n).y));
+	base *= 1.0 - 0.25 * soaked;
+	rough = mix(rough, rough * 0.4, soaked);
+	coat = max(coat, 0.6 * soaked);
 	n = normalize(n + bump);
 	ALBEDO = max(base, vec3(0.0));
 	ROUGHNESS = rough;

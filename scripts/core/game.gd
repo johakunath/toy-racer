@@ -27,6 +27,8 @@ const SETTINGS_PATH := "user://settings.cfg"
 var mode := Mode.RACE
 var speed_class := SpeedClass.KID
 var ai_count := MAX_AI
+## Sun (each track's own light), rain or night for the races. It only changes how a track looks.
+var weather := Atmosphere.Weather.OWN
 var players: Array[PlayerConfig] = []
 var track: TrackDef
 var music_on := true
@@ -97,6 +99,7 @@ func _ready() -> void:
 		_stickers_in_memory = clampi(int(smoke_args["stickers"]), 0, STICKERS.size())  # screenshots
 	speed_class = clampi(_settings.get_value("options", "speed_class", SpeedClass.KID), 0, 2) as SpeedClass
 	ai_count = clampi(_settings.get_value("options", "ai_count", MAX_AI), 0, MAX_AI)
+	weather = clampi(int(smoke_args.get("weather", _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
 	music_on = _settings.get_value("options", "music", true)
 	rumble_on = _settings.get_value("options", "rumble", true)
 	_load_catalog()
@@ -271,6 +274,7 @@ func favourite_kart(driver: DriverDef) -> KartDef:
 func save_options() -> void:
 	_settings.set_value("options", "speed_class", speed_class)
 	_settings.set_value("options", "ai_count", ai_count)
+	_settings.set_value("options", "weather", weather)
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
 	_settings.set_value("options", "track", track.id if track else "")

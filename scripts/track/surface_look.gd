@@ -36,16 +36,18 @@ static func dress(root: Node) -> void:
 			root.add_child(arch)
 
 ## The panes of the living room's windows show the garden, or a snowy evening street.
-static func dress_windows(root: Node, evening: bool) -> void:
+static func dress_windows(root: Node, evening: bool, snowing := true, rain := false) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var key := "window/%s" % evening
+	var key := "window/%s/%s/%s" % [evening, snowing, rain]
 	if not _shared.has(key):
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://assets/shaders/window.gdshader")
 		mat.set_shader_parameter("clouds", texture("clouds_day"))
 		mat.set_shader_parameter("noise_tex", texture("noise"))
 		mat.set_shader_parameter("evening", 1.0 if evening else 0.0)
+		mat.set_shader_parameter("snowing", 1.0 if snowing else 0.0)
+		mat.set_shader_parameter("rain", 1.0 if rain else 0.0)
 		_shared[key] = mat
 	for node in root.find_children("Pane*", "MeshInstance3D", true, false):
 		(node as MeshInstance3D).material_override = _shared[key]

@@ -8,6 +8,8 @@ render_mode cull_back;
 uniform sampler2D grass_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
+global uniform float wetness;
+
 varying vec3 world;
 varying vec3 world_n;
 
@@ -22,7 +24,8 @@ void fragment() {
 	vec3 wide = texture(grass_detail, turn(p, 1.1) * 0.071).rgb;
 	float light = 1.0 + (fine.r - 0.5) * 1.1 + (wide.r - 0.5) * 0.9;
 	ALBEDO = lawn_color(p) * light;
-	ROUGHNESS = mix(0.75, 1.0, fine.g);
+	ALBEDO *= 1.0 - 0.22 * wetness;
+	ROUGHNESS = mix(0.75, 1.0, fine.g) - 0.35 * wetness;
 	SPECULAR = 0.2;
 	AO = mix(0.75, 1.0, fine.b);
 	vec2 b = unpack_bump(texture(grass_normal, p * 0.32)) + unpack_bump(texture(grass_normal, turn(p, 1.1) * 0.071)) * 0.6;

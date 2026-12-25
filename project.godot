@@ -62,3 +62,14 @@ anti_aliasing/quality/screen_space_aa=2
 ; Shaders compile in low-priority background jobs. With the default (0.3 of the threads) a small PC gets
 ; only one such thread, which makes the first seconds of a race stutter (see also Game.quit_clean).
 worker_pool/low_priority_thread_ratio=0.6
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}
+night={
+"type": "float",
+"value": 0.0
+}

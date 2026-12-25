@@ -2,6 +2,25 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: rain, night and a race page with pictures (cloud session)
+
+![](img/weather-2026-12-25.jpg)
+
+- **Race page:** every track is a picture now, two rows of six; tempo, weather and opponents share one row below. Long names no longer
+  run over their buttons. A new track shows the shape of its road until `assets/ui/tracks/<id>.jpg` exists (480 x 270, taken with
+  `tools/look_shot.tscn`).
+- **Wetter:** Sonne (each track's own light, as before), Regen, Nacht. It changes the look and the sound, never the driving.
+  Saved like the tempo. Entdecken and Einsatz have their own evening, so the choice is hidden there.
+- **Regen:** grey-blue sky with a big rainbow, dark shiny road with puddles, drop rings and mirrored toys, splashes, spray from the
+  wheels, a soft rain sound; the watching toys hold umbrellas; it stops under a roof. In the mountains it snows, in space there are shooting stars, at
+  home soap bubbles fall and drops run down the windows, at Christmas snow glitters.
+- **Nacht:** stars, a sleeping moon, fireflies, paper lanterns along the road (balls, moon, star, sun), headlights, glowing rings on the
+  barrier, a glow in the player's colour under his kart, crickets. The watching toys carry lanterns.
+- Code: `Atmosphere.weather` + `RAINY`/`NIGHTLY` (light, sky), `WeatherFall` (what falls), `RaceWeather` (lanterns, sound), `Headlights`; the
+  shaders read the global uniforms `wetness` and `night` (project settings). `SmoothPlay` switches half of the lantern lights off if needed.
+- **Not tested:** rain and cricket sound by ear, the frame rate on the PC. Look at Regen first: the mirrored road costs the most.
+- **Couch test:** which weather does he pick, and does he still find the way at night?
+
 ## 25 Dec 2026: Kinderzimmer, the fifth open world (cloud session)
 
 ![](img/kinderzimmer-2026-12-25.jpg)

@@ -81,6 +81,11 @@ func _apply() -> void:
 			view.scaling_3d_scale = 0.85
 		if step >= 6:
 			view.scaling_3d_scale = 0.7
+	if step >= 3:
+		# Every other paper lantern (RaceWeather) glows without lighting the road.
+		var lamps := get_tree().get_nodes_in_group(&"lantern_light")
+		for i in range(0, lamps.size(), 2):
+			(lamps[i] as Light3D).visible = false
 	if step >= 4:
 		_thin_turf(0.3)
 		if env:

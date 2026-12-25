@@ -10,6 +10,7 @@ extends Node
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
 ##   --vehicles=zug,kart   the vehicles of the first karts
 ##   --load=10      no pictures: what the graphics card gets at 10 spots round the track (or at the --cams)
+##   --weather=1|2  rain or night (a race's own: needs a track; lanterns and headlights come too)
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
 
 var _track: Track
@@ -29,6 +30,7 @@ func _ready() -> void:
 		scene = (load("res://data/worlds/%s.tres" % id) as WorldDef).scene_path
 	else:
 		scene = "res://scenes/tracks/%s.tscn" % id
+	Atmosphere.weather = int(args.get("weather", "0")) as Atmosphere.Weather
 	var world := (load(scene) as PackedScene).instantiate() as Node3D
 	add_child(world)
 	_track = world as Track
@@ -48,6 +50,8 @@ func _ready() -> void:
 		if args.get("fx", "0") == "1":
 			_show_effects()
 		add_child(Roadside.new(_track, []))
+		if Atmosphere.weather != Atmosphere.Weather.OWN:
+			add_child(RaceWeather.new(_track, _karts, {_karts[0]: Game.PLAYER_COLORS[0], _karts[1]: Game.PLAYER_COLORS[1]}))
 	if args.get("bedtime", "0") == "1":
 		get_tree().call_group(&"bedtime", &"go_to_bed")
 		for light: DirectionalLight3D in world.find_children("*", "DirectionalLight3D", true, false):

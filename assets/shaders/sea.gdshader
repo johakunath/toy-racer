@@ -10,6 +10,7 @@ uniform vec3 shallow_color : source_color = vec3(0.16, 0.72, 0.72);
 uniform vec3 middle_color : source_color = vec3(0.02, 0.42, 0.6);
 uniform vec3 deep_color : source_color = vec3(0.01, 0.15, 0.4);
 uniform vec3 bed_color : source_color = vec3(0.86, 0.74, 0.5);
+global uniform float night;
 uniform vec3 haze_color : source_color = vec3(0.62, 0.84, 0.96);
 
 varying vec3 world;
@@ -71,6 +72,6 @@ void fragment() {
 	ROUGHNESS = mix(0.08 + 0.2 * (1.0 - calm), 0.8, foam);
 	SPECULAR = 0.5;
 	float haze = 1.0 - exp(-max(away - 60.0, 0.0) * 0.0022);
-	FOG = vec4(haze_color, haze);
+	FOG = vec4(haze_color * mix(vec3(1.0), vec3(0.07, 0.1, 0.22), night), haze);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n * (FRONT_FACING ? 1.0 : 1.0), 0.0)).xyz);
 }

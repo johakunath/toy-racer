@@ -221,6 +221,12 @@ func _track_features() -> bool:
 		return true
 	var track := race.track
 	var ok := true
+	if Atmosphere.weather == Atmosphere.Weather.NIGHT:
+		var weather := race.find_child("RaceWeather", true, false) as RaceWeather
+		print("SMOKE   %d lanterns light the road" % (weather.lanterns if weather else 0))
+		if weather == null or weather.lanterns < 10:
+			print("SMOKE   the road is dark at night")
+			ok = false
 	var pads := 0
 	for racer in race.racers:
 		pads += racer.kart.pad_boosts

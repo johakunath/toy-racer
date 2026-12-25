@@ -6,6 +6,11 @@ class_name Atmosphere extends Node3D
 
 enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH, ALPINE }
 
+## What the players picked for the race: the track's own light, rain (snow in the mountains, shooting
+## stars in space) or night. Set by the race before the track enters the tree; builders leave it alone.
+enum Weather { OWN, RAIN, NIGHT }
+static var weather := Weather.OWN
+
 const LOOKS := {
 	Look.SUNNY_DAY: {
 		"sky_top": Color(0.07, 0.29, 0.8), "sky_middle": Color(0.24, 0.55, 0.96), "sky_horizon": Color(0.68, 0.84, 0.98),
@@ -167,6 +172,43 @@ const LOOKS := {
 	},
 }
 
+## What rain and night change in a look (the rest stays as it is).
+const RAINY := {
+	"sky_top": Color(0.2, 0.31, 0.5), "sky_middle": Color(0.4, 0.52, 0.68), "sky_horizon": Color(0.74, 0.8, 0.86),
+	"clouds": "clouds_day", "sun_glow_size": 1.4,
+	# Low, so the rainbow opposite stands high enough to be seen.
+	"sun_elevation": 23.0, "sun_color": Color(1.0, 0.94, 0.82), "sun_energy": 0.75,
+	"fill_color": Color(0.66, 0.78, 1.0), "fill_energy": 0.3,
+	"ambient_energy": 1.0, "ambient_color": Color(0.8, 0.88, 1.0),
+	"fog_color": Color(0.62, 0.7, 0.79), "fog_density": 0.006, "fog_sun_scatter": 0.05,
+	"saturation": 1.24, "exposure": 1.0,
+	"cloud_color": Color(0.74, 0.79, 0.87), "cloud_glow": Color(0.34, 0.41, 0.53),
+	"mote_color": Color(0, 0, 0, 0), "leaf_amount": 0,
+}
+const RAINY_ROOM := {
+	"sun_color": Color(0.84, 0.9, 1.0), "fill_color": Color(1.0, 0.78, 0.52), "fill_energy": 0.35,
+	"ambient_color": Color(0.8, 0.88, 1.0),
+}
+const NIGHTLY := {
+	"sky_top": Color(0.012, 0.022, 0.1), "sky_middle": Color(0.045, 0.075, 0.25), "sky_horizon": Color(0.15, 0.2, 0.46),
+	"clouds": "clouds_day", "sun_glow_size": 0.0, "ground": Color(0.04, 0.06, 0.12),
+	"sun_elevation": 40.0, "sun_color": Color(0.58, 0.72, 1.0), "sun_energy": 0.55,
+	"fill_color": Color(0.42, 0.5, 1.0), "fill_energy": 0.2,
+	"ambient_energy": 0.62, "ambient_color": Color(0.34, 0.44, 0.85), "ambient_sky": 0.25,
+	"fog_color": Color(0.09, 0.13, 0.3), "fog_density": 0.0022, "fog_sun_scatter": 0.0,
+	"glow": 0.95, "bloom": 0.08, "saturation": 1.25, "exposure": 1.15, "volumetric": 0.0,
+	"cloud_color": Color(0.2, 0.25, 0.44), "cloud_glow": Color(0.05, 0.07, 0.17),
+	"mote_color": Color(0.85, 1.0, 0.35, 1.0), "leaf_amount": 0,
+}
+const NIGHTLY_ROOM := {
+	"sky_top": Color(0.05, 0.06, 0.14), "sky_horizon": Color(0.09, 0.09, 0.18), "ground": Color(0.06, 0.06, 0.12),
+	"sun_color": Color(0.55, 0.68, 1.0), "sun_energy": 0.6,
+	"fill_color": Color(1.0, 0.7, 0.42), "fill_energy": 0.22,
+	"ambient_energy": 0.3, "ambient_color": Color(0.5, 0.56, 0.95), "ambient_sky": 0.1,
+	"fog_color": Color(0.07, 0.08, 0.17), "glow": 0.95, "bloom": 0.1, "exposure": 1.1,
+	"mote_color": Color(1.0, 0.82, 0.4, 1.0),
+}
+
 @export var look := Look.SUNNY_DAY
 ## Middle and size of the area the track covers; clouds drift across it.
 @export var area_center := Vector3.ZERO
@@ -178,7 +220,9 @@ var _cfg: Dictionary
 
 func _ready() -> void:
 	add_to_group(&"atmosphere")
-	_cfg = LOOKS[look]
+	_cfg = _weathered(LOOKS[look])
+	RenderingServer.global_shader_parameter_set(&"wetness", 1.0 if weather == Weather.RAIN and outdoors() and look != Look.ALPINE else 0.0)
+	RenderingServer.global_shader_parameter_set(&"night", 1.0 if weather == Weather.NIGHT else 0.0)
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
@@ -190,10 +234,44 @@ func _ready() -> void:
 		if not outdoors() and look != Look.SPACE and DisplayServer.get_name() != "headless":
 			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
 
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"wetness", 0.0)
+	RenderingServer.global_shader_parameter_set(&"night", 0.0)
+
+## The look with the weather the players picked laid over it.
+func _weathered(own: Dictionary) -> Dictionary:
+	var cfg := own.duplicate()
+	if weather == Weather.NIGHT:
+		if look == Look.SPACE:   # dark already: the key light goes down, so lamps and headlights count
+			cfg.merge({"sun_energy": 0.45, "ambient_energy": 0.42, "glow": 1.05}, true)
+		else:
+			cfg.merge(NIGHTLY if outdoors() else NIGHTLY_ROOM, true)
+			if look == Look.ALPINE:
+				cfg["sun_energy"] = 0.38   # snow throws the moonlight back
+	elif weather == Weather.RAIN and look != Look.SPACE:
+		if outdoors():
+			cfg.merge(RAINY, true)
+			if look == Look.ALPINE:   # it snows: brighter, whiter air
+				cfg.merge({"fog_color": Color(0.78, 0.84, 0.92), "fog_density": 0.0045, "ambient_energy": 0.8, "sun_energy": 0.6}, true)
+		else:
+			cfg.merge(RAINY_ROOM, true)
+			cfg["sun_energy"] = float(own["sun_energy"]) * 0.42
+			cfg["ambient_energy"] = float(own["ambient_energy"]) * 1.15
+	return cfg
+
+## What falls from the sky on this track when "Regen" is picked (WeatherFall.Kind).
+func falls() -> WeatherFall.Kind:
+	if look == Look.SPACE:
+		return WeatherFall.Kind.SHOOTING_STARS
+	if look == Look.ALPINE or look == Look.CHRISTMAS_EVENING:
+		return WeatherFall.Kind.SNOW
+	return WeatherFall.Kind.RAIN if outdoors() else WeatherFall.Kind.BUBBLES
+
 ## Indoors: what is outside the windows, mirrored light on floor and toys, and the pattern the
 ## window bars throw into the room.
 func _furnish_light(world: Node) -> void:
-	SurfaceLook.dress_windows(world, look == Look.CHRISTMAS_EVENING)
+	var christmas := look == Look.CHRISTMAS_EVENING
+	SurfaceLook.dress_windows(world, christmas or weather == Weather.NIGHT, christmas, weather == Weather.RAIN)
 	var walls := world.find_child("Walls", true, false) as Node3D
 	if walls == null:
 		return
@@ -297,8 +375,9 @@ func _build_sky_and_environment() -> void:
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.9
 
-	if not outdoors() and look != Look.SPACE:
-		# Polished floor and toys mirror what stands on them.
+	var wet_road := weather == Weather.RAIN and outdoors() and look != Look.ALPINE
+	if (not outdoors() and look != Look.SPACE) or wet_road:
+		# Polished floor and toys (or the road in the rain) mirror what stands on them.
 		env.ssr_enabled = true
 		env.ssr_max_steps = 48
 		env.ssr_fade_in = 0.15
@@ -352,6 +431,12 @@ func _outdoor_sky() -> ShaderMaterial:
 	mat.set_shader_parameter("clouds", SurfaceLook.texture(_cfg["clouds"]))
 	var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.BACK
 	mat.set_shader_parameter("to_sun", toward)
+	if weather == Weather.NIGHT:
+		mat.set_shader_parameter("stars", 1.0)
+		# The moon hangs lower than its light, where the players can see it.
+		mat.set_shader_parameter("to_moon", Vector3(toward.x, 0.0, toward.z).normalized() + Vector3(0, 0.27, 0))
+	elif weather == Weather.RAIN:
+		mat.set_shader_parameter("rainbow", 1.0)
 	return mat
 
 ## Stars, a milky way and coloured clouds of gas all round, below the road too.
@@ -447,7 +532,12 @@ func _build_clouds() -> void:
 func make_camera_weather() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Weather"
-	holder.add_child(_make_motes())
+	if DisplayServer.get_name() == "headless":
+		return holder
+	if (_cfg["mote_color"] as Color).a > 0.0:
+		holder.add_child(_make_motes())
+	if weather == Weather.RAIN:
+		holder.add_child(WeatherFall.new(falls()))
 	if int(_cfg["leaf_amount"]) > 0:
 		holder.add_child(_make_leaves())
 	return holder
@@ -462,7 +552,7 @@ func _make_motes() -> GPUParticles3D:
 	process.initial_velocity_max = 0.35
 	process.gravity = Vector3(0.12, 0.03, 0.05)
 	process.scale_min = 0.03
-	process.scale_max = 0.085
+	process.scale_max = 0.16 if weather == Weather.NIGHT else 0.085   # fireflies
 	process.color = _cfg["mote_color"]
 	process.turbulence_enabled = true
 	process.turbulence_noise_strength = 0.5
@@ -483,7 +573,7 @@ func _make_motes() -> GPUParticles3D:
 
 	var motes := GPUParticles3D.new()
 	motes.name = "Motes"
-	motes.amount = 260
+	motes.amount = 90 if weather == Weather.NIGHT and outdoors() else 260
 	motes.lifetime = 6.0
 	motes.preprocess = 6.0
 	motes.local_coords = false

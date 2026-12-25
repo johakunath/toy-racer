@@ -56,6 +56,7 @@ func _process(_delta: float) -> bool:
 			_action("ui_accept")                     # Rennen has the focus
 		2:
 			_expect("mode page leads to options", menu.get("_page") == 1 and _game.mode == 1)
+			_check_race_page(menu)
 			_action("ui_accept")                     # Weiter has the focus
 		3:
 			_expect("options page leads to player selection", menu.get("_page") == 2)
@@ -158,6 +159,23 @@ func _process(_delta: float) -> bool:
 	return false
 
 ## Every rescue vehicle has a bay in its garage, and an evening is one mission for each bay.
+## Every track shows its picture and its whole name; rain and night can be picked for a race.
+func _check_race_page(menu: Node) -> void:
+	var buttons := menu.get("_track_buttons") as Array
+	_expect("the race page has a button for every track", buttons.size() == _game.tracks.size())
+	for i in _game.tracks.size():
+		_expect("%s has a picture on the race page" % _game.tracks[i].display_name, _game.tracks[i].picture() != null)
+	var right := 0.0
+	for button: Control in buttons:
+		right = maxf(right, button.get_global_rect().end.x)
+	_expect("all track pictures fit on the screen", right > 0.0 and right <= 1920.0)
+	var weather := menu.get("_weather_buttons") as Array
+	_expect("sun, rain and night are on offer", weather.size() == 3 and (menu.get("_weather_block") as Control).visible)
+	(weather[2] as Button).pressed.emit()
+	_expect("a press on the moon picks the night", int(_game.weather) == 2)
+	(weather[0] as Button).pressed.emit()
+	_expect("a press on the sun picks the track's own light", int(_game.weather) == 0)
+
 func _check_missions() -> void:
 	var fleets: Dictionary = (load("res://scripts/rescue/rescue_garage.gd") as GDScript).get_script_constant_map()["FLEETS"]
 	var bays := func(fleet: String) -> Array: return fleets.get(fleet, []).map(func(bay: Array) -> String: return bay[1])
