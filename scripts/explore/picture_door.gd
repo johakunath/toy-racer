@@ -11,6 +11,8 @@ const BAND := 0.74             ## one wooden arch of the rainbow ...
 const DEEP := 1.7              ## ... and how deep it is
 const COLORS: Array[Color] = [Color("ffc21e"), Color("ff7a2f"), Color("e3342f"), Color("2f8bff")]  ## from inside out
 const NEAR := 26.0             ## a kart this close: the other world is loaded in the background
+const AWAY := 30.0             ## the door they came out of sleeps until all are this far away ...
+const NAP_SECONDS := 15.0      ## ... or for this long, so nobody who turns round is back at once
 const REACH := 2.4             ## the kart's middle this close to the picture: he is in it
 const OUT := 8.5               ## they arrive this far in front of the door
 const BESIDE := 2.6            ## ... and this far left and right of its middle
@@ -26,6 +28,7 @@ var target: WorldDef
 var _picture: ShaderMaterial
 var _light: OmniLight3D
 var _asked := false
+var _nap := 0.0                ## seconds left to sleep
 
 ## Which world did they come from? "" at a start from the menu: then a new trip begins.
 static func arrive() -> String:
@@ -59,6 +62,11 @@ func _exit_tree() -> void:
 
 ## Every tick, for every kart: 0..1 how close it is; loads the other world when it comes near.
 func watch(karts: Array[Kart]) -> void:
+	if _nap > 0.0:
+		_nap -= get_physics_process_delta_time()
+		if _nap <= 0.0 or karts.all(func(kart: Kart) -> bool: return kart.ground_position().distance_to(global_position) > AWAY):
+			_wake_up()
+		return
 	var nearest := 1000.0
 	var spot := Vector2(0, -0.4)
 	for kart in karts:
@@ -72,15 +80,31 @@ func watch(karts: Array[Kart]) -> void:
 	_picture.set_shader_parameter("close_by", smoothstep(14.0, 4.0, nearest))
 	_picture.set_shader_parameter("toward", spot)
 
+## The door they have just come out of: shut eyes on a blue curtain.
+func sleep() -> void:
+	_nap = NAP_SECONDS
+	_picture.set_shader_parameter("awake", 0.0)
+	_light.light_energy = 0.4
+
+func _wake_up() -> void:
+	_nap = 0.0
+	var tween := create_tween().set_parallel(true)
+	tween.tween_method(func(u: float) -> void: _picture.set_shader_parameter("awake", u), 0.0, 1.0, 0.8)
+	tween.tween_property(_light, "light_energy", 1.4, 0.8)
+
 ## Is this kart on its way through the opening? Then nothing steers it away from the wall behind.
 func aimed_at(kart: Kart) -> bool:
+	if _nap > 0.0:
+		return false
 	var p := to_local(kart.ground_position())
 	var way := global_basis.inverse() * kart.forward()
-	if p.z < 0.0 or p.z > 15.0 or absf(p.y) > 3.0 or way.z > -0.35:
+	if p.z < 0.0 or p.z > 11.0 or absf(p.y) > 3.0 or way.z > -0.5:
 		return false
-	return absf(p.x - way.x / way.z * p.z) < INNER + 1.2
+	return absf(p.x - way.x / way.z * p.z) < INNER + 0.4
 
 func takes(kart: Kart) -> bool:
+	if _nap > 0.0:
+		return false
 	var p := to_local(kart.ground_position())
 	return absf(p.x) < INNER - 0.3 and p.z < REACH and p.z > -1.5 and absf(p.y) < 3.0 and (global_basis.inverse() * kart.forward()).z < -0.2
 

@@ -2,6 +2,26 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: doors between the open worlds (cloud session)
+
+![](img/tueren-2026-12-25.jpg)
+
+In every Entdecken world stand two big wooden toy rainbows. In the opening ripples a picture of another world: drive into the picture
+and you are there. They make a round trip: living room, Kinderzimmer, Spielzeugstadt, Garten, living room.
+
+- Whoever drives in takes the other player along; both come out side by side in front of the door that leads back.
+- **What was found stays found** for the whole trip (box, friends, empty places). Something still riding on a kart goes back to its place.
+  Bedtime comes as before, when all 8 things of the world they are in are found. A start from the menu begins from zero.
+- The door they came out of sleeps (a blue curtain with shut eyes) until both are 30 m away or 15 s are over. Without that, a kid who
+  keeps turning was back in the old world two seconds later.
+- The gentle pull never leads through a door: only a steering kid gets there. Close to the opening the assist stops steering him away
+  from the wall and helps a little (`DOOR_HAND` in `open_assist.gd`).
+- The other world loads in the background as soon as a kart comes near; the picture covers the change.
+- No doors in Verstecken, Kiez-Einsatz and Sandkasten.
+- Code: `scripts/explore/picture_door.gd`, `door_wipe.gd`; places: `doors` in `data/worlds/*.tres`. Check: `--tour=1` (three runs in
+  `check.ps1` drive through all four worlds and back).
+- **To watch on the couch:** does he understand that both go along? Does he drive in by accident? (Test kids who only mash buttons do.)
+
 ## 25 Dec 2026: rain and night in the open worlds (cloud session)
 
 ![](img/nachts-2026-12-25.jpg)

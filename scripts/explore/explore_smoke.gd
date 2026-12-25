@@ -13,6 +13,10 @@ class_name ExploreSmoke extends Node
 
 var explore: Explore
 
+## Drove through a door by chance: what counted in the worlds before.
+static var _before := 0.0          ## seconds
+static var _before_resets := 0
+static var _before_driven := {}    ## player index -> metres
 static var _tour_start := ""     ## the world a tour began in
 static var _tour_found := {}      ## world id -> how many things were found when they left it
 static var _tour_seconds := 0.0
@@ -67,13 +71,16 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	var args := Game.smoke_args
 	var time := explore.play_time
-	if args.has("start_at") and time - delta < 0.2 and time >= 0.2:
+	if explore._leaving:
+		_leave()
+		return
+	if args.has("start_at") and PictureDoor.trips == 0 and time - delta < 0.2 and time >= 0.2:
 		# "--start_at=x,z,yaw[,y]": the first kart starts there (pictures, the paint shop test).
 		var v := str(args["start_at"]).split_floats(",")
 		var kart := explore.explorers[0].kart
 		kart.place(Transform3D(Basis(Vector3.UP, v[2] if v.size() > 2 else 0.0), Vector3(v[0], v[3] if v.size() > 3 else 0.0, v[1])))
 		kart.frozen = false
-	if args.has("found") and time - delta < 0.5 and time >= 0.5:
+	if args.has("found") and PictureDoor.trips == 0 and time - delta < 0.5 and time >= 0.5:
 		var n := clampi(int(args["found"]), 0, explore.things.size())
 		for k in n:
 			var thing := explore.things[k]
@@ -106,9 +113,20 @@ func _physics_process(delta: float) -> void:
 			return
 	var limit := float(args.get("seconds", "90"))
 	var done := explore.state == Explore.State.NIGHT and _night_time > 1.0 and not args.has("shot")
-	if not done and time < limit:
+	if not done and _before + time < limit:
 		return
 	_report()
+
+## Off into another world: this node goes, the next one counts on.
+func _leave() -> void:
+	set_physics_process(false)
+	if Game.smoke_args.has("tour"):
+		return
+	print("SMOKE   through the door at %.1fs, %d found in %s" % [_before + explore.play_time, explore.found, Game.world.id])
+	_before += explore.play_time
+	_before_resets += explore.resets
+	for e in explore.explorers:
+		_before_driven[e.player_index] = float(_before_driven.get(e.player_index, 0.0)) + e.distance
 
 func _find_now(thing: LostThing) -> void:
 	var friend: ToyFriend = explore.friends.get(thing.for_friend)
@@ -167,18 +185,18 @@ func _report() -> void:
 	var ok := true
 	var map := explore.map
 	print("SMOKE mode=Entdecken speed=%s time=%.1fs found=%d/%d resets=%d state=%s map_free=%d" % [
-		Game.SPEED_NAMES[Game.speed_class], explore.play_time, explore.found, explore.things.size(), explore.resets,
+		Game.SPEED_NAMES[Game.speed_class], _before + explore.play_time, explore.found, explore.things.size(), explore.resets,
 		Explore.State.keys()[explore.state], map.free_count()])
 	for id: String in explore.friends:
 		print("SMOKE   friend %s radius=%.1fm" % [id, (explore.friends[id] as ToyFriend).radius()])
 	for e in explore.explorers:
 		print("SMOKE   %-12s kid=%s dist=%.0fm found=%d backups=%d escapes=%d wall_hits=%d boosts=%d" % [
 			e.display_name, e.assist.kid, e.distance, e.found, e.assist.backups, e.assist.escapes, e.kart.wall_hits, e.kart.pad_boosts])
-		ok = ok and e.distance > 40.0
+		ok = ok and e.distance + float(_before_driven.get(e.player_index, 0.0)) > 40.0
 		print("SMOKE     paint=%s at=%s" % [e.kart.visual.paint_color.to_html(false), str(e.kart.ground_position().snappedf(0.1))])
 		if e.player_index < explore.views.size():
 			print("SMOKE     camera at=%s" % str(explore.views[e.player_index].global_position.snappedf(0.1)))
-	if Game.speed_class == Game.SpeedClass.KID and explore.resets > 0:
+	if Game.speed_class == Game.SpeedClass.KID and explore.resets + _before_resets > 0:
 		print("SMOKE   a kart needed the helicopter at Kid speed")
 		ok = false
 	if Game.smoke_args.get("finish", "0") == "1" and explore.state != Explore.State.NIGHT:

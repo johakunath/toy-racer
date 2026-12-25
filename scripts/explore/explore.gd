@@ -195,6 +195,7 @@ func _spawn_explorers() -> void:
 		for door in doors:
 			if door.target.id == _came_from:
 				xform = door.way_out(i, Game.players.size())
+				door.sleep()
 		_seat(e, cfg.kart, cfg.driver, xform)
 		cfg.source.swallow_held()
 		explorers.append(e)

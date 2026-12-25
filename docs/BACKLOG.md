@@ -142,7 +142,7 @@ builds. What is left:
 
 | Area | Item | When |
 | --- | --- | --- |
-| World | A door between the living room and the Kinderzimmer (drive from one open world into the other) | Later |
+| World | ~~A door between the living room and the Kinderzimmer~~ | Done, 25 Dec 2026: picture doors between all four open worlds (`PictureDoor`) |
 | World | A race track that runs through the open room | Later (Johannes) |
 | Play | Hide-and-seek: built on 25 Dec 2026 as "Verstecken" (the players themselves hide). Dad hiding the remote control is still open | Done |
 | Play | "Catch Papa", bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows) | When he wants more to do |
