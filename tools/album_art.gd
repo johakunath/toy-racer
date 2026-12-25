@@ -25,6 +25,7 @@ const MODELS := {
 	"track_bergab": [["xmas/snowman", Vector3.ZERO, 1.0, 15.0]],
 	"world_wohnzimmer": [["rescue/bed", Vector3.ZERO, 1.0, 35.0]],
 	"world_spielzeugstadt": [["props/duplo_laden", Vector3.ZERO, 1.0, 30.0]],
+	"world_kinderzimmer": [["kids/teddy", Vector3.ZERO, 1.0, 20.0]],
 	"world_garten": [["garden/sunflower", Vector3.ZERO, 1.0, 10.0]],
 	"world_sandkasten": [["rescue/hide_bucket", Vector3.ZERO, 1.0, 20.0]],
 	"mission_baeckerei": [["rescue/flame", Vector3.ZERO, 1.0, 10.0]],

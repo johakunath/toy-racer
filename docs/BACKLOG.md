@@ -106,7 +106,6 @@ Vehicles and drivers (owner, 1 Dec 2026; picture sheet `docs/mockups/kenney-vehi
 | Weihnachtsrunde | The train crosses only when no kart is within 70 m before the crossing; in a full race that can be rare. Watch whether he ever sees it | Next play |
 | Spielzeugstadt | Picture jobs: built as the mode Einsatz, 24 Dec 2026 (more missions: see Kiez-Einsatz above). Done 1 Dec 2026: paint shop, castle hill with winding road, tunnel, town train with level crossings | Version 2 |
 | Spielzeugstadt | The hill over the tunnel is not in the floor map (its roof is not "drive"; it could be a `deck` now) | If the guide ever needs it |
-| Gartenrunde | The gnomes stand still (`GardenLife.gnome_heads` is ready for turning heads) | Small |
 | Tools | `track_overview.gd --tilt` fails (camera not in the tree yet); the straight top view works | Small |
 
 ## From the audit, 1 Dec 2026
@@ -144,10 +143,9 @@ builds. What is left:
 
 | Area | Item | When |
 | --- | --- | --- |
-| World | Drive under the bed and into a second room (the kids' room) | Later (Johannes) |
+| World | A door between the living room and the Kinderzimmer (drive from one open world into the other) | Later |
 | World | A race track that runs through the open room | Later (Johannes) |
 | Play | Hide-and-seek: dad hides the remote, son finds it | Later (Johannes) |
-| Play | Day/night: lights out, headlights on (flashlight idea) | Later (Johannes) |
 | Play | "Catch Papa", bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows) | When he wants more to do |
 | Play | A cushion ramp up onto the sofa (in the brief; left out of the first version) | Next Entdecken round |
 | Tuning | Pull toward the next thing: 22 % now; hands off he finds about 5 of 8 in 90 s. Lower it if it feels like autopilot | After he plays it |

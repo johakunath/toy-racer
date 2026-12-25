@@ -126,6 +126,7 @@ func _add_helper(driver: DriverDef) -> void:
 	kart.setup(Game.karts[(n + 1) % Game.karts.size()], driver, e.color)
 	kart.class_factor = Game.SPEED_FACTOR[Game.speed_class] * HELPER_SPEED
 	kart.brick_bonus = false
+	kart.stand_in(world)
 	kart.place(marker.global_transform if marker else Transform3D(Basis.IDENTITY, Vector3(n * 8.0 - 4.0, 0.5, -26.0)))
 	kart.frozen = false
 	e.kart = kart

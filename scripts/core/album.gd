@@ -8,10 +8,12 @@ const PICTURE := "res://assets/stickers/album/%s.png"
 const COVER := Color("c0392f")
 const GLITTERS := 3              ## from this many times on
 ## The lost things of all worlds, each once.
-const FINDS := ["sock", "remote", "crayon", "puzzle", "brick", "dummy", "car", "dino", "kite", "boot", "shovel", "ball", "can", "duck", "carrot", "strawberry"]
+const FINDS := ["sock", "remote", "crayon", "puzzle", "brick", "dummy", "car", "dino", "kite", "boot", "shovel", "ball", "can", "duck", "carrot", "strawberry",
+	"slipper", "dice", "spinning_top", "marble", "book", "toothbrush", "crown", "torch"]
 const FIND_NAMES := {"sock": "Socke", "remote": "Fernbedienung", "crayon": "Buntstift", "puzzle": "Puzzleteil", "brick": "Baustein", "dummy": "Schnuller",
 	"car": "Auto", "dino": "Dino", "kite": "Drachen", "boot": "Gummistiefel", "shovel": "Schaufel", "ball": "Ball", "can": "Gießkanne", "duck": "Ente",
-	"carrot": "Möhre", "strawberry": "Erdbeere"}
+	"carrot": "Möhre", "strawberry": "Erdbeere",
+	"slipper": "Hausschuh", "dice": "Würfel", "spinning_top": "Kreisel", "marble": "Murmel", "book": "Buch", "toothbrush": "Zahnbürste", "crown": "Krone", "torch": "Taschenlampe"}
 
 ## The double pages in order: icon, colour of the tab, stickers. A chapter with more than 18 has two.
 static func pages() -> Array[Dictionary]:

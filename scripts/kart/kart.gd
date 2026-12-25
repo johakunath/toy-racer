@@ -18,7 +18,7 @@ signal ride_ended  ## dropped off a looping (LoopRide)
 const BASE_DRIVE := 100.0        ## kit value: ball spin-up per unit of throttle
 const BASE_TOP_SPEED := 12.5     ## m/s reached at speed multiplier 1.0
 const STEER_RATE := 4.0          ## rad/s at full steer
-const SPHERE_OFFSET := 0.65      ## visible kart sits this far below the ball centre
+const BALL := 0.5                ## radius of the rolling ball
 const DRIFT_STEER := 1.45
 const STEER_RESPONSE := 7.0      ## how fast the steering reaches its target (1/s)
 const GRIP := 0.85               ## 1 = drives on rails, 0 = the kit's free-rolling ball
@@ -86,6 +86,7 @@ var intent := Intent.new()
 var frozen := true               ## true until the countdown ends
 var class_factor := 1.0          ## speed class: Game.SPEED_FACTOR
 var pace := 1.0                  ## AI pacing
+var sits := BALL + 0.15          ## the visible kart is this far below the ball's middle (tracks draw their road 0.15 m low)
 var catchup := 0.0               ## 0..0.3 extra top speed for a kid who is behind
 var tow := 0.0                   ## 0..0.12 extra top speed from the magic rope behind dad (CoopHelp)
 var engine_db_offset := 0.0      ## AI karts are quieter
@@ -239,6 +240,11 @@ func set_marker_color(color: Color) -> void:
 	marker.material_override = mat
 	marker.visible = true
 
+## An open world may draw its floor at another height than the tracks: its meta "floor_y", or the
+## town builder's streets. Without this the tyres would stand in the ground. Call before place().
+func stand_in(world: Node3D) -> void:
+	sits = BALL - float(world.get_meta("floor_y", 0.03 if world.has_node("GroundMesh") else -0.15))
+
 ## Put the kart on the ground at a transform (+Z = forward) and stop it.
 func place(xform: Transform3D) -> void:
 	set_slippery(false)
@@ -250,7 +256,7 @@ func place(xform: Transform3D) -> void:
 	sphere.angular_velocity = Vector3.ZERO
 	sphere.global_position = xform.origin + Vector3(0, 0.5, 0)
 	container.global_basis = xform.basis.orthonormalized()
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 	_prev_position = container.position
 	linear_speed = 0.0
@@ -499,7 +505,7 @@ func _ride_step(delta: float) -> void:
 	var u := minf(ride.time, 1.0)
 	var xform := ride.pose(u)
 	container.global_transform = xform
-	sphere.global_position = xform.origin + xform.basis.y * SPHERE_OFFSET
+	sphere.global_position = xform.origin + xform.basis.y * sits
 	raycast.position = sphere.position
 	linear_velocity = (container.position - _prev_position) / delta
 	_prev_position = container.position
@@ -515,8 +521,8 @@ func _ride_step(delta: float) -> void:
 	ride = null
 	sphere.freeze = false
 	container.global_basis = out.basis
-	sphere.global_position = out.origin + Vector3(0, SPHERE_OFFSET, 0)
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	sphere.global_position = out.origin + Vector3(0, sits, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 	_prev_position = container.position
 	sphere.linear_velocity = out.basis.z * LoopRide.EXIT_SPEED
@@ -768,7 +774,7 @@ func _physics_process(delta: float) -> void:
 
 	# The ball drives; the kart model follows it.
 	sphere.angular_velocity += container.global_basis.x * (linear_speed * BASE_DRIVE * speed_multiplier()) * delta
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 
 	linear_velocity = (container.position - _prev_position) / delta

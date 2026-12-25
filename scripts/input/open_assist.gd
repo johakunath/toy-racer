@@ -21,6 +21,8 @@ const FEELERS: Array[float] = [-0.95, -0.45, 0.0, 0.45, 0.95]  ## radians, + = r
 const AVOID_GAIN := 1.5
 const PULL_HAND := 0.22           ## kid: how much the pull steers (0..1), with the stick at rest
 const PULL_AFTER := 0.6           ## seconds the stick must rest before the pull starts
+const PULL_LATE := 0.6            ## ... and how much it steers when the stick has rested for long:
+const LATE_SECONDS := Vector2(5.0, 13.0)  ## with the gentle pull alone a kart can circle round a thing for ever
 const STICK_FEEL := 0.9
 const STUCK_SPEED := 1.2          ## m/s
 const KID_STUCK_SECONDS := 1.0    ## then back out ...
@@ -103,7 +105,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	if guide != Vector3.ZERO and _rest > PULL_AFTER:
 		var fwd := _flat(kart.forward())
 		var angle := fwd.signed_angle_to(guide, Vector3.UP)  # + = guide is to the left
-		pull = clampf(-angle * 1.3, -1.0, 1.0) * pull_hand
+		pull = clampf(-angle * 1.3, -1.0, 1.0) * lerpf(pull_hand, maxf(pull_hand, PULL_LATE), smoothstep(LATE_SECONDS.x, LATE_SECONDS.y, _rest))
 	if guide != Vector3.ZERO and insist > 0.0:
 		var off := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
 		pull = lerpf(pull, clampf(-off * 1.3, -1.0, 1.0), insist)

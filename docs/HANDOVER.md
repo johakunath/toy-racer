@@ -2,6 +2,31 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: Kinderzimmer, the fifth open world (cloud session)
+
+![](img/kinderzimmer-2026-12-25.jpg)
+
+A rainy-day playroom, 88 x 104 m, for "Entdecken". 8 new things to find (slipper, dice, spinning top, marble, book, toothbrush, crown,
+torch), three friends wait for theirs: the lion on the bed, the dinosaur in the doll house's bathroom, the bear in the dark cave.
+
+- **High bed:** a wide ramp of planks goes up along two walls, over the bumpy patchwork quilt, and a red slide leads down to the paint pots.
+- **Under the bed:** a cave with fairy lights, dust bunnies that hop away and a friendly monster that waves and giggles.
+- **Floor piano:** every key a kart drives over lights up and plays its note; a coloured note floats up.
+- **Dominoes:** 60 stones along the ramp. Touch one and the row falls; at its end the jack-in-the-box pops out. They stand up again by themselves.
+- **Paint:** tyres that went through a paint pot draw on the big paper (and a little beyond it).
+- **Mushroom lamp:** drive over the switch on the floor: it gets dark, a blind with a sleeping moon comes down, stars glow on the walls, the
+  karts have headlights. Again, or after 50 s: light.
+- **Also:** a play rug with streets and five little wooden cars that let everybody pass, a wooden railway through the room, a doll house to
+  drive into, a marble run with rolling marbles, a mobile.
+- **Pull in all open worlds:** the pull toward the next thing gets stronger when the steering has rested for 5 to 13 s. With the gentle
+  pull alone, a kid who only holds the gas could circle round a thing for ever. Any steering makes it gentle again.
+- **Fixed:** in Spielzeugstadt, Garten and Sandkasten the karts sat 18 cm deep in the ground (`Kart.stand_in`, world meta `floor_y`).
+  Things and friends count only on the kart's own floor now (`Explore.SAME_FLOOR`).
+- Code: `tools/build_kids_room.gd` (markers, light) and `tools/kids_room.gd` (the room), `scripts/explore/kids_room_life.gd`,
+  `scripts/explore/floor_play.gd`, models `tools/make_kids_toys.py`, sound `piano`, song "Rainy Day Rug".
+- **Not tested:** the piano and the song by ear, the frame rate on the PC (dark mode has the most lamps: look there first).
+- **Couch test:** does he find the lamp switch, and does he do it again? Is the dark cosy or too dark? Does he play on the piano on purpose?
+
 ## 25 Dec 2026: Spielzeugstadt becomes a city (cloud session)
 
 ![](img/spielzeugstadt-2026-12-25.jpg)
