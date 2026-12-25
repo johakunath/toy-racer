@@ -17,7 +17,7 @@ var _game: Explore
 var _world: Node3D
 var _night := false
 var _headlights: Headlights
-var _glows := {}               ## Kart -> OmniLight3D
+var _glows := {}               ## Explorer -> OmniLight3D
 
 func _init(game: Explore) -> void:
 	name = "OpenWeather"
