@@ -75,8 +75,8 @@ void fragment() {
 		float streak = smoothstep(0.45, 0.1, abs(fract(g.x) - 0.5)) * smoothstep(0.25, 0.0, drop) * step(0.55, run);
 		day += vec3(0.5, 0.58, 0.66) * streak * 0.5 * rain;
 	}
-	vec3 c = mix(day * glow, night * 1.15, evening);
+	vec3 c = mix(day * glow, night * mix(0.45, 1.15, snowing), evening);
 	// The pane itself: a faint reflection that climbs with the angle.
 	float shine = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
-	ALBEDO = mix(c, vec3(0.8, 0.8, 0.78), shine * 0.5);
+	ALBEDO = mix(c, vec3(0.8, 0.8, 0.78) * mix(1.0, 0.25, evening), shine * 0.5);
 }

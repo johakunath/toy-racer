@@ -82,7 +82,7 @@ func _hang_lanterns() -> void:
 			at = _place(s, -side)
 		if at != Vector3.INF:
 			var kind := n % 6
-			var face := -_track.tangent_at(s)    # the faces look at the karts coming up
+			var face := _track.pos_at(s - 13.0 if s > 13.0 or _track.finish_s <= 0.0 else 0.0) - at   # they look at the karts coming up
 			spots[kind].append(Transform3D(Basis.looking_at(-Vector3(face.x, 0, face.z), Vector3.UP), at))
 			var inward := (_track.pos_at(s) - at).normalized() * 0.9   # so it does not burn into what stands behind
 			_light(at + inward + Vector3(0, STICK + 0.4, 0), [PAPER[0], PAPER[4], PAPER[2], PAPER[1], PAPER[3], PAPER[5]][kind])
