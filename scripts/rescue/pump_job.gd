@@ -19,6 +19,8 @@ const TRAIN := Vector3(-4.0, 0, 9.0)
 const ENGINES: Array[Vector2] = [Vector2(12.4, 8.6), Vector2(-9.6, 5.4)]
 const RIDERS := [["hase", 1.75], ["baer", 1.6]]
 const SWIMMERS := [["duck_mother", 1.5, Vector2(-0.6, -2.6)], ["duckling", 0.95, Vector2(1.0, -1.9)], ["duckling", 0.95, Vector2(2.1, -2.5)], ["frog", 1.15, Vector2(4.2, -1.8)]]
+## In front of the pump, where the wave puts them down.
+const LANDED: Array[Vector3] = [Vector3(-1.4, 0, 7.6), Vector3(-0.3, 0, 9.0), Vector3(3.2, 0, 9.2), Vector3(4.2, 0, 8.4)]
 const DIVER := "elch"
 const FLOWERS := ["tulip_red", "tulip_yellow", "tulip_pink", "daisy"]
 
@@ -258,13 +260,13 @@ func _splash() -> void:
 	for k in 5:
 		burst(_at + Vector3(randf_range(-1.6, 1.6), 1.0 + k * 0.7, randf_range(-1, 1.5)), [Color("7fd6ff"), Color("c9f1ff"), Color("ffffff")][k % 3], 60, 0.32 - 0.03 * k, 11.0 + 2.0 * k, 1.9)
 	if DisplayServer.get_name() != "headless":
-		stage.add_child(MudSplat.new(9, Color(0.35, 0.72, 0.95, 0.55), Color(0.78, 0.94, 1.0, 0.5)))
+		stage.add_child(MudSplat.new(9, Color(0.45, 0.78, 0.96, 0.30), Color(0.82, 0.95, 1.0, 0.34)))
 	stage.move(to_scene(Vector3(1.0, 7.4, 18.6)), to_scene(Vector3(2.0, 2.2, 0)), 47.0, 0.9)
 	# The wave lifts everybody and takes the sandbags with it.
 	for k in _swimmers.size():
-		_swimmers[k].hop_to(Vector3(-0.6 + 2.0 * k, 0, 1.4), 5.0 - 0.6 * k, 1.5)
-	_diver.hop_to(Vector3(3.6, 0, -1.0), 3.0, 1.2)
-	_pricker.hop_to(Vector3(6.0, 0, 3.4), 6.5, 1.7)
+		_swimmers[k].hop_to(LANDED[k], 6.5 - 0.6 * k, 1.5)
+	_diver.hop_to(Vector3(1.5, 0, 8.2), 5.6, 1.4)
+	_pricker.hop_to(Vector3(5.2, 0, 6.6), 6.5, 1.7)
 	for toy in _riders:
 		toy.wiggle(1.4)
 	var sink := _wall.create_tween()

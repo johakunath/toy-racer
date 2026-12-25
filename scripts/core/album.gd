@@ -58,6 +58,10 @@ static func _name_of(defs: Array, id: String) -> String:
 			return def.get("display_name")
 	return ""
 
+## Tracks, worlds and missions can be played straight from the album.
+static func playable(id: String) -> bool:
+	return id.get_slice("_", 0) in ["track", "world", "mission"]
+
 ## The sound a sticker makes when he presses it: [sound, how high].
 static func sound(id: String) -> Array:
 	const OWN := {"track_kurvenkurs": ["neigh", 1.0], "track_dino_vulkan": ["dino", 0.8], "track_piratenbad": ["screech", 1.2], "mission_dino": ["dino", 1.8],

@@ -11,6 +11,9 @@ Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-s
 - **How he gets them:** finish a race, do a mission, find a thing, drive with a toy. New ones land at the edge of the picture and
   hop into the little book. In the album they are stuck in while he watches. From the third time on a sticker glitters.
 - **In the book:** the arrow keys (or pad) walk over the stickers and turn the pages, a press makes a sticker wobble and sing.
+- **Play from the book:** a track, world or mission then shows a green arrow; a second press starts it (seats first, as always).
+  A mission begins its evening, the other two follow, then Feierabend. On the building site only the later jobs follow.
+  Code `Game.play_sticker()`, `mission_wish`; checks `--wish=<mission id>`.
 - The 10 kart stickers in the present after a race stay as they are; the album is extra.
 - **Code:** `Album` (pages, names, sounds; it reads the lists of tracks, missions, karts and toys, so a new one gets its place by
   itself), `Game.earn()` / `album_count()`, `AlbumBook`, `StickerView` (`sticker.gdshader`), `StickerPop`. Saved in `settings.cfg`, section `album`.

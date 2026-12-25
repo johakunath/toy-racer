@@ -56,6 +56,7 @@ func _ready() -> void:
 		# The exported game cannot be started on another scene; "-- --smoke" jumps to the race.
 		Game.start_race.call_deferred()
 		return
+	Game.mission_wish = ""
 	theme = MenuStyle.theme()
 	add_child(UiKit.background())
 	if MenuBackdrop.wanted():
@@ -175,6 +176,11 @@ func _open_album() -> void:
 	(_pages[Page.MODE] as Control).hide()
 	add_child(book)
 	_album = book
+	# A sticker pressed twice: straight to the seats.
+	book.play.connect(func(id: String) -> void:
+		_album = null
+		if Game.play_sticker(id):
+			_show(Page.PLAYERS))
 	book.closed.connect(func() -> void:
 		_album = null
 		(_pages[Page.MODE] as Control).show()
@@ -198,6 +204,7 @@ func _disarm_quit() -> void:
 
 func _on_mode_picked(mode: int, team := false, cup := false) -> void:
 	Game.mode = mode as Game.Mode
+	Game.mission_wish = ""
 	Game.team_race = team
 	Game.cup = cup
 	UiKit.play(self, "select")
@@ -744,6 +751,8 @@ func _dev_shot() -> void:
 		_show_waiting_stickers()
 		if page_name == "album":
 			_open_album()
+			if Game.smoke_args.has("go"):    # "--go=1": the arrow of a sticker that can be played
+				_album.call_deferred("_press")
 		elif Game.smoke_args.has("pop"):
 			# "--pop=N": N new stickers land at the edge of the picture, as after a race.
 			StickerPop.show_new(self, Album.pages()[0]["stickers"].slice(0, int(Game.smoke_args["pop"])), 0.0)

@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 8:
+	if _album_step < 13:
 		_album_step += 1
 		_check_album()
 		return false
@@ -222,7 +222,35 @@ func _check_album() -> void:
 		7:
 			_expect("Esc closes the album", menu.get("_album") == null)
 			_expect("the cards are back", (menu.get("_album_button") as Button).is_visible_in_tree())
+			(menu.get("_album_button") as Button).grab_focus()
+			_action("ui_accept")
 		8:
+			_action("ui_right")
+			_action("ui_accept")                     # the track's sticker: it sings ...
+		9:
+			_expect("a track's sticker shows the arrow to play", (book.get("_go") as Control).visible)
+			_action("ui_accept")                     # ... and once more: off we go
+			_wait = 10
+		10:
+			_expect("a sticker pressed twice leads to the seats", menu.get("_album") == null and menu.get("_page") == 2)
+			_expect("with its track", _game.mode == 1 and "track_" + _game.track.id == pages[0]["stickers"][1])
+			_expect("a vehicle is not a place to go to", not _game.play_sticker("kart_heli"))
+			_expect("a mission's sticker is a wish", _game.play_sticker("mission_beton") and _game.mode == 4)
+			var wished: Array[MissionDef] = _game.evening_missions()
+			_expect("on the building site only what comes after it follows", wished.size() == 2 and wished[0].id == "beton" and wished[1].id == "haus")
+			_game.play_sticker("mission_schaukel")
+			wished = _game.evening_missions()
+			_expect("elsewhere the whole evening follows", wished.size() == 3 and wished[0].id == "schaukel")
+			_key(KEY_ESCAPE)
+		11:
+			_expect("Esc goes back to the options", menu.get("_page") == 1)
+			_action("ui_cancel")
+		12:
+			_expect("and to the first page", menu.get("_page") == 0)
+		13:
+			_game.mission_wish = ""
+			_game.mode = 1
+			_game.track = _game.tracks[0]
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()
 

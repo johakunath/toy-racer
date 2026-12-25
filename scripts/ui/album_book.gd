@@ -1,10 +1,12 @@
 class_name AlbumBook extends Control
 ## The family's sticker album: a book on a wooden table. Left and right walk over the stickers and
-## turn the pages, a press makes the sticker wobble and sing. New ones are stuck in while he
-## watches. What is missing shows as a pale shape, so he can see what there is to win.
+## turn the pages, a press makes the sticker wobble and sing. A track, a world or a mission then
+## shows a green arrow: one more press and it starts. New ones are stuck in while he watches. What
+## is missing shows as a pale shape, so he can see what there is to win.
 ## Any device and the mouse work; Esc or B closes it.
 
 signal closed
+signal play(id: String)
 
 const PAGE := Vector2(790, 800)
 const TOP := 172.0
@@ -21,6 +23,7 @@ var _spots := {}                 ## Vector2i -> StickerView
 var _rows := 2
 var _ring := Panel.new()
 var _name_label: Label
+var _go: Panel                   ## the green arrow on a sticker that can be played
 var _tabs: Array[Panel] = []
 var _busy := 0.0
 var _walked := false             ## he moved the cursor himself on this page: it no longer jumps to new stickers
@@ -56,6 +59,18 @@ func _ready() -> void:
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_book.add_child(_ring)
 	_ring.z_index = 3
+	_go = _panel(MenuStyle.card(Color("2fae45"), 56, Color.WHITE, 7, 12), Rect2(0, 0, 112, 112))
+	var arrow := UiKit.icon_rect("play", 64, Color.WHITE)
+	arrow.position = Vector2(27, 24)
+	_go.add_child(arrow)
+	_go.pivot_offset = _go.size * 0.5
+	_go.mouse_filter = Control.MOUSE_FILTER_STOP
+	_book.add_child(_go)
+	_go.z_index = 4
+	_go.hide()
+	_go.gui_input.connect(func(event: InputEvent) -> void:
+		if _is_click(event):
+			_press())
 	# It opens where new stickers wait.
 	var fresh := Game.album_fresh()
 	for k in range(_pages.size() - 1, -1, -1):
@@ -243,6 +258,7 @@ func _turn_to(k: int) -> void:
 		return
 	var on := k > _at
 	_busy = FLIP * 2.0 + 0.05
+	_go.hide()
 	_at = k
 	UiKit.play(self, "page", -3.0)
 	_ring.hide()
@@ -310,6 +326,8 @@ func _select(spot: Vector2i, sound := true) -> void:
 		return
 	if sound and spot != _cursor:
 		UiKit.play(self, "click", -8.0)
+	if spot != _cursor:
+		_go.hide()
 	_cursor = spot
 	var view: StickerView = _spots[spot]
 	var on := view.get_parent() as Control
@@ -324,12 +342,20 @@ func _select(spot: Vector2i, sound := true) -> void:
 func _press() -> void:
 	if not _spots.has(_cursor):
 		return
+	_walked = true
 	var view: StickerView = _spots[_cursor]
 	if Game.album_count(view.id) == 0:
 		UiKit.play(self, "plop", -6.0)
 		view.wobble()
 		return
+	if _go.visible:
+		UiKit.play(get_parent(), "select")
+		play.emit(view.id)
+		queue_free()
+		return
 	view.wobble()
+	if Album.playable(view.id):
+		_show_go(view)
 	var sound := Album.sound(view.id)
 	var player := AudioStreamPlayer.new()
 	player.stream = load("res://assets/sfx/%s.wav" % sound[0])
@@ -339,6 +365,17 @@ func _press() -> void:
 	add_child(player)
 	player.play()
 	get_tree().create_timer(2.2).timeout.connect(player.queue_free)   # the siren would sing for ever
+
+func _show_go(view: StickerView) -> void:
+	_go.position = (view.get_parent() as Control).position + view.position + view.size - _go.size * 0.72
+	_go.scale = Vector2.ONE * 0.2
+	_go.show()
+	_book.move_child(_go, -1)
+	var tween := _go.create_tween()
+	tween.tween_interval(0.25)
+	tween.tween_property(_go, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_go, "scale", Vector2.ONE * 1.14, 0.35).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(_go, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
 func _move(way: Vector2i) -> void:
 	_walked = true

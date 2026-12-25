@@ -71,6 +71,9 @@ var mouse_active := false
 ## The menu's mode page opens on the Pokal card after a cup.
 var came_from_cup := false
 
+## Picked in the sticker album ("--wish=<id>" in checks): the evening of the Einsatz begins with it.
+var mission_wish := ""
+
 ## Seed of a "--smoke" run ("--seed=N" sets it; printed at the start of the run).
 var smoke_seed := 0
 
@@ -191,6 +194,18 @@ func evening_missions() -> Array[MissionDef]:
 	# In the order of their missions, so the yard has its turn between the helpers' evenings.
 	var first := func(evening: Array) -> int: return evening.map(func(def: MissionDef) -> int: return def.sort_order).min()
 	evenings.sort_custom(func(a: Array, b: Array) -> bool: return first.call(a) < first.call(b))
+	var wish := str(smoke_args.get("wish", mission_wish))
+	for all: Array in evenings:
+		if wish != "" and all.any(func(def: MissionDef) -> bool: return def.id == wish):
+			out.assign(all)
+			out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
+			# The wish comes first, then the others. On the building site one job stands on the one
+			# before, so there only the later ones follow.
+			while out[0].id != wish:
+				var earlier: MissionDef = out.pop_front()
+				if earlier.fleet != "site":
+					out.append(earlier)
+			return out
 	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
 	out.assign(evenings[evening % evenings.size()])
 	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
@@ -198,6 +213,8 @@ func evening_missions() -> Array[MissionDef]:
 
 ## The first mission of an evening is done: next time the others have their turn.
 func evening_begun() -> void:
+	if mission_wish != "":
+		return     # an extra evening: the others keep their turn
 	_settings.set_value("family", "evenings", int(_settings.get_value("family", "evenings", 0)) + 1)
 	_save()
 
@@ -433,6 +450,26 @@ func award_cup_stars(order: Array[Racer]) -> void:
 		cup_stars[key] = int(cup_stars.get(key, 0)) + stars
 
 # --- Scene switching -----------------------------------------------------------------------
+
+## A sticker of the album as a wish: sets mode and place. False when there is nothing to play.
+func play_sticker(id: String) -> bool:
+	if not Album.playable(id):
+		return false
+	var what := id.trim_prefix(id.get_slice("_", 0) + "_")
+	mission_wish = ""
+	team_race = false
+	cup = false
+	match id.get_slice("_", 0):
+		"track":
+			mode = Mode.RACE
+			track = track_by_id(what)
+		"world":
+			mode = Mode.EXPLORE
+			world = world_by_id(what)
+		"mission":
+			mode = Mode.RESCUE
+			mission_wish = what
+	return true
 
 func start_race() -> void:
 	get_tree().paused = false
