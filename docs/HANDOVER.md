@@ -12,7 +12,7 @@ torch), three friends wait for theirs: the lion on the bed, the dinosaur in the 
 - **High bed:** a wide ramp of planks goes up along two walls, over the bumpy patchwork quilt, and a red slide leads down to the paint pots.
 - **Under the bed:** a cave with fairy lights, dust bunnies that hop away and a friendly monster that waves and giggles.
 - **Floor piano:** every key a kart drives over lights up and plays its note; a coloured note floats up.
-- **Dominoes:** 60 stones along the ramp. Touch one and the row falls; at its end the jack-in-the-box pops out. They stand up again by themselves.
+- **Dominoes:** 47 stones along the ramp. Touch one and the row falls; at its end the jack-in-the-box pops out. They stand up again by themselves.
 - **Paint:** tyres that went through a paint pot draw on the big paper (and a little beyond it).
 - **Mushroom lamp:** drive over the switch on the floor: it gets dark, a blind with a sleeping moon comes down, stars glow on the walls, the
   karts have headlights. Again, or after 50 s: light.

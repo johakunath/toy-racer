@@ -155,6 +155,9 @@ func _report() -> void:
 	ok = RaceSmoke.album_has(explore.things.filter(func(t: LostThing) -> bool: return t.found).map(func(t: LostThing) -> String: return "find_" + t.id)) and ok
 	if explore.state == Explore.State.NIGHT:
 		ok = RaceSmoke.album_has(["world_" + Game.world.id]) and ok
+	var floor_play := explore.find_child("FloorPlay", true, false) as FloorPlay
+	if floor_play:
+		ok = floor_play.domino_drill() and ok
 	RaceSmoke.print_perf(_perf_frames, get_window().size, explore.explorers.size())
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()

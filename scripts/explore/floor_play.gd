@@ -20,6 +20,7 @@ const TALL := 2.5
 const CHAIN := 15.0              ## dominoes per second
 const LIE := 1.18                ## radians: how far one leans when it lies on the next
 const REST_SECONDS := 6.0
+const RISING := -100.0           ## in _hit: this one is standing up again
 const PAINT_WAY := 75.0          ## metres until the tyres are clean again
 const PAINT_STEP := 0.42
 const MARKS := 1600
@@ -254,11 +255,9 @@ func _tip(delta: float) -> void:
 	if _ends_at == INF:
 		return
 	for k in _at.size():
-		if _hit[k] == INF:
+		if _hit[k] == INF or _hit[k] == RISING or _time < _hit[k]:
 			continue
 		var before := _lean[k]
-		if _time < _hit[k]:
-			continue
 		var last := (_way[k] > 0.0 and k == _at.size() - 1) or (_way[k] < 0.0 and k == 0)
 		var lie := 1.5 if last else LIE
 		var u := clampf((_time - _hit[k]) / 0.32, 0.0, 1.0)
@@ -292,10 +291,29 @@ func _tip(delta: float) -> void:
 		if _lean[k] == 0.0:
 			_hit[k] = INF
 		else:
-			_hit[k] = -100.0   # lies until it stands
+			_hit[k] = RISING
 			all = false
 	if all:
 		_ends_at = INF
+
+## For the checks: one stone is pushed; do all fall, and do all stand again half a minute later?
+func domino_drill() -> bool:
+	if _at.is_empty():
+		_make_dominoes()
+	_start_chain(_at.size() / 3)
+	var down := _ends_at
+	var fell := 0
+	for step in 60 * 30:
+		_time += 1.0 / 60.0
+		_tip(1.0 / 60.0)
+		if fell == 0 and _time >= down:
+			for k in _at.size():
+				fell += 1 if absf(_lean[k]) > 1.0 else 0
+	var stand := _ends_at == INF
+	for k in _at.size():
+		stand = stand and _lean[k] == 0.0
+	print("SMOKE   dominoes: %d of %d fell, all stand again: %s" % [fell, _at.size(), stand])
+	return stand and fell == _at.size()
 
 func _somebody_at(p: Vector3) -> bool:
 	for kart in _karts:
