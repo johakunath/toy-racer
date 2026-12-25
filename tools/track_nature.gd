@@ -22,6 +22,7 @@ var _right := PackedVector3Array()
 var _count := 0
 var _edge := 0.0      # centre line to the outer side of the barrier
 var _slope := 1.5     # embankment: metres outward per metre of height
+var _half := 3.6      # centre line to the wall face
 var _ground_y := 0.0  # height of the lawn
 var _grid := {}       # Vector2i cell -> PackedInt32Array of slices
 var _near_d2 := 0.0
@@ -52,9 +53,10 @@ func _setup(builder: Object, cfg: Dictionary) -> void:
 	_count = builder.get("_count")
 	_deck = builder.get("_deck")
 	_bare = cfg.get("bare", [])
-	var consts := (builder.get_script() as Script).get_script_constant_map()
+	var consts := TrackBuildCommon.consts(builder)
 	var barrier: Array = consts["BARRIER"]
 	_edge = float(consts["HALF_WIDTH"]) + (barrier[barrier.size() - 1] as Vector2).x
+	_half = consts["HALF_WIDTH"]
 	_slope = consts["SKIRT_SLOPE"]
 	_ground_y = float(consts["ROAD_Y"]) - 0.03
 	for i in _count:
@@ -101,7 +103,7 @@ func _ground(x: float, z: float) -> float:
 	# A side lane (fork) on this side: keep off it and its island too.
 	var fork: Dictionary = _b.get("_fork")
 	if not fork.is_empty() and side == float(_b.get("_fork_side")):
-		if ad < float(_b.call("_lane_outer", k)) + (_edge - float(_b.get_script().get_script_constant_map()["HALF_WIDTH"])) + 0.12:
+		if ad < float(_b.call("_lane_outer", k)) + (_edge - _half) + 0.12:
 			return BLOCKED
 	# A wooden deck on legs (a bench, a bridge) has no embankment: lawn under it.
 	if _deck.size() > k and _deck[k] == 1:

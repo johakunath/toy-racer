@@ -4,7 +4,7 @@ class_name Atmosphere extends Node3D
 ## gradient sky that also lights the shade, haze for depth, bloom, drifting clouds that
 ## cast moving shadows, and small things floating in the air near each camera.
 
-enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH, ALPINE }
+enum Look { SUNNY_DAY, GOLDEN_EVENING, LIVING_ROOM, CHRISTMAS_EVENING, BEACH_DAY, COZY_ROOM, JUNGLE, SPACE, BATH, ALPINE, PAPER }
 
 ## What the players picked for the race: the track's own light, rain (snow in the mountains, shooting
 ## stars in space) or night. Set by the race before the track enters the tree; builders leave it alone.
@@ -88,6 +88,22 @@ const LOOKS := {
 		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(0.75, 0.84, 0.95), "cloud_count": 14, "cloud_lift": 120.0,
 		"mote_color": Color(1.0, 1.0, 1.0, 0.8),
 		"leaf_colors": [Color(1.0, 1.0, 1.0)],
+		"leaf_amount": 0,
+	},
+	# Strecke malen: a bright desk lamp day over white paper; the sky is drawn too (paper_sky.gdshader).
+	Look.PAPER: {
+		"sky_top": Color(0.16, 0.45, 0.9), "sky_middle": Color(0.36, 0.66, 0.95), "sky_horizon": Color(0.98, 0.97, 0.92),
+		"clouds": "clouds_day", "sun_glow_size": 1.0,
+		"ground": Color(0.92, 0.9, 0.84),
+		"sun_elevation": 48.0, "sun_azimuth": 210.0, "sun_color": Color(1.0, 0.95, 0.85), "sun_energy": 1.12,
+		"fill_color": Color(0.66, 0.78, 1.0), "fill_energy": 0.2,
+		"ambient_energy": 0.58, "ambient_color": Color(0.94, 0.94, 0.98), "ambient_sky": 0.5,
+		"fog_color": Color(0.8, 0.9, 0.98), "fog_density": 0.0006, "fog_sun_scatter": 0.05,
+		"glow": 0.45, "bloom": 0.03, "saturation": 1.34, "contrast": 1.12, "exposure": 1.0, "agx_contrast": 1.5,
+		"volumetric": 0.0,
+		"cloud_color": Color(1.0, 1.0, 1.0), "cloud_glow": Color(0.75, 0.84, 0.95), "cloud_count": 7,
+		"mote_color": Color(1.0, 0.98, 0.88, 0.0),
+		"leaf_colors": [Color(1.0, 0.4, 0.4), Color(1.0, 0.8, 0.2), Color(0.4, 0.7, 1.0), Color(0.5, 0.85, 0.4)],
 		"leaf_amount": 0,
 	},
 	# Sternenbahn: toy space. A white key light with real shadows, violet light from the other side, and
@@ -226,7 +242,7 @@ func _ready() -> void:
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
-	if outdoors() and DisplayServer.get_name() != "headless":
+	if outdoors() and look != Look.PAPER and DisplayServer.get_name() != "headless":
 		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette(), 0.5 if look == Look.BEACH_DAY else 1.0))
 	var world := get_parent()
 	if world:
@@ -351,7 +367,7 @@ func _process(delta: float) -> void:
 
 func _build_sky_and_environment() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _space_sky() if look == Look.SPACE else (_outdoor_sky() if outdoors() else _indoor_sky())
+	sky.sky_material = _space_sky() if look == Look.SPACE else _paper_sky() if look == Look.PAPER else (_outdoor_sky() if outdoors() else _indoor_sky())
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -443,6 +459,27 @@ func _outdoor_sky() -> ShaderMaterial:
 func _space_sky() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://assets/shaders/space.gdshader")
+	return mat
+
+## A sky scribbled with a wax crayon, with drawn hills; at night dark blue with drawn stars.
+func _paper_sky() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/paper_sky.gdshader")
+	mat.set_shader_parameter("noise_tex", SurfaceLook.texture("noise"))
+	if weather == Weather.NIGHT:
+		var toward := Basis.from_euler(Vector3(-deg_to_rad(_cfg["sun_elevation"]), deg_to_rad(_cfg["sun_azimuth"]), 0.0)) * Vector3.BACK
+		mat.set_shader_parameter("stars", 1.0)
+		mat.set_shader_parameter("to_moon", Vector3(toward.x, 0.0, toward.z).normalized() + Vector3(0, 0.32, 0))
+		mat.set_shader_parameter("paper", Color(0.16, 0.2, 0.42))
+		mat.set_shader_parameter("blue", Color(0.07, 0.1, 0.3))
+		mat.set_shader_parameter("deep", Color(0.03, 0.05, 0.2))
+		mat.set_shader_parameter("hill_near", Color(0.08, 0.24, 0.2))
+		mat.set_shader_parameter("hill_far", Color(0.12, 0.22, 0.42))
+		mat.set_shader_parameter("line", Color(0.02, 0.08, 0.1))
+	elif weather == Weather.RAIN:
+		mat.set_shader_parameter("paper", Color(0.8, 0.83, 0.86))
+		mat.set_shader_parameter("blue", Color(0.46, 0.56, 0.68))
+		mat.set_shader_parameter("deep", Color(0.3, 0.42, 0.6))
 	return mat
 
 func _indoor_sky() -> ProceduralSkyMaterial:

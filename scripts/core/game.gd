@@ -2,13 +2,13 @@ extends Node
 ## Autoload "Game": what the next race should look like, the driver/kart catalog,
 ## saved settings, and scene switching. Menus write to it, the race scene reads it.
 
-enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE }
+enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW }
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
 
 const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
-const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz"]
+const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
 const MAX_AI := 3
 
@@ -22,6 +22,9 @@ const RACE_SCENE := "res://scenes/race.tscn"
 ## The open living room (mode "Entdecken"): no track, no laps.
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
 const RESCUE_SCENE := "res://scenes/rescue.tscn"
+## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
+const DRAW_SCENE := "res://scenes/draw.tscn"
+const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
 const SETTINGS_PATH := "user://settings.cfg"
 
 var mode := Mode.RACE
@@ -81,6 +84,7 @@ var smoke_seed := 0
 
 var _settings := ConfigFile.new()
 var _track_before_cup: TrackDef
+var _track_before_drawing: TrackDef
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -277,7 +281,7 @@ func save_options() -> void:
 	_settings.set_value("options", "weather", weather)
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
-	_settings.set_value("options", "track", track.id if track else "")
+	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
 	_settings.set_value("options", "world", world.id if world else "")
 	_save()
 
@@ -301,6 +305,21 @@ func pad_mode_unsure(device_id: String) -> bool:
 
 func save_device_prefs(device_id: String, prefs: Dictionary) -> void:
 	_settings.set_value("devices", device_id, prefs)
+	_save()
+
+## The tracks the family has painted, the newest first.
+func drawings() -> Array[Drawing]:
+	var out: Array[Drawing] = []
+	for data: Dictionary in _settings.get_value("family", "drawings", []):
+		out.append(Drawing.from_dict(data))
+	return out
+
+func keep_drawing(drawing: Drawing) -> void:
+	var all: Array = _settings.get_value("family", "drawings", []).duplicate()
+	drawing.number = int(_settings.get_value("family", "drawn", 0)) + 1
+	_settings.set_value("family", "drawn", drawing.number)
+	all.push_front(drawing.to_dict())
+	_settings.set_value("family", "drawings", all.slice(0, DRAWINGS))
 	_save()
 
 func best_time(speed: int) -> float:
@@ -465,7 +484,7 @@ func play_sticker(id: String) -> bool:
 	cup = false
 	match id.get_slice("_", 0):
 		"track":
-			mode = Mode.RACE
+			mode = Mode.DRAW if what == Album.PAINTED else Mode.RACE
 			track = track_by_id(what)
 		"world":
 			mode = Mode.EXPLORE
@@ -477,7 +496,17 @@ func play_sticker(id: String) -> bool:
 
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+	get_tree().change_scene_to_file(DRAW_SCENE if mode == Mode.DRAW else open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+
+## A race on a painted track (DrawnTrack.def_for); the track picked before comes back with the menu.
+func race_on(painted: TrackDef) -> void:
+	if track == null or track.drawing == null:
+		_track_before_drawing = track
+	track = painted
+	mode = Mode.RACE
+	team_race = false
+	cup = false
+	start_race()
 
 ## The scene of a mode without a race track (Entdecken's worlds, the Einsatz).
 func open_scene() -> String:
@@ -490,6 +519,9 @@ func go_to_menu() -> void:
 	if _track_before_cup != null:
 		track = _track_before_cup
 		_track_before_cup = null
+	if track and track.drawing:
+		mode = Mode.DRAW
+		track = _track_before_drawing
 	cup = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)

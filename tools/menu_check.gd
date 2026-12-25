@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 13:
+	if _album_step < 17:
 		_album_step += 1
 		_check_album()
 		return false
@@ -269,6 +269,39 @@ func _check_album() -> void:
 			_game.mission_wish = ""
 			_game.mode = 1
 			_game.track = _game.tracks[0]
+			_game.set("_settings", ConfigFile.new())
+			(menu.get("_mode_buttons")[1] as Button).grab_focus()
+		14:
+			# "Malen": without a kept drawing only the empty sheet is on offer.
+			(menu.get("_mode_buttons")[5] as Button).grab_focus()
+			_action("ui_accept")
+		15:
+			_expect("the Malen card opens its page", menu.get("_page") == 1 and _game.mode == 5)
+			_expect("it offers a sheet, not the tracks", (menu.get("_draw_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
+			_expect("first only the empty sheet", (menu.get("_draw_row") as Control).get_child_count() == 1)
+			_action("ui_cancel")
+			# Six painted, four are kept, the newest first.
+			var sample := (load("res://scripts/draw/drawing.gd") as GDScript)
+			for k in 6:
+				_game.keep_drawing(sample.call("sample", k % 4))
+			var kept: Array = _game.drawings()
+			_expect("the album keeps four drawings, the newest first", kept.size() == 4 and kept[0].number == 6 and kept[3].number == 3)
+			var before: Object = sample.call("sample", 1)
+			_expect("a kept drawing is the one they painted", kept[0].pictures.size() == before.pictures.size() and kept[0].line[0].distance_to(before.line[0]) < 0.2)
+		16:
+			(menu.get("_mode_buttons")[5] as Button).grab_focus()
+			_action("ui_accept")
+			_wait = 10
+		17:
+			var row := menu.get("_draw_row") as Control
+			_expect("the empty sheet and the four drawings", row.get_child_count() == 5)
+			var last := row.get_child(4) as Button
+			_expect("they fit on the screen", last.get_global_rect().end.x <= 1920.0)
+			_expect("a new sheet is the first choice", menu.get("_drawing") == null)
+			last.pressed.emit()
+			_expect("a press picks a kept drawing", menu.get("_drawing") != null and menu.get("_drawing").number == 3)
+			_action("ui_cancel")
+			_game.mode = 1
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()
 

@@ -182,7 +182,7 @@ builds. What is left:
 | Gameplay | Unlocks, outfits, levelling; a few per session, no streaks | Later |
 | Vehicles | More vehicle types, for example a space shuttle | Later |
 | Vehicles | Toys only in fitting karts, so a figure never floats above a pickup: a "fits these karts" list per driver (or per kart: which seat style). For paper cards, a Codex picture of toy + kart together is an option; 3D toys mostly solve it. Johannes' idea, 22 Nov 2026 | Solved 23 Nov 2026: the pickup, truck, bus and jeep were removed, every kart left is one a toy sits in |
-| Kids | Simple track editor or track colouring for him | Later |
+| Kids | Simple track editor or track colouring for him | Done: mode "Malen" (25 Dec 2026) |
 | Input | Learner mode: stick steering plus a pickup button, lighter smart steering | When kid mode gets boring |
 | Input | Tilt steering with a motion-sensor pad | Later |
 | Input | DIY big-button box | Optional |

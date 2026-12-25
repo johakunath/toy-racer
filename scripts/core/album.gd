@@ -6,6 +6,7 @@ class_name Album extends RefCounted
 
 const PICTURE := "res://assets/stickers/album/%s.png"
 const COVER := Color("c0392f")
+const PAINTED := "gemalt"         ## the sticker for a race on a track of their own (DrawnTrack.ID)
 const GLITTERS := 3              ## from this many times on
 ## The lost things of all worlds, each once.
 const FINDS := ["sock", "remote", "crayon", "puzzle", "brick", "dummy", "car", "dino", "kite", "boot", "shovel", "ball", "can", "duck", "carrot", "strawberry",
@@ -18,7 +19,7 @@ const FIND_NAMES := {"sock": "Socke", "remote": "Fernbedienung", "crayon": "Bunt
 ## The double pages in order: icon, colour of the tab, stickers. A chapter with more than 18 has two.
 static func pages() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	_chapter(out, "flag", Color("2fb54f"), _game().tracks.map(func(t: TrackDef) -> String: return "track_" + t.id) + _game().worlds.map(func(w: WorldDef) -> String: return "world_" + w.id))
+	_chapter(out, "flag", Color("2fb54f"), _game().tracks.map(func(t: TrackDef) -> String: return "track_" + t.id) + ["track_" + PAINTED] + _game().worlds.map(func(w: WorldDef) -> String: return "world_" + w.id))
 	_chapter(out, "siren", Color("2f7fee"), _game().missions.map(func(m: MissionDef) -> String: return "mission_" + m.id))
 	_chapter(out, "search", Color("14a89b"), FINDS.map(func(f: String) -> String: return "find_" + f))
 	_chapter(out, "wheel", Color("f39c12"), (_game().karts + _game().mission_karts).map(func(k: KartDef) -> String: return "kart_" + k.id))
@@ -47,7 +48,7 @@ static func title(id: String) -> String:
 		"find":
 			return FIND_NAMES.get(rest, "")
 		"track":
-			return _name_of(_game().tracks, rest)
+			return "Selbst gemalt" if rest == PAINTED else _name_of(_game().tracks, rest)
 		"world":
 			return _name_of(_game().worlds, rest)
 		"mission":

@@ -45,7 +45,7 @@ func _ready() -> void:
 	if Game.players.is_empty():
 		_use_default_setup()
 	var def := _world_def()
-	world = (load(def.scene_path if def else WORLD) as PackedScene).instantiate() as Node3D
+	world = _make_world(def)
 	add_child(world)
 	if def and def.id == TownLandmarks.TOWN:
 		TownLandmarks.build(world)
@@ -67,6 +67,9 @@ func _ready() -> void:
 ## The world to drive in (Kiez-Einsatz always takes the town).
 func _world_def() -> WorldDef:
 	return Game.world
+
+func _make_world(def: WorldDef) -> Node3D:
+	return (load(def.scene_path if def else WORLD) as PackedScene).instantiate() as Node3D
 
 func _add_smoke() -> void:
 	add_child(ExploreSmoke.new(self))  # watches, prints the result, quits

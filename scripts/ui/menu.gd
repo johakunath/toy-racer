@@ -40,6 +40,9 @@ var _track_buttons: Array[Button] = []
 var _ai_row: Control
 var _ai_buttons: Array[Button] = []
 var _weather_block: Control
+var _draw_block: Control
+var _draw_row: HBoxContainer
+var _drawing: Drawing            ## a kept track they painted (null: paint a new one)
 var _weather_buttons: Array[Button] = []
 var _next_button: Button
 var _slot_row: HBoxContainer
@@ -93,19 +96,20 @@ func _build_mode_page() -> void:
 	MenuStyle.bob(logo)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 18)
 	column.add_child(row)
 	# Big coloured cards, one colour per mode: [icon, label, colour, mode, team, cup].
 	var cards := [
 		["wheel", Game.MODE_NAMES[Game.Mode.FREE_DRIVE], MenuStyle.MODE_COLORS[0], Game.Mode.FREE_DRIVE, false, false],
 		["search", Game.MODE_NAMES[Game.Mode.EXPLORE], MenuStyle.EXPLORE_COLOR, Game.Mode.EXPLORE, false, false],
 		["siren", Game.MODE_NAMES[Game.Mode.RESCUE], MenuStyle.RESCUE_COLOR, Game.Mode.RESCUE, false, false],
+		["crayon", Game.MODE_NAMES[Game.Mode.DRAW], MenuStyle.DRAW_COLOR, Game.Mode.DRAW, false, false],
 		["flag", Game.MODE_NAMES[Game.Mode.RACE], MenuStyle.MODE_COLORS[1], Game.Mode.RACE, false, false],
 		["team", "Team", MenuStyle.MODE_COLORS[2], Game.Mode.RACE, true, false],
 		["trophy", "Pokal", MenuStyle.MODE_COLORS[3], Game.Mode.RACE, false, true],
 		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
 	]
-	var card_size := Vector2(240, 400)
+	var card_size := Vector2(212, 400)
 	for spec: Array in cards:
 		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
 		button.pressed.connect(_on_mode_picked.bind(spec[3], spec[4], spec[5]))
@@ -268,6 +272,10 @@ func _build_options_page() -> void:
 		world_row.add_child(button)
 		_world_buttons.append(button)
 
+	# Malen: a new sheet, or a track they have painted before. Filled when the page opens.
+	_draw_row = _option_row(column, "Eure Strecken")
+	_draw_block = _draw_row.get_parent()
+
 	# Tempo, weather and opponents side by side.
 	var settings_row := HBoxContainer.new()
 	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -348,6 +356,29 @@ func _build_options_page() -> void:
 	nav.add_child(_next_button)
 	for nav_button in nav.get_children():
 		MenuStyle.pop_on_focus(nav_button as Control, 1.06)
+
+## The cards of "Malen": the empty sheet first (it is the one picked), then the kept drawings.
+func _fill_drawings() -> void:
+	for old in _draw_row.get_children():
+		_draw_row.remove_child(old)
+		old.queue_free()
+	_drawing = null
+	var group := ButtonGroup.new()
+	var kept: Array[Drawing] = Game.drawings()
+	var wide := 330 if kept.size() > 3 else 380
+	for k in kept.size() + 1:
+		var drawing: Drawing = kept[k - 1] if k > 0 else null
+		var button := _picture_button(null, "Neu malen" if k == 0 else "Bild %d" % drawing.number, group, wide, 0.7)
+		var sheet := PaintedMap.new(drawing)
+		sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+		button.get_child(0).get_child(0).add_child(sheet)
+		if k == 0:
+			var crayon := UiKit.icon_rect("crayon", 170, Color.WHITE)
+			crayon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+			sheet.add_child(crayon)
+		button.pressed.connect(func() -> void: _drawing = drawing)
+		_draw_row.add_child(button)
+		button.button_pressed = k == 0
 
 ## Icon only: a faded pad means "no rumble".
 func _refresh_rumble_button() -> void:
@@ -676,6 +707,8 @@ func _start_race() -> void:
 	set_process(false)
 	if Game.cup:
 		Game.start_cup()
+	elif Game.mode == Game.Mode.DRAW and _drawing:
+		Game.race_on(DrawnTrack.def_for(_drawing))
 	else:
 		Game.start_race()
 
@@ -707,15 +740,18 @@ func _show(page: Page) -> void:
 			Game.came_from_cup = false
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
-			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren"][Game.mode])
+			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon"][Game.mode])
 			# A cup always drives its three tracks; Entdecken has no track (it picks a world below).
-			_track_block.visible = not Game.cup and Game.mode != Game.Mode.EXPLORE and Game.mode != Game.Mode.RESCUE
+			_track_block.visible = not Game.cup and Game.mode in [Game.Mode.FREE_DRIVE, Game.Mode.RACE, Game.Mode.TIME_TRIAL]
+			_draw_block.visible = Game.mode == Game.Mode.DRAW
+			if _draw_block.visible:
+				_fill_drawings()
 			# Entdecken picks a world instead (when there is more than one).
 			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
 			var world_index := Game.worlds.find(Game.world)
 			if world_index >= 0:
 				_world_buttons[world_index].button_pressed = true
-			_ai_row.visible = Game.mode == Game.Mode.RACE
+			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			# Rain and night are for the tracks; the open worlds have their own evening.
 			_weather_block.visible = Game.mode != Game.Mode.EXPLORE and Game.mode != Game.Mode.RESCUE
@@ -787,8 +823,12 @@ func _dev_shot() -> void:
 	elif page_name != "mode":
 		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
 		var mode_name: String = Game.smoke_args.get("mode", "race")
-		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE}.get(mode_name, Game.Mode.RACE)
+		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
+		if mode_name == "draw":  # an album of painted tracks to look at
+			Game.set("_settings", ConfigFile.new())
+			for k in 4:
+				Game.keep_drawing(Drawing.sample(3 - k))
 		Game.cup = mode_name == "cup"
 		_show(Page.OPTIONS)
 	if page_name == "join":

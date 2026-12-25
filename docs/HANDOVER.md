@@ -2,6 +2,30 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: Malen, paint your own race track (cloud session)
+
+![](img/malen-2026-12-25.jpg)
+
+A new card "Malen" (fourth, pink, a crayon). He paints a line, and it becomes a real race track.
+
+1. **Painting:** his kart is a wax crayon on a giant sheet of paper, and a thick line comes out behind him. The second kart
+   stamps pictures (tree, house, rocket, dinosaur ...), one with every honk. A map at the top shows the drawing.
+2. **Closing the line:** after about 130 m the start flag calls ("Zurück zum Start!"). When he is back in the yellow ring the
+   line closes. He can paint as long as he likes until the sheet is full (about 280 m); then the pull home gets stronger. Who holds
+   one key or does nothing gets a track too.
+3. **The show:** his line pulls itself smooth like a string, the road unrolls along it, his pictures pop up out of the paper, pencils and mugs drop around it.
+4. **The race** starts on that track by itself: an ordinary race with stars, turbo arrows, sometimes a jump, 3 to 6 laps. Where he
+   crossed his own line there is a bridge (at most a few; very small loops are left out).
+5. **Kept:** the last four drawings are on the "Malen" page to race again ("Bild 1" ...). "Nochmal" after the race drives the same track.
+
+- Alone he does both: the line and the pictures.
+- Tempo, weather and opponents work as in a race. Night and rain look good on paper too.
+- Code: `scripts/draw/`. The road comes from the same `RoadBuilder` as all round tracks (moved out of the builder tool).
+  Checks: `tools/drawn_track_check.gd` (60 scribbled lines) and ten "Malen" / "Painted track" runs in `check.ps1`.
+- Music "Scribble Stroll" (painting) and "Crayon Carnival" (race); sticker "Selbst gemalt".
+- **Not tested:** the frame rate on the PC, the two tunes by ear.
+- **Couch test:** does he see that the road is his line? Does he drive back to the flag by himself? Does he ask for "his" track again?
+
 ## 25 Dec 2026: rain, night and a race page with pictures (cloud session)
 
 ![](img/weather-2026-12-25.jpg)

@@ -43,8 +43,8 @@ func _process(_delta: float) -> bool:
 	_root.set_meta("room_hi", S_HI)
 	_root.set_meta("sand_radius", RIM + 2.0)
 	_root.set_meta("sand_y", SAND_Y)
-	TrackBuildCommon.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, Vector3.ZERO, Vector3(S_HI.x - S_LO.x, 0, S_HI.y - S_LO.y))
-	TrackBuildCommon.add_ground_collider(_root)
+	TrackKit.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, Vector3.ZERO, Vector3(S_HI.x - S_LO.x, 0, S_HI.y - S_LO.y))
+	TrackKit.add_ground_collider(_root)
 	_parts = ToyParts.new(0.6, 0.1)
 	_parts.thrifty = true
 	_ground_st = SurfaceTool.new()

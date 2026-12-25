@@ -5,6 +5,7 @@ extends Node
 ##
 ##   godot --path . --resolution 1280x720 res://tools/look_shot.tscn -- --track=<id> --at=8,60,140 --out=<folder>
 ##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
+##   ... --drawing=0..3    a track painted by nobody (Drawing.sample), instead of --track
 ##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
@@ -31,7 +32,11 @@ func _ready() -> void:
 	else:
 		scene = "res://scenes/tracks/%s.tscn" % id
 	Atmosphere.weather = int(args.get("weather", "0")) as Atmosphere.Weather
-	var world := (load(scene) as PackedScene).instantiate() as Node3D
+	var world: Node3D
+	if args.has("drawing"):
+		world = DrawnTrack.build(Drawing.sample(int(args["drawing"])))
+	else:
+		world = (load(scene) as PackedScene).instantiate() as Node3D
 	add_child(world)
 	_track = world as Track
 	_camera = Camera3D.new()
