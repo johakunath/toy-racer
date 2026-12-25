@@ -73,6 +73,7 @@ func _ready() -> void:
 		_toys[j] = swap
 	for id: String in friends:
 		(friends[id] as ToyFriend).quiet()
+	get_tree().call_group(&"cinema", &"only_cartoon")  # a live film would give them away
 	_near = Vector2(views[0].distance, views[0].height)
 	hud = HideHud.new(self)
 	var overlay := CanvasLayer.new()

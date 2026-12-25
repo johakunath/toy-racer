@@ -13,10 +13,10 @@ extends SceneTree
 
 const OUT := "res://scenes/worlds/wohnzimmer_offen.tscn"
 
-## The lost things, in the order of the Fundkiste: [id, position (x, z), friend or ""].
+## The lost things, in the order of the Fundkiste: [id, position (x, z), friend or "", height].
 const FINDS := [
 	["sock", Vector2(35.0, -6.0), ""],          # under the sofa
-	["remote", Vector2(15.5, -3.5), ""],        # under the coffee table, by the projector
+	["remote", Vector2(31.0, -14.0), "", OpenRoom.SEAT_Y],  # up on the sofa: it switches the film on
 	["crayon", Vector2(-37.0, 53.0), ""],       # under the desk
 	["puzzle", Vector2(-25.0, 10.0), ""],       # the hole in the puzzle mats
 	["brick", Vector2(-2.0, -16.0), ""],        # inside the blanket tent
@@ -43,6 +43,7 @@ func _process(_delta: float) -> bool:
 	var size := Vector3(OpenRoom.X1 - OpenRoom.X0, 0, OpenRoom.Z1 - OpenRoom.Z0)
 	TrackKit.add_atmosphere(root, Atmosphere.Look.LIVING_ROOM, center, size)
 	TrackKit.add_ground_collider(root)
+	(root.get_node("Ground") as Node).add_to_group(&"drive", true)
 	var room := OpenRoom.build_open(root)
 	var merged := OpenRoom.merge(room)
 	OpenRoomDecor.dress(root)
@@ -54,7 +55,10 @@ func _process(_delta: float) -> bool:
 		_marker(spots, "Park%d" % i, PARKING[i], PI)
 	var finds := _node(root, "Finds")
 	for spec: Array in FINDS:
-		_marker(finds, spec[0], spec[1], 0.0).set_meta("for", spec[2])
+		var spot := _marker(finds, spec[0], spec[1], 0.0)
+		spot.set_meta("for", spec[2])
+		if spec.size() > 3:
+			spot.position.y = spec[3]
 	var friends := _node(root, "Friends")
 	for spec: Array in FRIENDS:
 		var m := _marker(friends, spec[0], spec[3], spec[4])

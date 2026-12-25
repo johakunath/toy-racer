@@ -2,6 +2,23 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: up on the sofa, and a film with himself in it (cloud session)
+
+![](img/sofa-kino-2026-12-25.jpg)
+
+The open living room (Entdecken) has a second floor now: a wide wooden board with rainbow felt strips leads from the veranda up to
+the **sofa**. Under its high end the way into the cave stays open.
+
+- **The first kart on the cushions starts the film:** a screen rolls down the west wall, counts 3, 2, 1 like an old film, and then shows
+  **the karts themselves, live**, from the front, from the side, or from the screen. It goes on wherever they drive. Popcorn hops out of
+  the tub. At bedtime a moon on the screen shuts its eyes.
+- The **remote control** (one of the 8 lost things) lies up on the sofa now, so everybody gets there. It was under the coffee table.
+- There is no railing on the sofa: whoever drives over the edge flies down to the floor and drives on.
+- In Verstecken the screen shows a cartoon, or it would give away who hides where.
+- Code: `scripts/explore/sofa_cinema.gd`, `assets/shaders/film_screen.gdshader`, `_sofa_corner` and `_sofa_board` in
+  `tools/open_room.gd`. Pictures: `--start_at=29,13,-1.571,12.65 --stay=1 --shot_at=9.5`.
+- **Not tested:** what the live picture costs on the PC (704x396, 25 pictures a second; below 50 frames a second it drops to 8).
+
 ## 25 Dec 2026: Fangen, tag in the open worlds (cloud session)
 
 ![](img/fangen-2026-12-25.jpg)

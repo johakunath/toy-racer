@@ -20,6 +20,12 @@ const GLASS_OPEN := Vector2(-22.0, 28.0)  ## the open part of the sliding wall (
 const HALL_DOOR := Vector2(-30.0, -13.0)  ## the hall door in the south wall (x from, to)
 const EAST_DOOR := Vector2(44.0, 60.0)    ## the balcony door in the east wall (z from, to)
 const FLOOR_Y := -0.15        ## kart models sit 0.15 m below the physics floor (Kenney kit)
+## The sofa can be driven on: a wide board leads up to the chaise (x from, to; it rises along +z).
+const SEAT_Y := 12.65         ## where the karts drive on the cushions
+const SEAT_X := 35.0          ## behind this the back cushions begin
+const BOARD_X := Vector2(19.0, 27.0)
+const BOARD_Z := Vector2(-28.0, 5.0)
+const BOARD_THICK := 0.5
 const VIEW_TEXTURE := "res://assets/textures/room/window_view.png"
 const DRAWINGS_TEXTURE := "res://assets/textures/room/photo_wall.png"
 
@@ -457,13 +463,77 @@ static func _sofa_corner(room: Node3D) -> void:
 	for leg: Vector2 in [Vector2(bx.x + 1, bz.x + 1), Vector2(bx.y - 1, bz.x + 1), Vector2(bx.y - 1, bz.y - 1), Vector2(cx.x + 1, cz.x + 1),
 			Vector2(cx.x + 1, cz.y - 1), Vector2(bx.x + 1, cz.x - 2), Vector2(bx.x + 1, (bz.x + cz.x) * 0.5)]:
 		_block(group, Vector3(1.4, lift, 1.4), Vector3(leg.x, 0, leg.y), C_BLACK, 0.4, 0.4)
-	_solid(Vector3(bx.y - bx.x, 20.0, bz.y - bz.x), Vector3((bx.x + bx.y) * 0.5, lift, (bz.x + bz.y) * 0.5))
-	_solid(Vector3(cx.y - cx.x, 8.0, cz.y - cz.x), Vector3((cx.x + cx.y) * 0.5, lift, (cz.x + cz.y) * 0.5))
-	var seat := lift + 5.0
+	# The seat is ground to drive on, and the cave under it too. The back cushions and the arm are solid.
+	var seat := _ground_body("SofaSeat")
+	for part: Array in [[bx, bz], [cx, cz]]:
+		var px: Vector2 = part[0]
+		var pz: Vector2 = part[1]
+		_shape(seat, Vector3(px.y - px.x, SEAT_Y - lift, pz.y - pz.x), Transform3D(Basis.IDENTITY, Vector3((px.x + px.y) * 0.5, (SEAT_Y + lift) * 0.5, (pz.x + pz.y) * 0.5)))
+	_solid(Vector3(bx.y - SEAT_X, 12.0, bz.y - bz.x), Vector3((SEAT_X + bx.y) * 0.5, SEAT_Y, (bz.x + bz.y) * 0.5))
+	_solid(Vector3(SEAT_X - bx.x, 4.2, 4.2), Vector3((bx.x + SEAT_X) * 0.5, SEAT_Y, bz.x + 2.1))
+	# A foam block in the corner between the board, the glass wall and the leg (a kart got stuck there).
+	_solid(Vector3(2.6, lift, 6.0), Vector3(28.0, 0, -22.6))
+	var film := SofaCinema.new()
+	film.name = "SofaCinema"
+	film.seat = AABB(Vector3(cx.x, SEAT_Y - 0.5, bz.x), Vector3(bx.y - cx.x, 8.0, bz.y - bz.x))
+	film.screen = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X0 + 1.1, 23.5, 10.0))
+	film.lens = Vector3(13.3, 1.0, -6.4)
+	film.tub = Vector3(37.4, SEAT_Y + 3.4, 18.6)
+	_root.add_child(film)
+	_own(film)
+	_sofa_board()
 	# The fox and the bear on the back rest.
-	var top := seat + 10.0
+	var top := lift + 15.0
 	_toy(group, "katze", 7.0, Vector3(X1 - 3.0, top, -16.0), -PI * 0.5, ToyMotion.Kind.ROCK, 0.06, 0.35, 0.3)
 	_toy(group, "baer", 6.0, Vector3(X1 - 3.0, top, -8.0), -PI * 0.5, ToyMotion.Kind.ROCK, 0.06, 0.3, 1.1)
+
+## The board that leans on the chaise: up its top side, and under its high end into the cave.
+static func _sofa_board() -> void:
+	var board := _ground_body("SofaBoard")
+	var rise := SEAT_Y / (BOARD_Z.y - BOARD_Z.x)
+	var tilt := Basis(Vector3.RIGHT, -atan(rise))
+	var long := (BOARD_Z.y - BOARD_Z.x) / cos(atan(rise))
+	var middle := Vector3((BOARD_X.x + BOARD_X.y) * 0.5, SEAT_Y * 0.5, (BOARD_Z.x + BOARD_Z.y) * 0.5)
+	_shape(board, Vector3(BOARD_X.y - BOARD_X.x, BOARD_THICK, long), Transform3D(tilt, middle - tilt.y * BOARD_THICK * 0.5))
+	# A low edge on the side of the room; on the other side is the sofa.
+	var edge := _solid_body("BoardEdge")
+	_shape(edge, Vector3(0.4, 1.3, long), Transform3D(tilt, Vector3(BOARD_X.x + 0.2, middle.y, middle.z) + tilt.y * 0.6))
+	# Where a kart does not fit under it: a wedge.
+	var low := 3.2 / rise
+	var hull := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for x: float in [BOARD_X.x + 0.1, BOARD_X.y - 0.1]:
+		points.append_array([Vector3(x, 0, BOARD_Z.x + 1.6), Vector3(x, 0, BOARD_Z.x + low), Vector3(x, 3.2 - BOARD_THICK, BOARD_Z.x + low)])
+	hull.points = points
+	var wedge := CollisionShape3D.new()
+	wedge.shape = hull
+	edge.add_child(wedge)
+	_own(wedge)
+
+static func _solid_body(title: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = title
+	body.collision_layer = 1
+	body.collision_mask = 0
+	_solids.add_child(body)
+	_own(body)
+	return body
+
+## Ground to drive on with room under it (OpenMap: DRIVE and DECK).
+static func _ground_body(title: String) -> StaticBody3D:
+	var body := _solid_body(title)
+	for group: StringName in [&"drive", &"deck", &"camera_ceiling"]:
+		body.add_to_group(group, true)
+	return body
+
+static func _shape(body: StaticBody3D, size: Vector3, at: Transform3D) -> void:
+	var box := BoxShape3D.new()
+	box.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.transform = at
+	body.add_child(shape)
+	_own(shape)
 
 ## The small dark coffee table with the projector under it; the tall floor lamp and the white
 ## side table by the sofa's south end.
@@ -473,9 +543,12 @@ static func _coffee_table_and_lamp(room: Node3D) -> void:
 	var z := Vector2(-12.0, 0.0)
 	_legs(group, x.x, x.y, z.x, z.y, 8.4, 0.7, C_BLACK, 0.2)
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5), Color("3b2416"), 0.0, 0.4, 0.5)
-	var projector := _block(group, Vector3(4.4, 2.2, 3.6), Vector3(15.5, 0, -10.0), C_WHITE, 0.4, 0.5)
+	# A kart that flies off the sofa lands on the table top, not in it.
+	_solid(Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5))
+	# The projector looks at the screen on the west wall (SofaCinema).
+	var projector := _block(group, Vector3(3.6, 2.2, 4.4), Vector3(15.5, 0, -7.0), C_WHITE, 0.4, 0.5)
 	projector.name = "Projector"
-	_cyl(group, 0.9, 0.9, 0.4, Vector3(15.5, 0.9, -8.0), Color("2a2b33"), 16).rotation.x = PI * 0.5
+	_cyl(group, 0.9, 0.9, 0.4, Vector3(13.6, 1.1, -6.4), Color("2a2b33"), 16).rotation.z = PI * 0.5
 	# Floor lamp: dark pole, a big white shade and a small reading arm. Its light comes on at
 	# bedtime (named "LampLight", switched on by the explore mode).
 	var lamp := _group(room, "FloorLamp", Vector3(41.0, 0, 23.5))
