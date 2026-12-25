@@ -655,7 +655,7 @@ func _paper() -> void:
 		_pole(glass + Vector3(0, 1.0, 0), glass + (s[0] as Vector3), 0.16, Surf.of(s[1], Surf.PAINTED))
 		_parts.ball(glass + (s[0] as Vector3) * 1.09, Vector3(0.24, 0.62, 0.24), Color("5a3a22"))
 	_hit_round(Vector2(37.0, -50.2), 1.5, 5.0)
-	for c: Array in [[Vector3(22.0, 0.42, -50.4), 0.2, 0], [Vector3(27.6, 0.42, -50.2), -0.3, 1], [Vector3(32.0, 0.42, -50.6), 0.1, 3], [Vector3(42.7, 0.42, -40.0), 1.6, 4], [Vector3(42.6, 0.42, -33.0), 1.4, 5]]:
+	for c: Array in [[Vector3(22.0, 0.42, -50.4), 0.2, 0], [Vector3(27.6, 0.42, -50.2), -0.3, 1], [Vector3(32.0, 0.42, -50.6), 0.1, 3], [Vector3(42.7, 0.42, -26.2), 1.6, 4]]:   # none before the picture door at z -38
 		_crayon(c[0], c[1], TOYS[c[2]])
 
 # --- Play rug, railway -------------------------------------------------------------------------------
