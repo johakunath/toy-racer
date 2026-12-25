@@ -8,6 +8,8 @@ class_name TownQuartersLife extends ParkLife
 
 enum Kind {LAMP, POST_BOX, HYDRANT, BIN, TUB, FENCE, TULIP_RED, TULIP_YELLOW, TULIP_PINK}
 
+const GLASS := "9fd6ff"          ## the window panes in tools/build_town.gd
+
 @export var stand_kinds := PackedByteArray()
 @export var stand_places: Array[Transform3D] = []
 @export var river := PackedVector3Array()
@@ -98,6 +100,7 @@ func stand(kind: int, place: Transform3D) -> void:
 	stand_places.append(place)
 
 func _ready() -> void:
+	add_to_group(&"bedtime")
 	set_process(false)
 	if DisplayServer.get_name() == "headless":
 		return
@@ -137,6 +140,37 @@ func _sound(file: String, size := 8.0, far := 45.0) -> AudioStreamPlayer3D:
 	player.max_distance = far
 	add_child(player)
 	return player
+
+## "Nacht" in the menu: the street lamps light the road, and somebody is at home in every house.
+func evening_falls() -> void:
+	for i in stand_places.size():
+		if stand_kinds[i] != Kind.LAMP:
+			continue
+		var light := OmniLight3D.new()
+		light.light_color = Color("ffd694")
+		light.light_energy = 2.2
+		light.omni_range = 13.0
+		light.light_specular = 0.3
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 90.0
+		light.distance_fade_length = 20.0
+		light.position = stand_places[i] * Vector3(0, 5.2, 0)
+		light.add_to_group(&"street_lamp")
+		light.add_to_group(&"lantern_light")
+		add_child(light)
+	var town := get_parent().get_node_or_null("TownMesh") as MeshInstance3D
+	if town == null:
+		return
+	var warm := StandardMaterial3D.new()
+	warm.albedo_color = Color("ffcf7a")
+	warm.emission_enabled = true
+	warm.emission = Color("ffb84a")
+	warm.emission_energy_multiplier = 1.5
+	for k in town.mesh.get_surface_count():
+		var mat := town.mesh.surface_get_material(k)
+		var color := (mat as StandardMaterial3D).albedo_color if mat is StandardMaterial3D else (mat as ShaderMaterial).get_shader_parameter("tint") as Color if mat is ShaderMaterial else Color.BLACK
+		if color.to_html(false) == GLASS:
+			town.set_surface_override_material(k, warm)
 
 func _stretch(node: Node3D, a: Vector3, b: Vector3) -> void:
 	var y := (b - a).normalized()

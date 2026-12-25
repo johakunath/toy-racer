@@ -6,7 +6,7 @@ class_name OpenWeather extends Node3D
 ## The Kinderzimmer has its own light switch (WorldDef.own_night): there the lamp is just off.
 
 const GAP := 15.0              ## metres between two lanterns
-const MOST := 40
+const MOST := 40               ## and the town's street lamps
 const CLEAR := 7.0             ## metres kept free round things, friends, starts and parking places
 const HEADROOM := 1.7          ## metres free above the stick
 const DUSK := 0.42             ## bedtime at night: what is left of the moonlight (day: Explore)
@@ -78,6 +78,9 @@ func _hang(map: OpenMap, keep_free: Array[Vector3]) -> void:
 	for k in 6:
 		spots.append([])
 	var taken: Array[Vector3] = []
+	for lamp in get_tree().get_nodes_in_group(&"street_lamp"):
+		taken.append((lamp as Node3D).global_position * Vector3(1, 0, 1))
+	var most := taken.size() + MOST
 	for friend: ToyFriend in _game.friends.values():   # so he is seen from far away
 		if not friend.visible:
 			continue
@@ -96,7 +99,7 @@ func _hang(map: OpenMap, keep_free: Array[Vector3]) -> void:
 		cells[i] = cells[j]
 		cells[j] = other
 	for i: int in cells:
-		if taken.size() >= MOST:
+		if taken.size() >= most:
 			break
 		if not map.is_free(i):
 			continue
