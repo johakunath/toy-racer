@@ -2,7 +2,8 @@ class_name TileRoad extends RefCounted
 ## The look of the tile track (Waldkurs, tools/build_track.gd): a forest track of trodden earth with
 ## red-white kerbs and logs along both sides, on the same line and as wide as the Kenney tiles whose
 ## walls the karts touch (those tiles stay in the scene, unseen). Round it: lawn, turf, flowers,
-## ponds (TrackNature), autumn trees, tents and camp fires, stumps, log piles and toadstools.
+## ponds (TrackNature), autumn trees, tents and camp fires, stumps, log piles and toadstools, and
+## the animals' village (TrackForest).
 ## Named like the fields of tools/build_round_track.gd, so TrackNature can work with both.
 
 const HALF_WIDTH := 3.375     ## centre line to the wall face of the tiles
@@ -40,6 +41,7 @@ var _problems := 0
 var _id := ""
 var _corners := PackedVector3Array()     ## middles of the tight corners
 var _parts: ToyParts
+var _pond := Vector3.ZERO                ## x, z, radius
 var _leaves: Node3D
 var _kept: Array[Vector3] = []           ## props: x, z, radius; no trees there
 
@@ -73,12 +75,16 @@ func _is_clear(p: Vector3, r: float) -> bool:
 
 func build(root: Node3D, moment_at: Vector3) -> void:
 	_kept.append(Vector3(moment_at.x, moment_at.z, 11.0))
+	_kept.append_array(TrackForest.spots())
 	_add_road(root)
 	_add_lawn(root)
 	var pond := _find_pond()
+	_pond = pond
 	TrackNature.add(root, self, {"id": _id, "grass": true, "water": [[Vector2(pond.x, pond.y), pond.z]] if pond.z > 0.0 else []})
 	if pond.z > 0.0:
 		_kept.append(Vector3(pond.x, pond.y, pond.z * 1.16 + 2.0))
+		_kept.append(Vector3(pond.x, pond.y - pond.z - 7.0, 13.0))   # the waterfall's rocks
+	TrackForest.add(root, self, {})
 	_add_props(root)
 	_add_trees(root)
 	_add_gate(root)
