@@ -131,7 +131,7 @@ void fragment() {
 	if (night > 0.0 && k == 0 && distance(base, vec3(0.347, 0.672, 1.0)) < 0.03) {
 		// Window panes of our house (#9fd6ff, tools/track_garden.gd): somebody is still up.
 		float lamp = 0.7 + 0.5 * exp(-0.35 * abs(fract(p.x * 0.05) - 0.5) * 20.0) * (0.8 + 0.4 * patches.r);
-		EMISSION = vec3(1.0, 0.6, 0.22) * lamp * 1.1 * night;
+		EMISSION = vec3(1.0, 0.47, 0.13) * lamp * 0.95 * night;
 		base *= 0.2;
 	} else if (k == 0) {
 		// Moulded plastic: faint orange peel and wiped-in scratches in the shine.
