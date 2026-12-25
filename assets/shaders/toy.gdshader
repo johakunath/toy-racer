@@ -313,11 +313,11 @@ void fragment() {
 	} else if (k == 26) {
 		// Book spines: cloth or card, each colour with its own title plate, lines and tint.
 		vec3 t = wrap(p, n, L_LINEN, 0.5, -1, bump);
-		vec3 seat = turned * vec3(0.0) + world - turned * local_p;   // where this book stands
-		float h1 = hash(floor(seat.xz * 13.0));
-		float h2 = hash(floor(seat.zx * 17.0) + 5.0);
+		// All books of a shelf are one mesh: what tells them apart is their own colour (a steady seed).
+		float h1 = hash(floor(paint.rg * 255.0 + 0.5));
+		float h2 = hash(floor(paint.bg * 255.0 + 0.5) + 5.0);
 		base = mix(base, base * vec3(0.35 + h2, 0.45 + h1, 0.4 + h2 * 0.8), 0.45) * (0.7 + 0.5 * h1);
-		float y = local_p.y;
+		float y = UV.y;   // metres up from the middle of the book (BevelBox)
 		float plate = step(abs(y - 1.2 - h1), 0.9 + h2 * 0.7);
 		float edge = 1.0 - smoothstep(0.03, 0.06, abs(abs(y - 1.2 - h1) - 1.15 - h2 * 0.7));
 		float low = 1.0 - smoothstep(0.05, 0.09, abs(abs(y + 2.0 + h2 * 0.6) - 0.22));

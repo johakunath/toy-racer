@@ -282,6 +282,25 @@ WORLD_SONGS = {
         F#5 ~ E5 F#5 D5 ~ . .
         """,
     ),
+    # Toy piano and marbles: small steps, like the first song on a real piano.
+    "kinderzimmer": Song(
+        "Rainy Day Rug", 104, 4, "tines", "mallet", "stroll",
+        "C3 Am2 F2 G2 C3 Em3 F2 G2 Am2 F2 Dm3 G2",
+        """
+        C5 . E5 . G5 ~ E5 C5
+        A4 . C5 E5 A5 ~ . G5
+        F5 . A5 F5 C5 . D5 E5
+        D5 ~ B4 G4 D5 ~ . .
+        E5 . G5 . C6 ~ B5 G5
+        E5 . B4 E5 G5 ~ . F#5
+        F5 . C5 F5 A5 . G5 F5
+        G5 E5 D5 B4 G4 ~ . G4
+        A4 C5 E5 . A5 G5 E5 .
+        F5 . A5 C6 A5 ~ F5 .
+        D5 F5 A5 . F5 E5 D5 .
+        B4 D5 G5 F5 D5 ~ B4 .
+        """,
+    ),
     "garten": Song(
         "Under the Oak", 92, 4, "flute", "tines", "skip",
         "G2 C3 G2 D3 Em3 C3 Am2 D3 C3 G2 D3 G2",

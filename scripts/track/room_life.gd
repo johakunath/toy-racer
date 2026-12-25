@@ -9,6 +9,7 @@ class_name RoomLife extends Node3D
 @export var screen := Transform3D()        ## the television's glass, looking along +z
 @export var robot := Vector3.INF           ## middle of its rounds
 @export var jack := Vector3.INF            ## foot of the jack-in-the-box
+@export var jack_near := 24.0              ## a kart closer than this makes the lid fly open
 @export var bulbs := PackedVector3Array()
 @export var steam := PackedVector3Array()
 
@@ -18,7 +19,6 @@ const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), 
 const TRAIN_SPEED := 7.0
 const TRAIN_SCALE := 1.35
 const ROBOT_ROUND := 7.0
-const JACK_NEAR := 24.0           ## a kart closer than this makes the lid fly open
 const COILS := 15
 
 var _time := 0.0
@@ -36,6 +36,7 @@ var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _puffs: Array[MeshInstance3D] = []
 var _boing: AudioStreamPlayer3D
+var _called := 0.0
 
 ## A point of the rounded oval, u = 0..1 once round.
 static func rail_point(half: Vector2, u: float) -> Vector2:
@@ -195,6 +196,10 @@ func _make_jack() -> void:
 	_boing.position = Vector3(0, 4, 0)
 	_box.add_child(_boing)
 
+## The jack jumps out and stays up for some seconds (the last domino falls against its box).
+func pop_jack(seconds: float) -> void:
+	_called = seconds
+
 func _bounce_jack(delta: float) -> void:
 	if _box == null:
 		return
@@ -203,9 +208,10 @@ func _bounce_jack(delta: float) -> void:
 		_scan_wait = 1.0
 		for node in get_tree().root.find_children("*", "Kart", true, false):
 			_karts.append(node as Node3D)
-	var near := false
+	_called -= delta
+	var near := _called > 0.0
 	for kart in _karts:
-		if is_instance_valid(kart) and (kart.get("sphere") as Node3D).global_position.distance_squared_to(jack) < JACK_NEAR * JACK_NEAR:
+		if is_instance_valid(kart) and (kart.get("sphere") as Node3D).global_position.distance_squared_to(jack) < jack_near * jack_near:
 			near = true
 	var want := 1.0 if near else 0.0
 	if near and _up < 0.05 and _up_speed < 0.1:

@@ -287,7 +287,7 @@ func _build_options_page() -> void:
 	var world_row := _option_row(column, "Welt")
 	_world_block = world_row.get_parent() as Control
 	for def in Game.worlds:
-		var button := _picture_button(def.picture, def.display_name, world_group, 456 if Game.worlds.size() < 4 else 392) if def.picture \
+		var button := _picture_button(def.picture, def.display_name, world_group, [456, 392, 300][clampi(Game.worlds.size() - 3, 0, 2)]) if def.picture \
 				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
 		button.pressed.connect(func() -> void: Game.world = def)
 		world_row.add_child(button)
@@ -412,6 +412,8 @@ func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide:
 	content.add_child(picture)
 	content.move_child(picture, 0)
 	(content.get_child(1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if wide < 350:  # "Spielzeugstadt" must not widen its button: five have to fit side by side
+		(content.get_child(1) as Label).add_theme_font_size_override("font_size", 36)
 	return button
 
 # --- Page 3: players -----------------------------------------------------------------------

@@ -15,6 +15,7 @@ const WORLD := "res://scenes/worlds/wohnzimmer_offen.tscn"  ## without a picked 
 const KART_SCENE := preload("res://scenes/kart.tscn")
 const PICK_RADIUS := 3.4         ## metres from a thing (flat) to pick it up
 const GIVE_RADIUS := 5.0         ## metres from a friend's edge to hand over its thing
+const SAME_FLOOR := 4.0         ## metres up or down: nothing is picked up through a bed or a bridge
 const EXCITED_RADIUS := 30.0     ## a friend's bubble bounces when its thing comes this close
 ## Bedtime, seconds after the last find: lights dim, toys sleep, karts park, "Gute Nacht".
 const DIM_AT := 1.6
@@ -145,6 +146,7 @@ func _seat(e: Explorer, kart_def: KartDef, driver_def: DriverDef, xform: Transfo
 	_karts.add_child(kart)
 	kart.setup(kart_def, driver_def, e.color)
 	kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+	kart.stand_in(world)
 	kart.place(xform)
 	kart.frozen = false  # no countdown: he never has to wait
 	e.kart = kart
@@ -241,7 +243,7 @@ func _check_pickups() -> void:
 			if thing.found or thing.carrier != null:
 				continue
 			var d := Vector2(thing.global_position.x - pos.x, thing.global_position.z - pos.z).length()
-			if d > PICK_RADIUS:
+			if d > PICK_RADIUS or absf(thing.global_position.y - pos.y) > SAME_FLOOR:
 				continue
 			if thing.for_friend == "":
 				mark_found(thing, e)
@@ -265,7 +267,7 @@ func _check_gifts() -> void:
 		var pos := e.kart.ground_position()
 		var d := Vector2(friend.global_position.x - pos.x, friend.global_position.z - pos.z).length() - friend.radius()
 		friend.excited = d < EXCITED_RADIUS
-		if d <= GIVE_RADIUS:
+		if d <= GIVE_RADIUS and absf(friend.global_position.y - pos.y) < SAME_FLOOR:
 			var thing := e.carrying
 			e.carrying = null
 			thing.fly_to(friend.hand_spot())

@@ -425,6 +425,16 @@ def trumpet():
     save("trumpet.wav", buf, 0.42)
 
 
+def piano():
+    """Middle C of a toy piano (small metal bars); the floor piano plays it higher for its other keys."""
+    x = t(1.9)
+    y = np.zeros(len(x))
+    for ratio, gain, decay in ((1.0, 1.0, 2.6), (2.0, 0.42, 3.6), (3.01, 0.22, 5.5), (4.03, 0.12, 8.0), (5.4, 0.16, 16.0), (8.9, 0.07, 28.0)):
+        y += gain * np.sin(2 * np.pi * 261.63 * ratio * x) * np.exp(-decay * x)
+    y += 0.05 * rng.normal(size=len(x)) * np.exp(-140 * x)
+    save("piano.wav", y * env(len(x), 0.003, 0.25), 0.6)
+
+
 def phone_ring():
     """Kiez-Einsatz: the big red phone. Two rounds of a bright bell, ring-ring, a seamless 1.6 s loop."""
     buf = np.zeros(int(SR * 1.6))
@@ -742,6 +752,7 @@ if __name__ == "__main__":
     dino()
     farm_animals()
     trumpet()
+    piano()
     found()
     friend_happy()
     sleepy()

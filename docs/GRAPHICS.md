@@ -25,6 +25,8 @@ checks never pay for it.
 ## Looking at it
 - `tools/look_shot.tscn`: pictures of any place without driving, also on a PC without a graphics card
   (usage at the top of `look_shot.gd`; `--fx=1` shows boost, drift and shield).
+  `--load=1` also prints the heaviest view (triangles and draw calls, shadows apart). On 25 Dec 2026 every
+  map measured so far was under 2 M triangles and 950 draw calls per view.
 - On the real PC: `--smoke --perf=1` prints `PERF ... quality_step=N`; 0 means everything is on.
 - `python3 tools/check_linux.py [--quick] [--only TEXT] [--jobs N]`: the scenarios of `check.ps1` on Linux.
 
