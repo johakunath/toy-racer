@@ -34,6 +34,7 @@ func _physics_process(delta: float) -> void:
 
 func _pictures() -> void:
 	var tag := "%d_" % game.round_nr
+	RaceSmoke.doze(game, _soon(tag))
 	match game.part:
 		TagGame.Part.READY:
 			if game.part_time > 1.5:
@@ -48,6 +49,19 @@ func _pictures() -> void:
 		TagGame.Part.CAUGHT:
 			if game.part_time > 0.9:
 				_shoot(tag + "4_caught")
+
+## A picture is due within the next moment.
+func _soon(tag: String) -> bool:
+	match game.part:
+		TagGame.Part.READY:
+			return game.part_time > 1.5 - RaceSmoke.WAKE and not _taken.has(tag + "1_ready")
+		TagGame.Part.CHASE:
+			var gap := game.runner.kart.ground_position().distance_to(game.catcher.kart.ground_position())
+			if gap < 12.0 and (not _taken.has(tag + "3_near") or game.part_time > TagGame.NOT_BEFORE):
+				return true
+			return [2.0, 5.0, 9.0].any(func(at: float) -> bool: return game.part_time > at - RaceSmoke.WAKE and not _taken.has(tag + "2_chase%d" % at))
+		_:
+			return not _taken.has(tag + "4_caught")
 
 func _shoot(title: String) -> void:
 	if not _taken.has(title):

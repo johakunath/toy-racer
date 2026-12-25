@@ -105,6 +105,7 @@ func _physics_process(delta: float) -> void:
 			now = _found_shot_wait(delta)
 		else:
 			now = time >= float(at)
+			RaceSmoke.doze(explore, time >= float(at) - RaceSmoke.WAKE)
 		if now:
 			_shot_done = true
 			get_viewport().get_texture().get_image().save_png(args["shot"])
