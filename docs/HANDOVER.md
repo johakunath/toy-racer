@@ -2,6 +2,27 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the Leitstelle, the control room of the Einsatz (cloud session)
+
+![](img/leitstelle-2026-12-25.jpg)
+
+On the Einsatz page "Spiel" offers **Fahren** (as before) and **Leitstelle**. Sketch: `docs/mockups/leitstelle.png` (B was built).
+
+- **Left:** the real town from above. A call is a bubble with a live picture of who needs help. **Right:** a big live camera.
+  **Below:** the vehicles. Left and right move a frame in the player's colour, the button of the garage sends.
+- The vehicle **drives there by itself** (dotted line on the map) and does its job on the big screen: the same 21 jobs as in the Einsatz.
+  A vehicle on its way home can be sent again at once. A wrong pick only honks, and the right vehicle blinks.
+- **Two players:** while somebody calls, the kid goes on helping with the job on the screen (left and right) and the grown-up sends;
+  when nobody calls, both help. The frame shows who moves what.
+- **Six calls an evening**, others every time, two at once with a grown-up at the desk, one at a time for kids alone. Then it is evening
+  and the garage sleeps. About 4 to 6 minutes. An unanswered call: the right vehicle blinks after 9 s and leaves after 15 s (16 and 30 s with
+  a grown-up).
+- Code: `scripts/dispatch/` (`Dispatch` extends `Explore`, `DispatchDesk`, `DispatchMap`, `DispatchSmoke`), `scenes/dispatch.tscn`. Not
+  from the control room: the runaway baby dinosaur and the building site (they need the driver, or one another).
+- **Couch test:** does he look at the map or only at the camera? Does he want to send the vehicles himself? Then give him the desk
+  alone (one player).
+- **Not tested:** the frame rate on the PC (two pictures of the town while a call rings).
+
 ## 25 Dec 2026: up on the sofa, and a film with himself in it (cloud session)
 
 ![](img/sofa-kino-2026-12-25.jpg)

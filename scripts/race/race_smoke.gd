@@ -41,7 +41,8 @@ func _init(p_race: Race) -> void:
 static func setup_players() -> void:
 	var args := Game.smoke_args
 	var count := int(args.get("players", "2"))
-	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "hide": Game.Mode.EXPLORE, "tag": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(args.get("mode", "race"), Game.Mode.RACE)
+	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "hide": Game.Mode.EXPLORE, "tag": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "dispatch": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(args.get("mode", "race"), Game.Mode.RACE)
+	Game.control_room = args.get("mode", "race") == "dispatch"
 	Game.play = {"hide": Game.Play.HIDE, "tag": Game.Play.TAG}.get(args.get("mode", "race"), Game.Play.SEARCH)
 	if args.has("drawing"):  # "--drawing=0..3": a race on a painted track (Drawing.sample)
 		Game.track = DrawnTrack.def_for(Drawing.sample(int(args["drawing"])))

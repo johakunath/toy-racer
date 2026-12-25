@@ -328,6 +328,20 @@ func _check_album() -> void:
 			_game.world = _game.worlds[0]
 			_action("ui_cancel")
 		20:
+			# "Einsatz": in the vehicle, or at the desk of the control room.
+			(menu.get("_mode_buttons")[4] as Button).grab_focus()
+			_action("ui_accept")
+		21:
+			_expect("the Einsatz card opens its page", menu.get("_page") == 1 and _game.mode == 4)
+			var seats: Array = menu.get("_seat_buttons")
+			_expect("it offers to drive or to send", (menu.get("_seat_block") as Control).visible and seats.size() == 2 and not (menu.get("_hide_block") as Control).visible)
+			_expect("driving is picked at first", (seats[0] as Button).button_pressed and _game.open_scene() == _game.RESCUE_SCENE)
+			seats[1].pressed.emit()
+			_expect("the Leitstelle starts its own scene", _game.open_scene() == _game.DISPATCH_SCENE)
+			_expect("a mission's sticker means driving", _game.play_sticker("mission_beton") and _game.open_scene() == _game.RESCUE_SCENE)
+			_game.set("mission_wish", "")
+			_action("ui_cancel")
+		22:
 			_game.mode = 1
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()

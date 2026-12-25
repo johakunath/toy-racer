@@ -113,8 +113,10 @@ func _use_default_setup() -> void:
 	for i in count:
 		var is_full := control == "full" or (control == "mixed" and i == 1)
 		var source: InputSource
-		if is_full or args.get("input", "none") == "skilled":
+		if (is_full and args.get("input", "none") != "keys") or args.get("input", "none") == "skilled":
 			source = ExploreBot.new(i)
+		elif args.get("input", "") == "keys":  # a real keyboard, for pictures with its keys on them
+			source = KeyboardSource.new(i)
 		elif Game.smoke or args.has("input"):
 			source = TestSource.new(args.get("input", "none"), i)
 		else:

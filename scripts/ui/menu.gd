@@ -35,6 +35,8 @@ var _world_block: Control
 var _world_buttons: Array[Button] = []
 var _hide_block: Control         ## Entdecken: look for the lost things, or play hide-and-seek
 var _hide_buttons: Array[Button] = []
+var _seat_block: Control         ## Einsatz: drive to the rescue, or send the vehicles (control room)
+var _seat_buttons: Array[Button] = []
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
@@ -289,6 +291,17 @@ func _build_options_page() -> void:
 		button.pressed.connect(func() -> void: Game.play = i as Game.Play)
 		hide_row.add_child(button)
 		_hide_buttons.append(button)
+
+	# Einsatz: in the vehicle, or at the desk of the control room.
+	var seat_group := ButtonGroup.new()
+	var seat_row := _option_row(column, "Spiel")
+	_seat_block = seat_row.get_parent()
+	for i in 2:
+		var picture := load("res://assets/ui/einsatz/%s.jpg" % ["fahren", "leitstelle"][i]) as Texture2D
+		var button := _picture_button(picture, ["Fahren", "Leitstelle"][i], seat_group, 560)
+		button.pressed.connect(func() -> void: Game.control_room = i == 1)
+		seat_row.add_child(button)
+		_seat_buttons.append(button)
 
 	# Tempo, weather and opponents side by side.
 	var settings_row := HBoxContainer.new()
@@ -767,6 +780,8 @@ func _show(page: Page) -> void:
 				_world_buttons[world_index].button_pressed = true
 			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
 			_hide_buttons[Game.play].button_pressed = true
+			_seat_block.visible = Game.mode == Game.Mode.RESCUE
+			_seat_buttons[int(Game.control_room)].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day

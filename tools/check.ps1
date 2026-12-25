@@ -231,6 +231,11 @@ if (-not $Quick) {
         @{ Name = 'Einsatz: 2 kids hold one key each, the tree still stands up'; Args = @('--mode=rescue', '--mission=baum', '--players=2', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: the wish from the album first (concrete, then the house), Feierabend'; Args = @('--mode=rescue', '--wish=beton', '--players=1', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: 2 kids mashing buttons for 200 s, Kid speed, no helicopter'; Args = @('--mode=rescue', '--players=2', '--input=random', '--speed=0', '--seconds=200') },
+        @{ Name = 'Leitstelle: 1 kid (hands off), six calls, everybody is helped, Gute Nacht'; Args = @('--mode=dispatch', '--players=1', '--input=none', '--speed=0', '--looks=1') },
+        @{ Name = 'Leitstelle, second evening: kid + Papa send the right vehicle at once'; Args = @('--mode=dispatch', '--control=mixed', '--picks=right', '--evening=1', '--speed=0') },
+        @{ Name = 'Leitstelle, third evening: 2 kids mash buttons and pick the wrong one first'; Args = @('--mode=dispatch', '--input=random', '--picks=wrong', '--evening=2', '--speed=0') },
+        @{ Name = 'Leitstelle, fourth evening: 1 kid holds one key, Normal speed'; Args = @('--mode=dispatch', '--players=1', '--input=left', '--evening=3', '--speed=1') },
+        @{ Name = 'Leitstelle, fifth evening: 2 kids (hands off), Kid speed, no helicopter'; Args = @('--mode=dispatch', '--players=2', '--input=none', '--evening=4', '--speed=0') },
         @{ Name = 'Einsatz: two full-mode drivers at Fast speed'; Args = @('--mode=rescue', '--control=full', '--input=skilled', '--speed=2', '--finish=1', '--seconds=420') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.
