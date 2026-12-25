@@ -16,12 +16,16 @@ const FIND_NAMES := {"sock": "Socke", "remote": "Fernbedienung", "crayon": "Bunt
 ## The double pages in order: icon, colour of the tab, stickers. A chapter with more than 18 has two.
 static func pages() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	_chapter(out, "flag", Color("2fb54f"), Game.tracks.map(func(t: TrackDef) -> String: return "track_" + t.id) + Game.worlds.map(func(w: WorldDef) -> String: return "world_" + w.id))
-	_chapter(out, "siren", Color("2f7fee"), Game.missions.map(func(m: MissionDef) -> String: return "mission_" + m.id))
+	_chapter(out, "flag", Color("2fb54f"), _game().tracks.map(func(t: TrackDef) -> String: return "track_" + t.id) + _game().worlds.map(func(w: WorldDef) -> String: return "world_" + w.id))
+	_chapter(out, "siren", Color("2f7fee"), _game().missions.map(func(m: MissionDef) -> String: return "mission_" + m.id))
 	_chapter(out, "search", Color("14a89b"), FINDS.map(func(f: String) -> String: return "find_" + f))
-	_chapter(out, "wheel", Color("f39c12"), (Game.karts + Game.mission_karts).map(func(k: KartDef) -> String: return "kart_" + k.id))
-	_chapter(out, "team", Color("8e44ef"), Game.drivers.map(func(d: DriverDef) -> String: return "toy_" + d.id))
+	_chapter(out, "wheel", Color("f39c12"), (_game().karts + _game().mission_karts).map(func(k: KartDef) -> String: return "kart_" + k.id))
+	_chapter(out, "team", Color("8e44ef"), _game().drivers.map(func(d: DriverDef) -> String: return "toy_" + d.id))
 	return out
+
+## The autoload by its path: Game uses this class, and tool scripts are compiled before autoloads exist.
+static func _game() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Game")
 
 static func _chapter(out: Array[Dictionary], icon: String, color: Color, ids: Array) -> void:
 	var leaves := maxi(1, ceili(ids.size() / 18.0))
@@ -41,15 +45,15 @@ static func title(id: String) -> String:
 		"find":
 			return FIND_NAMES.get(rest, "")
 		"track":
-			return _name_of(Game.tracks, rest)
+			return _name_of(_game().tracks, rest)
 		"world":
-			return _name_of(Game.worlds, rest)
+			return _name_of(_game().worlds, rest)
 		"mission":
-			return _name_of(Game.missions, rest)
+			return _name_of(_game().missions, rest)
 		"kart":
-			return _name_of(Game.karts + Game.mission_karts, rest)
+			return _name_of(_game().karts + _game().mission_karts, rest)
 		"toy":
-			return _name_of(Game.drivers, rest)
+			return _name_of(_game().drivers, rest)
 	return ""
 
 static func _name_of(defs: Array, id: String) -> String:
