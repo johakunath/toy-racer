@@ -183,6 +183,8 @@ func _stop() -> void:
 
 func _report() -> void:
 	var ok := true
+	if Game.smoke_args.has("cost"):
+		SceneCost.report(explore, explore.explorers[0].kart.ground_position())
 	var map := explore.map
 	print("SMOKE mode=Entdecken speed=%s time=%.1fs found=%d/%d resets=%d state=%s map_free=%d" % [
 		Game.SPEED_NAMES[Game.speed_class], _before + explore.play_time, explore.found, explore.things.size(), explore.resets,
