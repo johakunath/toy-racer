@@ -310,6 +310,7 @@ func _check_album() -> void:
 			_expect("the Entdecken card opens its page", menu.get("_page") == 1 and _game.mode == 3)
 			var play: Array = menu.get("_hide_buttons")
 			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 2)
+			_expect("it offers rain and night", (menu.get("_weather_block") as Control).visible)
 			_expect("looking for the lost things is picked at first", (play[0] as Button).button_pressed and _game.open_scene() == _game.EXPLORE_SCENE)
 			(play[1] as Button).button_pressed = true
 			play[1].pressed.emit()

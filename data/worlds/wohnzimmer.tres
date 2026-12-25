@@ -11,3 +11,4 @@ sort_order = 10
 scene_path = "res://scenes/worlds/wohnzimmer_offen.tscn"
 icon = "home"
 picture = ExtResource("2")
+doors = Dictionary[String, Vector4]({"garten": Vector4(42.4, 0, 11, -90), "kinderzimmer": Vector4(-4, 0, 75, 180)})

@@ -40,7 +40,7 @@ var _pupil_rest := Vector3.ZERO
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_paint_node("Brook", _material("brook"), [])
 	_wake_animals()

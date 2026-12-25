@@ -26,7 +26,7 @@ static var _skid_material: StandardMaterial3D
 static var _puff_quad: QuadMesh
 
 static func attach(p_kart: Kart) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var fx := KartFx.new()
 	fx.kart = p_kart

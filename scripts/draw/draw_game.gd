@@ -70,7 +70,11 @@ func _ready() -> void:
 	move_child(_stage, get_node("Screens").get_index() + 1)
 	Music.play_world("malen")
 
+func _weather() -> Atmosphere.Weather:
+	return Atmosphere.Weather.OWN  # the race on the painted track has it
+
 func _exit_tree() -> void:
+	super()
 	_stand_cards(1.0)
 
 func _add_smoke() -> void:
@@ -442,7 +446,7 @@ func _tick_show() -> void:
 		Step.TIDY:
 			# His line pulls itself smooth like a string: that is the way the road will go.
 			var straight := ease(clampf(step_time / TIDY_SECONDS, 0.0, 1.0), -2.2)
-			if DisplayServer.get_name() != "headless":
+			if not Surf.unseen():
 				var now := PackedVector2Array()
 				for k in _crooked.size():
 					now.append(_crooked[k].lerp(_smooth[k], straight))
@@ -514,7 +518,7 @@ func _make_track() -> void:
 	_unroll(0.0)
 
 func _unroll(share: float) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	for node in model.get_children():
 		if node is GeometryInstance3D and node.name.begins_with("Road"):

@@ -17,7 +17,7 @@ var _along := PackedFloat32Array()
 func _init(color: Color, half_width := 0.9, y := 0.03) -> void:
 	_half = half_width
 	_y = y
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_material = ShaderMaterial.new()
 		_material.shader = load("res://assets/shaders/crayon_line.gdshader")
 		_material.set_shader_parameter("noise_tex", SurfaceLook.texture("noise"))

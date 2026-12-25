@@ -2,6 +2,66 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
+
+The first mission is by day, the second in the late afternoon, the third at sunset: orange sky, long shadows, the street lamps light the
+road, somebody is at home in every house, headlights on, and the blue lights colour the walls. Then Feierabend, as before.
+
+- The light changes behind the dark blink between two missions. It stays bright enough to see every job (no real night).
+- Code: `Atmosphere.turn_to_evening(0..1)` with the look `DUSKY`, called by `Rescue._turn_the_day()`. By hand: `--dusk=0..1`.
+- The town's street lamps and windows (`TownQuartersLife.evening_falls`) are lit in Entdecken at night too. The windows are the panes in
+  the colour `9fd6ff` of `build_town.gd`: if the nicer houses from the PC use another colour for glass, change `GLASS` there.
+
+## 25 Dec 2026: doors between the open worlds (cloud session)
+
+![](img/tueren-2026-12-25.jpg)
+
+In every Entdecken world stand two big wooden toy rainbows. In the opening ripples a picture of another world: drive into the picture
+and you are there. They make a round trip: living room, Kinderzimmer, Spielzeugstadt, Garten, living room.
+
+- Whoever drives in takes the other player along; both come out side by side in front of the door that leads back.
+- **What was found stays found** for the whole trip (box, friends, empty places). Something still riding on a kart goes back to its place.
+  Bedtime comes as before, when all 8 things of the world they are in are found. A start from the menu begins from zero.
+- The door they came out of sleeps (a blue curtain with shut eyes) until both are 30 m away or 15 s are over. Without that, a kid who
+  keeps turning was back in the old world two seconds later.
+- The gentle pull never leads through a door: only a steering kid gets there. Close to the opening the assist stops steering him away
+  from the wall and helps a little (`DOOR_HAND` in `open_assist.gd`).
+- The other world loads in the background as soon as a kart comes near; the picture covers the change.
+- No doors in Verstecken, Kiez-Einsatz and Sandkasten.
+- Code: `scripts/explore/picture_door.gd`, `door_wipe.gd`; places: `doors` in `data/worlds/*.tres`. Check: `--tour=1` (three runs in
+  `check.ps1` drive through all four worlds and back).
+- **To watch on the couch:** does he understand that both go along? Does he drive in by accident? (Test kids who only mash buttons do.)
+
+## 25 Dec 2026: rain and night in the open worlds (cloud session)
+
+![](img/nachts-2026-12-25.jpg)
+
+The choice "Wetter" (Sonne, Regen, Nacht) is now on the Entdecken page too, for all five worlds and for Verstecken.
+
+- **Night:** up to 40 paper lanterns stand along walls and hedges, one beside every friend. The karts have headlights and a glow in the
+  player's colour, the lost things shine from far away. Garden: fairy lights, fireflies and warm windows. Living room: dusk over the
+  river, lamps and the tent are lit. **Kinderzimmer:** the ceiling lamp is just off; his light switch works as always.
+- **Rain:** outside it rains with puddles and a rainbow, inside soap bubbles float, as on the tracks.
+- Kiez-Einsatz has no choice of weather: there the evening comes by itself (above).
+- Code: `scripts/explore/open_weather.gd`; what lights up in a world: `evening_falls()` (group "bedtime"). A world with its own light
+  switch: `own_night` in its `.tres`. Checks: six of the existing runs now drive at night or in the rain. By hand: `--weather=1|2`.
+- **Not tested:** the frame rate with 40 lanterns and two players. If it is too low, `SmoothPlay` switches off every other lantern light.
+
+## 25 Dec 2026: the podium after every race (cloud session)
+
+![](img/siegertreppe-2026-12-25.jpg)
+
+The flat cards of the finish screen are gone. A chequered wipe closes, and when it opens the racers stand on **a row of toy steps in
+front of the finish arch**, on the track they just drove. They drop in one after the other, the winner last, then confetti and fireworks.
+
+- **Everybody has a step**, the fourth and fifth too, and everybody cheers. The players' names are big and in their colour.
+- **Every key makes his own kart hop** until the buttons wake up (after 4 seconds, as before).
+- **Team race:** the players share one wide place in the middle. **Cup:** stars next to the names, and at the end trophies on the steps.
+- Rain and night stay as they were in the race. Only one picture is drawn then, not two halves, so it costs less than the race.
+- Code: `scripts/race/podium.gd`, `scripts/ui/finish_screen.gd`. Every race in `check.ps1` now also waits for the podium to be ready.
+  By hand: `--podium_at=1 --shot_at=finish --shot=<png>` goes straight there.
+- **Not tested:** the sounds together (applause, fanfare, pops) by ear.
+
 ## 25 Dec 2026: Verstecken, hide-and-seek in the open worlds (cloud session)
 
 ![](img/verstecken-2026-12-25.jpg)

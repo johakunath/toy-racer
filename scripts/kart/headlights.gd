@@ -10,6 +10,10 @@ var _beams := {}   ## kart -> its light
 
 ## Puts the lights where the karts are; call it every frame.
 func follow(karts: Array) -> void:
+	for kart: Variant in _beams.keys():
+		if not is_instance_valid(kart):   # he sits in another one now
+			(_beams[kart] as Node).queue_free()
+			_beams.erase(kart)
 	for kart: Node3D in karts:
 		if not is_instance_valid(kart):
 			continue

@@ -47,7 +47,7 @@ var _boat: Node3D
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_dress()
 	_grow()

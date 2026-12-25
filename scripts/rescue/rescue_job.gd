@@ -132,7 +132,7 @@ func roll(twin: KartVisual, metres: float) -> void:
 
 ## A soft burst of round bits (sand, mud, crumbs) at a point of the scene; removes itself.
 func burst(at: Vector3, color: Color, count := 14, size := 0.3, speed := 5.0, seconds := 0.9, fall := -14.0) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true

@@ -23,7 +23,14 @@ const PULL_HAND := 0.22           ## kid: how much the pull steers (0..1), with 
 const PULL_AFTER := 0.6           ## seconds the stick must rest before the pull starts
 const PULL_LATE := 0.6            ## ... and how much it steers when the stick has rested for long:
 const LATE_SECONDS := Vector2(5.0, 13.0)  ## with the gentle pull alone a kart can circle round a thing for ever
+const DOOR_HAND := 0.3            ## how much a door's opening helps him in ...
+const DOOR_SECONDS := 0.8         ## ... and for how long after he let go of the stick (never a kid who only watches)
 const STICK_FEEL := 0.9
+## A fast kart that turns toward the thing eases off, or it circles round a narrow way in for ever
+## (Kid speed is never this fast): from this angle on, down to this many m/s, with this much gas.
+const TURN_OFF := 0.7
+const TURN_SPEED := 13.0
+const TURN_GAS := 0.4
 const STUCK_SPEED := 1.2          ## m/s
 const KID_STUCK_SECONDS := 1.0    ## then back out ...
 const OTHER_STUCK_SECONDS := 4.0   ## grown-ups and bots: only when really stuck (like the race rescue)
@@ -44,6 +51,9 @@ var insist := 0.0
 ## Flat unit vector toward the next thing to find (zero = none). Set by the explore mode.
 var guide := Vector3.ZERO
 var wants_reset := false
+## He is on his way through a PictureDoor: its middle (INF = no). Then no feeler steers him away
+## from the wall behind it, and his last push on the stick is helped through the opening.
+var door := Vector3.INF
 ## The floor map (set by the explore mode): where open floor is, for gliding out of corners.
 var map: OpenMap
 ## For the checks: how often the kart backed out by itself, and glided out of a corner.
@@ -101,6 +111,13 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 		_rest = 0.0
 	else:
 		_rest += delta
+	var through := 0.0
+	if door != Vector3.INF:
+		avoid = 0.0
+		near = 0.0
+		ahead = 0.0
+		if _rest < DOOR_SECONDS:
+			through = clampf(-_flat(kart.forward()).signed_angle_to(_flat(door - kart.ground_position()), Vector3.UP) * 1.6, -DOOR_HAND, DOOR_HAND)
 	var pull := 0.0
 	if guide != Vector3.ZERO and _rest > PULL_AFTER:
 		var fwd := _flat(kart.forward())
@@ -113,10 +130,14 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	var toward := signf(raw.steer) == -signf(avoid) and absf(avoid) > 0.05
 	var stick := raw.steer * STICK_FEEL * (1.0 - near * 0.6 if toward else 1.0)
 	stick *= 1.0 - insist
-	_out.steer = clampf(stick + avoid * near + pull * (1.0 - near), -1.0, 1.0)
+	_out.steer = clampf(stick + avoid * near + pull * (1.0 - near) + through, -1.0, 1.0)
 	var want := lerpf(CRUISE, 1.0, clampf(raw.accelerate, 0.0, 1.0))
 	if ahead > 0.0:
 		want = minf(want, lerpf(CRUISE, SLOW_NEAR, ahead))
+	if guide != Vector3.ZERO and kart.speed() > TURN_SPEED:
+		var side := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
+		if absf(side) > TURN_OFF and (_rest > PULL_AFTER or raw.steer * side < -0.15):
+			want = minf(want, TURN_GAS)
 	_out.accelerate = want
 	_out.brake = 0.0
 	_out.drift = false

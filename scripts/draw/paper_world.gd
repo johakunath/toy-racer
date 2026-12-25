@@ -20,7 +20,7 @@ static func add_sheet(root: Node3D, y: float, scribbles: float) -> MeshInstance3
 	sheet.name = "Paper"
 	sheet.mesh = plane
 	sheet.position.y = y
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://assets/shaders/paper.gdshader")
 		mat.set_shader_parameter("noise_tex", SurfaceLook.texture("noise"))
@@ -74,7 +74,7 @@ static func add_cards(root: Node3D, cards: Array) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = "Cards_" + kind
 		node.multimesh = multi
-		if DisplayServer.get_name() != "headless":
+		if not Surf.unseen():
 			node.material_override = card_material(kind)
 		root.add_child(node)
 

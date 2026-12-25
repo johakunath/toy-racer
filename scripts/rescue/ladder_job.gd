@@ -103,7 +103,7 @@ func _grow_tree() -> void:
 	shape.position = Vector3(0, 2.0, -0.6)
 	body.add_child(shape)
 	add_child(body)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	# Leaves behind and above the cats, so both can be seen.
 	var clumps: Array[Transform3D] = []

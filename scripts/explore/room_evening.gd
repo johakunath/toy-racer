@@ -11,7 +11,7 @@ var _night: ShaderMaterial
 var _lamp: OmniLight3D
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	add_to_group(&"bedtime")
 	_night = ShaderMaterial.new()
@@ -37,7 +37,15 @@ func _ready() -> void:
 	_lamp.position = tent - position
 	add_child(_lamp)
 
+## "Nacht" in the menu: dusk from the start.
+func evening_falls() -> void:
+	get_child(0).set("visible", true)
+	_night.set_shader_parameter("night", 1.0)
+	_lamp.light_energy = 3.0
+
 func go_to_bed() -> void:
+	if _lamp.light_energy > 1.0:
+		return
 	get_child(0).set("visible", true)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_method(func(v: float) -> void: _night.set_shader_parameter("night", v), 0.0, 1.0, 3.0)

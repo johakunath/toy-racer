@@ -53,7 +53,7 @@ var _roar_wait := 0.0
 
 func _ready() -> void:
 	set_process(false)
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_dress_land()
 	_make_lava()

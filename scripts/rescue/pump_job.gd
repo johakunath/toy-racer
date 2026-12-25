@@ -259,7 +259,7 @@ func _splash() -> void:
 	say("splash", 0.0, 1.0)
 	for k in 5:
 		burst(_at + Vector3(randf_range(-1.6, 1.6), 1.0 + k * 0.7, randf_range(-1, 1.5)), [Color("7fd6ff"), Color("c9f1ff"), Color("ffffff")][k % 3], 60, 0.32 - 0.03 * k, 11.0 + 2.0 * k, 1.9)
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		stage.add_child(MudSplat.new(9, Color(0.45, 0.78, 0.96, 0.30), Color(0.82, 0.95, 1.0, 0.34)))
 	stage.move(to_scene(Vector3(1.0, 7.4, 18.6)), to_scene(Vector3(2.0, 2.2, 0)), 47.0, 0.9)
 	# The wave lifts everybody and takes the sandbags with it.

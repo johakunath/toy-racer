@@ -3,6 +3,7 @@ class_name HideSmoke extends Node
 ##
 ##   --seconds=N        stop after N seconds (default 420)
 ##   --shots=<folder>   pictures on the way     --rounds=N  enough after N rounds (pictures)
+##   --near=1           the search begins right beside the hiding place (pictures of the find)
 
 var game: HideGame
 
@@ -25,8 +26,14 @@ func _physics_process(delta: float) -> void:
 		return
 	if Game.smoke_args.has("shots"):
 		_pictures()
+	if Game.smoke_args.has("near") and game.part == HideGame.Part.HIDE and game.part_time > 2.0 and game.spot == null:
+		game._slip_in(false)
 	if game.part == HideGame.Part.SEEK and _starts.size() <= game.round_nr:
 		_starts.append(game.play_time)
+		if Game.smoke_args.has("near") and game.spot:
+			var at := game.map.open_spot(game.spot.global_position + game.spot.global_basis.z * 13.0)
+			var way := game.spot.global_position - at
+			game.seeker.kart.place(Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), at))
 	if game.state == Explore.State.NIGHT:
 		_night += delta
 	var enough := game.seek_times.size() >= int(Game.smoke_args.get("rounds", "99")) and game.part_time > 2.0
@@ -72,6 +79,7 @@ func _report(enough: bool) -> void:
 	if game.resets > 0 and Game.speed_class == Game.SpeedClass.KID:
 		print("SMOKE   the helicopter had to come")
 		ok = false
+	ok = OpenWeather.lit(game) and ok
 	print("SMOKE RESULT: ", "PASS" if ok else "FAIL")
 	game.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)

@@ -175,7 +175,7 @@ func _surprise() -> void:
 	var top := float(KINDS[kind]["top"]) * SIZE
 	if what.size() == 1:
 		UiKit.play(self, {"balloons": "pop", "bubbles": "plop", "butterflies": "chime", "stars": "star"}[what[0]], -2.0)
-		if DisplayServer.get_name() != "headless":
+		if not Surf.unseen():
 			call("_let_" + str(what[0]), top)
 		return
 	say(self, what[2], -1.0, what[3])
@@ -293,8 +293,8 @@ static func say(from: Node3D, sound: String, db := 0.0, pitch := 1.0) -> void:
 	player.play()
 
 ## Little balls flying out of the lid.
-static func puff(into: Node3D, at: Vector3, color: Color, count: int) -> void:
-	if DisplayServer.get_name() == "headless":
+static func puff(into: Node3D, at: Vector3, color: Color, count: int, size := 1.0) -> void:
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true
@@ -304,12 +304,12 @@ static func puff(into: Node3D, at: Vector3, color: Color, count: int) -> void:
 	bits.explosiveness = 0.95
 	bits.direction = Vector3.UP
 	bits.spread = 65.0
-	bits.initial_velocity_min = 3.5
-	bits.initial_velocity_max = 7.0
+	bits.initial_velocity_min = 3.5 * size
+	bits.initial_velocity_max = 7.0 * size
 	bits.gravity = Vector3(0, -9.0, 0)
 	var ball := SphereMesh.new()
-	ball.radius = 0.2
-	ball.height = 0.34
+	ball.radius = 0.2 * size
+	ball.height = 0.34 * size
 	ball.radial_segments = 10
 	ball.rings = 5
 	var mat := StandardMaterial3D.new()
@@ -322,8 +322,8 @@ static func puff(into: Node3D, at: Vector3, color: Color, count: int) -> void:
 	into.get_tree().create_timer(1.2, false).timeout.connect(bits.queue_free)
 
 ## Coloured paper bits shooting up and fluttering down.
-static func confetti(into: Node3D, at: Vector3, count := 90) -> void:
-	if DisplayServer.get_name() == "headless":
+static func confetti(into: Node3D, at: Vector3, count := 90, size := 1.0) -> void:
+	if Surf.unseen():
 		return
 	var bits := CPUParticles3D.new()
 	bits.one_shot = true
@@ -346,7 +346,7 @@ static func confetti(into: Node3D, at: Vector3, count := 90) -> void:
 	colors.colors = PackedColorArray([Color("e8483f"), Color("f2b90f"), Color("3b8beb"), Color("3fbf5f"), Color("ec4f98")])
 	bits.color_initial_ramp = colors
 	var card := BoxMesh.new()
-	card.size = Vector3(0.36, 0.26, 0.03)
+	card.size = Vector3(0.36, 0.26, 0.03) * size
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true

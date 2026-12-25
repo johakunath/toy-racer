@@ -295,7 +295,7 @@ func _add_fans(start_s: float) -> void:
 ## Nobody gets wet: an umbrella over everyone who watches in the rain. At night they carry lanterns.
 func _dress_for_weather(rig: DriverRig, k: int) -> void:
 	var air := _track.get_node_or_null("Atmosphere") as Atmosphere
-	if air == null or Atmosphere.weather == Atmosphere.Weather.OWN or DisplayServer.get_name() == "headless":
+	if air == null or Atmosphere.weather == Atmosphere.Weather.OWN or Surf.unseen():
 		return
 	var hand := rig.get_node("Pivot") as Node3D
 	var box := _local_box(rig)

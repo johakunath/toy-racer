@@ -216,6 +216,17 @@ const NIGHTLY := {
 	"cloud_color": Color(0.2, 0.25, 0.44), "cloud_glow": Color(0.05, 0.07, 0.17),
 	"mote_color": Color(0.85, 1.0, 0.35, 1.0), "leaf_amount": 0,
 }
+## Sunset, for a day that passes while they play (turn_to_evening): bright enough to see every job.
+const DUSKY := {
+	"sky_top": Color(0.05, 0.08, 0.33), "sky_middle": Color(0.42, 0.27, 0.56), "sky_horizon": Color(1.0, 0.52, 0.3),
+	"sun_glow_size": 2.2, "ground": Color(0.16, 0.13, 0.24),
+	"sun_elevation": 15.0, "sun_color": Color(1.0, 0.56, 0.3), "sun_energy": 0.85,
+	"fill_color": Color(0.5, 0.5, 1.0), "fill_energy": 0.34,
+	"ambient_energy": 0.66, "ambient_color": Color(0.6, 0.55, 0.95), "ambient_sky": 0.3,
+	"fog_color": Color(0.55, 0.36, 0.5), "fog_density": 0.0016,
+	"glow": 0.85, "bloom": 0.08, "exposure": 1.05,
+	"cloud_color": Color(1.0, 0.62, 0.42), "cloud_glow": Color(0.42, 0.24, 0.44),
+}
 const NIGHTLY_ROOM := {
 	"sky_top": Color(0.05, 0.06, 0.14), "sky_horizon": Color(0.09, 0.09, 0.18), "ground": Color(0.06, 0.06, 0.12),
 	"sun_color": Color(0.55, 0.68, 1.0), "sun_energy": 0.6,
@@ -233,6 +244,9 @@ const NIGHTLY_ROOM := {
 var _clouds: Array[Node3D] = []
 var _wind := Vector3(1.6, 0.0, 0.7)
 var _cfg: Dictionary
+var _env: Environment
+var _sun: DirectionalLight3D
+var _fill: DirectionalLight3D
 
 func _ready() -> void:
 	add_to_group(&"atmosphere")
@@ -242,12 +256,12 @@ func _ready() -> void:
 	_build_sky_and_environment()
 	_build_lights()
 	_build_clouds()
-	if outdoors() and look != Look.PAPER and DisplayServer.get_name() != "headless":
+	if outdoors() and look != Look.PAPER and not Surf.unseen():
 		add_child(Horizon.new(area_center, area_size, -0.18, tree_palette(), 0.5 if look == Look.BEACH_DAY else 1.0))
 	var world := get_parent()
 	if world:
 		world.ready.connect(SurfaceLook.dress.bind(world), CONNECT_ONE_SHOT)
-		if not outdoors() and look != Look.SPACE and DisplayServer.get_name() != "headless":
+		if not outdoors() and look != Look.SPACE and not Surf.unseen():
 			world.ready.connect(_furnish_light.bind(world), CONNECT_ONE_SHOT)
 
 func _exit_tree() -> void:
@@ -351,6 +365,19 @@ func _add_window_shadows(room: AABB) -> void:
 func tree_palette() -> String:
 	return {Look.GOLDEN_EVENING: "autumn", Look.BEACH_DAY: "beach", Look.JUNGLE: "jungle", Look.ALPINE: "alpine"}.get(look, "summer")
 
+## The day goes by: 0 = the look's own light, 1 = sunset (only outdoors, without rain or night).
+func turn_to_evening(u: float) -> void:
+	if not outdoors() or weather != Weather.OWN:
+		return
+	var day: Dictionary = LOOKS[look]
+	for key: String in DUSKY:
+		_cfg[key] = lerp(day[key], DUSKY[key], u)
+	_cfg["clouds"] = "clouds_evening" if u > 0.3 else day["clouds"]
+	_env.sky.sky_material = _outdoor_sky()
+	_light_up(_env)
+	_aim_lights()
+	RenderingServer.global_shader_parameter_set(&"night", u * 0.5)
+
 func outdoors() -> bool:
 	return int(LOOKS[look]["cloud_count"]) > 0
 
@@ -373,12 +400,8 @@ func _build_sky_and_environment() -> void:
 	env.sky = sky
 	# The sky lights the shade: cool shadows next to warm sunlight give the scene depth.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = _cfg["ambient_energy"]
-	env.ambient_light_color = _cfg["ambient_color"]
-	env.ambient_light_sky_contribution = _cfg["ambient_sky"]
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = _cfg["exposure"]
 	env.tonemap_white = 6.0
 	# Above Godot's 1.25: deeper colours, less of the washed-out pastel look.
 	env.tonemap_agx_contrast = _cfg["agx_contrast"]
@@ -401,14 +424,10 @@ func _build_sky_and_environment() -> void:
 		env.ssr_depth_tolerance = 0.4
 
 	env.glow_enabled = true
-	env.glow_intensity = _cfg["glow"]
-	env.glow_bloom = _cfg["bloom"]
 	env.glow_hdr_threshold = 1.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.fog_enabled = true
-	env.fog_light_color = _cfg["fog_color"]
-	env.fog_density = _cfg["fog_density"]
 	env.fog_sun_scatter = _cfg["fog_sun_scatter"]
 	env.fog_aerial_perspective = 0.55
 	env.fog_sky_affect = 0.0
@@ -431,6 +450,19 @@ func _build_sky_and_environment() -> void:
 	world_env.name = "Environment"
 	world_env.environment = env
 	add_child(world_env)
+	_env = env
+	_light_up(env)
+
+## What changes with the time of day.
+func _light_up(env: Environment) -> void:
+	env.ambient_light_energy = _cfg["ambient_energy"]
+	env.ambient_light_color = _cfg["ambient_color"]
+	env.ambient_light_sky_contribution = _cfg["ambient_sky"]
+	env.tonemap_exposure = _cfg["exposure"]
+	env.glow_intensity = _cfg["glow"]
+	env.glow_bloom = _cfg["bloom"]
+	env.fog_light_color = _cfg["fog_color"]
+	env.fog_density = _cfg["fog_density"]
 
 ## Clouds from a rendered panorama over a deep blue (or evening) sky.
 func _outdoor_sky() -> ShaderMaterial:
@@ -499,9 +531,6 @@ func _indoor_sky() -> ProceduralSkyMaterial:
 func _build_lights() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-float(_cfg["sun_elevation"]), _cfg["sun_azimuth"], 0.0)
-	sun.light_color = _cfg["sun_color"]
-	sun.light_energy = _cfg["sun_energy"]
 	sun.light_angular_distance = 0.9 if outdoors() else 0.35       # soft shadow edges that widen with distance
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
@@ -517,13 +546,21 @@ func _build_lights() -> void:
 	# A weak, cool light from the opposite side lifts the shaded faces without flattening them.
 	var fill := DirectionalLight3D.new()
 	fill.name = "Fill"
-	fill.rotation_degrees = Vector3(-32.0, float(_cfg["sun_azimuth"]) + 165.0, 0.0)
-	fill.light_color = _cfg["fill_color"]
-	fill.light_energy = _cfg["fill_energy"]
 	fill.light_specular = 0.0
 	fill.shadow_enabled = false
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
+	_sun = sun
+	_fill = fill
+	_aim_lights()
+
+func _aim_lights() -> void:
+	_sun.rotation_degrees = Vector3(-float(_cfg["sun_elevation"]), _cfg["sun_azimuth"], 0.0)
+	_sun.light_color = _cfg["sun_color"]
+	_sun.light_energy = _cfg["sun_energy"]
+	_fill.rotation_degrees = Vector3(-32.0, float(_cfg["sun_azimuth"]) + 165.0, 0.0)
+	_fill.light_color = _cfg["fill_color"]
+	_fill.light_energy = _cfg["fill_energy"]
 
 # --- Clouds --------------------------------------------------------------------------------
 
@@ -569,7 +606,7 @@ func _build_clouds() -> void:
 func make_camera_weather() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Weather"
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return holder
 	if (_cfg["mote_color"] as Color).a > 0.0:
 		holder.add_child(_make_motes())

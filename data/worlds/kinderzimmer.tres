@@ -11,3 +11,5 @@ sort_order = 15
 scene_path = "res://scenes/worlds/kinderzimmer.tscn"
 icon = "home"
 picture = ExtResource("2")
+own_night = true
+doors = Dictionary[String, Vector4]({"spielzeugstadt": Vector4(43, 0, -38, -90), "wohnzimmer": Vector4(2, 0, 51, 180)})

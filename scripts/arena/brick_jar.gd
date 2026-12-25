@@ -46,7 +46,7 @@ func _ready() -> void:
 	node.multimesh = _bricks
 	node.custom_aabb = AABB(Vector3(-RADIUS, 0, -RADIUS), Vector3(RADIUS * 2, TALL + 8.0, RADIUS * 2))
 	add_child(node)
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_build_glass()
 
 ## A brick that takes its colour from the MultiMesh.

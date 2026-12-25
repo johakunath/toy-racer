@@ -82,7 +82,7 @@ func build() -> void:
 		var paddle := model("paddle", 1.25, Vector3(x + (1.0 if side == 0 else -1.0), 0.75, 5.6))
 		_paddles.append(paddle)
 	_pose_paddles(0.0)
-	if DisplayServer.get_name() != "headless":
+	if not Surf.unseen():
 		_build_splash(_splash, 40, 0.9, 5.0)
 		_splash.one_shot = true
 		_splash.explosiveness = 0.9

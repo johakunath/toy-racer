@@ -39,6 +39,7 @@ var _to_lost := PackedInt32Array()       ## the way back to somebody left behind
 var _lost_at := Vector3.INF
 var _to_home: Array[PackedInt32Array] = []
 var _pictures: Array[Texture2D] = []
+var _headlights: Headlights              ## on the last drive, when it gets dark
 
 func _ready() -> void:
 	super()
@@ -113,6 +114,13 @@ func _build_overlay() -> void:
 	_garage.parked.connect(_after_parking)
 	_garage.asleep.connect(_sleep)
 
+func _with_doors() -> bool:
+	return false
+
+## Its scenes are lit for the day.
+func _weather() -> Atmosphere.Weather:
+	return Atmosphere.Weather.OWN
+
 func _build_map() -> void:
 	super()
 	for def in missions:
@@ -149,7 +157,23 @@ func _change(what: Callable) -> void:
 	tween.tween_property(_wipe, "color:a", 0.0, WIPE)
 	tween.tween_callback(func() -> void: _wiping = false)
 
+## The day goes by with the missions: the last one is at sunset, with lamps and headlights on.
+func _turn_the_day() -> void:
+	var u := float(current) / (missions.size() - 1) if missions.size() > 1 else 0.0
+	if Game.smoke_args.has("dusk"):
+		u = clampf(float(Game.smoke_args["dusk"]), 0.0, 1.0)
+	var air := world.get_node_or_null("Atmosphere") as Atmosphere
+	if air == null or u <= 0.0:
+		return
+	air.turn_to_evening(u)
+	_garage.turn_to_evening(u)
+	if u >= 1.0 and _headlights == null:
+		_headlights = Headlights.new()
+		world.add_child(_headlights)
+		(world.get_node("QuartersLife") as TownQuartersLife).evening_falls()
+
 func _ring() -> void:
+	_turn_the_day()
 	_enter(Phase.CALL)
 	_stage.draw_halves(false)
 	for e in explorers:
@@ -301,6 +325,9 @@ func _physics_process(delta: float) -> void:
 		_build_map()
 	play_time += delta
 	phase_time += delta
+	if _headlights:
+		_headlights.strength = 1.0 if phase in [Phase.DRIVE, Phase.HOME] else 0.0
+		_headlights.follow(explorers.map(func(e: Explorer) -> Kart: return e.kart))
 	match phase:
 		Phase.DRIVE, Phase.HOME:
 			_tick_drive(delta)

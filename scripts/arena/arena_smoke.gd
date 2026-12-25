@@ -87,6 +87,7 @@ func _report() -> void:
 				print("SMOKE   %s stood still for %.1f s" % [e.display_name, _still[e]])
 				ok = false
 	ok = RaceSmoke.album_has(["world_" + Game.world.id]) and ok
+	ok = OpenWeather.lit(arena) and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	arena.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)

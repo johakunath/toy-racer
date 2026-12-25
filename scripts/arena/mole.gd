@@ -24,7 +24,7 @@ func _init() -> void:
 	visible = false
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_heap = Node3D.new()
 	add_child(_heap)

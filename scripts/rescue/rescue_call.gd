@@ -97,7 +97,8 @@ func close() -> void:
 	picture.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
-## The picture as it is now, for the garage's badge (null in a headless run).
+## The picture as it is now, for the garage's badge (null in a headless run, with --looks=1 too:
+## nothing is drawn there that could be copied).
 func snapshot() -> Texture2D:
 	if DisplayServer.get_name() == "headless":
 		return null

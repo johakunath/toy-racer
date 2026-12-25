@@ -124,6 +124,16 @@ func fly_to(spot: Vector3) -> void:
 	tween.tween_property(_model, "scale", Vector3.ONE * 0.8, 0.7)
 	_burst(spot)
 
+## Given to the friend before they went through a door: it still lies there.
+func lie_at(spot: Vector3) -> void:
+	_leaving = true
+	_beam.visible = false
+	_ring.visible = false
+	_light.visible = false
+	global_position = spot
+	_model.position.y = 0.0
+	_model.scale = Vector3.ONE * 0.8
+
 ## Coloured paper bits flying out.
 func _burst(at: Vector3) -> void:
 	var parts := GPUParticles3D.new()

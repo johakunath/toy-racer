@@ -13,7 +13,7 @@ static var _shared := {}      ## key -> material, so equal surfaces share one
 
 ## Dresses everything under `root` that has a known kind of surface.
 static func dress(root: Node) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return  # checks draw nothing
 	# Scenery moves every drawn frame (_process), only karts move in physics steps.
 	(root as Node3D).physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -37,7 +37,7 @@ static func dress(root: Node) -> void:
 
 ## The panes of the living room's windows show the garden, or a snowy evening street.
 static func dress_windows(root: Node, evening: bool, snowing := true, rain := false) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	var key := "window/%s/%s/%s" % [evening, snowing, rain]
 	if not _shared.has(key):
@@ -55,7 +55,7 @@ static func dress_windows(root: Node, evening: bool, snowing := true, rain := fa
 ## Gives every plain, untextured material under `root` its real surface (toy.gdshader) and rounds
 ## the edges of simple boxes. Photos, glass, glowing and flat-coloured things stay as they are.
 static func dress_things(root: Node) -> void:
-	if DisplayServer.get_name() == "headless":
+	if Surf.unseen():
 		return
 	_grow_leaves(root)
 	for node in root.find_children("*", "MeshInstance3D", true, false):
