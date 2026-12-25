@@ -163,7 +163,7 @@ builds. What is left:
 | Sound | Volume slider instead of only music on/off | If needed |
 | UI | Mouse support on the player selection page | If needed |
 | UI | ~~3D podium on the finish screen~~ | Done, 25 Dec 2026 (`scripts/race/podium.gd`) |
-| Look | ~~Rain and night in Entdecken too~~ | Done, 25 Dec 2026 (`OpenWeather`); Kiez-Einsatz still has only day |
+| Look | ~~Rain and night in Entdecken too~~ | Done, 25 Dec 2026 (`OpenWeather`); in the Kiez-Einsatz the evening comes by itself |
 | Tracks | Hills and banked curves on the generated track (needs a sloped floor collider) | Later |
 | Tracks | Toy train on Kurvenkurs looks small from far away (bigger train needs bigger portals) | If he does not notice it |
 | Tech | Wohnzimmer draws many separate furniture pieces (~200 fps vs 300+ outdoors): merge into fewer meshes if the projector PC struggles | If needed |

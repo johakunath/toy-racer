@@ -2,6 +2,18 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
+
+![](img/einsatz-abend-2026-12-25.jpg)
+
+The first mission is by day, the second in the late afternoon, the third at sunset: orange sky, long shadows, the street lamps light the
+road, somebody is at home in every house, headlights on, and the blue lights colour the walls. Then Feierabend, as before.
+
+- The light changes behind the dark blink between two missions. It stays bright enough to see every job (no real night).
+- Code: `Atmosphere.turn_to_evening(0..1)` with the look `DUSKY`, called by `Rescue._turn_the_day()`. By hand: `--evening=0..1`.
+- The town's street lamps and windows (`TownQuartersLife.evening_falls`) are lit in Entdecken at night too. The windows are the panes in
+  the colour `9fd6ff` of `build_town.gd`: if the nicer houses from the PC use another colour for glass, change `GLASS` there.
+
 ## 25 Dec 2026: doors between the open worlds (cloud session)
 
 ![](img/tueren-2026-12-25.jpg)
@@ -32,7 +44,7 @@ The choice "Wetter" (Sonne, Regen, Nacht) is now on the Entdecken page too, for 
   player's colour, the lost things shine from far away. Garden: fairy lights, fireflies and warm windows. Living room: dusk over the
   river, lamps and the tent are lit. **Kinderzimmer:** the ceiling lamp is just off; his light switch works as always.
 - **Rain:** outside it rains with puddles and a rainbow, inside soap bubbles float, as on the tracks.
-- Kiez-Einsatz still has only day: its scenes are lit for it.
+- Kiez-Einsatz has no choice of weather: there the evening comes by itself (above).
 - Code: `scripts/explore/open_weather.gd`; what lights up in a world: `evening_falls()` (group "bedtime"). A world with its own light
   switch: `own_night` in its `.tres`. Checks: six of the existing runs now drive at night or in the rain. By hand: `--weather=1|2`.
 - **Not tested:** the frame rate with 40 lanterns and two players. If it is too low, `SmoothPlay` switches off every other lantern light.
