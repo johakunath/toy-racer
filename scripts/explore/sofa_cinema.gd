@@ -7,10 +7,12 @@ class_name SofaCinema extends Node3D
 
 @export var seat := AABB()             ## where karts are up on the sofa
 @export var screen := Transform3D()    ## the middle of the picture, looking along +z
-@export var lens := Vector3.ZERO       ## the projector's
+@export var stand := Transform3D()     ## where the toy projector stands, looking along +z
+@export var ceiling := 0.0             ## the screen hangs from it on two cords
 @export var tub := Vector3.INF         ## popcorn hops over this
 
-const PICTURE := Vector2(30.0, 16.875)
+const PICTURE := Vector2(20.0, 11.25)
+const LENS := Vector3(0, 1.9, 2.7)     ## on the stand
 const PIXELS := Vector2i(704, 396)
 const ROLL := 2.4                      ## seconds the screen takes to come down
 const LEAD := 3.0
@@ -33,6 +35,7 @@ var _number: Label3D
 var _counted := 4
 var _glow: OmniLight3D
 var _beam: MeshInstance3D
+var _reels: Array[Node3D] = []
 var _popcorn: GPUParticles3D
 var _shot := Shot.FACE
 var _star := 0                         ## which kart is in the picture
@@ -49,6 +52,7 @@ func _ready() -> void:
 		return
 	add_to_group(&"bedtime")
 	add_to_group(&"cinema")
+	_make_projector()
 	_hang_screen()
 	_make_popcorn()
 
@@ -60,6 +64,35 @@ func go_to_bed() -> void:
 
 # --- Building ------------------------------------------------------------------------------------
 
+## A toy film projector: a red box with a lens and two yellow reels that turn while the film runs.
+func _make_projector() -> void:
+	var holder := Node3D.new()
+	holder.transform = stand
+	add_child(holder)
+	var red := Surf.of(Color("e8483f"), Surf.PLASTIC)
+	var dark := Surf.of(Color("2a2b33"), Surf.PLASTIC)
+	var body := ToyParts.new(0.5, 0.2)
+	body.box(Vector3(0, 1.9, 0), Vector3(2.2, 2.6, 3.4), red)
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-1.2, 1.2]:
+			body.cylinder(Vector3(side * 0.8, 0.3, z), 0.28, 0.36, 0.6, dark)
+	body.cylinder(Vector3(0, LENS.y, 2.1), 0.75, 0.85, 1.0, dark, Basis(Vector3.RIGHT, PI * 0.5), 24)
+	body.cylinder(Vector3(0, LENS.y, 2.55), 0.5, 0.5, 0.25, Surf.of(Color("bfe8ff"), Surf.PLASTIC), Basis(Vector3.RIGHT, PI * 0.5), 24)
+	holder.add_child(body.build())
+	for spot: Vector3 in [Vector3(0, 4.4, 1.35), Vector3(0, 4.1, -1.75)]:
+		var reel := Node3D.new()
+		reel.position = spot
+		holder.add_child(reel)
+		var disc := ToyParts.new(0.5, 0.2)
+		var across := Basis(Vector3.BACK, PI * 0.5)
+		disc.cylinder(Vector3.ZERO, 1.45, 1.45, 0.5, Surf.of(Color("ffc21e"), Surf.PLASTIC), across, 32)
+		disc.cylinder(Vector3.ZERO, 0.3, 0.3, 0.8, dark, across, 16)
+		for k in 3:
+			var a := TAU * k / 3.0
+			disc.cylinder(Vector3(0, cos(a) * 0.82, sin(a) * 0.82), 0.4, 0.4, 0.56, dark, across, 20)
+		reel.add_child(disc.build())
+		_reels.append(reel)
+
 func _hang_screen() -> void:
 	var holder := Node3D.new()
 	holder.transform = screen
@@ -70,6 +103,10 @@ func _hang_screen() -> void:
 	case.box(Vector3(0, top + 0.6, 0), Vector3(PICTURE.x + 3.4, 1.7, 1.7), white)
 	for side: float in [-1.0, 1.0]:
 		case.cylinder(Vector3(side * (PICTURE.x * 0.5 + 1.75), top + 0.6, 0), 1.0, 1.0, 0.3, Surf.of(Color("e8483f"), Surf.PLASTIC), Basis(Vector3.BACK, PI * 0.5), 24)
+	var cord := ceiling - screen.origin.y - top - 1.4
+	if cord > 0.0:
+		for side: float in [-1.0, 1.0]:
+			case.cylinder(Vector3(side * PICTURE.x * 0.42, top + 1.4 + cord * 0.5, 0), 0.12, 0.12, cord, Surf.of(Color("e8483f"), Surf.LINEN))
 	holder.add_child(case.build())
 	_roll = Node3D.new()
 	_roll.position = Vector3(0, top, 0)
@@ -122,6 +159,7 @@ func _make_beam() -> void:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
 	var corners: Array[Vector3] = []
+	var lens := stand * LENS
 	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		corners.append(screen * Vector3(c.x * PICTURE.x * 0.5, c.y * PICTURE.y * 0.5, 0.2))
 	for k in 4:
@@ -225,6 +263,9 @@ func _process(delta: float) -> void:
 			_show_cartoon()
 	if _popcorn:
 		_popcorn.emitting = not _asleep
+	if not _asleep:
+		for reel in _reels:
+			reel.rotate_x(delta * 3.4)
 	if _asleep:
 		_moon = minf(1.0, _moon + delta * 0.7)
 		_film.set_shader_parameter("moon", _moon)
@@ -236,6 +277,7 @@ func _look_for_guests() -> void:
 	if _karts.is_empty():
 		for node in get_tree().root.find_children("*", "Kart", true, false):
 			_karts.append(node as Node3D)
+			(node.get("marker") as MeshInstance3D).layers = HIDDEN_LAYER  # the arrow over a kart is not in the film
 	for kart in _karts:
 		if is_instance_valid(kart) and seat.has_point((kart.get("sphere") as Node3D).global_position):
 			_on = true

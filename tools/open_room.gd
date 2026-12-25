@@ -476,8 +476,11 @@ static func _sofa_corner(room: Node3D) -> void:
 	var film := SofaCinema.new()
 	film.name = "SofaCinema"
 	film.seat = AABB(Vector3(cx.x, SEAT_Y - 0.5, bz.x), Vector3(bx.y - cx.x, 8.0, bz.y - bz.x))
-	film.screen = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X0 + 1.1, 23.5, 10.0))
-	film.lens = Vector3(13.3, 1.0, -6.4)
+	# It hangs from the ceiling right ahead of whoever comes up the board, low enough for the kart's
+	# camera and high enough to drive under it.
+	film.screen = Transform3D(Basis(Vector3.UP, PI), Vector3(21.5, 15.8, 33.0))
+	film.ceiling = HEIGHT
+	film.stand = Transform3D(Basis(Vector3.UP, -0.57), Vector3(X1 - 3.2, lift + 15.0, 4.0))
 	film.tub = Vector3(37.4, SEAT_Y + 3.4, 18.6)
 	_root.add_child(film)
 	_own(film)
@@ -545,7 +548,7 @@ static func _coffee_table_and_lamp(room: Node3D) -> void:
 	_box(group, Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5), Color("3b2416"), 0.0, 0.4, 0.5)
 	# A kart that flies off the sofa lands on the table top, not in it.
 	_solid(Vector3(x.y - x.x, 1.0, z.y - z.x), Vector3((x.x + x.y) * 0.5, 8.4, (z.x + z.y) * 0.5))
-	# The projector looks at the screen on the west wall (SofaCinema).
+	# The projector of the real room. (The film comes from a toy one on the sofa: SofaCinema.)
 	var projector := _block(group, Vector3(3.6, 2.2, 4.4), Vector3(15.5, 0, -7.0), C_WHITE, 0.4, 0.5)
 	projector.name = "Projector"
 	_cyl(group, 0.9, 0.9, 0.4, Vector3(13.6, 1.1, -6.4), Color("2a2b33"), 16).rotation.z = PI * 0.5

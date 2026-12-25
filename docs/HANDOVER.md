@@ -30,14 +30,15 @@ On the Einsatz page "Spiel" offers **Fahren** (as before) and **Leitstelle**. Sk
 The open living room (Entdecken) has a second floor now: a wide wooden board with rainbow felt strips leads from the veranda up to
 the **sofa**. Under its high end the way into the cave stays open.
 
-- **The first kart on the cushions starts the film:** a screen rolls down the west wall, counts 3, 2, 1 like an old film, and then shows
+- **The first kart on the cushions starts the film:** a screen that hangs from the ceiling right ahead rolls down (karts drive under
+  it), a toy projector on the back rest starts to turn its reels, the film counts 3, 2, 1 and then shows
   **the karts themselves, live**, from the front, from the side, or from the screen. It goes on wherever they drive. Popcorn hops out of
   the tub. At bedtime a moon on the screen shuts its eyes.
 - The **remote control** (one of the 8 lost things) lies up on the sofa now, so everybody gets there. It was under the coffee table.
 - There is no railing on the sofa: whoever drives over the edge flies down to the floor and drives on.
 - In Verstecken the screen shows a cartoon, or it would give away who hides where.
 - Code: `scripts/explore/sofa_cinema.gd`, `assets/shaders/film_screen.gdshader`, `_sofa_corner` and `_sofa_board` in
-  `tools/open_room.gd`. Pictures: `--start_at=29,13,-1.571,12.65 --stay=1 --shot_at=9.5`.
+  `tools/open_room.gd`. Pictures: `--start_at=22,9,0,12.65 --stay=1 --shot_at=9.5`.
 - **Not tested:** what the live picture costs on the PC (704x396, 25 pictures a second; below 50 frames a second it drops to 8).
 
 ## 25 Dec 2026: Fangen, tag in the open worlds (cloud session)
@@ -58,8 +59,6 @@ The third choice at "Spiel" on the Entdecken page, in the living room, Spielzeug
 - **To watch on the couch:** does he drive away when he has to, or straight back to Papa? Is the toy too slow or too quick for him?
 
 ## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
-
-![](img/einsatz-abend-2026-12-25.jpg)
 
 The first mission is by day, the second in the late afternoon, the third at sunset: orange sky, long shadows, the street lamps light the
 road, somebody is at home in every house, headlights on, and the blue lights colour the walls. Then Feierabend, as before.

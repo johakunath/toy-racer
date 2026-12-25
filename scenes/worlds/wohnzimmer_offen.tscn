@@ -3085,8 +3085,9 @@ shape = SubResource("BoxShape3D_7c5hf")
 [node name="SofaCinema" type="Node3D" parent="." unique_id=1657041817]
 script = ExtResource("8_y6rvu")
 seat = AABB(13, 12.15, -25, 29.900002, 8, 46)
-screen = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -42.2, 23.5, 10)
-lens = Vector3(13.3, 1, -6.4)
+screen = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 21.5, 15.8, 33)
+stand = Transform3D(0.841901, 0, -0.539632, 0, 1, 0, 0.539632, 0, 0.841901, 40.1, 20, 4)
+ceiling = 50.0
 tub = Vector3(37.4, 16.05, 18.6)
 
 [node name="RoomToys" type="Node3D" parent="." unique_id=1792294639]
