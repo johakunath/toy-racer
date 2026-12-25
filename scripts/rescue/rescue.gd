@@ -113,6 +113,10 @@ func _build_overlay() -> void:
 	_garage.parked.connect(_after_parking)
 	_garage.asleep.connect(_sleep)
 
+## Its scenes are lit for the day.
+func _weather() -> Atmosphere.Weather:
+	return Atmosphere.Weather.OWN
+
 func _build_map() -> void:
 	super()
 	for def in missions:

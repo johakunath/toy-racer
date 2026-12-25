@@ -118,6 +118,12 @@ func _new_place(kind: String, at: Vector3, guest: int) -> HidePlace:
 	_place_fields[place] = map.field_to(at)
 	return place
 
+func no_lantern_spots() -> Array[Vector3]:
+	var out := super()
+	for place in places:
+		out.append(place.global_position)
+	return out
+
 ## Places on the floor a kart can reach, close to furniture or a hedge, well apart.
 func _good_spots() -> Array[Vector3]:
 	var home := map.field_to(explorers[0].kart.ground_position())

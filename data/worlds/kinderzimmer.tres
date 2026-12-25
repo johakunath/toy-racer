@@ -11,3 +11,4 @@ sort_order = 15
 scene_path = "res://scenes/worlds/kinderzimmer.tscn"
 icon = "home"
 picture = ExtResource("2")
+own_night = true

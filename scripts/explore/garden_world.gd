@@ -30,6 +30,7 @@ const BULB_COLORS: Array[Color] = [Color("ff5a4a"), Color("ffd23c"), Color("4fc4
 
 var _time := 0.0
 var _asleep := false
+var _lit := false                ## the evening lights are on
 var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _flowers: Array[Node3D] = []
@@ -481,15 +482,23 @@ func _hang_lights() -> void:
 ## frogs sit still, the hedgehog sleeps, lights glow and fireflies rise from the lawn.
 func go_to_bed() -> void:
 	_asleep = true
+	if DisplayServer.get_name() == "headless" or _lit:
+		return
+	# An orange evening sun.
+	for sun in get_parent().find_children("*", "DirectionalLight3D", true, false):
+		create_tween().tween_property(sun, "light_color", Color("ff9a5c"), 2.0)
+	evening_falls()
+
+## Fairy lights, warm windows, fireflies: at bedtime, or from the start when it is night.
+func evening_falls() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	_lit = true
 	var tween := create_tween().set_parallel(true)
 	for mat in _bulbs:
 		tween.tween_property(mat, "emission_energy_multiplier", 4.0, 2.0)
 	tween.tween_property((get_node("Rainbow") as MeshInstance3D).material_override, "shader_parameter/strength", 0.0, 2.0)
-	# An orange evening sun, warm light behind the windows of the house.
-	for sun in get_parent().find_children("*", "DirectionalLight3D", true, false):
-		tween.tween_property(sun, "light_color", Color("ff9a5c"), 2.0)
+	# Warm light behind the windows of the house.
 	var glow_glass := StandardMaterial3D.new()
 	glow_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

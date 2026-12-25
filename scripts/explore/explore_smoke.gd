@@ -149,6 +149,7 @@ func _report() -> void:
 		var steps := map.steps(field, start.global_position) if start and not field.is_empty() else -1
 		print("SMOKE   thing %-7s found=%s carried=%s steps_from_start=%s" % [thing.id, thing.found, thing.carrier != null,
 			str(steps) if steps < 100000 else "no way"])
+	ok = OpenWeather.lit(explore) and ok
 	if map.free_count() < 1000:
 		print("SMOKE   the floor map is too small")
 		ok = false

@@ -70,7 +70,11 @@ func _ready() -> void:
 	move_child(_stage, get_node("Screens").get_index() + 1)
 	Music.play_world("malen")
 
+func _weather() -> Atmosphere.Weather:
+	return Atmosphere.Weather.OWN  # the race on the painted track has it
+
 func _exit_tree() -> void:
+	super()
 	_stand_cards(1.0)
 
 func _add_smoke() -> void:

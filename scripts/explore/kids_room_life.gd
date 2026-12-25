@@ -338,6 +338,10 @@ func _remember_day() -> void:
 	if _mirror:
 		_mirror_by_day = _mirror.intensity
 
+## "Nacht" in the menu: it starts with the lamp off. His switch works as always.
+func lamp_off() -> void:
+	_go_to(1.0, 1.2)
+
 func _go_to(night: float, seconds: float) -> void:
 	if _tween:
 		_tween.kill()

@@ -31,10 +31,10 @@ func _ready() -> void:
 	if air == null:
 		return
 	if Atmosphere.weather == Atmosphere.Weather.RAIN and air.falls() == WeatherFall.Kind.RAIN:
-		_loop("rain", -13.0)
+		loop_sound(self, "rain", -13.0)
 	elif Atmosphere.weather == Atmosphere.Weather.NIGHT:
 		if air.outdoors() and air.look != Atmosphere.Look.ALPINE:
-			_loop("crickets", -21.0)
+			loop_sound(self, "crickets", -21.0)
 		_headlights = Headlights.new()
 		add_child(_headlights)
 		for kart: Kart in _players:
@@ -61,7 +61,8 @@ func put_away_karts() -> void:
 	for glow: OmniLight3D in _glows.values():
 		glow.hide()
 
-func _loop(file: String, db: float) -> void:
+## A sound that goes on and on, everywhere (the open worlds use it too).
+static func loop_sound(parent: Node, file: String, db: float) -> void:
 	var stream := (load("res://assets/sfx/%s.wav" % file) as AudioStreamWAV).duplicate() as AudioStreamWAV
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_end = int(stream.get_length() * stream.mix_rate)
@@ -70,7 +71,7 @@ func _loop(file: String, db: float) -> void:
 	player.bus = &"Effects"
 	player.volume_db = db
 	player.autoplay = true
-	add_child(player)
+	parent.add_child(player)
 
 # --- Lanterns ------------------------------------------------------------------------------
 
@@ -93,9 +94,14 @@ func _hang_lanterns() -> void:
 			var face := _track.pos_at(s - 13.0 if s > 13.0 or _track.finish_s <= 0.0 else 0.0) - at   # they look at the karts coming up
 			spots[kind].append(Transform3D(Basis.looking_at(-Vector3(face.x, 0, face.z), Vector3.UP), at))
 			var inward := (_track.pos_at(s) - at).normalized() * 0.9   # so it does not burn into what stands behind
-			_light(at + inward + Vector3(0, STICK + 0.4, 0), [PAPER[0], PAPER[4], PAPER[2], PAPER[1], PAPER[3], PAPER[5]][kind])
+			lantern_light(self, at + inward + Vector3(0, STICK + 0.4, 0), kind)
 		n += 1
 		s += SPACING
+	lanterns = hang_up(self, spots)
+
+## Draws the lanterns: `spots` has the places of each of the six kinds. Returns how many there are.
+static func hang_up(parent: Node3D, spots: Array[Array]) -> int:
+	var count := 0
 	for kind in spots.size():
 		if spots[kind].is_empty():
 			continue
@@ -105,13 +111,14 @@ func _hang_lanterns() -> void:
 		many.instance_count = spots[kind].size()
 		for i in spots[kind].size():
 			many.set_instance_transform(i, spots[kind][i])
-		lanterns += many.instance_count
+		count += many.instance_count
 		var node := MultiMeshInstance3D.new()
 		node.name = "Lanterns%d" % kind
 		node.multimesh = many
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
-	SmoothPlay.thin_lanterns(get_tree())
+		parent.add_child(node)
+	SmoothPlay.thin_lanterns(parent.get_tree())
+	return count
 
 ## A free place in the barrier at s, or INF: not on another piece of road, in a side lane, in a
 ## looping or on the lift, and only where there is a barrier to stand in and no roof.
@@ -140,7 +147,8 @@ func _place(s: float, side: float) -> Vector3:
 		return Vector3.INF
 	return at
 
-func _light(at: Vector3, color: Color) -> void:
+static func lantern_light(parent: Node3D, at: Vector3, kind: int) -> void:
+	var color: Color = [PAPER[0], PAPER[4], PAPER[2], PAPER[1], PAPER[3], PAPER[5]][kind]
 	var light := OmniLight3D.new()
 	light.light_color = color.lerp(Color(1.0, 0.8, 0.5), 0.45)
 	light.light_energy = 4.6
@@ -152,7 +160,7 @@ func _light(at: Vector3, color: Color) -> void:
 	light.distance_fade_length = 18.0
 	light.position = at
 	light.add_to_group(&"lantern_light")
-	add_child(light)
+	parent.add_child(light)
 
 ## Six paper lanterns as children carry them in November: two round ones, moon, star, sun, balloon.
 static func lantern(kind: int) -> Mesh:

@@ -45,8 +45,15 @@ func _ready() -> void:
 	if Game.players.is_empty():
 		_use_default_setup()
 	var def := _world_def()
+	var weather := _weather()
+	var dark_room := def != null and def.own_night and weather == Atmosphere.Weather.NIGHT
+	Atmosphere.weather = Atmosphere.Weather.OWN if dark_room else weather
 	world = _make_world(def)
 	add_child(world)
+	if dark_room:
+		get_tree().call_group(&"bedtime", &"lamp_off")
+	if weather != Atmosphere.Weather.OWN:
+		world.add_child(OpenWeather.new(self))
 	if def and def.id == TownLandmarks.TOWN:
 		TownLandmarks.build(world)
 	_spawn_things()
@@ -67,6 +74,13 @@ func _ready() -> void:
 ## The world to drive in (Kiez-Einsatz always takes the town).
 func _world_def() -> WorldDef:
 	return Game.world
+
+## The weather picked in the menu. (Kiez-Einsatz and Malen keep their own light.)
+func _weather() -> Atmosphere.Weather:
+	return Game.weather
+
+func _exit_tree() -> void:
+	Atmosphere.weather = Atmosphere.Weather.OWN  # the menu and the next world have their own light
 
 func _make_world(def: WorldDef) -> Node3D:
 	return (load(def.scene_path if def else WORLD) as PackedScene).instantiate() as Node3D
@@ -206,6 +220,17 @@ func _physics_process(delta: float) -> void:
 		_soft_bumps()
 	else:
 		_tick_ending(delta)
+
+## Where no lantern may stand at night (OpenWeather): things, friends, starts and parking places.
+func no_lantern_spots() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for thing in things:
+		out.append(thing.global_position)
+	for friend: ToyFriend in friends.values():
+		out.append(friend.global_position)
+	for marker in world.get_node("Spots").get_children():
+		out.append((marker as Node3D).global_position)
+	return out
 
 func _build_map() -> void:
 	var lo: Vector2 = world.get_meta("room_lo", Vector2(-50, -80))
@@ -387,14 +412,15 @@ func _tick_ending(delta: float) -> void:
 ## Evening in the room: the window light fades, the floor lamp and the bulb come on.
 func _dim_lights() -> void:
 	var tween := create_tween().set_parallel(true)
+	var dark := Atmosphere.weather == Atmosphere.Weather.NIGHT  # it is night already: only a little darker
 	for node in world.find_children("*", "DirectionalLight3D", true, false):
 		var light := node as DirectionalLight3D
-		tween.tween_property(light, "light_energy", light.light_energy * 0.12, 3.0)
+		tween.tween_property(light, "light_energy", light.light_energy * (OpenWeather.DUSK if dark else 0.12), 3.0)
 	var env_node := world.find_child("Environment", true, false) as WorldEnvironment
 	if env_node and env_node.environment:
 		var env := env_node.environment
-		tween.tween_property(env, "ambient_light_energy", env.ambient_light_energy * 0.3, 3.0)
-		tween.tween_property(env, "background_energy_multiplier", env.background_energy_multiplier * 0.25, 3.0)
+		tween.tween_property(env, "ambient_light_energy", env.ambient_light_energy * (0.6 if dark else 0.3), 3.0)
+		tween.tween_property(env, "background_energy_multiplier", env.background_energy_multiplier * (0.7 if dark else 0.25), 3.0)
 	for light_name in ["LampLight", "BulbLight"]:
 		var lamp := world.find_child(light_name, true, false) as OmniLight3D
 		if lamp:

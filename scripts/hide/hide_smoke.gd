@@ -72,6 +72,7 @@ func _report(enough: bool) -> void:
 	if game.resets > 0 and Game.speed_class == Game.SpeedClass.KID:
 		print("SMOKE   the helicopter had to come")
 		ok = false
+	ok = OpenWeather.lit(game) and ok
 	print("SMOKE RESULT: ", "PASS" if ok else "FAIL")
 	game.set_physics_process(false)
 	Game.quit_clean(0 if ok else 1)

@@ -769,8 +769,7 @@ func _show(page: Page) -> void:
 			_hide_buttons[1 if Game.hiding else 0].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
-			# Rain and night are for the tracks; the open worlds have their own evening.
-			_weather_block.visible = Game.mode != Game.Mode.EXPLORE and Game.mode != Game.Mode.RESCUE
+			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day
 			_weather_buttons[Game.weather].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)
 			if track_index >= 0:
