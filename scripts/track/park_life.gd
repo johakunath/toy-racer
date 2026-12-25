@@ -294,6 +294,9 @@ func _put_ice_cream() -> void:
 	add_child(_cone)
 	_cone.position = ice
 	_cone.scale = Vector3.ONE * 0.62
+	_sell_balloons()
+
+func _sell_balloons() -> void:
 	_bunch = Node3D.new()
 	_bunch.position = balloons
 	add_child(_bunch)

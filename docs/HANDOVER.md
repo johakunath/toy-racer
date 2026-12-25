@@ -2,6 +2,26 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: Spielzeugstadt becomes a city (cloud session)
+
+![](img/spielzeugstadt-2026-12-25.jpg)
+
+- **Round the town:** a skyline of giant building blocks, stacking cups, pencils and clock towers behind the hedge.
+- **Along the streets:** pavements, street lamps, post boxes, hydrants, frog bins, flower tubs, garden fences and tulips. They are made
+  of **rubber**: a kart drives through, they tip over and spring back with a "boing". A hydrant sprays water. No colliders, so
+  nobody gets stuck on them.
+- **Zoo** in the south-west, to drive through: elephants (the big one showers whoever comes near), giraffes, zebras, penguins that
+  slide down an iceberg, a crocodile, flamingos, monkeys swinging under the gates.
+- **Airfield** in the east: a plane takes off, flies a round over the whole town with a rainbow banner and lands (about 55 s). When
+  somebody plays on the runway it waits, or flies one more round. A helicopter hops up when a kart comes.
+- **Also:** a gumball machine that lets a ball out, a puppet theatre (the toys on the benches see the crocodile first), a tower of
+  stacking rings that hop, a hot-air balloon, paper boats and ducks on the river.
+- **The houses and halls are as before** (`_house` and `_hall` in `tools/build_town.gd`). The nicer houses of the local session are still only
+  on the PC. When they come in: take their version of the house code, then run `build_town.gd` once, it writes everything again.
+- Code: `tools/town_quarters.gd` (called by `build_town.gd`), `scripts/explore/town_quarters_life.gd`, animals `tools/make_zoo_toys.py`,
+  new sound `trumpet`.
+- **Couch test:** does he find the zoo by himself? Does he drive into the hydrants on purpose? Does he still finish his search?
+
 ## 25 Dec 2026: the older tracks, filled with things to see (cloud session)
 
 ![](img/spielplatz-2026-12-25.jpg)
@@ -23,7 +43,6 @@ nothing new has a collider.
   serpent of sand, a tiki party, beach volleyball, an ice cream van, fish that leap over the pier, a whale, a galleon at sea, a
   shark and ducks in the moat. `tools/track_cove.gd`, `CoveLife`.
 - **Weihnachtsrunde** ([picture](img/weihnacht-2026-12-25.jpg)): a Christmas pyramid that turns, and a machine that wraps toys as presents.
-- **Still plain:** the houses in Spielzeugstadt. Nicer ones exist only on the PC (never pushed), so nobody touched them here.
 - **Not tested:** the frame rate on the PC. These tracks draw more than before; `SmoothPlay` steps in when it drops.
 - **Couch test:** does he recognise the song? Does he stop to look (he may), and at what?
 
