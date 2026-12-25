@@ -103,6 +103,7 @@ func _hang_lanterns() -> void:
 		node.multimesh = many
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+	SmoothPlay.thin_lanterns(get_tree())
 
 ## A free place in the barrier at s, or INF: not on another piece of road, in a side lane, in a
 ## looping or on the lift, and only where there is a barrier to stand in and no roof.
