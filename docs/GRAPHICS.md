@@ -19,6 +19,7 @@ checks never pay for it.
 | Volcano and jungle | `DinoLife`, `lava.gdshader`, `jungle.gdshader` | Lava lake and streams, smoke, dinosaurs that move |
 | Toy space | `SpaceLife`, `space.gdshader`, `saturn_ring.gdshader` | Night sky, planets, glowing road (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`) |
 | Fairground, Christmas room | `FairLife`, `XmasLife` | Rides, sleigh, flames (`flame.gdshader`); figures from `tools/make_fair_toys.py`, `make_xmas_toys.py` |
+| Rain and night (races) | `Atmosphere.weather`, `WeatherFall`, `RaceWeather` | Light and sky: `RAINY`, `NIGHTLY` in `atmosphere.gd`, laid over each track's look. Road, lawn and toys read the global uniform `wetness`; barrier, hills and sea read `night`. `sky.gdshader` must not use `TIME`: the sky lights the scene and would be worked out again every frame |
 | Kart effects | `KartFx`, `jet.gdshader`, `bubble.gdshader` | Boost jets, tyre smoke and dust, skid lines, shield bubble |
 | Frame rate | `SmoothPlay` | Under about 55 fps it removes one extra after the other: 1 soft bounce light, 2 reflections and 40 % of the turf, 3 less edge smoothing, 4 more turf, 5 and 6 lower resolution. Stays there until the game is closed |
 

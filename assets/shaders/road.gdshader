@@ -16,6 +16,9 @@ shader_type spatial;
 #include "surface.gdshaderinc"
 #include "lava.gdshaderinc"
 
+global uniform float wetness;
+global uniform float night;
+
 uniform sampler2D asphalt_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -72,6 +75,19 @@ vec4 straw_litter(vec2 p, float much) {
 		}
 	}
 	return found;
+}
+
+// Rings of raindrops on standing water: the slope of the surface at p.
+vec2 drops(vec2 p, float scale, float seed) {
+	vec2 q = p * scale;
+	vec2 cell = floor(q);
+	float beat = TIME * 1.5 + dice(cell + seed);
+	vec2 spot = 0.3 + 0.4 * vec2(dice(cell + floor(beat) * 1.7 + seed), dice(cell + floor(beat) * 2.3 + 9.0 + seed));
+	vec2 f = fract(q) - spot;
+	float away = length(f);
+	float t = fract(beat);
+	float ring = sin((away - t * 0.42) * 46.0) * smoothstep(0.1, 0.0, abs(away - t * 0.42)) * (1.0 - t);
+	return f / max(away, 0.01) * ring;
 }
 
 void fragment() {
@@ -551,6 +567,41 @@ void fragment() {
 			spec = 0.35;
 			rough = max(rough, 0.42);
 			ao *= mix(1.0, 0.5, smoothstep(3.25, 3.65, abs(across)));
+		}
+	}
+	if (wetness > 0.0 && mat != 33 && mat != 34 && mat != 35) {
+		// Rain: open ground gets dark and shiny, water stands in the hollows.
+		vec3 up_n = normalize(world_n) * (FRONT_FACING ? 1.0 : -1.0);
+		float open = smoothstep(0.35, 0.9, up_n.y);
+		bool soft = mat == 2 || mat == 16 || mat == 19 || mat == 21 || mat == 22 || mat == 31 || mat == 32 || mat == 13;
+		float pool = smoothstep(0.5, 0.62, texture(noise_tex, p * 0.047).r * 0.65 + patches.g * 0.45) * smoothstep(0.9, 0.99, up_n.y);
+		if (mat == 12 || mat == 13 || mat == 18 || mat == 32 || mat == 37) {
+			pool = 0.0;
+		}
+		base *= mix(1.0, soft ? 0.62 : 0.55, wetness * (0.35 + 0.65 * open));
+		base = mix(base, base * vec3(0.75, 0.85, 1.0), pool * wetness);
+		float shiny = mix(soft ? 0.5 : 0.24, 0.03, pool);
+		rough = mix(rough, min(rough, shiny), wetness * (0.4 + 0.6 * open));
+		vec2 rings = (drops(p, 1.7, 0.0) + drops(p + 0.37, 2.6, 5.0)) * 0.5;
+		n = normalize(mix(n, normalize(up_n + vec3(rings.x, 0.0, rings.y) * 0.5), wetness * mix(soft ? 0.25 : 0.6, 1.0, pool) * open));
+		spec = mix(spec, 0.62, wetness * open);
+		ao = mix(ao, 1.0, pool * 0.7);
+	}
+	if (night > 0.0) {
+		// What shows the way in the dark: glowing rings on the barrier, a shimmer on paint and signs.
+		float to_ring = min(fract(along / 3.0), 1.0 - fract(along / 3.0)) * 3.0;
+		vec3 warm = mod(floor(along / 3.0 + 0.5), 2.0) < 0.5 ? vec3(1.0, 0.5, 0.07) : vec3(0.08, 0.5, 1.0);
+		if (mat == 12) {
+			glow += warm * (1.0 - smoothstep(0.17, 0.212, to_ring)) * 1.7 * night;
+			base *= mix(1.0, 0.3, (1.0 - smoothstep(0.17, 0.212, to_ring)) * night);
+		} else if (mat == 18 || mat == 32 || mat == 35 || mat == 37) {
+			glow += warm * smoothstep(0.17, 0.1, length(vec2(to_ring, (across - 0.33) * 1.8))) * 2.6 * night;
+		} else if (mat == 10) {
+			glow += base * 0.22 * night;
+		} else if (mat == 11) {
+			glow += base * 0.1 * night;
+		} else if (mat == 15) {
+			glow += base * 0.7 * night;
 		}
 	}
 	ALBEDO = base;

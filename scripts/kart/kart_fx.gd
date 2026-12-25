@@ -70,6 +70,9 @@ func _look_around() -> void:
 	var smoke := Color(0.72, 0.5, 0.33, 0.55) if _earthy else Color(0.93, 0.94, 0.97, 0.5)
 	if sandy:
 		smoke = Color(0.95, 0.82, 0.58, 0.5)
+	if Atmosphere.weather == Atmosphere.Weather.RAIN and air != null and air.falls() == WeatherFall.Kind.RAIN:
+		_earthy = true   # the wheels throw up spray all the time
+		smoke = Color(0.82, 0.9, 1.0, 0.4)
 	for p: GPUParticles3D in [kart.trail_left, kart.trail_right] + _dust:
 		(p.process_material as ParticleProcessMaterial).color = smoke
 

@@ -76,6 +76,14 @@ func _ready() -> void:
 	_spawn_racers()
 	_place_bricks()
 	_world.add_child(Roadside.new(track, racers))  # toy buildings and watching toys at the start
+	if Game.weather != Atmosphere.Weather.OWN:
+		var all: Array[Kart] = []
+		var players := {}
+		for racer in racers:
+			all.append(racer.kart)
+			if racer.is_human:
+				players[racer.kart] = racer.color
+		_world.add_child(RaceWeather.new(track, all, players))
 	_build_views()
 	coop = CoopHelp.new(track, humans, huds)  # magic rope and gifts between humans
 	add_child(coop)
@@ -112,6 +120,7 @@ func _build_world() -> void:
 	_world = Node3D.new()
 	_world.name = "World"
 	add_child(_world)
+	Atmosphere.weather = Game.weather
 	track = (load(Game.track.scene_path) as PackedScene).instantiate() as Track
 	_world.add_child(track)
 	_karts = Node3D.new()
@@ -676,4 +685,5 @@ func _bank_bricks() -> int:
 	return picked
 
 func _exit_tree() -> void:
+	Atmosphere.weather = Atmosphere.Weather.OWN  # the menu and the open worlds have their own light
 	_bank_bricks()

@@ -27,6 +27,9 @@ var _team_button: Button
 var _cup_button: Button
 var _album_button: Button
 var _album: AlbumBook
+## How much bigger a picture card is than its picture.
+const CARD_RIM := Vector2i(24, 60)
+
 var _track_block: Control
 var _world_block: Control
 var _world_buttons: Array[Button] = []
@@ -36,6 +39,8 @@ var _speed_buttons: Array[Button] = []
 var _track_buttons: Array[Button] = []
 var _ai_row: Control
 var _ai_buttons: Array[Button] = []
+var _weather_block: Control
+var _weather_buttons: Array[Button] = []
 var _next_button: Button
 var _slot_row: HBoxContainer
 var _slots: Array[PlayerSlot] = []
@@ -227,59 +232,29 @@ func _build_options_page() -> void:
 	title_row.add_child(_options_title)
 	column.add_child(title_row)
 
-	# Strecke: each button shows the shape of its track.
+	# Strecke: a picture of each track, in two rows; he picks by what he sees.
 	var track_group := ButtonGroup.new()
-	var track_row := _option_row(column, "Strecke")
-	_track_block = track_row.get_parent() as Control
-	# Four or more tracks share the row: narrower buttons, smaller outlines. From five tracks on
-	# the name goes under the outline (a long name next to it would not fit any more). From nine
-	# tracks on there are two rows of flat buttons, again with the name beside the outline.
-	var track_count := Game.tracks.size()
-	var two_rows := track_count >= 9
-	var per_row := ceili(track_count / 2.0) if two_rows else track_count
-	var second_row: HBoxContainer = null
-	if two_rows:
-		second_row = HBoxContainer.new()
-		second_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		track_row.add_theme_constant_override("separation", 18)
-		second_row.add_theme_constant_override("separation", 18)
-		track_row.get_parent().add_theme_constant_override("separation", 12)
-		track_row.get_parent().add_child(second_row)
-	var track_width := minf(500.0, (1820.0 - 24.0 * (per_row - 1)) / maxf(1.0, per_row))
-	var stacked := track_count >= 5 and not two_rows
-	var outline_size := 86.0 if two_rows else (140.0 if track_width >= 480.0 else (96.0 if stacked else 104.0))
-	for i in track_count:
+	var tracks_box := VBoxContainer.new()
+	tracks_box.add_theme_constant_override("separation", 14)
+	column.add_child(tracks_box)
+	_track_block = tracks_box
+	var per_row := ceili(Game.tracks.size() / 2.0) if Game.tracks.size() > 5 else Game.tracks.size()
+	var picture_width := clampi((1840 - 16 * (per_row - 1)) / per_row - CARD_RIM.x, 200, 330)
+	var track_row: HBoxContainer = null
+	for i in Game.tracks.size():
+		if i % per_row == 0:
+			track_row = HBoxContainer.new()
+			track_row.alignment = BoxContainer.ALIGNMENT_CENTER
+			track_row.add_theme_constant_override("separation", 16)
+			tracks_box.add_child(track_row)
 		var def := Game.tracks[i]
-		var button := _option_button([], def.display_name, track_group, Vector2(track_width, 112 if two_rows else 170))
-		var content := button.get_child(0) as BoxContainer
-		var name_label := content.get_child(0) as Label
-		if stacked:
-			# The button's own row lays out side by side: a column takes its place.
-			var column_box := VBoxContainer.new()
-			column_box.alignment = BoxContainer.ALIGNMENT_CENTER
-			column_box.set_anchors_preset(Control.PRESET_FULL_RECT)
-			column_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.remove_child(name_label)
-			button.remove_child(content)
-			content.queue_free()
-			button.add_child(column_box)
-			column_box.add_child(name_label)
-			content = column_box
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			name_label.add_theme_font_size_override("font_size", 30 if track_count <= 6 else (24 if track_count <= 7 else 22))
-			name_label.clip_text = true  # a very long name is cut rather than pushing the row wider
-			name_label.custom_minimum_size.x = track_width - 16.0
-		elif track_width < 480.0:
-			# Long names ("Wohnzimmer", "Riesenrunde") must stay inside the narrower button.
-			name_label.add_theme_font_size_override("font_size", 25 if two_rows else 36)
-		var icon := TrackIcon.new(def.outline)
-		icon.custom_minimum_size = Vector2(outline_size, outline_size)
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		content.add_child(icon)
-		content.move_child(icon, 0)
-		content.add_theme_constant_override("separation", 4 if stacked else (10 if two_rows else 18))
+		var button := _picture_button(def.picture(), def.display_name, track_group, picture_width, 0.5, 30)
+		if def.picture() == null:   # a brand-new track: the shape of its road until a picture is taken
+			var shape := TrackIcon.new(def.outline)
+			shape.set_anchors_preset(Control.PRESET_FULL_RECT)
+			button.get_child(0).get_child(0).add_child(shape)
 		button.pressed.connect(func() -> void: Game.track = def)
-		(second_row if i >= per_row else track_row).add_child(button)
+		track_row.add_child(button)
 		_track_buttons.append(button)
 
 	# Welt (Entdecken only): the living room or the toy town, a picture and the name.
@@ -293,27 +268,43 @@ func _build_options_page() -> void:
 		world_row.add_child(button)
 		_world_buttons.append(button)
 
+	# Tempo, weather and opponents side by side.
+	var settings_row := HBoxContainer.new()
+	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	settings_row.add_theme_constant_override("separation", 70)
+	column.add_child(settings_row)
+
 	# Tempo: one, two or three arrows.
 	var speed_group := ButtonGroup.new()
-	var speed_row := _option_row(column, "Tempo")
+	var speed_row := _option_row(settings_row, "Tempo")
 	for i in 3:
 		var icons: Array[String] = []
 		for k in i + 1:
 			icons.append("chevron")
-		var button := _option_button(icons, Game.SPEED_NAMES[i], speed_group)
+		var button := _small_option(icons, Game.SPEED_NAMES[i], speed_group, 172)
 		button.pressed.connect(func() -> void: Game.speed_class = i as Game.SpeedClass)
 		speed_row.add_child(button)
 		_speed_buttons.append(button)
 
+	# Wetter: the track's own light, rain or night.
+	var weather_group := ButtonGroup.new()
+	var weather_row := _option_row(settings_row, "Wetter")
+	_weather_block = weather_row.get_parent()
+	for i in 3:
+		var button := _small_option([["sun", "rain", "moon"][i]], ["Sonne", "Regen", "Nacht"][i], weather_group, 172)
+		button.pressed.connect(func() -> void: Game.weather = i as Atmosphere.Weather)
+		weather_row.add_child(button)
+		_weather_buttons.append(button)
+
 	# Gegner: zero to three robots.
 	var ai_group := ButtonGroup.new()
-	var ai_buttons_row := _option_row(column, "Gegner")
+	var ai_buttons_row := _option_row(settings_row, "Gegner")
 	_ai_row = ai_buttons_row.get_parent()
 	for i in Game.MAX_AI + 1:
 		var icons: Array[String] = []
 		for k in i:
 			icons.append("robot")
-		var button := _option_button(icons, str(i), ai_group, Vector2(250, 120))
+		var button := _small_option(icons, str(i), ai_group, 128)
 		button.pressed.connect(func() -> void: Game.ai_count = i)
 		ai_buttons_row.add_child(button)
 		_ai_buttons.append(button)
@@ -399,21 +390,53 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 	MenuStyle.pop_on_focus(button, 1.05)
 	return button
 
+## A small, almost square option: icons above, one short word below.
+func _small_option(icons: Array, text: String, group: ButtonGroup, wide: float) -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.button_group = group
+	button.custom_minimum_size = Vector2(wide, 126)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 0)
+	content.set_anchors_preset(Control.PRESET_FULL_RECT)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not icons.is_empty():
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 0)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for icon_name: String in icons:
+			var painted := icon_name in ["sun", "rain", "moon"]
+			row.add_child(UiKit.icon_rect(icon_name, 72 if painted else 38 if icons.size() > 2 else 46, Color.WHITE if painted else UiKit.INK))
+		content.add_child(row)
+	var label := UiKit.label(text, 32 if not icons.is_empty() else 52)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(label)
+	button.add_child(content)
+	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
 ## An option with a big picture and the name under it: he picks by what he sees.
-func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide: int) -> Button:
-	var high := roundi(wide * 0.5625)
-	var button := _option_button([], text, group, Vector2(wide + 44, high + 74))
+func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide: int, shape := 0.5625, font := 44) -> Button:
+	var high := roundi(wide * shape)
+	var button := _option_button([], text, group, Vector2(wide, high) + Vector2(CARD_RIM))
 	var content := button.get_child(0) as BoxContainer
 	content.vertical = true
 	var picture := UiKit.rounded_picture(high, 20)
 	picture.custom_minimum_size = Vector2(wide, high)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	(picture.get_child(0) as TextureRect).texture = texture
+	(picture.get_child(0) as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	content.add_child(picture)
 	content.move_child(picture, 0)
-	(content.get_child(1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if wide < 350:  # "Spielzeugstadt" must not widen its button: five have to fit side by side
-		(content.get_child(1) as Label).add_theme_font_size_override("font_size", 36)
+	var label := content.get_child(1) as Label
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# A long name must stay inside its card.
+	var size := mini(font, 36) if wide < 350 else font
+	while size > 18 and label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide + 14:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
 	return button
 
 # --- Page 3: players -----------------------------------------------------------------------
@@ -694,6 +717,9 @@ func _show(page: Page) -> void:
 				_world_buttons[world_index].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE
 			_speed_buttons[Game.speed_class].button_pressed = true
+			# Rain and night are for the tracks; the open worlds have their own evening.
+			_weather_block.visible = Game.mode != Game.Mode.EXPLORE and Game.mode != Game.Mode.RESCUE
+			_weather_buttons[Game.weather].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)
 			if track_index >= 0:
 				_track_buttons[track_index].button_pressed = true

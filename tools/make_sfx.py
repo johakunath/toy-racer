@@ -711,6 +711,46 @@ def fizz():
     save("fizz.wav", buf * env(n, 0.004, 0.1), 0.45)
 
 
+def seamless(y, seconds):
+    """The end fades into what comes before the start, so the loop has no seam."""
+    n = int(SR * seconds)
+    fade = np.linspace(0, 1, n)
+    out = y[n:].copy()
+    out[-n:] = out[-n:] * np.sqrt(1 - fade) + y[:n] * np.sqrt(fade)
+    return out
+
+
+def rain():
+    # A soft shower (loop): hiss without bass, and single drops tapping on toys.
+    n = int(SR * 9)
+    spectrum = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    spectrum *= np.clip(f / 500, 0, 1) ** 1.2 / (1 + (f / 3800) ** 2) ** 0.8
+    hiss = np.fft.irfft(spectrum, n)
+    hiss = hiss / np.std(hiss) * 0.09
+    hiss *= 1 + 0.12 * np.sin(2 * np.pi * t(9) / 4.5)
+    buf = hiss
+    for _ in range(420):
+        x = t(rng.uniform(0.02, 0.05))
+        pitch = rng.uniform(900, 3200)
+        tap = np.sin(2 * np.pi * pitch * x * (1 + 2.5 * x)) * np.exp(-x * rng.uniform(90, 170))
+        mix_at(buf, tap, rng.uniform(0, 8.9), rng.uniform(0.05, 0.3) ** 1.3)
+    save("rain.wav", seamless(buf, 1.0), 0.6)
+
+
+def crickets():
+    # A warm night (loop): three crickets, near and far, each with its own beat.
+    buf = np.zeros(int(SR * 9))
+    for pitch, every, loud, start in ((4300, 0.62, 1.0, 0.1), (4750, 0.83, 0.5, 0.35), (3900, 1.1, 0.3, 0.2)):
+        at = start
+        while at < 8.6:
+            for k in range(4):
+                x = t(0.032)
+                mix_at(buf, np.sin(2 * np.pi * pitch * x) * np.sin(np.pi * x / 0.032) ** 1.5, at + k * 0.045, loud * (0.7 + 0.1 * k))
+            at += every * rng.uniform(0.94, 1.06)
+    save("crickets.wav", seamless(buf, 1.0), 0.4)
+
+
 def chime():
     """A big metal chime bar, struck softly: middle C, played higher and lower by the game."""
     x = t(1.7)
@@ -780,4 +820,6 @@ if __name__ == "__main__":
     whistle()
     fizz()
     chime()
+    rain()
+    crickets()
     print("sfx written to", SFX)

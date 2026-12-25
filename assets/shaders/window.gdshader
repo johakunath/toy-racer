@@ -8,6 +8,8 @@ uniform sampler2D clouds : filter_linear_mipmap, repeat_enable, hint_default_tra
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float evening = 0.0;
 uniform float glow = 1.5;
+uniform float snowing = 1.0;   // the evening: with snow on the roofs, or a clear starry night
+uniform float rain = 0.0;      // the day: grey, drops run down the pane
 
 varying vec3 world;
 
@@ -54,14 +56,27 @@ void fragment() {
 	float lit = step(0.35, fract(sin(dot(floor(w) + house * 3.1, vec2(41.3, 17.7))) * 9371.13));
 	float pane = smoothstep(0.32, 0.26, abs(fract(w.x) - 0.5)) * smoothstep(0.34, 0.28, abs(fract(w.y) - 0.5)) * step(up, roof - 0.045) * step(abs(x), 0.43);
 	wall = mix(wall, vec3(1.0, 0.68, 0.26) * 1.25, pane * lit);
-	wall = mix(wall, vec3(0.62, 0.68, 0.9), smoothstep(roof - 0.022, roof - 0.014, up));
+	wall = mix(wall, vec3(0.62, 0.68, 0.9), smoothstep(roof - 0.022, roof - 0.014, up) * snowing);
 	night = mix(night, wall, inside);
-	night = mix(night, vec3(0.42, 0.48, 0.7), smoothstep(0.0, -0.03, up));
+	night = mix(night, vec3(0.42, 0.48, 0.7) * mix(0.25, 1.0, snowing), smoothstep(0.0, -0.03, up));
 	vec2 s = vec2(turn_at * 60.0, up * 9.5);
 	float snow = flakes(s * 1.2, TIME * 0.55, 0.13) + flakes(s * 2.1 + 5.0, TIME * 0.8, 0.12) * 0.7 + flakes(s * 3.6 + 9.0, TIME * 1.1, 0.12) * 0.45;
-	night += vec3(0.8, 0.86, 1.0) * min(snow, 1.0) * 0.8;
-	vec3 c = mix(day * glow, night * 1.15, evening);
+	night += vec3(0.8, 0.86, 1.0) * min(snow, 1.0) * 0.8 * snowing;
+	vec2 star_cell = floor(vec2(turn_at * 170.0, up * 26.0));
+	vec2 star_at = fract(vec2(turn_at * 170.0, up * 26.0)) - 0.5;
+	float star = step(0.86, fract(sin(dot(star_cell, vec2(12.9898, 78.233))) * 43758.5453)) * smoothstep(0.2, 0.05, length(star_at));
+	night += vec3(1.0, 0.95, 0.8) * star * (1.0 - inside) * (1.0 - snowing) * smoothstep(0.1, 0.25, up);
+	if (rain > 0.0) {
+		float grey = dot(day, vec3(0.3, 0.5, 0.2));
+		day = mix(day, vec3(grey) * vec3(0.62, 0.7, 0.8), 0.75 * rain);
+		vec2 g = vec2(turn_at * 220.0, up * 9.0);
+		float run = fract(sin(floor(g.x) * 91.7) * 4375.5);
+		float drop = fract(g.y + TIME * (0.25 + 0.5 * run) + run * 9.0);
+		float streak = smoothstep(0.45, 0.1, abs(fract(g.x) - 0.5)) * smoothstep(0.25, 0.0, drop) * step(0.55, run);
+		day += vec3(0.5, 0.58, 0.66) * streak * 0.5 * rain;
+	}
+	vec3 c = mix(day * glow, night * mix(0.45, 1.15, snowing), evening);
 	// The pane itself: a faint reflection that climbs with the angle.
 	float shine = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
-	ALBEDO = mix(c, vec3(0.8, 0.8, 0.78), shine * 0.5);
+	ALBEDO = mix(c, vec3(0.8, 0.8, 0.78) * mix(1.0, 0.25, evening), shine * 0.5);
 }

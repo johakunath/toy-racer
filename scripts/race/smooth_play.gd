@@ -20,6 +20,7 @@ var _settle := SETTLE_SECONDS
 
 ## Called for every world with the row that holds the players' halves.
 static func watch(row: Node) -> void:
+	step = 0                    # the last world's step may be one for another number of halves
 	if DisplayServer.get_name() == "headless":
 		return
 	var keeper := SmoothPlay.new()
@@ -81,12 +82,22 @@ func _apply() -> void:
 			view.scaling_3d_scale = 0.85
 		if step >= 6:
 			view.scaling_3d_scale = 0.7
+	thin_lanterns(get_tree())
 	if step >= 4:
 		_thin_turf(0.3)
 		if env:
 			env.volumetric_fog_enabled = false
 	if step >= 6 and env:
 		env.ssao_enabled = false
+
+## From step 3 on every other paper lantern glows without lighting the road. RaceWeather calls this
+## too: its lanterns are hung later than a step remembered from an earlier race is applied.
+static func thin_lanterns(tree: SceneTree) -> void:
+	if step < 3:
+		return
+	var lamps := tree.get_nodes_in_group(&"lantern_light")
+	for i in range(0, lamps.size(), 2):
+		(lamps[i] as Light3D).visible = false
 
 func _thin_turf(share: float) -> void:
 	for field in get_tree().get_nodes_in_group(&"turf"):

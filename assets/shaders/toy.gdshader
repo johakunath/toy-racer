@@ -6,6 +6,8 @@ shader_type spatial;
 #define USE_LAWN
 #include "surface.gdshaderinc"
 
+global uniform float wetness;
+global uniform float night;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float kind = 0.0;
 uniform bool vertex_colors = false;
@@ -126,7 +128,12 @@ void fragment() {
 	float ao = 1.0;
 	float rim = 0.1;
 
-	if (k == 0) {
+	if (night > 0.0 && k == 0 && distance(base, vec3(0.347, 0.672, 1.0)) < 0.03) {
+		// Window panes of our house (#9fd6ff, tools/track_garden.gd): somebody is still up.
+		float lamp = 0.7 + 0.5 * exp(-0.35 * abs(fract(p.x * 0.05) - 0.5) * 20.0) * (0.8 + 0.4 * patches.r);
+		EMISSION = vec3(1.0, 0.47, 0.13) * lamp * 0.95 * night;
+		base *= 0.2;
+	} else if (k == 0) {
 		// Moulded plastic: faint orange peel and wiped-in scratches in the shine.
 		vec3 t = wrap(p, n, L_ASPHALT, 0.21, -1, bump);
 		bump *= 0.05;
@@ -389,6 +396,11 @@ void fragment() {
 		coat = 0.2;
 	}
 
+	// In the rain everything is darker and shines, most where it lies open to the sky.
+	float soaked = wetness * (0.45 + 0.55 * smoothstep(0.2, 0.9, (turned * n).y));
+	base *= 1.0 - 0.25 * soaked;
+	rough = mix(rough, rough * 0.4, soaked);
+	coat = max(coat, 0.6 * soaked);
 	n = normalize(n + bump);
 	ALBEDO = max(base, vec3(0.0));
 	ROUGHNESS = rough;

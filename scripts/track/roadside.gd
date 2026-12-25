@@ -288,8 +288,38 @@ func _add_fans(start_s: float) -> void:
 		rig.build(idle[k], 1.0 if idle[k].is_vehicle else FAN_SCALE)
 		rig.global_transform = Transform3D(_facing(s, side, 1.1 if idle[k].is_vehicle else 0.35), _spot(s, side * (FAN_LATERAL + 0.35 * (slot % 2))))
 		_play_idle(rig)
+		_dress_for_weather(rig, k)
 		_fans.append(rig)
 	_fan_wait.resize(_fans.size())
+
+## Nobody gets wet: an umbrella over everyone who watches in the rain. At night they carry lanterns.
+func _dress_for_weather(rig: DriverRig, k: int) -> void:
+	var air := _track.get_node_or_null("Atmosphere") as Atmosphere
+	if air == null or Atmosphere.weather == Atmosphere.Weather.OWN or DisplayServer.get_name() == "headless":
+		return
+	var hand := rig.get_node("Pivot") as Node3D
+	var box := _local_box(rig)
+	var beside := box.end.x * 0.75 + 0.12
+	if Atmosphere.weather == Atmosphere.Weather.NIGHT:
+		var lantern := MeshInstance3D.new()
+		lantern.mesh = RaceWeather.lantern(k % 6)
+		lantern.scale = Vector3.ONE * 0.62
+		lantern.position = Vector3(beside, 0.0, box.end.z * 0.5)
+		lantern.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hand.add_child(lantern)
+	elif air.falls() == WeatherFall.Kind.RAIN:
+		var parts := ToyParts.new(0.5, 0.4)
+		var color: Color = Game.PLAYER_COLORS[k % Game.PLAYER_COLORS.size()]
+		var r := clampf(maxf(box.size.x, box.size.z) * 0.62, 0.75, 1.5)
+		var top := box.end.y + 0.3
+		var dome := PackedVector2Array()
+		for j in 9:
+			var a := PI * 0.5 * j / 8.0
+			dome.append(Vector2(maxf(cos(a), 0.01) * r, top + sin(a) * r * 0.5))
+		parts.turned(Vector3.ZERO, dome, [color, Color("fff6e0")] as Array[Color], 8, true)
+		parts.cylinder(Vector3(beside * 0.45, (top + r * 0.5 + 0.35) * 0.5 + 0.1, box.end.z * 0.7), 0.03, 0.03, top + r * 0.5 - 0.35, Color("6b4a2f"), Basis.IDENTITY, 8)
+		parts.ball(Vector3(0, top + r * 0.5 + 0.05, 0), Vector3.ONE * 0.07, Color("ffc21e"), Basis.IDENTITY, 0)
+		hand.add_child(parts.build())
 
 ## Models drive by default; a standing fan uses an idle animation if the model has one.
 func _play_idle(rig: DriverRig) -> void:

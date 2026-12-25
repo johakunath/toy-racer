@@ -14,6 +14,7 @@ uniform vec3 wood_light : source_color = vec3(0.24, 0.5, 0.17);
 uniform vec3 rock_color : source_color = vec3(0.42, 0.43, 0.5);
 uniform vec3 sand_color : source_color = vec3(0.92, 0.77, 0.5);
 uniform float snow_line = 104.0;
+global uniform float night;
 uniform vec3 haze_near : source_color = vec3(0.62, 0.8, 0.9);
 uniform vec3 haze_far : source_color = vec3(0.46, 0.66, 0.95);
 uniform float haze = 0.0013;
@@ -54,7 +55,7 @@ void fragment() {
 	ALBEDO = c;
 	// Its own air: blue with distance, so the mountains stay mountains.
 	float away = length(world - CAMERA_POSITION_WORLD);
-	FOG = vec4(mix(haze_near, haze_far, smoothstep(150.0, 600.0, away)), 1.0 - exp(-away * haze));
+	FOG = vec4(mix(haze_near, haze_far, smoothstep(150.0, 600.0, away)) * mix(vec3(1.0), vec3(0.07, 0.1, 0.22), night), 1.0 - exp(-away * haze));
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.15;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

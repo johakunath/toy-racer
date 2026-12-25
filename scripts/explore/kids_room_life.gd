@@ -52,7 +52,7 @@ var _star_mat: StandardMaterial3D
 var _button: StandardMaterial3D
 var _roller: Node3D
 var _house: Array[OmniLight3D] = []
-var _beams := {}                      ## kart -> SpotLight3D
+var _headlights: Headlights           ## on in the dark
 var _click: AudioStreamPlayer3D
 
 var _monster: Node3D
@@ -76,6 +76,8 @@ func _ready() -> void:
 		return
 	add_to_group(&"bedtime")
 	_rng.seed = 31
+	_headlights = Headlights.new()
+	add_child(_headlights)
 	_make_lamp()
 	_make_stars()
 	_make_blind()
@@ -99,7 +101,8 @@ func _process(delta: float) -> void:
 		if is_instance_valid(kart):
 			_spots.append(kart.call("ground_position"))
 	_watch_switch(delta)
-	_aim_beams()
+	_headlights.strength = _night
+	_headlights.follow(_karts)
 	_greet(delta)
 	_scurry(delta)
 	_drive_cars(delta)
@@ -359,28 +362,6 @@ func _set_glow(u: float) -> void:
 	for light in _house:
 		light.light_energy = lerpf(1.1, 1.8, u)
 
-## Two warm lights in front of every kart, on in the dark.
-func _aim_beams() -> void:
-	for kart in _karts:
-		if not is_instance_valid(kart):
-			continue
-		if not _beams.has(kart):
-			var beam := SpotLight3D.new()
-			beam.light_color = Color(1.0, 0.93, 0.74)
-			beam.spot_range = 34.0
-			beam.spot_angle = 34.0
-			beam.spot_attenuation = 0.8
-			beam.light_specular = 0.3
-			add_child(beam)
-			_beams[kart] = beam
-		var light: SpotLight3D = _beams[kart]
-		light.light_energy = 9.0 * _night
-		light.visible = _night > 0.02
-		if light.visible:
-			var forward: Vector3 = kart.call("forward")
-			var at: Vector3 = (kart.call("ground_position") as Vector3) + Vector3(0, 1.1, 0) + forward * 1.2
-			light.global_transform = Transform3D(Basis.looking_at(forward + Vector3(0, -0.12, 0), Vector3.UP), at)
-
 func go_to_bed() -> void:
 	_asleep = true
 	var was := _night
@@ -395,8 +376,7 @@ func go_to_bed() -> void:
 			_env.ambient_light_energy = _air.x * u
 			for k in _suns.size():
 				_suns[k].light_energy = _sun_energy[k] * u * 0.5, AIR_LEFT * 0.3, 0.3, 2.0)
-	for beam: SpotLight3D in _beams.values():
-		beam.light_energy = 0.0
+	_headlights.visible = false
 	_night = 0.0
 
 # --- Under the bed -----------------------------------------------------------------------------------------
