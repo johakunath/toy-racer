@@ -27,6 +27,7 @@ const BRICK_CLEAR := 7.0         ## metres kept free around stars, turbo pads an
 ## count as last place (strong catch-up items).
 const ITEM_GAP_FROM := 10.0
 const ITEM_GAP_FULL := 50.0
+const PODIUM_CLEAR := 7.0        ## metres round the podium without stars and bricks
 const FINISH_WAIT := 30.0        ## a finished kid waits at most this long for a grown-up
 ## Nodes of a track scene (written by the track builders) that the race looks up by name.
 const STARS_NODE := "Stars"
@@ -48,6 +49,9 @@ var _world: Node3D
 var _karts: Node3D
 var _overlay: CanvasLayer
 var _finish_screen: FinishScreen
+var podium: Podium               ## after the race; everybody stands on it
+var _stage: RescueStage          ## the podium's camera, one picture for everybody
+var _row: HBoxContainer          ## the players' halves
 var _countdown := COUNTDOWN_SECONDS + 1.0
 var _countdown_shown := 99
 var _finish_delay := -1.0
@@ -393,6 +397,7 @@ func _ai_driver_pool(configs: Array[PlayerConfig]) -> Array[DriverDef]:
 
 func _build_views() -> void:
 	var row := SplitScreen.make_row(self)
+	_row = row
 	for racer in humans:
 		var screen := SplitScreen.add_screen(row, racer.kart, racer.player_index,
 			racer.control_mode == Game.ControlMode.KID, humans.size() > 1, track)
@@ -667,6 +672,50 @@ func _show_finish_screen() -> void:
 		order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 		Game.award_cup_stars(order)
 	_finish_screen.open(racers, humans, record, picked, Game.team_race and Game.mode == Game.Mode.RACE)
+	await _finish_screen.covered
+	_open_podium()
+
+## Checks and pictures: straight to the podium.
+func finish_now() -> void:
+	if state != State.FINISHED:
+		_show_finish_screen()
+
+func finish_buttons_awake() -> bool:
+	return _finish_screen.buttons_awake()
+
+## The karts are put away; their doubles come down on the podium in front of the finish arch.
+func _open_podium() -> void:
+	set_physics_process(false)
+	_karts.visible = false
+	_karts.process_mode = Node.PROCESS_MODE_DISABLED  # engines and running items fall silent too
+	var weather := _world.get_node_or_null("RaceWeather") as RaceWeather
+	if weather:
+		weather.put_away_karts()
+	podium = Podium.new()
+	_world.add_child(podium)
+	podium.setup(track, _finish_screen.order, _finish_screen.team_place, _finish_screen.cup_end)
+	for thing: Node3D in _loose_things():
+		if thing.global_position.distance_to(podium.global_position) < PODIUM_CLEAR:
+			thing.hide()  # nobody drives any more, and it would stick out of a step
+	_stage = RescueStage.new(_row)
+	add_child(_stage)
+	var air := track.get_node_or_null("Atmosphere") as Atmosphere
+	if air:
+		_stage.camera.add_child(air.make_camera_weather())
+	var far := podium.eye + (podium.eye - podium.aim) * 0.45 + Vector3.UP * 2.0
+	_stage.open(far, podium.aim, podium.fov)
+	_stage.move(podium.eye, podium.aim, podium.fov, 2.2)
+	_finish_screen.show_podium(podium, _stage.camera)
+
+## Stars, pads and bricks on the road.
+func _loose_things() -> Array[Node]:
+	var things: Array[Node] = []
+	for title: String in [STARS_NODE, PADS_NODE]:
+		var holder := track.get_node_or_null(title)
+		if holder:
+			things.append_array(holder.get_children())
+	things.append_array(_world.find_children("*", "Brick", true, false))
+	return things.filter(func(n: Node) -> bool: return n is Node3D)
 
 ## The album: this track, and what the players drove.
 func _earn_album_stickers() -> Array[String]:

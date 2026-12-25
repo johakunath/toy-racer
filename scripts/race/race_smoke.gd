@@ -7,6 +7,7 @@ class_name RaceSmoke extends Node
 ##   --shot=<png> --shot_at=<s|finish|hidden>   save a picture and quit
 ##   --pause_shot=<png> a picture of the pause menu
 ##   --boost_at=S --item_at=S --rescue_at=S     things that happen to the first player
+##   --podium_at=S      straight to the podium, to look at it (--shot_at=finish --shot_wait=S after that)
 ##   --trace=T          ten lines a second about the first player, for 6 s from second T
 ##   --perf=1           frame rate report (run with a window and --disable-vsync)
 
@@ -27,6 +28,9 @@ const LEVEL_GAP := 12             ## samples the full search may differ from the
 const LEVEL_HEIGHT := 1.6         ## metres between the kart and its line point, at most
 var _level_checks := 0
 var _level_faults := 0
+var _podium_time := 0.0
+var _podium_ok := false
+const PODIUM_SECONDS := 9.0      ## by then everybody must stand on it and the buttons be awake
 
 func _init(p_race: Race) -> void:
 	race = p_race
@@ -100,6 +104,8 @@ func _physics_process(delta: float) -> void:
 		humans[0].kart.receive_item(Items.TRIPLE_TURBO)  # HUD screenshots
 	if _passes(args, "rescue_at", delta):
 		race.reset_racer(humans[0])  # helicopter screenshots
+	if _passes(args, "podium_at", delta):
+		race.finish_now()
 	if args.has("pause_shot") and _time > 5.0 and not race.pause_menu.visible:
 		race.pause_menu.open()
 		await get_tree().create_timer(0.6, true).timeout
@@ -110,7 +116,7 @@ func _physics_process(delta: float) -> void:
 	if args.has("shot"):
 		if args.get("shot_at", "8") == "finish":
 			_shot_wait = _shot_wait + delta if race.state == Race.State.FINISHED else 0.0
-			shot_now = _shot_wait > 3.2
+			shot_now = _shot_wait > float(args.get("shot_wait", "4.0"))
 		elif args.get("shot_at", "8") == "hidden":
 			# The first moment a player's kart is hidden from his camera (X-ray pictures).
 			_shot_wait = _shot_wait + delta if _time > 4.0 and humans.any(_kart_hidden) else 0.0
@@ -130,7 +136,7 @@ func _physics_process(delta: float) -> void:
 			print("TRACE t=%.1f s=%.0f lat=%+.2f head=%+.2f v=%.1f steer=%+.2f y=%.2f ground=%s" % [_time, r.progress.s(), r.progress.lateral, r.progress.heading_error, r.kart.speed(), r.kart.intent.steer, r.kart.sphere.global_position.y, r.kart.colliding])
 	if race.state == Race.State.RACING and Engine.get_physics_frames() % LEVEL_EVERY == 0:
 		_check_levels()
-	var done := race.state == Race.State.FINISHED and not args.has("shot")
+	var done := race.state == Race.State.FINISHED and not args.has("shot") and _podium_stands(delta)
 	if Game.mode == Game.Mode.FREE_DRIVE:
 		done = _time >= minf(limit, 25.0)
 	if not done and _time < limit:
@@ -143,6 +149,16 @@ func _passes(args: Dictionary, key: String, delta: float) -> bool:
 func _stop() -> void:
 	set_physics_process(false)
 	race.set_physics_process(false)
+
+## True once everybody has landed on the podium and the buttons work (or that took too long).
+func _podium_stands(delta: float) -> bool:
+	_podium_time += delta
+	var stage := race.podium
+	if stage and stage.guests.size() == race.racers.size():
+		var top := stage.guests[0]
+		_podium_ok = race.finish_buttons_awake() and stage.guests.all(func(g: Podium.Guest) -> bool:
+			return g.landed and g.visual.visible and g.y < 1.5 and g.spot.y <= top.spot.y and not g.racer.kart.is_visible_in_tree())
+	return _podium_ok or _podium_time > PODIUM_SECONDS
 
 func _report() -> void:
 	var ok := true
@@ -187,6 +203,8 @@ func _report() -> void:
 			return
 	if race.state == Race.State.FINISHED:
 		ok = album_has(["track_" + Game.track.id]) and ok
+		print("SMOKE   podium: %s after %.1f s" % ["everybody on it" if _podium_ok else "NOT READY", _podium_time])
+		ok = ok and _podium_ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()
 	Game.quit_clean(0 if ok else 1)

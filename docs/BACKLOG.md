@@ -121,7 +121,6 @@ builds. What is left:
 | Checks | `menu_check.gd` does not reach the finish screen, the cup, Entdecken's Gute Nacht, going back from the players page, or the 8 s silent seat | Next menu change |
 | Builders | `living_room.gd` and `open_room.gd`: every furniture position sits inside functions, floor and walls are near copies; furniture on the road only warns | With the next indoor world |
 | Speed | Some effects build their materials at first use (tickle bubble, present, rings): a hitch is possible, not measured | If a stutter shows |
-| UI | The finish screen's kart cards print "owner inconsistent" warnings (`kart_visual.gd:93`, wheels moved under a new parent); harmless, noisy in logs | Small |
 | Tidy | Music as WAV (25 MB) could be OGG | Small |
 | Playtest | The silent seat (8 s, then a 5 s fade; `SILENT_SEAT` in `menu.gd`): too short for him while he looks at the toys, or fine? Only the automatic checks have tried it | Next play |
 | Playtest | A rescue now ends a running boost: does the kart feel stuck for a moment after the helicopter sets it down? | Next play |
@@ -163,7 +162,7 @@ builds. What is left:
 | Sound | Listen and tune: volume of music vs. effects, rumble, turbo sound. Real recorded sounds if the generated ones feel cheap | Milestone 2 |
 | Sound | Volume slider instead of only music on/off | If needed |
 | UI | Mouse support on the player selection page | If needed |
-| UI | 3D podium on the finish screen | Later |
+| UI | ~~3D podium on the finish screen~~ | Done, 25 Dec 2026 (`scripts/race/podium.gd`) |
 | Look | Rain and night in Entdecken too (today only races have them) | If he asks |
 | Tracks | Hills and banked curves on the generated track (needs a sloped floor collider) | Later |
 | Tracks | Toy train on Kurvenkurs looks small from far away (bigger train needs bigger portals) | If he does not notice it |

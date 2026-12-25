@@ -2,6 +2,21 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the podium after every race (cloud session)
+
+![](img/siegertreppe-2026-12-25.jpg)
+
+The flat cards of the finish screen are gone. A chequered wipe closes, and when it opens the racers stand on **a row of toy steps in
+front of the finish arch**, on the track they just drove. They drop in one after the other, the winner last, then confetti and fireworks.
+
+- **Everybody has a step**, the fourth and fifth too, and everybody cheers. The players' names are big and in their colour.
+- **Every key makes his own kart hop** until the buttons wake up (after 4 seconds, as before).
+- **Team race:** the players share one wide place in the middle. **Cup:** stars next to the names, and at the end trophies on the steps.
+- Rain and night stay as they were in the race. Only one picture is drawn then, not two halves, so it costs less than the race.
+- Code: `scripts/race/podium.gd`, `scripts/ui/finish_screen.gd`. Every race in `check.ps1` now also waits for the podium to be ready.
+  By hand: `--podium_at=1 --shot_at=finish --shot=<png>` goes straight there.
+- **Not tested:** the sounds together (applause, fanfare, pops) by ear.
+
 ## 25 Dec 2026: Verstecken, hide-and-seek in the open worlds (cloud session)
 
 ![](img/verstecken-2026-12-25.jpg)

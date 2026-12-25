@@ -10,6 +10,7 @@ extends Node
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
 ##   --vehicles=zug,kart   the vehicles of the first karts
+##   --podium=5     the podium after a race with so many racers (--team=N: the players share place N, --cup=1: trophies)
 ##   --load=10      no pictures: what the graphics card gets at 10 spots round the track (or at the --cams)
 ##   --weather=1|2  rain or night (a race's own: needs a track; lanterns and headlights come too)
 ##   --karts=0      without karts      --frames=N   frames drawn before each picture (default 6)
@@ -81,6 +82,9 @@ func _ready() -> void:
 		shots.append([_vec(ends[0]), _vec(ends[1])])
 	for u in str(args.get("ride", "")).split(",", false):
 		shots.append("ride" + u)
+	if args.has("podium") and _track:
+		shots.append(int(args["podium"]))
+		_open_podium(int(args["podium"]), int(args.get("team", "0")), args.get("cup", "0") == "1")
 	var measure := args.has("load")
 	if measure and _track and shots.is_empty():
 		for k in int(args["load"]):
@@ -92,6 +96,8 @@ func _ready() -> void:
 			label = "s%03d" % int(shot)
 			_place_karts(shot)
 			_chase(shot)
+		elif shot is int:
+			label = "podium"
 		elif shot is String:
 			label = "ride%02d" % int(float((shot as String).substr(4)) * 100.0)
 			_ride(float((shot as String).substr(4)))
@@ -114,6 +120,27 @@ func _ready() -> void:
 	if measure:
 		print("LOOK SHOT load %s: worst view %.1f M triangles in %d draw calls, shadows %.1f M in %d" % [id, most[0] / 1e6, most[1], most[2] / 1e6, most[3]])
 	Game.quit_clean()
+
+func _open_podium(count: int, team: int, cup: bool) -> void:
+	for kart in _karts:
+		kart.hide()
+	var order: Array[Racer] = []
+	for k in count:
+		var racer := Racer.new()
+		racer.is_human = k == 0 or k == 2 if count > 2 else true
+		racer.driver = Game.drivers[(k * 5 + 1) % Game.drivers.size()]
+		racer.kart_def = Game.karts[(k * 2) % Game.karts.size()]
+		racer.color = Game.PLAYER_COLORS[k % Game.PLAYER_COLORS.size()]
+		racer.paint = racer.color
+		racer.source = AiSource.new()
+		order.append(racer)
+	var podium := Podium.new()
+	add_child(podium)
+	podium.setup(_track, order, team, cup)
+	for k in 32:
+		podium._process(0.1)
+	_camera.fov = podium.fov
+	_camera.look_at_from_position(podium.eye, podium.aim, Vector3.UP)
 
 func _vec(text: String) -> Vector3:
 	var p := text.split_floats(",")

@@ -53,6 +53,14 @@ func _process(_delta: float) -> void:
 	for kart: Kart in _glows:
 		(_glows[kart] as OmniLight3D).global_position = kart.ground_position() + Vector3(0, 0.7, 0) - kart.forward() * 0.9
 
+## The race is over and the karts are hidden: their lights go too.
+func put_away_karts() -> void:
+	set_process(false)
+	if _headlights:
+		_headlights.hide()
+	for glow: OmniLight3D in _glows.values():
+		glow.hide()
+
 func _loop(file: String, db: float) -> void:
 	var stream := (load("res://assets/sfx/%s.wav" % file) as AudioStreamWAV).duplicate() as AudioStreamWAV
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
