@@ -16,7 +16,7 @@ const FAT := 3.0                 ## the balloon's radius at the end
 const PUMP := Vector3(1.5, 0, 4.3)
 const BANK := Vector2(8.9, 4.4)  ## the balloon lies up on the slope (x, z)
 const TRAIN := Vector3(-4.0, 0, 9.0)
-const ENGINES: Array[Vector2] = [Vector2(12.4, 8.6), Vector2(-9.6, 5.4)]
+const ENGINES: Array[Vector2] = [Vector2(13.4, -3.6), Vector2(-8.8, 0.4)]
 const RIDERS := [["hase", 1.75], ["baer", 1.6]]
 const SWIMMERS := [["duck_mother", 1.5, Vector2(-0.6, -2.6)], ["duckling", 0.95, Vector2(1.0, -1.9)], ["duckling", 0.95, Vector2(2.1, -2.5)], ["frog", 1.15, Vector2(4.2, -1.8)]]
 ## In front of the pump, where the wave puts them down.
