@@ -46,9 +46,19 @@ func draw(line: PackedVector2Array) -> void:
 	for p in line:
 		reach(p)
 
+## The same line, bent into another shape (as many points as before).
+func bend(line: PackedVector2Array) -> void:
+	points = line
+	for k in range(1, points.size()):
+		_along[k] = _along[k - 1] + points[k - 1].distance_to(points[k])
+	for piece in _pieces.size():
+		_build(piece, mini((piece + 1) * PIECE + 1, points.size()))
+
 func _build_last() -> void:
+	_build((points.size() - 2) / PIECE, points.size())
+
+func _build(piece: int, end: int) -> void:
 	var n := points.size()
-	var piece := (n - 2) / PIECE
 	if piece >= _pieces.size():
 		var node := MeshInstance3D.new()
 		node.material_override = _material
@@ -59,7 +69,7 @@ func _build_last() -> void:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
-	for k in range(piece * PIECE, n):
+	for k in range(piece * PIECE, end):
 		var way := (points[mini(k + 1, n - 1)] - points[maxi(k - 1, 0)]).normalized()
 		var side := Vector2(-way.y, way.x) * _half
 		for s: float in [1.0, -1.0]:

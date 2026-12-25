@@ -13,7 +13,7 @@ A new card "Malen" (fourth, pink, a crayon). He paints a line, and it becomes a 
 2. **Closing the line:** after about 130 m the start flag calls ("Zurück zum Start!"). When he is back in the yellow ring the
    line closes. He can paint as long as he likes until the sheet is full (about 280 m); then the pull home gets stronger. Who holds
    one key or does nothing gets a track too.
-3. **The show:** the road unrolls along his line, his pictures pop up out of the paper, pencils and mugs drop around it.
+3. **The show:** his line pulls itself smooth like a string, the road unrolls along it, his pictures pop up out of the paper, pencils and mugs drop around it.
 4. **The race** starts on that track by itself: an ordinary race with stars, turbo arrows, sometimes a jump, 3 to 6 laps. Where he
    crossed his own line there is a bridge (at most a few; very small loops are left out).
 5. **Kept:** the last four drawings are on the "Malen" page to race again ("Bild 1" ...). "Nochmal" after the race drives the same track.

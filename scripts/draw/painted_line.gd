@@ -45,6 +45,19 @@ func length() -> float:
 func to_track(p: Vector2) -> Vector2:
 	return (p - middle) * scale
 
+## Where the finished line lies on the paper: `count` even points once round, the last one on the first.
+func on_paper(count: int) -> PackedVector2Array:
+	var closed := points.duplicate()
+	closed.append(points[0])
+	var curve := Curve2D.new()
+	for p in closed:
+		curve.add_point(p / scale + middle)
+	var long := curve.get_baked_length()
+	var out := PackedVector2Array()
+	for k in count:
+		out.append(curve.sample_baked(long * k / (count - 1.0)))
+	return out
+
 func _make(raw: PackedVector2Array) -> void:
 	var clean := _even(raw, 0.8)
 	if clean.size() < 12 or _length_of(clean) < 30.0 or _spread(clean) < 6.0:

@@ -45,6 +45,9 @@ func _physics_process(_delta: float) -> void:
 			DrawGame.Step.HOLD:
 				if game.step_time > DrawGame.HOLD_SECONDS * 0.92:
 					_shoot("3_sheet")
+			DrawGame.Step.TIDY:
+				if game.step_time > DrawGame.TIDY_SECONDS + 0.1:
+					_shoot("3_tidy")
 			DrawGame.Step.RISE:
 				if game.step_time > DrawGame.RISE_SECONDS * 0.72:
 					_shoot("4_rise")

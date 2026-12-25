@@ -9,7 +9,7 @@ class_name DrawGame extends Explore
 ## Shares karts, split screen, floor map and steering help with Entdecken (Explore). The track is
 ## built by DrawnTrack; the race on it is an ordinary one. Checks and pictures: DrawSmoke.
 
-enum Step { PAINT, HOLD, RISE, STAND, LEAVE }
+enum Step { PAINT, HOLD, TIDY, RISE, STAND, LEAVE }
 
 const SHEET := PaintedMap.SHEET
 const CORNER := 16.0             ## radius of the sheet's corners, in metres
@@ -29,6 +29,7 @@ const STAMPS := 36
 const FLAT := 0.72               ## size of a picture lying on the sheet, of its size on the track
 ## The show, seconds in each step.
 const HOLD_SECONDS := 1.5
+const TIDY_SECONDS := 1.5
 const RISE_SECONDS := 2.4
 const STAND_SECONDS := 3.4
 
@@ -51,6 +52,8 @@ var _next_kind := 0
 var _kinds: Array = []
 var _flat: Array[Node3D] = []
 var _later: Array[Node3D] = []   ## parts of the small track that come after its road
+var _crooked: PackedVector2Array # his line as he painted it, and the road's line on the paper
+var _smooth: PackedVector2Array
 var _edge := Node3D.new()
 var _ring: CrayonStroke
 var _flag := Node3D.new()
@@ -200,11 +203,12 @@ func _spawn_explorers() -> void:
 	_plan_way()
 	_show_next()
 
-## The crayon that paints: it leans on the back of the kart, its tip on the paper.
+## The crayon that paints: its tip on the paper behind the kart. It leans to the side like in a
+## writing hand, so the driver stays in view.
 func _crayon_on_kart(color: Color) -> Node3D:
 	var parts := ToyParts.new(0.45, 0.4)
-	var down := Vector3(0, -1.0, -0.42).normalized()
-	var side := Vector3.RIGHT
+	var down := Vector3(0.95, -1.0, -0.2).normalized()
+	var side := Vector3.BACK.cross(down).normalized()
 	PaperWorld._crayon(parts, Transform3D(Basis(side, down, side.cross(down)), Vector3(0, 0.06, -1.75) - down * 3.1), color, 3.1, 0.3)
 	return parts.build()
 
@@ -431,6 +435,19 @@ func _tick_show() -> void:
 		Step.HOLD:
 			if step_time > HOLD_SECONDS:
 				_make_track()
+				_crooked = line.points.duplicate()
+				_smooth = DrawnTrack.line_of(drawing).on_paper(_crooked.size())
+				_enter(Step.TIDY)
+				UiKit.play(self, "magic_rope", -3.0)
+		Step.TIDY:
+			# His line pulls itself smooth like a string: that is the way the road will go.
+			var straight := ease(clampf(step_time / TIDY_SECONDS, 0.0, 1.0), -2.2)
+			if DisplayServer.get_name() != "headless":
+				var now := PackedVector2Array()
+				for k in _crooked.size():
+					now.append(_crooked[k].lerp(_smooth[k], straight))
+				line.bend(now)
+			if step_time > TIDY_SECONDS + 0.25:
 				_enter(Step.RISE)
 				UiKit.play(self, "slide", -3.0)
 		Step.RISE:
