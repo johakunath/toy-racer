@@ -49,6 +49,7 @@ var _players: Array[Explorer] = []
 var _stage := SubViewport.new()
 var _env: Environment
 var _sun: DirectionalLight3D
+var _day_sun := Color.WHITE
 var _bubble := Control.new()
 var _bubble_picture: TextureRect
 var _keys := HBoxContainer.new()
@@ -76,6 +77,7 @@ func _init(missions: int, fleet: String) -> void:
 	_env.background_color = Color("8fd0ff")
 	_env.ssao_enabled = true
 	_sun = light[1]
+	_day_sun = _sun.light_color
 	_sun.directional_shadow_max_distance = 40.0
 	var camera := Camera3D.new()
 	camera.fov = 34.0
@@ -192,6 +194,11 @@ func come_home(vehicle: String, index: int, picture: Texture2D, players: Array[E
 	get_tree().create_timer(1.5, false).timeout.connect(_light_badge.bind(index, picture))
 
 ## Evening: gates shut one after the other, lights out.
+## The sky behind the garage goes with the day: 0 = noon, 1 = sunset.
+func turn_to_evening(u: float) -> void:
+	_env.background_color = Color("8fd0ff").lerp(Color("ff9a6b"), u)
+	_sun.light_color = _day_sun.lerp(Color("ffb27a"), u)
+
 func good_night(players: Array[Explorer]) -> void:
 	_open(Part.NIGHT, _bays[_right].vehicle, players)
 	var dusk := create_tween().set_parallel(true)
