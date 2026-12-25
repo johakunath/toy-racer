@@ -689,6 +689,17 @@ def fizz():
     save("fizz.wav", buf * env(n, 0.004, 0.1), 0.45)
 
 
+def chime():
+    """A big metal chime bar, struck softly: middle C, played higher and lower by the game."""
+    x = t(1.7)
+    f = 523.25
+    y = sum(g * np.sin(2 * np.pi * f * k * x) * np.exp(-d * x) for k, g, d in
+            [(1, 1.0, 2.6), (2.0, 0.22, 4.0), (2.76, 0.3, 6.5), (5.4, 0.14, 11.0)])
+    r = np.random.default_rng(4)
+    knock = r.standard_normal(len(x)) * np.exp(-260 * x) * 0.25
+    save("chime.wav", (y + knock) * env(len(x), 0.002, 0.3), 0.5)
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
@@ -744,4 +755,5 @@ if __name__ == "__main__":
     page()
     whistle()
     fizz()
+    chime()
     print("sfx written to", SFX)

@@ -70,6 +70,8 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_life.carousel = Vector3(p["carousel"].x, _ground, p["carousel"].y)
 	for spring: Array in p["springers"]:
 		_life.springers.append(Vector4(spring[0].x, _ground, spring[0].y, spring[1]))
+	if p.has("park"):
+		TrackPark.add_park(root, _b, id, p["park"])
 	root.add_child(_life)
 	_life.owner = root
 	var path := "res://scenes/tracks/%s_play.res" % id

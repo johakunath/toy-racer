@@ -25,6 +25,7 @@ var _beach: BeachLife
 var _castle: Rect2
 var _moat := 8.0
 var _isle := Vector3.ZERO
+var _flat: Array[Vector3] = []       ## x, z, radius (config "cove", tools/track_cove.gd)
 var _lo := Vector2.ZERO
 var _nx := 0
 var _nz := 0
@@ -44,6 +45,7 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_castle = b["castle"]
 	_moat = b["moat"]
 	_isle = b["island"]
+	_flat.assign(b["cove"]["flat"])
 	_dunes.seed = 31
 	_dunes.frequency = 0.021
 	_dunes.fractal_octaves = 3
@@ -66,6 +68,9 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 	_lighthouse()
 	_huts()
 	_beach_things()
+	var cove := TrackCove.new()
+	cove.sand = self
+	cove.build_cove(root, _b, id, b["cove"])
 	_plants()
 	var crab: Array = b["crab"]
 	_beach.crab = _on_sand(crab[0], crab[1])
@@ -140,6 +145,8 @@ func _shape(p: Vector2, road: float, low: float) -> float:
 	h -= dig * MOAT_DEEP * smoothstep(_edge + 0.5, _edge + 2.4, low)
 	# A rim of dug-out sand outside.
 	h += 0.35 * exp(-pow((out - _moat - 1.3) / 0.9, 2.0)) * smoothstep(_edge + 1.0, _edge + 3.0, road)
+	for spot in _flat:       # level sand under what stands in the dunes
+		h = lerpf(_ground + 0.05, h, smoothstep(spot.z, spot.z + 7.0, p.distance_to(Vector2(spot.x, spot.y))))
 	h = minf(h, Shore.bed(p.x, p.y))
 	var from_isle := p.distance_to(Vector2(_isle.x, _isle.y))
 	h = maxf(h, lerpf(1.1, -4.0, smoothstep(_isle.z * 0.55, _isle.z * 2.0, from_isle)))
@@ -673,6 +680,9 @@ func _boat(x: Transform3D) -> void:
 
 # --- Plants --------------------------------------------------------------------------------
 
+func _taken(p: Vector2, more: float) -> bool:
+	return _flat.any(func(spot: Vector3) -> bool: return p.distance_to(Vector2(spot.x, spot.y)) < spot.z + more)
+
 ## Where dune grass, palms and pines stand; BeachLife draws them.
 func _plants() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -686,7 +696,7 @@ func _plants() -> void:
 		if road < _edge + 1.0 or road > 52.0 or _outside_castle(p) < _moat + 0.8:
 			continue
 		var grows := _scrub(p) * (1.0 - 0.6 * smoothstep(26.0, 52.0, road))
-		if rng.randf() > grows * 0.9 + (0.012 if Shore.z_at(p.x) - p.y > 12.0 else 0.0):
+		if rng.randf() > grows * 0.9 + (0.012 if Shore.z_at(p.x) - p.y > 12.0 else 0.0) or _taken(p, -1.0):
 			continue
 		tufts.append(Vector4(p.x, _h(p) - 0.03, p.y, rng.randf_range(0.75, 1.35)))
 	_beach.tufts = tufts
@@ -697,14 +707,14 @@ func _plants() -> void:
 	for g in groups:
 		for k in 3:
 			var p := g + Vector2.from_angle(rng.randf() * TAU) * (0.6 + k * 2.3)
-			if _road_at(p) < _edge + 2.2 or _outside_castle(p) < _moat + 1.8 or _h(p) < -0.25:
+			if _road_at(p) < _edge + 2.2 or _outside_castle(p) < _moat + 1.8 or _h(p) < -0.25 or _taken(p, 1.5):
 				continue
 			palms.append(Vector4(p.x, _h(p) - 0.1, p.y, rng.randf_range(7.0, 11.5)))
 	for attempt in 900:
 		if palms.size() >= 78:
 			break
 		var p := _lo + Vector2(rng.randf() * _nx, rng.randf() * _nz) * CELL
-		if _road_at(p) < 20.0 or _outside_castle(p) < _moat + 6.0 or Shore.z_at(p.x) - p.y < 14.0 or _dunes.get_noise_2d(p.x * 1.7 + 80.0, p.y * 1.7) < 0.08:
+		if _road_at(p) < 20.0 or _outside_castle(p) < _moat + 6.0 or Shore.z_at(p.x) - p.y < 14.0 or _dunes.get_noise_2d(p.x * 1.7 + 80.0, p.y * 1.7) < 0.08 or _taken(p, 2.0):
 			continue
 		palms.append(Vector4(p.x, _h(p) - 0.1, p.y, rng.randf_range(7.0, 12.0)))
 	_beach.palms = palms

@@ -76,7 +76,8 @@ const TRACKS := [
 		"grass": true, "water": [[Vector2(-3, -93), 13.0]],  # tools/track_nature.gd
 		"moment": {"kind": "tunnel", "from": 404.0, "to": 440.0},
 		# A fairground on the big meadows, beside and over the road (tools/track_fair.gd).
-		"bare": [[Vector2(62, -27), 12.0], [Vector2(34, -23), 9.6], [Vector2(57, -133), 7.6], [Vector2(-45, -100), 15.0]],
+		"bare": [[Vector2(62, -27), 12.0], [Vector2(34, -23), 9.6], [Vector2(57, -133), 7.6], [Vector2(-45, -100), 15.0],
+			[Vector2(73, -84), 7.0], [Vector2(108, -137), 11.6], [Vector2(37, -174), 7.4], [Vector2(127, -27), Vector2(8.5, 11.5)], [Vector2(-82, -26), 8.6], [Vector2(-21, -138), 4.0]],
 		"fair": {
 			"wheel": [Vector2(62, -27), -1.17], "carousel": Vector2(34, -23), "chairs": Vector2(57, -133), "tent": [Vector2(-45, -100), 0.2],
 			"coaster": [Vector3(-18, 1.6, -20), Vector3(-6, 1.6, -18.5), Vector3(6, 3.0, -20), Vector3(13, 8.5, -28), Vector3(11, 13.5, -42), Vector3(4, 10.5, -55), Vector3(3, 5.0, -68),
@@ -85,6 +86,9 @@ const TRACKS := [
 			"booths": [[66.0, 1.0, 5.0, "popcorn"], [176.0, 1.0, 4.6, "balls"], [250.0, -1.0, 4.6, "ice_cream"], [356.0, 1.0, 4.6, "popcorn"], [474.0, 1.0, 4.8, "ice_cream"], [508.0, -1.0, 4.8, "balls"]],
 			"garlands": [66.0, 78.0, 160.0, 172.0, 262.0, 274.0, 372.0, 384.0, 470.0, 482.0, 494.0],
 			"props": [["ice_cream", Vector2(112, -10), 1.0, 2.6], ["popcorn", Vector2(-70, -46), 1.0, 1.2]],
+			# More rides on the outside of the bends (tools/track_rides.gd).
+			"rides": {"tower": Vector2(73, -84), "octopus": Vector2(108, -137), "helter": Vector2(37, -174), "scooter": [Vector2(127, -27), PI * 0.5],
+				"ship": [Vector2(-82, -26), 0.0], "lukas": [Vector2(-21, -138), 0.25], "tents": 27.0},
 			"balloons": [Vector4(20, 34, -120, 1.3), Vector4(120, 26, -70, 1.2), Vector4(-90, 30, -60, 1.35), Vector4(-20, 40, 50, 1.4), Vector4(95, 38, 30, 1.2)],
 		},
 		# A side lane on the inside of the long left bend after the jump, round brick towers.
@@ -189,7 +193,10 @@ const TRACKS := [
 		"tube": {"from": 199.0, "to": 274.0, "side": 1.0, "grab": 0.9, "seconds": 5.6, "view": Vector3(-1.0, 3.4, 8.6)},
 		"grass": true, "water": [[Vector2(1.4, -26.2), 8.0, true]],
 		"bare": [[Vector2(-4, -51), Vector2(20, 8.6)], [Vector2(-40, -56), 7.4], [Vector2(62, -51), 7.4], [Vector2(76, -34), 6.8],
-			[Vector2(48, -31), 2.2], [Vector2(6, -112), 4.0], [Vector2(-6, -112), 4.0], [Vector2(-18, -112), 4.0]],
+			[Vector2(48, -31), 2.2], [Vector2(6, -112), 4.0], [Vector2(-6, -112), 4.0], [Vector2(-18, -112), 4.0],
+			[Vector2(107, -3), Vector2(8, 9)], [Vector2(-63, -55), Vector2(6, 10.5)], [Vector2(-22, -138.5), Vector2(16, 2.5)], [Vector2(-47, -103), 9.0],
+			[Vector2(15, -112.5), 4.6], [Vector2(25.5, -108), 4.6], [Vector2(-30, -14.5), Vector2(8.5, 6.6)], [Vector2(-92, -87), 7.0], [Vector2(-75, -28), 8.6],
+			[Vector2(50, 14.6), Vector2(15, 6.8)]],
 		"trees": {"max": 230, "clear": [[Vector2(28, -88), 13.0], [Vector2(9, -95), 14.0], [Vector2(-8, -93), 13.0], [Vector2(-24, -88), 11.0]]},
 		"play": {
 			"net": [104.0, 148.0], "roofs": [[155.0, Color("e3241b"), Color("ffc400")], [203.0, Color("1f6fe0"), Color("ff7412")]],
@@ -201,6 +208,14 @@ const TRACKS := [
 			"mats": [[Vector2(-40, -56), 7.2, Color("2f7fe8"), Color("ffc81e")], [Vector2(62, -51), 7.2, Color("2fb84a"), Color("ff7412")],
 				[Vector2(76, -34), 6.6, Color("8e44d8"), Color("ff8fb0")], [Vector2(6, -112), 3.8, Color("ff7412"), Color("ffc81e")],
 				[Vector2(-6, -112), 3.8, Color("2f7fe8"), Color("8fd3ff")], [Vector2(-18, -112), 3.8, Color("2fb84a"), Color("ffc81e")]],
+			# The lawns round it (tools/track_park.gd); all of them are in "bare" too.
+			"park": {
+				"castle": [Vector2(108, -3), -PI * 0.5], "ship": [Vector2(-63, -55), 0.12], "marbles": [Vector2(-22, -138.5), 0.0],
+				"splash": Vector2(-47, -103), "trampolines": [Vector2(15, -112.5), Vector2(25.5, -108)], "balls": Vector2(-29, -14.5),
+				"rocket": [Vector2(-92, -87), 1.45], "kiosk": [Vector2(-75, -28), PI * 0.5], "football": [Vector2(50, 14.6), Vector2(13, 6.2)],
+				"song": [336.0, 2.44], "kites": [[Vector2(79, 11), 15.0], [Vector2(-90, -52), 13.0]],
+				"fence": 24.0, "fence_gaps": [[Vector2(108, -3), 11.0], [Vector2(-92, -87), 8.0], [Vector2(-79, -28), 9.0]],
+			},
 		},
 	},
 	{
@@ -236,6 +251,14 @@ const TRACKS := [
 			"castle": Rect2(27.0, -103.4, 64.4, 49.4), "moat": 8.6, "island": Vector3(103.5, 27.0, 7.0),
 			"wall": [233.0, 332.0], "keep": Vector2(69, -71), "small_keep": Vector2(38, -85),
 			"umbrella": Vector2(-9, -113), "crab": [Vector2(66, 0), 0.75],
+			# What fills the dunes and the water (tools/track_cove.gd).
+			"cove": {
+				"wreck": [Vector2(-8, -50), PI * 0.5], "chest": [Vector2(-25, -52), -2.4], "serpent": [Vector2(-2, -140), 0.0], "tiki": [Vector2(-45, -115), 1.45],
+				"volley": [Vector2(-61, -34), PI * 0.5], "cafe": [Vector2(110, -46), -PI * 0.5], "kites": [Vector3(-66, -72, 15), Vector3(122, -80, 17), Vector3(60, -146, 16)],
+				"fish": [78.0, 83.0, 88.0], "whale": [Vector2(152, 66), Vector2(140, 36)], "galleon": [Vector2(158, 92), -0.9],
+				"ducks": [Vector2(22.7, -86), Vector2(22.7, -62), Vector2(34, -49.7), Vector2(95.8, -62), Vector2(95.8, -86), Vector2(64, -107.7)], "shark": [Vector2(42, -49.7), Vector2(86, -49.7)],
+				"flat": [Vector3(-8, -50, 12), Vector3(-25, -52, 4), Vector3(2, -140, 6), Vector3(12, -140, 7), Vector3(22, -140, 7), Vector3(31, -140, 7), Vector3(-45, -115, 11), Vector3(-61, -34, 10.5), Vector3(-68.4, -34, 7), Vector3(110, -46, 9)],
+			},
 		},
 	},
 	{
@@ -465,7 +488,8 @@ const TRACKS := [
 		},
 		"xmas_room": {   # tools/track_xmas_room.gd
 			"village": Vector2(1, -25), "castle": Vector2(39, -50), "fire": -66.0, "globe": Vector2(-72, -17), "wreath": Vector2(-37, 24),
-			"snowmen": Vector2(75, 6), "horse": Vector2(-64, -58),
+			"snowmen": Vector2(75, 6), "horse": Vector2(-64, -58), "pyramid": Vector2(76, -80), "machine": [Vector2(34, -65.5), PI],
+			"wall_gifts": [[Vector2(61, -88), 4.2, 0.0], [Vector2(56, -89.6), 3.4, 0.0], [Vector2(60, -88.4), 2.6, 4.3], [Vector2(50.5, -90), 3.8, 0.0], [Vector2(65.5, -88.5), 3.2, 0.0], [Vector2(79, -66), 4.6, 0.0], [Vector2(82.5, -61), 3.4, 0.0], [Vector2(79.5, -65.4), 2.8, 4.7]],
 			"guards": [[Vector2(-49, -74), 1.2], [Vector2(-52, -66), 1.4], [Vector2(-49, -27), 1.4], [Vector2(-49, -33), 1.4], [Vector2(18, -72), 0.2], [Vector2(-8, -72), 0.0]],
 			"stars": [Vector3(-14, 27, -58), Vector3(22, 24, -40), Vector3(-68, 25, 8), Vector3(72, 24, -30), Vector3(8, 23, 24), Vector3(70, 28, -70)],
 		},

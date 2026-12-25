@@ -132,7 +132,7 @@ func _live(a: Animal, delta: float) -> void:
 		var to := a.root.global_transform.affine_inverse() * kart.global_position
 		near = 1.0
 		want = clampf(atan2(to.x, to.z), -1.0, 1.0)
-		if a.excited > 0.6 and float(_wait[a.kind]) <= 0.0 and _voices.has(a.kind):
+		if a.excited > 0.6 and _voices.has(a.kind) and float(_wait[a.kind]) <= 0.0:
 			_wait[a.kind] = randf_range(5.0, 9.0)
 			var voice: AudioStreamPlayer3D = _voices[a.kind]
 			voice.global_position = a.home + Vector3(0, 1.5, 0)
