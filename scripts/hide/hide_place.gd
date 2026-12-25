@@ -20,6 +20,7 @@ const GUESTS := [["frog", 1.7, "boing", 1.5], ["balloons"], ["duckling", 1.7, "q
 	["hedgehog", 1.6, "giggle", 1.4], ["hen", 2.0, "cluck", 1.1], ["butterflies"], ["pig", 2.1, "oink", 1.2],
 	["stars"], ["sheep", 2.2, "baa", 1.2], ["alien_green", 1.9, "chime", 1.3], ["gnome_wave", 2.2, "whistle", 1.1]]
 const OPEN_ANGLE := -1.85
+const ROOM := 2.9                 ## metres a kart keeps from the middle of an opened one
 
 var kind := "hide_box"
 var guest := 0                    ## which of GUESTS lives here while nobody hides in it
@@ -38,6 +39,8 @@ var _shake := 0.0
 var _hop: Tween
 var _one: RescueActor
 var _flying: Array[Node3D] = []
+var _pushed := Vector3.ZERO       ## a kart has shoved it aside (own space)
+var _guest_hop := 0.0
 
 func setup(p_kind: String, p_guest: int) -> void:
 	kind = p_kind
@@ -128,6 +131,24 @@ func giggle(db: float, pitch: float) -> void:
 func shake(seconds := 0.7) -> void:
 	_shake = maxf(_shake, seconds)
 
+## A kart comes too close: the thing is light and slides aside, its guest jumps over the kart.
+func make_way(kart_at: Vector3, delta: float) -> void:
+	var off := to_local(kart_at)
+	if absf(off.y) > 3.0:
+		return
+	off.y = 0.0
+	var away := _pushed - off
+	if away.length() < ROOM:
+		var way := away.normalized() if away.length() > 0.2 else Vector3.RIGHT
+		_pushed += way * (ROOM - away.length()) * minf(1.0, 14.0 * delta)
+		_pushed = _pushed.limit_length(4.5)
+	if _one and _one.dancing and _guest_hop <= 0.0 and Vector2(_one.position.x - off.x, _one.position.z - off.z).length() < 2.6:
+		_guest_hop = 1.0
+		_one.stop_dancing()
+		say(self, "boing", -6.0, 1.4)
+		var one := _one
+		_one.hop_to(_one.position, 3.4, 0.8, false).tween_callback(func() -> void: one.dancing = true)
+
 ## The lid flies up. An empty one lets its surprise out.
 func reveal() -> void:
 	open = 0.0
@@ -139,6 +160,7 @@ func reveal() -> void:
 func shut() -> void:
 	open = -1.0
 	taken = false
+	_pushed = Vector3.ZERO
 	looking = 0.0
 	if _one:
 		_one.queue_free()
@@ -164,7 +186,7 @@ func _surprise() -> void:
 	var up := _one.hop_to(Vector3(0, top + 0.1, 0.1), 1.9, 0.6, false)
 	up.tween_interval(0.5)
 	up.tween_callback(func() -> void:
-		var down := _one.hop_to(Vector3(randf_range(-0.8, 0.8), 0, 3.3), 2.0, 0.7, false)
+		var down := _one.hop_to(Vector3(2.7 if guest % 2 else -2.7, 0, 1.6), 2.0, 0.7, false)
 		down.tween_callback(func() -> void: _one.dancing = true))
 
 func _let_balloons(top: float) -> void:
@@ -233,6 +255,9 @@ func _float_up(thing: Node3D, from: Vector3, way: Vector3, seconds: float, late:
 func _process(delta: float) -> void:
 	_time += delta
 	_shake = maxf(_shake - delta, 0.0)
+	_guest_hop -= delta
+	_model.position.x = _pushed.x
+	_model.position.z = _pushed.z
 	_model.rotation.z = sin(_time * 34.0) * 0.06 * minf(_shake * 3.0, 1.0)
 	_peep = move_toward(_peep, looking if is_shut() else 0.0, delta * 4.0)
 	if open >= 0.0:

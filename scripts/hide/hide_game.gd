@@ -15,7 +15,13 @@ const COUNT_TO := 10
 const COUNT_SECONDS := 1.75      ## per number, while the other one looks for a place
 const COUNT_FAST := 0.34         ## ... once he sits in it
 const COUNT_ALONE := 0.95        ## a toy hides quicker
-const OPEN_RADIUS := 3.6         ## metres from a hiding place (flat) to open it
+## Metres from a hiding place (flat) to open it: early, so it happens in front of him, and he rolls
+## on slowly while somebody jumps out.
+const OPEN_RADIUS := 7.0
+const FIND_RADIUS := 5.0
+const LOOK_SECONDS := 1.7
+const TOO_NEAR := 18.0           ## who has not hidden by himself is not put closer to the seeker than this
+const LOOK_SPEED := 0.3
 const FOUND_SECONDS := 4.6
 const SLOTS := 14                ## hiding places about the world
 const SLOT_GAP := 13.0
@@ -45,12 +51,12 @@ var hud: HideHud
 var seek_times: Array[float] = []
 var opened := 0                  ## surprises let out so far
 
+var _near := Vector2.ZERO        ## how the cameras stand while driving: distance, height
+var _look_left := 0.0            ## the seeker rolls slowly: something jumps out in front of him
 var _count_wait := 0.0
 var _giggle := 0.0
 var _toys: Array = []
 var _toy: RescueActor
-var _toy_of := {}                ## what the found toys are, for bedtime
-var _spots: Array[Vector3] = []  ## where hiding places can stand
 var _dream: HidePlace            ## the kid who hides is led there while his stick rests
 var _place_fields := {}          ## HidePlace -> field
 var _rng := RandomNumberGenerator.new()
@@ -67,6 +73,7 @@ func _ready() -> void:
 		_toys[j] = swap
 	for id: String in friends:
 		(friends[id] as ToyFriend).quiet()
+	_near = Vector2(views[0].distance, views[0].height)
 	hud = HideHud.new(self)
 	var overlay := CanvasLayer.new()
 	overlay.layer = 9
@@ -92,11 +99,11 @@ func _build_overlay() -> void:
 func _build_map() -> void:
 	super()
 	_fields.clear()
-	_spots = _good_spots()
+	var spots := _good_spots()
 	var kinds: Array = KINDS_IN.get(Game.world.id if Game.world else "", KINDS_ROOM)
 	var first := _rng.randi_range(0, HidePlace.GUESTS.size() - 1)
-	for k in _spots.size():
-		var place := _new_place(kinds[(k + first) % kinds.size()], _spots[k], first + k * 5)
+	for k in spots.size():
+		var place := _new_place(kinds[(k + first) % kinds.size()], spots[k], first + k * 5)
 		places.append(place)
 	_begin_round()
 
@@ -122,9 +129,9 @@ func _good_spots() -> Array[Vector3]:
 		var at := map.center(i)
 		var walls := 0
 		var close := false
-		for ring in [1, 2]:
-			for k in 8:
-				var a := k * TAU / 8.0
+		for ring in [1, 2, 3]:
+			for k in 12:
+				var a := k * TAU / 12.0
 				var j := map.cell_at(at + Vector3(cos(a), 0, sin(a)) * ring * OpenMap.CELL + Vector3(0, 0.2, 0))
 				var free := j >= 0 and map.is_free(j) and absf(map.height[j] - at.y) < 0.5
 				if not free:
@@ -132,9 +139,9 @@ func _good_spots() -> Array[Vector3]:
 					close = close or ring == 1
 		if close:
 			continue
-		if walls >= 2 and walls <= 5:
+		if walls >= 2 and walls <= 8:   # something behind it, but room for the karts and their cameras
 			cosy.append(at)
-		elif walls == 0:
+		elif walls < 2:
 			open.append(at)
 	var out: Array[Vector3] = []
 	for list: Array[Vector3] in [cosy, open]:
@@ -169,7 +176,9 @@ func _begin_round() -> void:
 	number = 0
 	_count_wait = 1.1
 	spot = null
-	_toy = null
+	if _toy:   # it goes home behind the curtain
+		_toy.create_tween().tween_callback(_toy.queue_free).set_delay(0.8)
+		_toy = null
 	for place in places:
 		if not place.is_shut():
 			place.shut()
@@ -294,7 +303,7 @@ func _count(delta: float) -> void:
 	number += 1
 	if number > COUNT_TO:
 		if spot == null:
-			_slip_in()
+			_slip_in(true)
 		_go(Part.SEEK)
 		_giggle = 3.0
 		seeker.kart.frozen = false
@@ -310,13 +319,18 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 ## The hider's kart shrinks into a hiding place: the one next to him, or a new one right here.
-func _slip_in() -> void:
+## `late`: he has not chosen one, the counting is over.
+func _slip_in(late := false) -> void:
 	if hider == null:
 		spot = _pick_place(seeker.kart.ground_position(), 16.0, 75.0)
 		spot.taken = true
 		spot.shake(0.4)
 		return
 	var here := hider.kart.ground_position()
+	if late and _flat(here, seeker.kart.ground_position()) < TOO_NEAR:
+		# He only drove round the other one: a hiding place a little further off takes him in.
+		spot = _pick_place(seeker.kart.ground_position(), TOO_NEAR, 45.0)
+		here = spot.global_position
 	for place in places:
 		if place.is_shut() and _flat(place.global_position, here) < 5.0 and absf(place.global_position.y - here.y) < SAME_FLOOR:
 			spot = place
@@ -328,13 +342,22 @@ func _slip_in() -> void:
 		spot.scale = Vector3.ONE * 0.01
 		spot.create_tween().tween_property(spot, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	spot.taken = true
-	hider.kart.place(Transform3D(Basis(Vector3.UP, spot.rotation.y), spot.global_position))
+	# He sits with his back to the way out: so his camera stands in front and he sees his own eyes blink.
+	hider.kart.place(Transform3D(Basis(Vector3.UP, spot.rotation.y + PI), spot.global_position))
+	_step_back(hider, true)
 	hider.kart.frozen = true
 	hider.kart.intent.clear()
 	_shrink(hider, true)
 	spot.hop(0.9)
 	UiKit.play(self, "plop", -2.0)
 	hud.hidden_now(hider)
+
+## The hidden one's camera stands a little further off, or the box would fill his half.
+func _step_back(e: Explorer, away: bool) -> void:
+	var view := views[explorers.find(e)]
+	var tween := create_tween().set_parallel()
+	tween.tween_property(view, "distance", _near.x + (2.6 if away else 0.0), 0.6)
+	tween.tween_property(view, "height", _near.y + (0.9 if away else 0.0), 0.6)
 
 func _shrink(e: Explorer, small: bool) -> void:
 	var visual := e.kart.visual
@@ -367,13 +390,21 @@ func _seek(delta: float) -> void:
 		_heart.position = spot.global_position + Vector3(0, 7.0 + sin(play_time * 3.0) * 0.5, 0)
 		_heart.rotation.y += delta * 1.6
 	var pos := seeker.kart.ground_position()
+	_look_left -= delta
+	seeker.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class] * lerpf(1.0, LOOK_SPEED, smoothstep(0.0, 0.5, _look_left))
 	for place in places:
-		if place.is_shut() and _flat(place.global_position, pos) < OPEN_RADIUS and absf(place.global_position.y - pos.y) < SAME_FLOOR:
+		if not place.is_shut():
+			place.make_way(pos, delta)
+			continue
+		if _flat(place.global_position, pos) < (FIND_RADIUS if place == spot else OPEN_RADIUS) and absf(place.global_position.y - pos.y) < SAME_FLOOR:
 			if place == spot:
 				_find()
 				return
+			if _look_left > 0.5:
+				continue  # one after the other
 			opened += 1
 			place.reveal()
+			_look_left = LOOK_SECONDS
 			_hop(seeker)
 			seeker.kart.rumble_requested.emit(0.3, 0.15, 0.15)
 
@@ -395,17 +426,21 @@ func _find() -> void:
 	if _heart:
 		_heart.queue_free()
 		_heart = null
+	_look_left = 0.0
+	seeker.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
 	seeker.kart.frozen = true
 	seeker.kart.intent.clear()
 	spot.reveal()
 	HidePlace.confetti(world, spot.mouth() + Vector3(0, 1.0, 0))
 	UiKit.play(self, "fanfare", -4.0)
 	UiKit.play(self, "applause", -8.0)
-	var out := spot.global_position + spot.global_basis.z * 4.2
+	_turn_to(seeker, spot.global_position)
+	var out := _landing()
 	if hider:
 		_shrink(hider, false)
+		_step_back(hider, false)
 		var turn := Basis(Vector3.UP, spot.rotation.y)
-		hider.kart.place(Transform3D(turn, map.open_spot(out) if not map.is_free(map.cell_at(out + Vector3(0, 0.2, 0))) else out))
+		hider.kart.place(Transform3D(turn, out))
 		hider.kart.drop_in(2.6, 0.55)
 		hider.kart.frozen = true
 	else:
@@ -427,6 +462,40 @@ func _find() -> void:
 				if is_instance_valid(e.kart) and e.kart.visual.driver:
 					e.kart.visual.driver.set_cheering(false))
 	hud.found(round_nr)
+
+## Where the found one jumps to: beside the hiding place on its open side, not onto the seeker.
+func _landing() -> Vector3:
+	var from := seeker.kart.ground_position()
+	var best := map.open_spot(spot.global_position)
+	var most := -INF
+	for k in 9:
+		var at := spot.global_position + spot.global_basis.z.rotated(Vector3.UP, (k - 4) * 0.35) * 4.4
+		var cell := map.cell_at(at + Vector3(0, 0.2, 0))
+		if not map.is_free(cell) or absf(map.height[cell] - spot.global_position.y) > 0.5:
+			continue
+		var room := minf(_flat(at, from), 4.2) - absf(k - 4) * 0.12
+		if room > most:
+			most = room
+			best = at
+	return best
+
+## A jump round to see who it was.
+func _turn_to(e: Explorer, at: Vector3) -> void:
+	var here := e.kart.ground_position()
+	var way := at - here
+	way.y = 0.0
+	if way.length() < 0.5:
+		return
+	e.kart.place(Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), here))
+	e.kart.frozen = true
+	e.kart.drop_in(1.3, 0.45)
+
+## Bedtime for the toy that was found last, too.
+func _dim_lights() -> void:
+	super()
+	if _toy:
+		_toy.stop_dancing()
+		_toy.body.rotation.z = 0.25
 
 ## A soft red heart over the hiding place, seen above the furniture.
 func _make_heart() -> Node3D:
