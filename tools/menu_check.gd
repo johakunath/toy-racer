@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 17:
+	if _album_step < 20:
 		_album_step += 1
 		_check_album()
 		return false
@@ -301,6 +301,29 @@ func _check_album() -> void:
 			last.pressed.emit()
 			_expect("a press picks a kept drawing", menu.get("_drawing") != null and menu.get("_drawing").number == 3)
 			_action("ui_cancel")
+			_game.set("_settings", ConfigFile.new())
+		18:
+			# "Entdecken": look for the lost things, or play hide-and-seek in the same worlds.
+			(menu.get("_mode_buttons")[3] as Button).grab_focus()
+			_action("ui_accept")
+		19:
+			_expect("the Entdecken card opens its page", menu.get("_page") == 1 and _game.mode == 3)
+			var play: Array = menu.get("_hide_buttons")
+			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 2)
+			_expect("looking for the lost things is picked at first", (play[0] as Button).button_pressed and _game.open_scene() == _game.EXPLORE_SCENE)
+			(play[1] as Button).button_pressed = true
+			play[1].pressed.emit()
+			_expect("Verstecken starts its own scene", _game.open_scene() == _game.HIDE_SCENE)
+			for k in _game.worlds.size():
+				(menu.get("_world_buttons")[k] as Button).pressed.emit()
+				var own: bool = _game.worlds[k].mode_scene != ""
+				_expect("%s: %s" % [_game.worlds[k].id, "keeps its own game" if own else "can be played"], (menu.get("_hide_block") as Control).visible != own
+						and _game.open_scene() == (_game.worlds[k].mode_scene if own else _game.HIDE_SCENE))
+			_expect("a world's sticker means the lost things", _game.play_sticker("world_garten") and not _game.hiding)
+			_game.hiding = false
+			_game.world = _game.worlds[0]
+			_action("ui_cancel")
+		20:
 			_game.mode = 1
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()

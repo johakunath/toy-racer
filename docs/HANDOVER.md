@@ -2,6 +2,28 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: Verstecken, hide-and-seek in the open worlds (cloud session)
+
+![](img/verstecken-2026-12-25.jpg)
+
+On the Entdecken page there is a new choice "Spiel": **Suchen** (the lost things, as before) or **Verstecken**. It works in the living
+room, Spielzeugstadt, Garten and Kinderzimmer; the Sandkasten keeps its own game.
+
+1. **Hiding:** one half of the screen becomes a blue curtain with two shut eyes ("Augen zu!") and counts to ten. Meanwhile the other one
+   drives off and presses his button: his kart slips into the box, barrel, bush ... beside him, or into a new one on the spot. Who does
+   not press is hidden at ten. Once he sits, the count gets fast. **Both see the same projector: the seeker really has to close his eyes.**
+2. **Looking:** about 14 hiding places stand around. Every one holds somebody: a frog, a hen, balloons, soap bubbles, stars. From the
+   right one two eyes look out and giggle. The hidden one moves the eyes with his stick and laughs with his button.
+3. **Found:** confetti, both cheer, and they swap. After four rounds it is bedtime, "Gute Nacht".
+
+- **No losing, no timer.** After 24 s the gentle pull leads to the right place, after 36 s a red heart floats over it, and from 42 s on
+  the kart drives there even when he holds one key. While he counts, every key makes a bubble.
+- **Alone** he looks for four of his toys (bear, lion, rabbit, snail ...).
+- Code: `scripts/hide/`. New models `hide_gift`, `hide_basket` (`tools/blender/build_mission_toys.py`), icon `hide`.
+  Checks: eight "Verstecken" runs in `check.ps1`; by hand `--mode=hide --world=<id>`.
+- **Not tested:** whether the giggle can be heard from its direction on your speakers.
+- **Couch test:** does he keep his eyes shut? Does he want to hide or to seek? Does he find you before the heart comes?
+
 ## 25 Dec 2026: Malen, paint your own race track (cloud session)
 
 ![](img/malen-2026-12-25.jpg)

@@ -26,6 +26,8 @@ k.COLOURS.update({
     "p1": ("ff5a4f", 0.7, 0.0), "p2": ("fff6e6", 0.7, 0.0), "p3": ("3f97f0", 0.7, 0.0), "p4": ("ffcb2e", 0.7, 0.0), "cord": ("f5efe0", 0.8, 0.0),
     "n0": ("ff4b3e", 0.25, 0.0), "n1": ("ff8a1f", 0.25, 0.0), "n2": ("ffc61a", 0.25, 0.0), "n3": ("35b84a", 0.25, 0.0), "n4": ("ff4fa3", 0.25, 0.0), "n5": ("9a62ee", 0.25, 0.0),
     "earth": ("9b6a3e", 0.95, 0.0), "earth2": ("7f5430", 0.95, 0.0),
+    "gift": ("8b5cf0", 0.4, 0.0), "gift2": ("7a49e6", 0.4, 0.0), "dots": ("d9c8ff", 0.5, 0.0), "ribbon": ("ffcf33", 0.3, 0.0),
+    "wicker": ("dcae6c", 0.8, 0.0), "wicker2": ("b98343", 0.85, 0.0), "sock": ("ff5a6e", 0.85, 0.0), "sock2": ("fff6e6", 0.85, 0.0),
 })
 UP = (0, 1, 0)
 
@@ -211,7 +213,57 @@ def hide_bucket():
     join("base")
 
 
+def hide_gift():
+    """A present: the lid with its bow comes off."""
+    w, h = 2.3, 1.75
+    outer = [[Vector((x * w / 2, y, z * w / 2 * 0.9)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y in (0.0, h)]
+    inner = [[Vector((x * (w / 2 - 0.06), y, z * (w / 2 * 0.9 - 0.06))) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y in (h, 0.08)]
+    loops(outer + inner, "gift", bevel=0.03)
+    for q in range(5):
+        for r in range(3):
+            for s in (-1, 1):
+                ball(((q - 2) * 0.46 + (0.12 if r % 2 else -0.1), 0.35 + r * 0.5, s * w / 2 * 0.9), (0.09, 0.09, 0.02), "dots", 12)
+    box((0, h / 2, 0), (0.42, h + 0.01, w * 0.9 + 0.05), "ribbon", 0.01)
+    box((0, h / 2, 0), (w + 0.05, h + 0.01, 0.42), "ribbon", 0.01)
+    join("base")
+    box((0, h + 0.14, 0), (w + 0.16, 0.34, w * 0.9 + 0.16), "gift2", 0.05)
+    box((0, h + 0.15, 0), (0.42, 0.35, w * 0.9 + 0.2), "ribbon", 0.02)
+    box((0, h + 0.15, 0), (w + 0.2, 0.35, 0.42), "ribbon", 0.02)
+    for s in (-1, 1):
+        pts = [(0, h + 0.34, 0), (s * 0.35, h + 0.72, 0.1), (s * 0.85, h + 0.86, 0.05), (s * 0.95, h + 0.55, 0), (s * 0.45, h + 0.38, -0.02), (0, h + 0.36, 0)]
+        tube(pts, 0.13, "ribbon", 12, 6)
+        tube([(0, h + 0.36, 0), (s * 0.4, h + 0.38, 0.45), (s * 0.7, h + 0.34, 0.95)], 0.09, "ribbon", 10, 5)
+    ball((0, h + 0.45, 0), (0.2, 0.17, 0.2), "ribbon", 18)
+    join("lid", (0, h, -w / 2 * 0.9))
+
+
+def hide_basket():
+    """A round wicker basket with a lid; a sock hangs over the rim."""
+    lathe((0, 0, 0), UP, [(0, 0.0), (0, 0.98), (0.1, 1.04), (0.8, 1.16), (1.55, 1.22), (1.55, 1.1), (0.3, 0.92), (0.3, 0)], "wicker", 40, 40)
+    for r in range(8):
+        y = 0.14 + r * 0.185
+        rad = 1.045 + (y - 0.1) * 0.125
+        n = 30
+        for q in range(n):
+            if (q + r) % 2:
+                continue
+            a = 2 * math.pi * q / n
+            b = 2 * math.pi * (q + 1) / n
+            tube([(math.cos(a) * rad, y, math.sin(a) * rad), (math.cos((a + b) / 2) * (rad + 0.06), y, math.sin((a + b) / 2) * (rad + 0.06)), (math.cos(b) * rad, y, math.sin(b) * rad)], 0.075, "wicker2" if r % 2 else "wicker", 8, 3)
+    tube([(math.cos(a) * 1.2, 1.56, math.sin(a) * 1.2) for a in (2 * math.pi * q / 36 for q in range(37))], 0.1, "wicker2", 10, 2)
+    for s in (-1, 1):
+        tube([(s * 1.16, 1.0, -0.4), (s * 1.42, 1.12, -0.2), (s * 1.42, 1.12, 0.2), (s * 1.16, 1.0, 0.4)], 0.08, "wicker2", 10, 5)
+    tube([(0.75, 1.7, 0.86), (0.82, 1.66, 1.12), (0.86, 1.2, 1.24), (0.98, 0.92, 1.3)], 0.17, "sock", 14, 6)
+    ball((1.0, 0.9, 1.3), (0.2, 0.17, 0.2), "sock2", 16)
+    join("base")
+    cyl((0, 1.6, 0), (0, 1.74, 0), 1.24, "wicker", 1.18, 40, 0.04)
+    for r in (0.35, 0.68, 1.0):
+        tube([(math.cos(a) * r, 1.76, math.sin(a) * r) for a in (2 * math.pi * q / 32 for q in range(33))], 0.06, "wicker2", 8, 2)
+    ball((0, 1.92, 0), (0.24, 0.2, 0.24), "wood", 18)
+    join("lid", (0, 1.6, -1.18))
+
+
 TOYS = {"pad": pad, "tower": tower, "numbers": numbers, "parachute": parachute, "magnifier": magnifier, "hide_barrel": hide_barrel,
-        "hide_bush": hide_bush, "hide_box": hide_box, "hide_log": hide_log, "hide_bucket": hide_bucket}
+        "hide_bush": hide_bush, "hide_box": hide_box, "hide_log": hide_log, "hide_bucket": hide_bucket, "hide_gift": hide_gift, "hide_basket": hide_basket}
 os.makedirs(os.path.abspath(args.out), exist_ok=True)
 k.build_all(TOYS, args.only, args.out)
