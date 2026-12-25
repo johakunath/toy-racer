@@ -316,6 +316,8 @@ func drawings() -> Array[Drawing]:
 
 func keep_drawing(drawing: Drawing) -> void:
 	var all: Array = _settings.get_value("family", "drawings", []).duplicate()
+	drawing.number = int(_settings.get_value("family", "drawn", 0)) + 1
+	_settings.set_value("family", "drawn", drawing.number)
 	all.push_front(drawing.to_dict())
 	_settings.set_value("family", "drawings", all.slice(0, DRAWINGS))
 	_save()

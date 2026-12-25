@@ -61,7 +61,8 @@ def main() -> int:
     if not opts.only:
         _, out = run(["--import"])
         report("Import project", not script_errors(out), "\n".join(script_errors(out)))
-        for script, word in (("parse_check", "PARSE CHECK"), ("input_check", "INPUT CHECK"), ("menu_check", "MENU CHECK")):
+        for script, word in (("parse_check", "PARSE CHECK"), ("input_check", "INPUT CHECK"), ("menu_check", "MENU CHECK"),
+                             ("drawn_track_check", "DRAWN TRACK CHECK")):
             _, out = run(["--fixed-fps", "60", "--script", f"res://tools/{script}.gd"])
             report(word, f"{word}: PASS" in out and not script_errors(out),
                    "\n".join(line for line in out.splitlines() if word in line or "ERROR" in line))

@@ -9,6 +9,8 @@ var dots := {}                           ## colour -> Vector2 (metres on the she
 var line := PackedVector2Array()         ## the line so far (or the whole one)
 var beckon := 0.0                        ## 0..1: how much the flag calls
 
+static var _textures := {}
+
 var _time := 0.0
 
 func _init(p_drawing: Drawing = null) -> void:
@@ -21,6 +23,12 @@ func _process(delta: float) -> void:
 	if not dots.is_empty() or beckon > 0.0:
 		_time += delta
 		queue_redraw()
+
+## Kept, because a drawn texture has to live as long as the picture shows.
+static func _texture(kind: String) -> Texture2D:
+	if not _textures.has(kind):
+		_textures[kind] = load(Drawing.PICTURE % kind)
+	return _textures[kind]
 
 func _at(p: Vector2) -> Vector2:
 	var room := size - Vector2(16, 16)
@@ -48,7 +56,7 @@ func _draw() -> void:
 		for picture in drawing.pictures:
 			var tall: float = Drawing.TALL[picture["kind"]] * fit * 1.25
 			var foot := _at(picture["at"])
-			draw_texture_rect(load(Drawing.PICTURE % picture["kind"]), Rect2(foot - Vector2(tall * 0.5, tall * 0.8), Vector2(tall, tall)), false)
+			draw_texture_rect(_texture(picture["kind"]), Rect2(foot - Vector2(tall * 0.5, tall * 0.8), Vector2(tall, tall)), false)
 	if beckon > 0.0 and not line.is_empty():
 		var beat := 0.5 + 0.5 * sin(_time * 7.0)
 		draw_arc(_at(line[0]), (6.0 + 3.0 * beat) * fit, 0.0, TAU, 32, Color(UiKit.SUN, beckon), 5.0, true)

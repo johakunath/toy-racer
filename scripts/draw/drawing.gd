@@ -17,6 +17,7 @@ const HALF := {
 var line := PackedVector2Array()       ## from the flag round to the flag
 var color := Color("e8402f")
 var pictures: Array[Dictionary] = []   ## {"kind", "at": Vector2, "turn": radians}
+var number := 0                        ## the how many-th track the family painted
 
 static func kinds() -> Array:
 	return TALL.keys()
@@ -24,14 +25,15 @@ static func kinds() -> Array:
 func add_picture(kind: String, at: Vector2, turn: float) -> void:
 	pictures.append({"kind": kind, "at": at, "turn": turn})
 
-## For the settings file. Every third point is plenty: the line gets rounded anyway.
+## For the settings file.
 func to_dict() -> Dictionary:
-	return {"line": line, "color": color, "pictures": pictures}
+	return {"line": line, "color": color, "pictures": pictures, "number": number}
 
 static func from_dict(data: Dictionary) -> Drawing:
 	var d := Drawing.new()
 	d.line = data.get("line", PackedVector2Array())
 	d.color = data.get("color", d.color)
+	d.number = data.get("number", 0)
 	for p: Dictionary in data.get("pictures", []):
 		if TALL.has(p.get("kind", "")):
 			d.pictures.append(p)

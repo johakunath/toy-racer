@@ -217,11 +217,26 @@ func _rows() -> Array:
 			continue
 		if k % 2 == 0:
 			stars.append([s, [-1.5, 1.5] if k % 4 == 0 else [0.0]])
-		else:
+		elif _bend_after(s) < 0.045:
 			# Turbo arrows only where the road runs straight on: never into a corner.
-			var bend := 0.0
-			for ahead in 24:
-				bend = maxf(bend, absf(_curv[(int(s / STEP) + ahead) % _count]))
-			if bend < 0.045:
-				pads.append([s, [[-1.4], [0.0], [1.4]][k % 3]])
+			pads.append([s, [[-1.4], [0.0], [1.4]][k % 3]])
+	if pads.is_empty():
+		# All corners: the straightest bit there is gets one, in the middle.
+		var best := -1.0
+		for s in range(20, int(_length) - 26, 2):
+			if line.jump_s > 0.0 and s > line.jump_s - 22.0 and s < line.jump_s + 26.0:
+				continue
+			if stars.any(func(row: Array) -> bool: return absf(row[0] - s) < 7.0):
+				continue
+			if best < 0.0 or _bend_after(s) < _bend_after(best):
+				best = s
+		if best > 0.0:
+			pads.append([best, [0.0]])
 	return [stars, pads]
+
+## The tightest bend (1/m) in the 18 m after `s`.
+func _bend_after(s: float) -> float:
+	var bend := 0.0
+	for ahead in 24:
+		bend = maxf(bend, absf(_curv[(int(s / STEP) + ahead) % _count]))
+	return bend

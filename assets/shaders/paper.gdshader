@@ -3,6 +3,8 @@ shader_type spatial;
 // and water a child has scribbled on it. Far away the meadow closes up to the hills in the sky.
 #include "surface.gdshaderinc"
 #include "crayon.gdshaderinc"
+global uniform float night;
+global uniform float wetness;
 
 uniform float squares = 3.2;     // metres
 uniform float scribbles = 1.0;   // 0 = the empty sheet
@@ -26,7 +28,7 @@ void fragment() {
 	vec2 g = abs(fract(p / squares + 0.5) - 0.5) * squares;
 	vec2 w = fwidth(p) * 0.8;
 	vec2 ruled = (1.0 - smoothstep(vec2(0.03), vec2(0.03) + w + 0.01, g)) * clamp(0.05 / max(w, vec2(0.01)), 0.0, 1.0);
-	c = mix(c, vec3(0.3, 0.52, 0.8), max(ruled.x, ruled.y) * 0.5);
+	c = mix(c, vec3(0.3, 0.52, 0.8), max(ruled.x, ruled.y) * 0.62);
 	if (scribbles > 0.0) {
 		// Meadows: each patch is filled with strokes in a direction of its own.
 		vec3 big = texture(noise_tex, p * 0.0052 + 0.13).rgb;
@@ -46,6 +48,8 @@ void fragment() {
 		c = mix(c, vec3(0.95, 0.62, 0.05), wax(turn(p, 1.1), 0.5, 0.55) * sunny * scribbles);
 	}
 	ALBEDO = c;
+	// Paper is whiter than the tone mapping lets a lit surface be, without bleaching the wax.
+	EMISSION = c * mix(0.3, 0.02, night) * (1.0 - 0.6 * wetness);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.2;
 }

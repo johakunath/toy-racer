@@ -57,6 +57,11 @@ $errors = Get-ScriptErrors $r.Output
 $ok = ($r.Output -match 'MENU CHECK: PASS') -and ($errors.Count -eq 0)
 Report 'Menu flow, two-player race, pause and map soundtracks' $ok (@($r.Output -split "`r?`n" | Where-Object { $_ -match 'MENU CHECK|ERROR' }))
 
+$r = Invoke-Godot @('--headless', '--script', 'res://tools/drawn_track_check.gd')
+$errors = Get-ScriptErrors $r.Output
+$ok = ($r.Output -match 'DRAWN TRACK CHECK: PASS') -and ($errors.Count -eq 0)
+Report 'Malen: scribbled lines become roads' $ok (@($r.Output -split "`r?`n" | Where-Object { $_ -match 'DRAWN TRACK CHECK|FAIL|ERROR' }))
+
 # --- 3. Headless runs of the race scene --------------------------------------------------------
 $scenarios = @(
     @{ Name = 'Kurvenkurs: 2 kids (hands off) + 3 AI, Kid speed'; Args = @('--track=kurvenkurs', '--input=none', '--speed=0') }
@@ -122,6 +127,16 @@ if (-not $Quick) {
         @{ Name = 'Sandkasten: 1 kid holding left, Kid speed'; Args = @('--mode=explore', '--world=sandkasten', '--players=1', '--input=left', '--speed=0') },
         @{ Name = 'Sandkasten: 2 kids mashing buttons, Kid speed'; Args = @('--mode=explore', '--world=sandkasten', '--input=random', '--speed=0') },
         @{ Name = 'Sandkasten: kid + full-mode driver, Fast speed'; Args = @('--mode=explore', '--world=sandkasten', '--control=mixed', '--input=random', '--speed=2') },
+        @{ Name = 'Malen: 2 kids (hands off) paint a line and race on it, Kid speed'; Args = @('--mode=draw', '--input=none', '--speed=0', '--laps=3') },
+        @{ Name = 'Malen: 2 kids holding left paint and race, Kid speed'; Args = @('--mode=draw', '--input=left', '--speed=0', '--laps=3') },
+        @{ Name = 'Malen: 2 kids mashing buttons paint and race, Kid speed'; Args = @('--mode=draw', '--input=random', '--speed=0', '--laps=3') },
+        @{ Name = 'Malen: kid + full-mode driver paint and race, Fast speed'; Args = @('--mode=draw', '--control=mixed', '--input=left', '--speed=2', '--laps=3') },
+        @{ Name = 'Malen: 1 kid alone paints and races, in the rain'; Args = @('--mode=draw', '--players=1', '--input=random', '--speed=0', '--laps=3', '--weather=1') },
+        @{ Name = 'Painted track (round): 2 kids holding right, Kid speed'; Args = @('--mode=race', '--drawing=0', '--input=right', '--speed=0', '--laps=3') },
+        @{ Name = 'Painted track (an eight, one bridge): 2 kids (hands off) + 3 AI, Kid speed'; Args = @('--mode=race', '--drawing=1', '--input=none', '--speed=0', '--laps=3') },
+        @{ Name = 'Painted track (two bridges): 2 kids mashing buttons, Kid speed'; Args = @('--mode=race', '--drawing=2', '--input=random', '--speed=0', '--laps=3') },
+        @{ Name = 'Painted track (a wild scribble): kid + full-mode driver, Fast speed'; Args = @('--mode=race', '--drawing=3', '--control=mixed', '--input=left', '--speed=2', '--laps=3') },
+        @{ Name = 'Painted track (an eight) at night: 2 kids holding left, Normal speed'; Args = @('--mode=race', '--drawing=1', '--input=left', '--speed=1', '--laps=2', '--weather=2') },
         @{ Name = 'Entdecken: 2 kids (hands off), Kid speed, no helicopter'; Args = @('--mode=explore', '--input=none', '--speed=0') },
         @{ Name = 'Entdecken: 2 kids holding left, Kid speed';           Args = @('--mode=explore', '--input=left', '--speed=0') },
         @{ Name = 'Entdecken: 2 kids mashing buttons for 150 s, Kid speed'; Args = @('--mode=explore', '--input=random', '--speed=0', '--seconds=150') },

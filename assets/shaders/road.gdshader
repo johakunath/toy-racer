@@ -44,7 +44,13 @@ vec3 to_linear(vec3 c) {
 	return mix(c / 12.92, pow(max((c + 0.055) / 1.055, vec3(0.0)), vec3(2.4)), step(0.04045, c));
 }
 
+// Metres of road that are there already ("Strecke malen" unrolls the road along his line).
+instance uniform float unrolled = 100000.0;
+
 void vertex() {
+	if (UV.y > unrolled) {
+		VERTEX.y -= 14.0;   // still under the paper
+	}
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	kind = UV2.x;
@@ -587,8 +593,8 @@ void fragment() {
 			on = max(on, wax(vec2(across, along) + 5.0, 0.36 + 0.12 * patches.r, 0.4) * 0.7);
 		}
 		base = mix(ground, base * (0.86 + 0.3 * patches.b), on);
-		rough = mix(0.95, 0.55, on);
-		spec = mix(0.2, 0.45, on);
+		rough = mix(0.95, 0.68, on);
+		spec = mix(0.2, 0.35, on);
 		n = normalize(n + t_across * (texture(noise_tex, q * vec2(0.05, 1.3)).b - 0.5) * 0.35 * on);
 		ao *= mix(1.0, 0.55, smoothstep(3.25, 3.65, a));
 	} else if (mat == 39) {

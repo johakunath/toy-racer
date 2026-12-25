@@ -50,6 +50,7 @@ var _stamp := {}                 ## Explorer -> {"wait", "self", "preview", "las
 var _next_kind := 0
 var _kinds: Array = []
 var _flat: Array[Node3D] = []
+var _later: Array[Node3D] = []   ## parts of the small track that come after its road
 var _edge := Node3D.new()
 var _ring: CrayonStroke
 var _flag := Node3D.new()
@@ -351,7 +352,14 @@ func stamp(e: Explorer) -> void:
 	at = at.clamp(-room, room)
 	var kind: String = _kinds[_next_kind % _kinds.size()]
 	_next_kind += 1
-	drawing.add_picture(kind, at, atan2(fwd.x, fwd.y) + PI)
+	lay_picture(kind, at, atan2(fwd.x, fwd.y) + PI)
+	UiKit.play(self, "pop", -2.0)
+	_hop(e)
+	_show_next()
+
+## A picture lies flat on the sheet, its feet towards whoever painted it. `turn`: where its front looks.
+func lay_picture(kind: String, at: Vector2, turn: float) -> void:
+	drawing.add_picture(kind, at, turn)
 	var tall: float = Drawing.TALL[kind] * FLAT
 	var node := MeshInstance3D.new()
 	var quad := QuadMesh.new()
@@ -360,17 +368,13 @@ func stamp(e: Explorer) -> void:
 	node.mesh = quad
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_to_group(SurfaceLook.KEEP_GROUP)
-	# Flat on the paper, its feet towards whoever painted it.
-	var up := Vector3(fwd.x, 0, fwd.y)
+	var up := Vector3.FORWARD.rotated(Vector3.UP, turn)
 	node.transform = Transform3D(Basis(up.cross(Vector3.UP), up, Vector3.UP), Vector3(at.x, 0.012 + 0.001 * drawing.pictures.size(), at.y))
 	world.add_child(node)
 	_flat.append(node)
 	var full := node.basis
 	var tween := node.create_tween()
 	tween.tween_method(func(f: float) -> void: node.basis = full.scaled_local(Vector3.ONE * f), 0.1, 1.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	UiKit.play(self, "pop", -2.0)
-	_hop(e)
-	_show_next()
 
 func _show_next() -> void:
 	var kind: String = _kinds[_next_kind % _kinds.size()]
@@ -412,9 +416,9 @@ func _close() -> void:
 		e.assist.insist = 0.0
 		if e.kart.visual.driver:
 			e.kart.visual.driver.set_cheering(true)
-	var high := 86.0
+	var high := 74.0
 	_stage.open(Vector3(START.x, 22.0, START.y + 24.0), Vector3(START.x, 0, START.y - 4.0), 58.0)
-	_stage.move(Vector3(0, high, 52.0), Vector3(0, 0, 3.0), 52.0, HOLD_SECONDS)
+	_stage.move(Vector3(0, high, 48.0), Vector3(0, 0, 3.5), 50.0, HOLD_SECONDS)
 
 func _roll_out() -> void:
 	for e in explorers:
@@ -430,23 +434,29 @@ func _tick_show() -> void:
 				_enter(Step.RISE)
 				UiKit.play(self, "slide", -3.0)
 		Step.RISE:
-			# The road grows out of the paper, exactly over his line.
-			var u := smoothstep(0.0, 1.0, step_time / RISE_SECONDS)
-			model.position.y = lerpf(-7.0, 0.05, u)
+			# The road comes out of the paper along his line, from the start all the way round.
+			var u := ease(clampf(step_time / RISE_SECONDS, 0.0, 1.0), -1.6)
+			_unroll(u)
 			_edge.position.y = -9.0 * u
-			line.set_look(&"fade", u)
 			if step_time > RISE_SECONDS:
 				line.hide()
 				_edge.hide()
+				_flag.hide()
 				for node in _flat:
 					node.hide()
+				for node in _later:
+					node.show()
+					if node is MeshInstance3D or node.name == "StartGate":  # mugs and pencils fall from the sky
+						var tween := node.create_tween()
+						tween.tween_property(node, "position:y", node.position.y, _rng.randf_range(0.5, 1.1)).from(node.position.y + 70.0).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 				_line_up()
 				_enter(Step.STAND)
 				for k in 5:
 					get_tree().create_timer(0.12 * k, false).timeout.connect(UiKit.play.bind(self, "pop", -3.0 - k))
-				var start := model.to_global((model as Track).grid_transform(0).origin)
-				var fwd := (model as Track).grid_transform(0).basis.z
-				_stage.move(start - fwd * 17.0 + Vector3(0, 9.0, 0) + fwd.cross(Vector3.UP) * 7.0, start + fwd * 8.0, 56.0, STAND_SECONDS * 0.85)
+				# Down to the start line, where everybody waits.
+				var slot := model.transform_at(model.length - 3.0)
+				var start := slot.origin
+				_stage.move(start - slot.basis.z * 13.0 + Vector3(0, 6.5, 0), start + slot.basis.z * 9.0, 60.0, STAND_SECONDS * 0.85)
 		Step.STAND:
 			_stand_cards(clampf(step_time / 1.5, 0.0, 1.0))
 			if step_time > STAND_SECONDS:
@@ -475,17 +485,30 @@ func _make_track() -> void:
 			body.free()
 	_stand_cards(0.0)
 	model.scale = Vector3.ONE / painted.scale
-	model.position = Vector3(painted.middle.x, -7.0, painted.middle.y)
+	# So high that its ground lies just over the sheet. The track remembers this place (grid_transform).
+	model.position = Vector3(painted.middle.x, -DrawnTrack.GROUND * model.scale.y + 0.03, painted.middle.y)
 	world.add_child(model)
 	SurfaceLook.dress(model)
+	# First only the road; everything else comes when it lies there.
+	for node in model.get_children():
+		if node is Node3D and not node.name.begins_with("Road") and (node as Node3D).visible:
+			_later.append(node)
+			(node as Node3D).hide()
+	_unroll(0.0)
+
+func _unroll(share: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for node in model.get_children():
+		if node is GeometryInstance3D and node.name.begins_with("Road"):
+			(node as GeometryInstance3D).set_instance_shader_parameter(&"unrolled", model.length * share if share < 1.0 else 100000.0)
 
 ## Everybody stands at the start of the new track.
 func _line_up() -> void:
 	for k in explorers.size():
 		var kart := explorers[k].kart
-		var slot := (model as Track).grid_transform(k)
-		var at := model.to_global(slot.origin)
-		kart.place(Transform3D(slot.basis.orthonormalized(), at - Vector3(0, 0.1, 0)))
+		var slot := model.transform_at(model.length - 3.0 - 4.5 * k)   # one behind the other: this road is narrow
+		kart.place(Transform3D(slot.basis.orthonormalized(), slot.origin))
 		kart.frozen = true
 		kart.intent.clear()
 		kart.drop_in(4.0, 0.7)

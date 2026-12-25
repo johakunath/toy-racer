@@ -24,6 +24,25 @@ class Song:
 
 
 RACE_SONGS = {
+    # The painted tracks: a cheeky tune that hops like a crayon, high and low.
+    "gemalt": Song(
+        "Crayon Carnival", 126, 4, "mallet", "reed", "bounce",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 D3 A2 D3",
+        """
+        A4 D5 . F#5 A5 . F#5 D5
+        B4 D5 . G5 B5 ~ A5 G5
+        E5 . C#5 E5 A5 . G5 E5
+        F#5 ~ D5 . A4 ~ . A4
+        B4 D5 F#5 . B5 . A5 F#5
+        G5 . B5 G5 D5 ~ . D5
+        E5 G5 B5 . A5 G5 E5 .
+        A5 . C#6 A5 E5 ~ G5 E5
+        B5 . G5 B5 D6 ~ B5 G5
+        A5 . F#5 A5 D6 ~ A5 .
+        C#6 B5 A5 G5 E5 . C#5 E5
+        D5 F#5 A5 F#5 D5 ~ . .
+        """,
+    ),
     # An alpine polka with yodel leaps; the accordion answers the flute.
     "bergab": Song(
         "Downhill Yodel", 128, 4, "flute", "reed", "polka",
@@ -227,6 +246,25 @@ RACE_SONGS = {
 }
 
 WORLD_SONGS = {
+    # Painting: calm and curious, with room between the notes for the crayon.
+    "malen": Song(
+        "Scribble Stroll", 96, 4, "tines", "flute", "stroll",
+        "G2 Em2 C3 D3 G2 Bm2 Am2 D3 C3 G2 Am2 G2",
+        """
+        D5 . G5 . B5 ~ A5 G5
+        E5 ~ . G5 E5 ~ . .
+        E5 . G5 . C6 ~ B5 G5
+        A5 ~ F#5 . D5 ~ . .
+        B5 . D6 . B5 ~ G5 D5
+        F#5 ~ . B5 F#5 ~ . D5
+        C5 . E5 . A5 ~ G5 E5
+        F#5 ~ A5 . D5 ~ . .
+        G5 . E5 G5 C6 ~ . G5
+        B5 . G5 ~ D5 ~ . .
+        A5 . E5 . C5 ~ E5 A5
+        G5 ~ ~ . D5 ~ G5 .
+        """,
+    ),
     # Scoop, pat, plop: short notes with room for the bricks, a run up before the clock ends.
     "sandkasten": Song(
         "Scoop and Pop", 124, 4, "mallet", "tines", "skip",

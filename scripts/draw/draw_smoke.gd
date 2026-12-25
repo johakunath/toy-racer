@@ -4,6 +4,7 @@ class_name DrawSmoke extends Node
 ## the result (--seconds counts from the start of that race).
 ##
 ##   --shots=<folder>  pictures on the way     --only=draw  stop before the race
+##   --sheet=N         the drawing is there already (Drawing.sample): straight to the show
 
 const LIMIT := 75.0              ## seconds until the line has to be closed
 
@@ -26,6 +27,13 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _done:
 		return
+	if Game.smoke_args.has("sheet") and game.step == DrawGame.Step.PAINT and game.play_time > 0.3:
+		var ready_made := Drawing.sample(int(Game.smoke_args["sheet"]))
+		game.line.points.clear()
+		game.line.draw(ready_made.line)
+		for picture in ready_made.pictures:
+			game.lay_picture(picture["kind"], picture["at"], picture["turn"])
+		game._close()
 	if _shots != "":
 		match game.step:
 			DrawGame.Step.PAINT:
@@ -49,13 +57,22 @@ func _physics_process(_delta: float) -> void:
 		_report(false, "the line is still open after %.0f s (%.0f m)" % [LIMIT, game.line.length])
 	elif game.step == DrawGame.Step.LEAVE and not _done:
 		var painted := DrawnTrack.line_of(game.drawing)
-		var ok := game.resets == 0 and painted.length() >= PaintedLine.LENGTH.x * 0.9
+		var waiting := game.explorers.all(func(e: Explorer) -> bool: return absf(e.kart.ground_position().y) < 4.0)
+		var ok := waiting and game.resets == 0 and painted.length() >= PaintedLine.LENGTH.x * 0.9
 		print("SMOKE painted: %.0f m of line in %.1f s, %d pictures, %d rescues; the track: %.0f m, %d bridges, %d loops left out, %d laps, on it %d of the pictures" % [
 			game.line.length, game.play_time, game.drawing.pictures.size(), game.resets, painted.length(), painted.bridges, painted.dropped, game.def.laps, game.kept_pictures])
 		if not ok:
 			_report(false, "painting went wrong")
 		elif Game.smoke_args.get("only", "") == "draw":
 			_report(true, "")
+		# Who drove by the floor map in the test now follows the racing line.
+		for player in Game.players:
+			if player["source"] is ExploreBot:
+				var bot := AiSource.new()
+				bot.id = player["source"].id
+				bot.label = player["source"].label
+				bot.skill = 1.0
+				player["source"] = bot
 		_done = true
 
 func _shoot(title: String) -> void:
