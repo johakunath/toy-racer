@@ -2,6 +2,23 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: Fangen, tag in the open worlds (cloud session)
+
+![](img/fangen-2026-12-25.jpg)
+
+The third choice at "Spiel" on the Entdecken page, in the living room, Spielzeugstadt, Garten and Kinderzimmer.
+
+- One has a **big yellow foam hand** over the kart and catches. The other one gets a head start of three seconds and leaves **soap
+  bubbles** behind, so whoever has lost sight of him follows them. A round face at the edge of the picture shows where he is.
+- **Caught:** both stop and look at each other, confetti, "Hab dich!", then the hand changes over. After six times it is bedtime.
+- **Alone** he plays with one of his toys, which has a kart of its own. It lets itself be caught, and gives him time to get away.
+- **Nobody loses, no timer:** who drives away gets tired after 12 s, and for the one with the hand the pull grows from 18 s on, so his
+  kart gets there even with one key held.
+- Code: `scripts/tag/` (`TagGame` extends `Explore`, `LiveField` for the way to somebody who moves, `FoamHand`, `BubbleTrail`, `TagHud`,
+  `TagSmoke`). What they play in the open worlds is `Game.play` now. Checks: eight "Fangen" runs in `check.ps1`; by hand `--mode=tag`.
+- `OpenMap` remembers which cells join: a way over the whole garden takes 6 ms instead of 77, so all open worlds start quicker.
+- **To watch on the couch:** does he drive away when he has to, or straight back to Papa? Is the toy too slow or too quick for him?
+
 ## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
 
 ![](img/einsatz-abend-2026-12-25.jpg)

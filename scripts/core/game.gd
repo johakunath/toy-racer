@@ -5,6 +5,7 @@ extends Node
 enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW }
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
+enum Play { SEARCH, HIDE, TAG }
 
 const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
@@ -23,6 +24,7 @@ const RACE_SCENE := "res://scenes/race.tscn"
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
 const RESCUE_SCENE := "res://scenes/rescue.tscn"
 const HIDE_SCENE := "res://scenes/hide.tscn"
+const TAG_SCENE := "res://scenes/tag.tscn"
 ## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
 const DRAW_SCENE := "res://scenes/draw.tscn"
 const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
@@ -63,8 +65,8 @@ var worlds: Array[WorldDef] = []
 ## The Kiez-Einsatz's missions (data/missions), in their order.
 var missions: Array[MissionDef] = []
 var world: WorldDef
-## In Entdecken: "Verstecken" (hide-and-seek) instead of looking for the lost things.
-var hiding := false
+## What they play in the open worlds: look for the lost things, "Verstecken" or "Fangen".
+var play := Play.SEARCH
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
 var smoke := false
@@ -109,7 +111,7 @@ func _ready() -> void:
 	weather = clampi(int(smoke_args.get("weather", _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
 	music_on = _settings.get_value("options", "music", true)
 	rumble_on = _settings.get_value("options", "rumble", true)
-	hiding = _settings.get_value("options", "hiding", false)
+	play = clampi(int(_settings.get_value("options", "play", 0)), 0, Play.size() - 1) as Play
 	_load_catalog()
 	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
 	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
@@ -285,7 +287,7 @@ func save_options() -> void:
 	_settings.set_value("options", "weather", weather)
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
-	_settings.set_value("options", "hiding", hiding)
+	_settings.set_value("options", "play", play)
 	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
 	_settings.set_value("options", "world", world.id if world else "")
 	_save()
@@ -493,7 +495,7 @@ func play_sticker(id: String) -> bool:
 			track = track_by_id(what)
 		"world":
 			mode = Mode.EXPLORE
-			hiding = false
+			play = Play.SEARCH
 			world = world_by_id(what)
 		"mission":
 			mode = Mode.RESCUE
@@ -520,7 +522,7 @@ func open_scene() -> String:
 		return RESCUE_SCENE
 	if world and world.mode_scene != "":
 		return world.mode_scene
-	return HIDE_SCENE if hiding else EXPLORE_SCENE
+	return [EXPLORE_SCENE, HIDE_SCENE, TAG_SCENE][play]
 
 func go_to_menu() -> void:
 	came_from_cup = cup

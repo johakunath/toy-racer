@@ -30,6 +30,8 @@ var plane := 0               ## cells per level (nx * nz); cell i is on level i 
 var levels := 1
 var blocked := PackedByteArray()
 var height := PackedFloat32Array()   ## ground height per cell
+var _joined: Array[PackedInt32Array] = []  ## cell -> its neighbours, remembered (nothing moves after build)
+var _known := PackedByteArray()
 
 ## Probes every cell against layer 1 (furniture, walls). Call from _physics_process.
 func build(space: PhysicsDirectSpaceState3D, lo: Vector2, hi: Vector2) -> void:
@@ -149,22 +151,33 @@ func field_to(target: Vector3) -> PackedInt32Array:
 	var start := nearest_free_cell(target, 5)
 	if start < 0:
 		return dist
-	var queue: Array[int] = [start]
+	var queue := PackedInt32Array([start])
 	dist[start] = 0
 	var head := 0
 	while head < queue.size():
 		var i := queue[head]
 		head += 1
+		var next := dist[i] + 1
 		for j in _neighbours(i):
 			if dist[j] < 0:
-				dist[j] = dist[i] + 1
+				dist[j] = next
 				queue.append(j)
 	return dist
 
 ## Free neighbours of a cell (8 ways; diagonals only past two free sides), on any floor that
 ## joins this one (a small step up or down).
-func _neighbours(i: int) -> Array[int]:
-	var out: Array[int] = []
+func _neighbours(i: int) -> PackedInt32Array:
+	if _known.size() != blocked.size():
+		_known.resize(blocked.size())
+		_known.fill(0)
+		_joined.resize(blocked.size())
+	if _known[i] == 0:
+		_known[i] = 1
+		_joined[i] = _find_neighbours(i)
+	return _joined[i]
+
+func _find_neighbours(i: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	var flat := i % plane
 	@warning_ignore("integer_division")
 	var cz := flat / nx
