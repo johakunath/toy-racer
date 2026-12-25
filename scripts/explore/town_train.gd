@@ -166,6 +166,11 @@ func wait_at(crossing: int, before: float, stop: float) -> void:
 	_front = fposmod(s - before, _rail_length)
 	_whistled[crossing] = false
 
+## Lets it come from `before` metres away and wait where the rail is nearest to `point`.
+func wait_near(point: Vector3, before: float) -> void:
+	hold_at = rail.get_closest_offset(point)
+	_front = fposmod(hold_at - before, _rail_length)
+
 func go_on() -> void:
 	hold_at = -1.0
 	propped = -1

@@ -152,6 +152,9 @@ func _report() -> void:
 	if map.free_count() < 1000:
 		print("SMOKE   the floor map is too small")
 		ok = false
+	ok = RaceSmoke.album_has(explore.things.filter(func(t: LostThing) -> bool: return t.found).map(func(t: LostThing) -> String: return "find_" + t.id)) and ok
+	if explore.state == Explore.State.NIGHT:
+		ok = RaceSmoke.album_has(["world_" + Game.world.id]) and ok
 	RaceSmoke.print_perf(_perf_frames, get_window().size, explore.explorers.size())
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()

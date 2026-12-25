@@ -647,6 +647,22 @@ def slide():
     save("slide.wav", (np.sin(phase) + 0.18 * np.sin(2 * phase) + air) * env(len(x), 0.05, 0.25), 0.3)
 
 
+def page():
+    """A thick page of the sticker album turns: a swish that rises and a soft flap."""
+    r = np.random.default_rng(9)
+    x = t(0.42)
+    noise = r.standard_normal(len(x))
+    n = len(x)
+    freqs = np.fft.rfftfreq(n, 1 / SR)
+    low = np.fft.irfft(np.fft.rfft(noise) * np.exp(-((freqs - 1500) / 900) ** 2), n)
+    high = np.fft.irfft(np.fft.rfft(noise) * np.exp(-((freqs - 4200) / 1800) ** 2), n)
+    s = x / 0.42
+    y = (low * (1 - s) + high * s) * np.sin(np.pi * np.minimum(1, s * 1.15)) ** 2
+    y = y / np.max(np.abs(y))
+    flap = np.sin(2 * np.pi * 130 * x) * np.exp(-45 * np.maximum(0, x - 0.3)) * (x > 0.3)
+    save("page.wav", y * 0.7 + flap * 0.6, 0.35)
+
+
 def whistle():
     """The policeman's whistle: "trrriit"."""
     buf = np.zeros(int(SR * 0.55))
@@ -725,6 +741,7 @@ if __name__ == "__main__":
     rotor()
     screech()
     slide()
+    page()
     whistle()
     fizz()
     print("sfx written to", SFX)

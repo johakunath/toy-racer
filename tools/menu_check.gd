@@ -16,6 +16,7 @@ const READY := 2
 
 var _frame := 0
 var _step := 0
+var _album_step := 0
 var _wait := 0
 var _fails: Array[String] = []
 var _checks := 0
@@ -41,6 +42,10 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
+	if _album_step < 13:
+		_album_step += 1
+		_check_album()
+		return false
 	_step += 1
 	var menu := current_scene
 	match _step:
@@ -168,6 +173,86 @@ func _check_missions() -> void:
 			seen[def.id] = true
 	args.erase("evening")
 	_expect("the evenings bring every mission", seen.size() == _game.missions.size())
+
+## The sticker album: every sticker has its picture and name, new ones wait at the button and are
+## stuck in when the page is open, the keys walk and turn the pages, Esc closes it.
+func _check_album() -> void:
+	var menu := current_scene
+	var album: GDScript = load("res://scripts/core/album.gd")
+	var pages: Array = album.call("pages")
+	var book: Node = menu.get("_album")
+	match _album_step:
+		1:
+			var seen := {}
+			for page: Dictionary in pages:
+				_expect("an album page has 1 to 18 stickers", page["stickers"].size() in range(1, 19))
+				for id: String in page["stickers"]:
+					_expect("sticker %s has a picture" % id, album.call("picture", id) != null)
+					_expect("sticker %s has a name" % id, album.call("title", id) != "")
+					_expect("sticker %s is there once" % id, not seen.has(id))
+					_expect("sticker %s has a sound" % id, ResourceLoader.exists("res://assets/sfx/%s.wav" % album.call("sound", id)[0]))
+					seen[id] = true
+			var ids: Array[String] = [pages[0]["stickers"][1], pages[0]["stickers"][1], "nonsense"]
+			_expect("a first sticker is new once", _game.earn(ids).size() == 1 and _game.album_count(ids[0]) == 2)
+			_expect("a second time it is not new", _game.earn(ids.slice(0, 1)).is_empty() and _game.album_count(ids[0]) == 3)
+			_expect("it waits to be stuck in", _game.album_fresh().size() == 1)
+			(menu.get("_album_button") as Button).grab_focus()
+			_action("ui_accept")
+		2:
+			_expect("the album opens", book != null and book.get("_at") == 0)
+			_expect("the new sticker is stuck in", _game.album_fresh().is_empty())
+			_action("ui_right")
+		3:
+			_expect("right walks to the next sticker", book.get("_cursor") == Vector2i(1, 0))
+			_action("ui_accept")                     # it wobbles
+			_action("ui_left")
+		4:
+			_expect("left walks back", book.get("_cursor") == Vector2i(0, 0))
+			_action("ui_left")
+			for k in 6:
+				_action("ui_right")
+			_wait = 40                               # the page turns
+		5:
+			_expect("walking over the edge turns the page", book.get("_at") == 1)
+			_action("ui_left")
+			_wait = 40
+		6:
+			_expect("and back", book.get("_at") == 0 and book.get("_cursor").x == 5)
+			_action("ui_cancel")
+		7:
+			_expect("Esc closes the album", menu.get("_album") == null)
+			_expect("the cards are back", (menu.get("_album_button") as Button).is_visible_in_tree())
+			(menu.get("_album_button") as Button).grab_focus()
+			_action("ui_accept")
+		8:
+			_action("ui_right")
+			_action("ui_accept")                     # the track's sticker: it sings ...
+		9:
+			_expect("a track's sticker shows the arrow to play", (book.get("_go") as Control).visible)
+			_action("ui_accept")                     # ... and once more: off we go
+			_wait = 10
+		10:
+			_expect("a sticker pressed twice leads to the seats", menu.get("_album") == null and menu.get("_page") == 2)
+			_expect("with its track", _game.mode == 1 and "track_" + _game.track.id == pages[0]["stickers"][1])
+			_expect("a vehicle is not a place to go to", not _game.play_sticker("kart_heli"))
+			_expect("a mission's sticker is a wish", _game.play_sticker("mission_beton") and _game.mode == 4)
+			var wished: Array[MissionDef] = _game.evening_missions()
+			_expect("on the building site only what comes after it follows", wished.size() == 2 and wished[0].id == "beton" and wished[1].id == "haus")
+			_game.play_sticker("mission_schaukel")
+			wished = _game.evening_missions()
+			_expect("elsewhere the whole evening follows", wished.size() == 3 and wished[0].id == "schaukel")
+			_key(KEY_ESCAPE)
+		11:
+			_expect("Esc goes back to the options", menu.get("_page") == 1)
+			_action("ui_cancel")
+		12:
+			_expect("and to the first page", menu.get("_page") == 0)
+		13:
+			_game.mission_wish = ""
+			_game.mode = 1
+			_game.track = _game.tracks[0]
+			_game.set("_settings", ConfigFile.new())
+			(menu.get("_mode_buttons")[1] as Button).grab_focus()
 
 func _check_soundtracks() -> void:
 	var music := root.get_node("Music")

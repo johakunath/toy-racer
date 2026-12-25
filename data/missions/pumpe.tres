@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "pumpe"
+display_name = "Die Unterführung ist voll"
+sort_order = 260
+fleet = "tow"
+phone = "112"
+vehicle = "feuerwehr"
+caller = "loewenjunges"
+caller_height = 3.0
+job = "pump"
+place = Vector2(68, -87)
+place_yaw = -1.5708
+arrive_distance = 20.0
+home = Vector2(12.5, 34.5)
+home_yaw = -2.97

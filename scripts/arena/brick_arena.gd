@@ -484,6 +484,7 @@ func _begin_building() -> void:
 func _begin_party() -> void:
 	_enter(Round.PARTY)
 	jar.show_part(0.0)
+	earn_world_stickers()
 	UiKit.play(self, "applause", -3.0)
 	UiKit.play(self, "fanfare", -5.0)
 	for k in 5:

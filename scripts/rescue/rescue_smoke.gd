@@ -32,6 +32,9 @@ const SHOTS := {
 	"egg": [["tell", 1.2], ["wait", 1.0], ["ride", 3.0], ["ride", 9.0], ["ride", 13.0], ["ride", 22.0], ["hatch", 0.7], ["hatch", 2.6], ["party", 2.4]],
 	"flowers": [["tell", 1.2], ["pick", 1.8], ["pick", 6.0], ["pick", 14.0], ["pick", 26.0], ["up", 1.9], ["train", 2.0], ["train", 5.0]],
 	"neck": [["tell", 1.2], ["fill", 2.4], ["slide", 2.2], ["slide", 6.0], ["slide", 12.0], ["king", 1.6], ["king", 5.0], ["splash", 0.5], ["party", 2.4]],
+	"pump": [["tell", 1.2], ["pump", 1.6], ["pump", 7.0], ["pump", 14.0], ["hush", 1.6], ["hush", 3.2], ["splash", 0.25], ["splash", 1.1], ["splash", 3.2], ["party", 2.5]],
+	"tow": [["tell", 1.2], ["lift", 2.8], ["fit", 1.6], ["ride", 1.2], ["eat", 1.1], ["fit2", 1.8], ["ride2", 0.9], ["roll", 1.4], ["roll", 2.8], ["ice", 3.0], ["ice", 8.0], ["party", 2.0]],
+	"tree": [["tell", 1.2], ["hoist", 1.5], ["hoist", 4.2], ["hoist", 6.8], ["wrong", 1.6], ["pull", 1.2], ["flip", 0.55], ["wake", 0.9], ["sneeze", 0.35], ["sneeze", 1.9], ["bloom", 3.4], ["party", 2.0]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 
@@ -131,5 +134,6 @@ func _report() -> void:
 	var follow := rescue.jobs.filter(func(j: RescueJob) -> bool: return j is FollowJob)
 	if not follow.is_empty():
 		print("SMOKE   the baby dinosaur was left behind %d times" % (follow[0] as FollowJob).lost_count)
+	ok = RaceSmoke.album_has(rescue.missions.slice(0, rescue.done).map(func(m: MissionDef) -> String: return "mission_" + m.id)) and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop(0 if ok else 1)

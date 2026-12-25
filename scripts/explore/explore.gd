@@ -279,10 +279,18 @@ func mark_found(thing: LostThing, e: Explorer) -> void:
 	e.found += 1
 	_box.fill(thing.id)
 	UiKit.play(self, "found")
+	StickerPop.show_new(self, Game.earn(["find_" + thing.id]), 1.0)
 	_hop(e)
 	e.kart.rumble_requested.emit(0.4, 0.2, 0.2)
 	if found >= things.size():
 		_begin_ending()
+
+## The album: this world, and what the players drove in it.
+func earn_world_stickers() -> void:
+	var ids: Array[String] = ["world_" + Game.world.id]
+	for e in explorers:
+		ids.append_array(Game.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
+	StickerPop.show_new(self, Game.earn(ids), 1.5)
 
 func _hop(e: Explorer) -> void:
 	if e.kart.visual.driver:
@@ -328,6 +336,7 @@ func _soft_bumps() -> void:
 func _begin_ending() -> void:
 	state = State.ENDING
 	end_time = 0.0
+	earn_world_stickers()
 	UiKit.play(self, "fanfare", -4.0)
 	for e in explorers:
 		if e.kart.visual.driver:

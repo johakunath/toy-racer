@@ -182,9 +182,20 @@ func _report() -> void:
 			_stop()
 			Game.next_cup_race()
 			return
+	if race.state == Race.State.FINISHED:
+		ok = album_has(["track_" + Game.track.id]) and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()
 	Game.quit_clean(0 if ok else 1)
+
+## Did what was done bring its stickers into the album?
+static func album_has(ids: Array) -> bool:
+	var ok := true
+	for id: String in ids:
+		if Game.album_count(id) == 0:
+			print("SMOKE   the album has no sticker %s" % id)
+			ok = false
+	return ok
 
 func _check_levels() -> void:
 	var track := race.track
