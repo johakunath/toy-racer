@@ -38,8 +38,6 @@ The third choice at "Spiel" on the Entdecken page, in the living room, Spielzeug
 
 ## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
 
-![](img/einsatz-abend-2026-12-25.jpg)
-
 The first mission is by day, the second in the late afternoon, the third at sunset: orange sky, long shadows, the street lamps light the
 road, somebody is at home in every house, headlights on, and the blue lights colour the walls. Then Feierabend, as before.
 
