@@ -303,7 +303,7 @@ func _guide(e: Explorer) -> Vector3:
 func _count(delta: float) -> void:
 	_count_wait -= delta
 	if hider and spot == null and part_time > 1.5:
-		var raw := hider.kart.intent
+		var raw := hider.source.latest()  # not the kart's intent: the assist keeps the item key from it
 		var there := _flat(_dream.global_position, hider.kart.ground_position()) < 4.5 and hider.source is ExploreBot
 		if raw.use or raw.horn or there:
 			_slip_in()
