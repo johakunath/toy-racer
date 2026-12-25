@@ -40,6 +40,8 @@ static func no_trees(cfg: Dictionary) -> Array:
 				spots.append([Vector2(p.x, p.z), 4.5])
 		for prop: Array in f["props"]:
 			spots.append([prop[1], 4.0])
+		if f.has("rides"):
+			spots.append_array(TrackRides.ride_spots(cfg))
 	return spots
 
 func _build(root: Node3D, cfg: Dictionary) -> void:
@@ -65,6 +67,8 @@ func _build(root: Node3D, cfg: Dictionary) -> void:
 		_model(root, prop[0], Vector3(prop[1].x, _ground, prop[1].y), float(prop[3]), float(prop[2]))
 	for b: Vector4 in f["balloons"]:
 		_fair.balloons.append(b)
+	if f.has("rides"):
+		TrackRides.add_rides(root, _b, cfg["id"], f["rides"], cfg["points"])
 	root.add_child(_fair)
 	_fair.owner = root
 	var path := "res://scenes/tracks/%s_fair.res" % cfg["id"]
