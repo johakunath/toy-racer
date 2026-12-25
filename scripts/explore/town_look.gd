@@ -7,6 +7,7 @@ class_name TownLook extends RefCounted
 const TURF_CELL := 0.5
 ## Colours of tools/build_town.gd on the ground: what they are made of.
 const GROUND := {
+	"d8cdb8": Surf.COBBLE, "cdc3af": Surf.COBBLE,  # pavements, places
 	"dcbf8c": Surf.SAND, "6b4428": Surf.SOIL, "82573a": Surf.SOIL,  # the garden (tools/build_garden.gd)
 	"5a5d6b": Surf.STREET, "f4f6fb": Surf.STREET, "646874": Surf.STREET, "c9ced8": Surf.PLASTER, "b8bcc8": Surf.PLASTER,
 	"e8d39a": Surf.SOIL, "b89a6a": Surf.SOIL, "b5793f": Surf.WOOD_X, "7a4a26": Surf.WOOD_X, "613b1e": Surf.WOOD_X,

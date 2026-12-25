@@ -413,6 +413,18 @@ def farm_animals():
     save("neigh.wav", y * env(len(n), 0.04, 0.4), 0.45)
 
 
+def trumpet():
+    """The zoo's elephant: a short toot and a long one that climbs and wobbles, like a toy trumpet."""
+    buf = np.zeros(int(SR * 1.5))
+    for start, d, lo, hi in ((0.0, 0.2, 330, 430), (0.26, 1.05, 380, 640)):
+        n = t(d)
+        u = n / n[-1]
+        f = lo + (hi - lo) * np.sin(np.pi * np.clip(u * 0.8, 0, 1)) ** 0.7 + 14 * np.sin(2 * np.pi * 13 * n) * u
+        y = _voice(f, n, ((900, 350, 1.0), (1700, 500, 0.8), (2600, 700, 0.35)), 0.1, 6)
+        mix_at(buf, y * env(len(n), 0.03, 0.12), start)
+    save("trumpet.wav", buf, 0.42)
+
+
 def phone_ring():
     """Kiez-Einsatz: the big red phone. Two rounds of a bright bell, ring-ring, a seamless 1.6 s loop."""
     buf = np.zeros(int(SR * 1.6))
@@ -729,6 +741,7 @@ if __name__ == "__main__":
     crossing_bell()
     dino()
     farm_animals()
+    trumpet()
     found()
     friend_happy()
     sleepy()

@@ -138,6 +138,8 @@ const C_GRASS := Color("4cbd4a")
 const C_STREET := Color("5a5d6b")
 const C_LINE := Color("f4f6fb")
 const C_CURB := Color("c9ced8")
+const C_PAVE := Color("d8cdb8")        ## paving stones, two shades
+const C_PAVE_2 := Color("cdc3af")
 const C_WATER := Color("3a9ff0")
 const C_WATER_LIGHT := Color("7cc4ff")
 const C_BANK := Color("e8d39a")
@@ -188,6 +190,8 @@ func _process(_delta: float) -> bool:
 		var line := _smooth(street, 1.0)
 		_street(line)
 		_find_bridges(line, river)
+	for street: Array in STREETS:
+		_pavement(_smooth(street, 1.0))
 	_roundabout()
 	for b in _bridges:
 		_bridge(b)
@@ -203,6 +207,7 @@ func _process(_delta: float) -> bool:
 	_pond()
 	_border()
 	_trees()
+	TownQuarters.add_to(_root, self)
 	var life := TownLife.new()
 	life.name = "TownLife"
 	life.fountain = Vector3(ROUNDABOUT.x, 0.0, ROUNDABOUT.y)
@@ -381,6 +386,18 @@ func _street(line: PackedVector2Array) -> void:
 	_band(line, STREET_HALF, STREET_HALF + 0.4, 0.05, func(_k: int) -> Color: return C_CURB)
 	_band(line, -STREET_HALF, STREET_HALF, 0.04, func(_k: int) -> Color: return C_STREET)
 	_band(line, -0.12, 0.12, 0.045, func(k: int) -> Color: return C_LINE if k % 4 < 2 else Color.TRANSPARENT)
+
+## Paving stones on both sides, but not on the bridges, the castle hill or the way into the tunnel.
+func _pavement(line: PackedVector2Array) -> void:
+	for side: float in [-1.0, 1.0]:
+		_band(line, side * (STREET_HALF + 0.4), side * (STREET_HALF + 2.6), 0.028, func(k: int) -> Color:
+			var p := line[k] + _dir(line, k).orthogonal() * side * 5.0
+			for b in _bridges:
+				if (b["at"] as Vector2).distance_to(line[k]) < BRIDGE_LENGTH * 0.5:
+					return Color.TRANSPARENT
+			if _hill_h(p) > 0.02 or (p.x > 46.0 and p.y < -78.0):
+				return Color.TRANSPARENT
+			return C_PAVE if k % 2 else C_PAVE_2)
 
 ## Where a street line crosses the river: a bridge (centre, direction along the street).
 func _find_bridges(street: PackedVector2Array, river: PackedVector2Array) -> void:
@@ -1147,7 +1164,7 @@ func _castle(c: Vector3) -> void:
 
 ## Is (x, z) clear of streets, the river, buildings and the pond? For trees.
 func _open(p: Vector2, r: float) -> bool:
-	for spot: Array in CLEAR:
+	for spot: Array in CLEAR + TownQuarters.CLEAR:
 		if (spot[0] as Vector2).distance_to(p) < float(spot[1]) + r:
 			return false
 	if _hill_h(p) > 0.05:
