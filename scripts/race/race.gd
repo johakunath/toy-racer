@@ -62,6 +62,10 @@ var _bricks_banked := false
 var _kid_context := false
 var _bump_ready_at := {}         ## Kart -> race time when it can get the next bump boost
 var _ai_item_wait := {}          ## Racer -> seconds until the AI uses its item
+var rainbows_laid := 0           ## for the checks
+var _rainbows: Array[RainbowRoad] = []
+var _brick_holder: Node3D
+var _giant_bumped := {}          ## Kart -> race time until which a giant's bump leaves it alone
 var _bubbles: Array[Dictionary] = []  ## tickle bubbles in flight
 var _rng := RandomNumberGenerator.new()
 
@@ -229,6 +233,7 @@ func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int, paint: Color) 
 	racers.append(racer)
 	kart.item_picker = _pick_item.bind(racer)
 	kart.tickle_thrown.connect(_throw_tickle.bind(racer))
+	kart.rainbow_started.connect(_lay_rainbow.bind(racer))
 	return racer
 
 # --- Items -------------------------------------------------------------------------------
@@ -256,7 +261,7 @@ func _pick_item(racer: Racer) -> int:
 	for other in racers:
 		if other != racer and not other.assist.kid and not _same_team(racer, other):
 			can_tickle = true
-	if (item == Items.TICKLE and not can_tickle) or (item == Items.BUBBLE and racers.size() < 2) \
+	if (item == Items.TICKLE and not can_tickle) or (item in [Items.BUBBLE, Items.RAINBOW] and racers.size() < 2) \
 			or Game.mode == Game.Mode.TIME_TRIAL:
 		item = Items.TURBO
 	return item
@@ -265,7 +270,8 @@ func _pick_item(racer: Racer) -> int:
 func _same_team(a: Racer, b: Racer) -> bool:
 	return Game.team_race and a.is_human and b.is_human
 
-## A tickle bubble flies to the nearest kart ahead. Kid-mode players are never a target.
+## A tickle bubble flies to the nearest kart ahead; when a player leads, back to the nearest one
+## behind (the kid in front tickles his dad). Kid-mode players are never a target.
 func _throw_tickle(thrower: Racer) -> void:
 	var target: Racer = null
 	var best := TICKLE_RANGE
@@ -276,6 +282,15 @@ func _throw_tickle(thrower: Racer) -> void:
 		if gap > 0.5 and gap < best:
 			best = gap
 			target = other
+	if target == null and thrower.is_human:
+		best = TICKLE_RANGE
+		for other in racers:
+			if other == thrower or other.finished or other.assist.kid or _same_team(thrower, other):
+				continue
+			var gap := thrower.progress.distance() - other.progress.distance()
+			if gap >= 0.0 and gap < best:
+				best = gap
+				target = other
 	var bubble := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.35
@@ -320,6 +335,32 @@ func _fly_bubbles(delta: float) -> void:
 			node.queue_free()
 			_bubbles.remove_at(i)
 
+func _lay_rainbow(racer: Racer) -> void:
+	var rainbow := RainbowRoad.new(racer.kart)
+	_world.add_child(rainbow)
+	_rainbows.append(rainbow)
+	rainbows_laid += 1
+
+## Rainbows push whoever is on them; giants sweep up the bricks beside them.
+func _tick_big_items(delta: float) -> void:
+	for i in range(_rainbows.size() - 1, -1, -1):
+		_rainbows[i].tick(delta)
+		if _rainbows[i].done():
+			_rainbows[i].queue_free()
+			_rainbows.remove_at(i)
+	for i in racers.size():
+		# Each kart is looked at every fourth tick.
+		if (Engine.get_physics_frames() + i) % 4 != 0 or racers[i].finished:
+			continue
+		var kart := racers[i].kart
+		# Racing around a kid the toys drive as fast as he can bear: no rainbow for them.
+		if (racers[i].is_human or not _kid_context) and _rainbows.any(func(r: RainbowRoad) -> bool: return r.carries(kart)):
+			kart.rainbow_push()
+		if kart.giant.on() and _brick_holder:
+			for brick: Brick in _brick_holder.get_children():
+				if brick.global_position.distance_squared_to(kart.ground_position()) < Giant.REACH * Giant.REACH:
+					brick.collect(kart)
+
 # --- Bricks ------------------------------------------------------------------------------
 
 ## Rows of toy bricks along the racing line, kept clear of stars, turbo pads and the start.
@@ -334,6 +375,7 @@ func _place_bricks() -> void:
 		for child in group.get_children():
 			taken.append(track.s_at(track.closest_index((child as Node3D).global_position)))
 	var holder := Node3D.new()
+	_brick_holder = holder
 	holder.name = "Bricks"
 	_world.add_child(holder)
 	var patterns := [[-1.6, 0.0, 1.6], [-1.2, -0.4, 0.4, 1.2], [0.8, 1.6], [-1.6, -0.8]]
@@ -454,6 +496,7 @@ func _physics_process(delta: float) -> void:
 		_update_places()
 		_update_pacing(delta)
 		_soft_bumps()
+		_tick_big_items(delta)
 
 	if _finish_cap > 0.0 and _finish_delay < 0.0:
 		_finish_cap -= delta
@@ -611,12 +654,21 @@ func _soft_bumps() -> void:
 			var a := racers[i].kart
 			var b := racers[j].kart
 			var closing := SplitScreen.soft_bump(a, b, racers[i].assist.kid, racers[j].assist.kid)
+			if closing >= 0.0 and a.giant.on() != b.giant.on():
+				_giant_bump(racers[i] if b.giant.on() else racers[j])
 			if closing > 1.5:
 				a.bumped.emit(clampf(closing / 10.0, 0.0, 0.6))
 				b.bumped.emit(clampf(closing / 10.0, 0.0, 0.6))
 				if racers[i].is_human or racers[j].is_human:
 					_bump_boost(a)
 					_bump_boost(b)
+
+## Bumped by a giant: a short, funny wobble, but never for a kid.
+func _giant_bump(small: Racer) -> void:
+	if small.assist.kid or small.finished or race_time < float(_giant_bumped.get(small.kart, 0.0)):
+		return
+	_giant_bumped[small.kart] = race_time + 3.5
+	small.kart.wobble()
 
 func _bump_boost(kart: Kart) -> void:
 	if race_time < float(_bump_ready_at.get(kart, 0.0)):

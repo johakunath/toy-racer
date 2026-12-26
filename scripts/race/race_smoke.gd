@@ -118,6 +118,12 @@ func _physics_process(delta: float) -> void:
 		humans[0].kart.receive_item(Items.TRIPLE_TURBO)  # HUD screenshots
 	if _passes(args, "rescue_at", delta):
 		race.reset_racer(humans[0])  # helicopter screenshots
+	if args.has("item") and _time - delta <= 0.0:
+		# "--item=giant": every star gives this item, to test it and to take pictures.
+		var wanted: int = Items.ALL[maxi(Items.ICONS.values().find("item_" + String(args["item"])), 0)]
+		for racer in race.racers:
+			racer.kart.item_picker = func() -> int: return wanted
+			racer.kart.receive_item(wanted)
 	if _passes(args, "podium_at", delta):
 		race.finish_now()
 	if args.has("pause_shot") and _time > 5.0 and not race.pause_menu.visible:
@@ -198,6 +204,17 @@ func _report() -> void:
 				ok = ok and racer.progress.distance() > 60.0
 			else:
 				ok = ok and racer.finished
+	var giants := 0
+	var pushes := 0
+	var biggest := 1.0
+	for racer in race.racers:
+		giants += racer.kart.giant.times
+		biggest = maxf(biggest, racer.kart.giant.biggest)
+		pushes += racer.kart.rainbow_boosts
+	print("SMOKE   giants=%d (up to %.1f times) rainbows=%d pushes=%d" % [giants, biggest, race.rainbows_laid, pushes])
+	if (Game.smoke_args.get("item") == "giant" and biggest < 1.7) or (Game.smoke_args.get("item") == "rainbow" and pushes < 5):
+		print("SMOKE   the item did nothing")
+		ok = false
 	# The kid mode promise: at Kid speed nobody needs a rescue.
 	if Game.speed_class == Game.SpeedClass.KID and race.resets > 0:
 		print("SMOKE   a kart needed a reset at Kid speed")

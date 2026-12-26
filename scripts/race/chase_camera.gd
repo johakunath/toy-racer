@@ -12,6 +12,9 @@ const SPRING_DAMPING := 0.75     ## below 1: a small overshoot when the kart bra
 const SPEED_PULL_BACK := 0.9     ## metres further back at top speed
 const DRIFT_SWING := 0.22        ## radians the camera swings out in a drift
 const HEIGHT_FOLLOW := 7.0       ## how fast the camera follows the kart up and down (1/s)
+const GIANT_BACK := 2.4          ## metres further back when the kart is a giant (per 1.0 more size)
+const GIANT_FOCUS := 0.7
+const GIANT_UP := 1.1
 ## Under a bridge (a road deck above the kart) the camera ducks: it stays this far under the deck's
 ## road surface (the deck itself is about 0.55 m thick under it).
 const CEILING_GAP := 1.0
@@ -89,7 +92,8 @@ func _process(delta: float) -> void:
 
 	# Distance on a spring: further back at speed, a little overshoot when braking.
 	var top := maxf(target.top_speed() * 1.3, 0.1)
-	var want_dist := distance + clampf(target.speed() / top, 0.0, 1.2) * SPEED_PULL_BACK
+	var big := target.giant.size - 1.0  # a giant needs a bigger picture
+	var want_dist := distance + clampf(target.speed() / top, 0.0, 1.2) * SPEED_PULL_BACK + big * GIANT_BACK
 	var accel := (want_dist - _dist) * SPRING - _dist_vel * 2.0 * sqrt(SPRING) * SPRING_DAMPING
 	_dist_vel += accel * delta
 	_dist += _dist_vel * delta
@@ -97,8 +101,8 @@ func _process(delta: float) -> void:
 	_focus_y = lerpf(_focus_y, xform.origin.y, 1.0 - exp(-HEIGHT_FOLLOW * delta))
 	var yaw := _yaw + _swing
 	var back := Vector3(sin(yaw), 0.0, cos(yaw))
-	var focus := Vector3(xform.origin.x, _focus_y, xform.origin.z) + Vector3(0, focus_height, 0)
-	var eye := focus - back * _dist + Vector3(0, height - focus_height, 0)
+	var focus := Vector3(xform.origin.x, _focus_y, xform.origin.z) + Vector3(0, focus_height + big * GIANT_FOCUS, 0)
+	var eye := focus - back * _dist + Vector3(0, height - focus_height + big * GIANT_UP, 0)
 	var duck := _ceiling_duck(focus, eye)
 	_duck = lerpf(_duck, duck, 1.0 - exp(-CEILING_DUCK * delta)) if duck < _duck else duck
 	eye.y -= _duck

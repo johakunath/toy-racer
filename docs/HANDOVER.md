@@ -15,6 +15,18 @@ Together they visit all 14 tracks. Sketch: `docs/mockups/pokale.png` (A was buil
 - Which races a cup has: `scripts/core/cups.gd`. The menu check makes sure that a new track is in a cup.
 - **Watch:** the Stern-Pokal is the longest (Bergab alone is a long run). If three races are too much for him, the cups can get two.
 
+## 26 Dec 2026: two more items, Riese and Regenbogen (cloud session)
+
+![](img/riese-regenbogen-2026-12-26.jpg)
+
+- **Riese:** the vehicle and its driver pop up to nearly twice their size for 7 seconds, with a deep horn. A giant is a little faster,
+  takes the bricks beside it too, and whoever it bumps into spins round once (never a kid). Under bridges and tables it ducks.
+- **Regenbogen:** the kart paints a rainbow on the road. Whoever drives over it gets faster, also the next lap. Dad in front of the kid
+  gets it often: his item helps the one behind him.
+- **Kitzeln:** when a player leads, the bubble flies back to the next one behind. So the kid in front can tickle his dad.
+- Couch test: does he laugh when he grows? Does he notice that dad's rainbow makes him faster?
+- Code: `scripts/kart/giant.gd`, `scripts/race/rainbow_road.gd`, odds in `scripts/kart/items.gd`. Checks: "Everybody a giant", "Rainbows on the road".
+
 ## 26 Dec 2026: a ghost in the time trial (cloud session)
 
 ![](img/geist-2026-12-26.jpg)

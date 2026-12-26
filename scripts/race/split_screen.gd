@@ -118,15 +118,21 @@ static func soft_bump(a: Kart, b: Kart, a_kid: bool, b_kid: bool) -> float:
 	var d := b.sphere.global_position - a.sphere.global_position
 	d.y = 0.0
 	var dist := d.length()
-	if dist >= BUMP_DISTANCE or dist < 0.001:
+	var touching := BUMP_DISTANCE * (a.giant.size + b.giant.size) * 0.5
+	if dist >= touching or dist < 0.001:
 		return -1.0
 	var n := d / dist
 	var closing := -(b.sphere.linear_velocity - a.sphere.linear_velocity).dot(n)
 	# Capped: two karts set down on top of each other (a rescue) drift apart, not explode.
-	var dv := minf((BUMP_DISTANCE - dist) * 6.0 + maxf(closing, 0.0) * 0.5, BUMP_MAX)
+	var dv := minf((touching - dist) * 6.0 + maxf(closing, 0.0) * 0.5, BUMP_MAX)
 	var share_a := 0.5
 	if a_kid != b_kid:
 		share_a = 0.2 if a_kid else 0.8
+	if a.giant.on() != b.giant.on():
+		# A giant stays on its way; a kid beside one is still pushed only a little.
+		var small_kid := b_kid if a.giant.on() else a_kid
+		var small_share := 0.4 if small_kid else 0.88
+		share_a = 1.0 - small_share if a.giant.on() else small_share
 	a.push(-n * dv * share_a)
 	b.push(n * dv * (1.0 - share_a))
 	return maxf(closing, 0.0)
