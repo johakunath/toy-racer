@@ -296,20 +296,22 @@ func _open_present() -> void:
 	UiKit.play(self, "pop")
 	UiKit.play(self, "star", -3.0)
 
-## The cup so far: one track shape per race; done races bright, this one ringed, next ones dim.
+## The cup so far: a picture per race; this one ringed, next ones dim, a surprise stays a "?".
 func _cup_progress() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 26)
 	var tracks := Game.cup_tracks()
+	var ids: Array = Cups.of(Game.cup_id)["tracks"]
 	for i in tracks.size():
 		var panel := PanelContainer.new()
 		var here := i == Game.cup_round
 		var fill := Color(1, 1, 1, 0.9) if i <= Game.cup_round else Color(1, 1, 1, 0.3)
 		panel.add_theme_stylebox_override("panel", UiKit.box(fill, 24, UiKit.SUN if here else UiKit.INK, 8 if here else 3))
-		var icon := TrackIcon.new(tracks[i].outline)
-		icon.custom_minimum_size = Vector2(58, 58)
-		panel.add_child(icon)
+		var secret: bool = i > Game.cup_round and ids[i] == Cups.SURPRISE
+		var picture := UiKit.track_picture(null if secret else tracks[i], Vector2(128, 72))
+		picture.modulate.a = 1.0 if i <= Game.cup_round else 0.55
+		panel.add_child(picture)
 		row.add_child(panel)
 	return row
 

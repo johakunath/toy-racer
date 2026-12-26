@@ -150,17 +150,9 @@ static func _whole(visual: KartVisual) -> AABB:
 		first = false
 	return box
 
-## A cup with two handles, standing on the step's front corner.
+## The cup's trophy, standing on the step's front corner.
 func _give_trophy(guest: Guest, color: Color) -> void:
-	var cup := ToyParts.new(0.2, 0.9)
-	cup.cylinder(Vector3(0, 0.06, 0), 0.17, 0.2, 0.12, Color("5a3a26"), Basis.IDENTITY, 24)
-	cup.cylinder(Vector3(0, 0.2, 0), 0.05, 0.12, 0.2, color, Basis.IDENTITY, 20)
-	cup.cylinder(Vector3(0, 0.47, 0), 0.25, 0.1, 0.36, color, Basis.IDENTITY, 28)
-	cup.cylinder(Vector3(0, 0.655, 0), 0.265, 0.265, 0.05, color, Basis.IDENTITY, 28)
-	for side: float in [-1.0, 1.0]:
-		for part: Array in [[0.28, 0.58, 0.0], [0.34, 0.5, 0.0], [0.33, 0.41, 0.0], [0.25, 0.34, 0.0]]:
-			cup.ball(Vector3(side * float(part[0]), part[1], 0), Vector3.ONE * 0.055, color)
-	var node := cup.build()
+	var node := Trophy.build(Game.cup_id, color)
 	add_child(node)
 	var turn := Basis(Vector3.UP, guest.turn)
 	node.transform = Transform3D(turn, guest.spot + turn * Vector3(WIDE * 0.33, 0, DEEP * 0.4))

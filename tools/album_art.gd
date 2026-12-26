@@ -116,6 +116,9 @@ func _thing(id: String) -> Node3D:
 	var kind := id.get_slice("_", 0)
 	var rest := id.trim_prefix(kind + "_")
 	match kind:
+		"cup":
+			root.add_child(Trophy.build(rest, Color("ffc62e")))
+			root.rotation.y = deg_to_rad(10.0)
 		"find":
 			_put(root, M % ("finds/" + rest), Vector3.ZERO, 1.0, 20.0, {"puzzle": 60.0, "remote": 40.0, "sock": 45.0, "dummy": 20.0, "crayon": 25.0}.get(rest, 0.0))
 		"toy":

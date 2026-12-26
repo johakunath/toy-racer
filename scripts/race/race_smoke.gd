@@ -51,9 +51,12 @@ static func setup_players() -> void:
 	Game.speed_class = clampi(int(args.get("speed", "0")), 0, 2) as Game.SpeedClass
 	Game.ai_count = clampi(int(args.get("ai", "3")), 0, Game.MAX_AI)
 	Game.team_race = args.get("team", "0") == "1"
-	# --cup=1 plays all cup races one after another (--cup_round=N starts at race N, from 0).
-	if args.get("cup", "0") == "1" and not Game.cup:
+	# --cup=1 (the first cup) or --cup=<id in Cups> plays all its races one after another
+	# (--cup_round=N starts at race N, from 0).
+	if args.get("cup", "0") != "0" and not Game.cup:
 		Game.cup = true
+		Game.cup_id = Cups.of(args["cup"])["id"]
+		Game.pick_cup_surprise()
 		Game.cup_round = clampi(int(args.get("cup_round", "0")), 0, Game.cup_tracks().size() - 1)
 		Game.track = Game.cup_tracks()[Game.cup_round]
 	var control: String = args.get("control", "kid")

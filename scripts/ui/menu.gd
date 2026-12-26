@@ -25,6 +25,8 @@ var _pages := {}
 var _mode_buttons := {}  ## Game.Mode -> its card
 var _team_button: Button
 var _cup_button: Button
+var _cup_block: HBoxContainer
+var _cup_buttons: Array[Button] = []
 var _album_button: Button
 var _album: AlbumBook
 ## How much bigger a picture card is than its picture.
@@ -265,6 +267,18 @@ func _build_options_page() -> void:
 		track_row.add_child(button)
 		_track_buttons.append(button)
 
+	# Pokal only: the cups instead of the tracks, each with its trophy and its three races.
+	var cup_group := ButtonGroup.new()
+	_cup_block = HBoxContainer.new()
+	_cup_block.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cup_block.add_theme_constant_override("separation", 16)
+	column.add_child(_cup_block)
+	for cup in Cups.ALL:
+		var button := _cup_card(cup, cup_group)
+		button.pressed.connect(func() -> void: Game.cup_id = cup["id"])
+		_cup_block.add_child(button)
+		_cup_buttons.append(button)
+
 	# Welt (Entdecken only): the living room or the toy town, a picture and the name.
 	var world_group := ButtonGroup.new()
 	var world_row := _option_row(column, "Welt")
@@ -495,6 +509,41 @@ func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide:
 	while size > 18 and label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide - 6:
 		size -= 1
 	label.add_theme_font_size_override("font_size", size)
+	return button
+
+## One cup to pick: its trophy big on its colour, below it small pictures of its three races.
+func _cup_card(cup: Dictionary, group: ButtonGroup) -> Button:
+	const WIDE := 326
+	const TALL := 230
+	const SMALL := Vector2(102, 62)
+	var button := _option_button([], cup["name"], group, Vector2(WIDE, TALL + SMALL.y + 26) + Vector2(CARD_RIM))
+	var content := button.get_child(0) as BoxContainer
+	content.vertical = true
+	var label := content.get_child(0) as Label
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 38)
+	var back := Panel.new()
+	back.custom_minimum_size = Vector2(WIDE, TALL)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_theme_stylebox_override("panel", UiKit.box(cup["color"], 20))
+	var trophy := TextureRect.new()
+	trophy.texture = Cups.picture(cup["id"])
+	trophy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	trophy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	trophy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	trophy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(trophy)
+	content.add_child(back)
+	content.move_child(back, 0)
+	var races := HBoxContainer.new()
+	races.alignment = BoxContainer.ALIGNMENT_CENTER
+	races.add_theme_constant_override("separation", 10)
+	races.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id: String in cup["tracks"]:
+		races.add_child(UiKit.track_picture(null if id == Cups.SURPRISE else Game.track_by_id(id), SMALL))
+	content.add_child(races)
+	content.move_child(races, 1)
 	return button
 
 # --- Page 3: players -----------------------------------------------------------------------
@@ -768,7 +817,11 @@ func _show(page: Page) -> void:
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
 			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon"][Game.mode])
-			# A cup always drives its three tracks; Entdecken has no track (it picks a world below).
+			# A cup has its own three tracks; Entdecken has no track (it picks a world below).
+			_cup_block.visible = Game.cup
+			for k in Cups.ALL.size():
+				if Cups.ALL[k]["id"] == Game.cup_id:
+					_cup_buttons[k].button_pressed = true
 			_track_block.visible = not Game.cup and Game.mode in [Game.Mode.FREE_DRIVE, Game.Mode.RACE, Game.Mode.TIME_TRIAL]
 			_draw_block.visible = Game.mode == Game.Mode.DRAW
 			if _draw_block.visible:

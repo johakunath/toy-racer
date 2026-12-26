@@ -720,6 +720,8 @@ func _loose_things() -> Array[Node]:
 ## The album: this track, and what the players drove.
 func _earn_album_stickers() -> Array[String]:
 	var ids: Array[String] = ["track_" + Game.track.id]
+	if Game.cup and Game.is_last_cup_race():
+		ids.append("cup_" + Game.cup_id)
 	for racer in humans:
 		ids.append_array(Game.seat_stickers(racer.kart_def, racer.driver))
 	_album_done = true
