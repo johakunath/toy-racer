@@ -35,6 +35,7 @@ void fragment() {
 var order: Array[Racer] = []
 var team_place := 0
 var cup_end := false
+var ghost_beaten := false     ## time trial: faster than the ghost
 
 var _again: Button
 var _lock := 0.0
@@ -134,13 +135,15 @@ func _make_top(humans: Array[Racer], new_record: bool, team: bool) -> void:
 		var text := "Zeit  %s" % UiKit.format_time(humans[0].finish_time)
 		if new_record:
 			text += "   Neuer Rekord!"
+		elif ghost_beaten:
+			text += "   Geist besiegt!"
 		elif best > 0.0:
 			text += "   Bestzeit  %s" % UiKit.format_time(best)
 		var time_row := HBoxContainer.new()
 		time_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		time_row.add_theme_constant_override("separation", 18)
-		time_row.add_child(UiKit.icon_rect("clock", 72, Color.WHITE))
-		time_row.add_child(UiKit.label(text, 58, UiKit.SUN if new_record else Color.WHITE, 16, UiKit.INK))
+		time_row.add_child(UiKit.icon_rect("ghost" if ghost_beaten else "clock", 72, Color.WHITE))
+		time_row.add_child(UiKit.label(text, 58, UiKit.SUN if new_record or ghost_beaten else Color.WHITE, 16, UiKit.INK))
 		column.add_child(time_row)
 
 ## The brick jar, the present and the buttons in one row; the corner on the right stays free for

@@ -210,6 +210,17 @@ func _report() -> void:
 		print("SMOKE   " + race.playground.summary())
 		if Game.smoke_args.get("input", "") == "skilled":
 			ok = ok and race.playground.rings_done.values().max() > 0  # a good driver gets rings
+	if race.ghost and race.ghost.run:
+		var far := race.ghost.run.pose(race.ghost.run.seconds).origin.distance_to(race.track.pos_at(race.track.finish_s if race.track.finish_s > 0.0 else 0.0))
+		print("SMOKE   ghost: %.1f s, %d entries, ends %.1f m from the line, gap %.1f s, beaten=%s" % [race.ghost.run.seconds, race.ghost.run.places.size(), far, race.ghost.gap, race.ghost.beaten])
+		if far > 12.0 or absf(race.ghost.gap - (race.humans[0].finish_time - race.ghost.run.seconds)) > 0.5:
+			print("SMOKE   the ghost does not drive like the player did")
+			ok = false
+	elif race.ghost and Game.smoke_args.get("ghost", "0") == "1" and ok and race.state == Race.State.FINISHED:
+		print("SMOKE   once more, with the ghost of this drive")
+		_stop()
+		Game.start_race()
+		return
 	if Game.cup and race.state == Race.State.FINISHED:
 		var stars := []
 		for racer in race.racers:

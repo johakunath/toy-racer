@@ -15,6 +15,18 @@ Together they visit all 14 tracks. Sketch: `docs/mockups/pokale.png` (A was buil
 - Which races a cup has: `scripts/core/cups.gd`. The menu check makes sure that a new track is in a cup.
 - **Watch:** the Stern-Pokal is the longest (Bergab alone is a long run). If three races are too much for him, the cups can get two.
 
+## 26 Dec 2026: a ghost in the time trial (cloud session)
+
+![](img/geist-2026-12-26.jpg)
+
+In **Zeitfahren** the best drive so far comes along as a friendly see-through kart. The number under the clock says how far behind (+)
+or ahead (-, green) he is. The first drive on a track makes the ghost; a faster one takes its place ("Geist besiegt!").
+
+- Kind and Profi have ghosts of their own, and so does every speed: he always races himself.
+- It touches nothing, makes no sound and fades away when it would block the view.
+- After a change of the road or the laps the old ghost is dropped by itself.
+- Code: `scripts/race/ghost.gd` (the double), `ghost_run.gd` (written down ten times a second). Check: "time trial twice".
+
 ## 26 Dec 2026: Sofasprung, a race through the living room (cloud session)
 
 ![](img/sofasprung-2026-12-26.jpg)

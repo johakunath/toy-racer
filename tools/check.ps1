@@ -84,6 +84,7 @@ if (-not $Quick) {
         @{ Name = 'Waldkurs: 1 full-mode driver, no AI';             Args = @('--track=waldkurs', '--players=1', '--control=full', '--ai=0', '--speed=1') },
         @{ Name = 'Kurvenkurs: free drive, 1 kid';                    Args = @('--track=kurvenkurs', '--players=1', '--mode=free') },
         @{ Name = 'Waldkurs: time trial, 1 full-mode driver';         Args = @('--track=waldkurs', '--players=1', '--control=full', '--mode=trial', '--speed=1') },
+        @{ Name = 'Spielplatz-Runde: time trial twice, the kid meets his ghost'; Args = @('--track=spielplatz', '--players=1', '--input=random', '--mode=trial', '--speed=1', '--laps=1', '--ghost=1', '--looks=1') },
         @{ Name = 'Wohnzimmer: 2 kids (hands off) + 3 AI over the sofa and the table, Kid speed'; Args = @('--track=wohnzimmer', '--input=none', '--speed=0', '--laps=2') },
         @{ Name = 'Wohnzimmer: 2 kids holding left, Kid speed'; Args = @('--track=wohnzimmer', '--input=left', '--speed=0', '--laps=2') },
         @{ Name = 'Wohnzimmer: 2 kids mashing buttons (both jumps), Kid speed'; Args = @('--track=wohnzimmer', '--input=random', '--speed=0', '--laps=2') },
