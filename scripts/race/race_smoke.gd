@@ -129,9 +129,11 @@ func _physics_process(delta: float) -> void:
 	var shot_now := false
 	if args.has("shot"):
 		if args.get("shot_at", "8") == "finish":
-			doze(race, race.state == Race.State.FINISHED)
+			doze(race, race.state == Race.State.FINISHED and race.podium == null)  # the podium has its own camera
 			_shot_wait = _shot_wait + delta if race.state == Race.State.FINISHED else 0.0
 			shot_now = _shot_wait > float(args.get("shot_wait", "4.0"))
+			for stage in race.find_children("*", "RescueStage", true, false):
+				(stage.get("_viewport") as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS if _shot_wait > float(args.get("shot_wait", "4.0")) - WAKE else SubViewport.UPDATE_DISABLED
 		elif args.get("shot_at", "8") == "hidden":
 			# The first moment a player's kart is hidden from his camera (X-ray pictures).
 			_shot_wait = _shot_wait + delta if _time > 4.0 and humans.any(_kart_hidden) else 0.0
