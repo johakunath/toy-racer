@@ -45,8 +45,9 @@ func start() -> void:
 
 ## At once and without a sound: after a rescue, or when the kart is put somewhere.
 func stop() -> void:
-	if size > 1.0 or on():
-		kart.horn_sound.pitch_scale = _horn_pitch
+	if size <= 1.0 and not on():
+		return                  # (somebody else may be growing the kart just now: Verstecken)
+	kart.horn_sound.pitch_scale = _horn_pitch
 	left = 0.0
 	size = 1.0
 	_show(Vector3.ONE)

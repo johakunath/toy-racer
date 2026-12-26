@@ -181,8 +181,24 @@ func _podium_stands(delta: float) -> bool:
 	if stage and stage.guests.size() == race.racers.size():
 		var top := stage.guests[0]
 		_podium_ok = race.finish_buttons_awake() and stage.guests.all(func(g: Podium.Guest) -> bool:
-			return g.landed and g.visual.visible and g.y < 1.5 and g.spot.y <= top.spot.y and not g.racer.kart.is_visible_in_tree())
+			return g.landed and g.visual.visible and g.y < 1.5 and g.spot.y <= top.spot.y and not g.racer.kart.is_visible_in_tree() \
+				and (g.hops > 0 or not g.racer.is_human or Game.smoke_args.get("input") != "tap"))   # his key, his hop
 	return _podium_ok or _podium_time > PODIUM_SECONDS
+
+## Karts side by side push each other; one on a bridge above the other does not. (Moves them: last of all.)
+func _bumps_know_height() -> bool:
+	if race.racers.size() < 2:
+		return true
+	var a := race.racers[0].kart
+	var b := race.racers[1].kart
+	b.sphere.global_position = a.sphere.global_position + Vector3(0.6, 0, 0)
+	var beside := SplitScreen.karts_touch(a, b)
+	b.sphere.global_position = a.sphere.global_position + Vector3(0.6, 3.0, 0)
+	var above := SplitScreen.karts_touch(a, b)
+	if beside and not above:
+		return true
+	print("SMOKE   bumps: beside %s (true), one level above %s (false)" % [beside, above])
+	return false
 
 func _report() -> void:
 	var ok := true
@@ -253,6 +269,7 @@ func _report() -> void:
 		ok = album_has(["track_" + Game.track.id]) and ok
 		print("SMOKE   podium: %s after %.1f s" % ["everybody on it" if _podium_ok else "NOT READY", _podium_time])
 		ok = ok and _podium_ok
+	ok = _bumps_know_height() and ok
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop()
 	Game.quit_clean(0 if ok else 1)

@@ -85,7 +85,9 @@ func apply(raw: Intent, racer: Racer, track: Track, racing: bool, delta: float) 
 		# must never brake him below the speed he drives without one.
 		racer.kart.boost_cap = racer.kart.cruise_speed() * KID_BEND_BOOST if bend_ahead >= AUTO_USE_BEND else 0.0
 		_out.use = false
-		if racer.kart.has_item:
+		if not racer.kart.has_item:
+			_use_timer = 0.0
+		elif not racer.kart.riding():       # on a rail the kart takes no orders: the item waits
 			_use_timer += delta
 			# His button (every button honks in kid mode) uses it, as the HUD shows.
 			if raw.horn and _use_timer >= PRESS_USE_DELAY:
@@ -94,8 +96,6 @@ func apply(raw: Intent, racer: Racer, track: Track, racing: bool, delta: float) 
 			elif _use_timer >= AUTO_USE_DELAY and (_use_timer >= AUTO_USE_MAX_WAIT or _good_moment(racer, track)):
 				_out.use = true
 				_use_timer = 0.0
-		else:
-			_use_timer = 0.0
 	return _out
 
 ## Kid mode: a boost item fires on a straight bit of road; other items fire at once.

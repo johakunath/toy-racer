@@ -136,6 +136,7 @@ if (-not $Quick) {
         @{ Name = 'Pokal: three races in a row, kid + full-mode driver, Kid speed'; Args = @('--cup=1', '--control=mixed', '--input=none', '--speed=0', '--looks=1') },
         @{ Name = 'Everybody a giant: 2 kids mashing buttons on Wohnzimmer, Kid speed'; Args = @('--track=wohnzimmer', '--item=giant', '--input=random', '--speed=0', '--laps=2', '--looks=1') },
         @{ Name = 'Rainbows on the road: kid + full-mode driver on Dino-Vulkan'; Args = @('--track=dino_vulkan', '--item=rainbow', '--control=mixed', '--speed=1', '--laps=1', '--looks=1') },
+        @{ Name = 'Podium: his own key makes his own kart hop'; Args = @('--track=kurvenkurs', '--input=tap', '--speed=2', '--laps=1') },
         @{ Name = 'Pokal with a surprise: 2 kids mashing buttons, Fast speed'; Args = @('--cup=geschenk', '--input=random', '--speed=2', '--laps=2') },
         @{ Name = 'Wohnzimmer: free drive, kid steering well (gets rings)'; Args = @('--track=wohnzimmer', '--players=1', '--mode=free', '--input=skilled') },
         @{ Name = 'Riesenrunde: free drive, kid + Papa (rings, catch Papa)'; Args = @('--track=riesenrunde', '--mode=free', '--control=mixed', '--input=none', '--looks=1') },

@@ -654,7 +654,7 @@ func _soft_bumps() -> void:
 			var a := racers[i].kart
 			var b := racers[j].kart
 			var closing := SplitScreen.soft_bump(a, b, racers[i].assist.kid, racers[j].assist.kid)
-			if closing >= 0.0 and a.giant.on() != b.giant.on():
+			if closing >= 0.0 and a.giant.on() != b.giant.on() and not _same_team(racers[i], racers[j]):
 				_giant_bump(racers[i] if b.giant.on() else racers[j])
 			if closing > 1.5:
 				a.bumped.emit(clampf(closing / 10.0, 0.0, 0.6))

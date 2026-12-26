@@ -5,6 +5,7 @@ class_name SplitScreen extends RefCounted
 
 const KID_RUMBLE := 0.7          ## kid pads vibrate a little softer
 const BUMP_DISTANCE := 1.25      ## metres between two karts that count as touching
+const BUMP_HEIGHT := 1.5         ## metres one of them may be higher and still touch the other
 const BUMP_MAX := 4.0            ## m/s: the most one tick of a kart-to-kart push may add
 const SHADOW_REACH := 70.0       ## metres of sun shadow when the world is drawn twice
 
@@ -111,6 +112,12 @@ static func dress_kart(kart: Kart, player_index: int, color: Color) -> void:
 	if not (Game.smoke and Game.smoke_args.get("xray", "1") == "0"):  # --xray=0: A/B perf runs
 		XRay.apply(kart.visual, player_index, color)
 
+## Close enough to push each other? Not when one is on a bridge above the other, or jumps over him.
+static func karts_touch(a: Kart, b: Kart) -> bool:
+	var d := b.sphere.global_position - a.sphere.global_position
+	return absf(d.y) <= BUMP_HEIGHT * maxf(a.giant.size, b.giant.size) \
+		and Vector2(d.x, d.z).length() < BUMP_DISTANCE * (a.giant.size + b.giant.size) * 0.5
+
 ## Two karts push each other apart gently instead of colliding hard. A kid's kart is hardly
 ## moved: the other kart takes most of the push. Returns how fast they came together (m/s),
 ## or -1.0 when they do not touch.
@@ -119,7 +126,7 @@ static func soft_bump(a: Kart, b: Kart, a_kid: bool, b_kid: bool) -> float:
 	d.y = 0.0
 	var dist := d.length()
 	var touching := BUMP_DISTANCE * (a.giant.size + b.giant.size) * 0.5
-	if dist >= touching or dist < 0.001:
+	if not karts_touch(a, b) or dist < 0.001:
 		return -1.0
 	var n := d / dist
 	var closing := -(b.sphere.linear_velocity - a.sphere.linear_velocity).dot(n)

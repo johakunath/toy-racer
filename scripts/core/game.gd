@@ -99,7 +99,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false  # see _notification
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN  # until the mouse moves (see mouse_active)
-	_settings.load(SETTINGS_PATH)
+	_load_settings()
 	_parse_cmdline()
 	if smoke or not smoke_args.is_empty():
 		save_enabled = false  # test and screenshot runs
@@ -112,7 +112,7 @@ func _ready() -> void:
 		_stickers_in_memory = clampi(int(smoke_args["stickers"]), 0, STICKERS.size())  # screenshots
 	speed_class = clampi(_settings.get_value("options", "speed_class", SpeedClass.KID), 0, 2) as SpeedClass
 	ai_count = clampi(_settings.get_value("options", "ai_count", MAX_AI), 0, MAX_AI)
-	weather = clampi(int(smoke_args.get("weather", _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
+	weather = clampi(int(smoke_args.get("weather", 0 if smoke else _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
 	music_on = _settings.get_value("options", "music", true)
 	rumble_on = _settings.get_value("options", "rumble", true)
 	play = clampi(int(_settings.get_value("options", "play", 0)), 0, Play.size() - 1) as Play
@@ -343,15 +343,21 @@ func keep_drawing(drawing: Drawing) -> void:
 	_settings.set_value("family", "drawings", all.slice(0, DRAWINGS))
 	_save()
 
+## Times count for one number of laps. (The section "best_times" holds those of the old, shorter races.)
+const BEST_TIMES := "best_times_2"
+
+func _best_key(speed: int) -> String:
+	return "%s_%d_%d" % [track.id, speed, track.laps]
+
 func best_time(speed: int) -> float:
-	return _settings.get_value("best_times", "%s_%d" % [track.id, speed], 0.0)
+	return _settings.get_value(BEST_TIMES, _best_key(speed), 0.0)
 
 ## Stores the time if it beats the old one. Returns true for a new record.
 func submit_time(speed: int, seconds: float) -> bool:
 	var old := best_time(speed)
 	if old > 0.0 and seconds >= old:
 		return false
-	_settings.set_value("best_times", "%s_%d" % [track.id, speed], seconds)
+	_settings.set_value(BEST_TIMES, _best_key(speed), seconds)
 	_save()
 	return true
 
@@ -436,9 +442,20 @@ static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
 		out.append("toy_" + driver.id)
 	return out
 
+## Written beside the old file first: a power cut in the middle must not cost him his stickers.
 func _save() -> void:
-	if save_enabled:
+	if not save_enabled:
+		return
+	var fresh := SETTINGS_PATH + ".new"
+	if _settings.save(fresh) != OK or DirAccess.rename_absolute(fresh, SETTINGS_PATH) != OK:
 		_settings.save(SETTINGS_PATH)
+
+func _load_settings() -> void:
+	var fresh := SETTINGS_PATH + ".new"
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		_settings.load(fresh)       # cut off between the two steps of _save, or the very first start
+	elif _settings.load(SETTINGS_PATH) != OK:
+		DirAccess.copy_absolute(SETTINGS_PATH, SETTINGS_PATH + ".damaged")
 
 # --- Cup ---------------------------------------------------------------------------------
 
