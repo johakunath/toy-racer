@@ -2,6 +2,62 @@
 
 Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 25 Dec 2026: the Leitstelle, the control room of the Einsatz (cloud session)
+
+![](img/leitstelle-2026-12-25.jpg)
+
+On the Einsatz page "Spiel" offers **Fahren** (as before) and **Leitstelle**. Sketch: `docs/mockups/leitstelle.png` (B was built).
+
+- **Left:** the real town from above. A call is a bubble with a live picture of who needs help. **Right:** a big live camera.
+  **Below:** the vehicles. Left and right move a frame in the player's colour, the button of the garage sends.
+- The vehicle **drives there by itself** (dotted line on the map) and does its job on the big screen: 20 of the 24 jobs of the Einsatz.
+  A vehicle on its way home can be sent again at once. A wrong pick only honks, and the right vehicle blinks.
+- **Two players:** while somebody calls, the kid goes on helping with the job on the screen (left and right) and the grown-up sends;
+  when nobody calls, both help. The frame shows who moves what.
+- **Six calls an evening**, others every time, two at once with a grown-up at the desk, one at a time for kids alone. Then it is evening
+  and the garage sleeps. About 4 to 6 minutes. An unanswered call: the right vehicle blinks after 9 s and leaves after 15 s (16 and 30 s with
+  a grown-up).
+- Code: `scripts/dispatch/` (`Dispatch` extends `Explore`, `DispatchDesk`, `DispatchMap`, `DispatchSmoke`), `scenes/dispatch.tscn`. Not
+  from the control room: the runaway baby dinosaur and the building site (they need the driver, or one another).
+- **Couch test:** does he look at the map or only at the camera? Does he want to send the vehicles himself? Then give him the desk
+  alone (one player).
+- **Not tested:** the frame rate on the PC (two pictures of the town while a call rings).
+
+## 25 Dec 2026: up on the sofa, and a film with himself in it (cloud session)
+
+![](img/sofa-kino-2026-12-25.jpg)
+
+The open living room (Entdecken) has a second floor now: a wide wooden board with rainbow felt strips leads from the veranda up to
+the **sofa**. Under its high end the way into the cave stays open.
+
+- **The first kart on the cushions starts the film:** a screen that hangs from the ceiling right ahead rolls down (karts drive under
+  it), a toy projector on the back rest starts to turn its reels, the film counts 3, 2, 1 and then shows
+  **the karts themselves, live**, from the front, from the side, or from the screen. It goes on wherever they drive. Popcorn hops out of
+  the tub. At bedtime a moon on the screen shuts its eyes.
+- The **remote control** (one of the 8 lost things) lies up on the sofa now, so everybody gets there. It was under the coffee table.
+- There is no railing on the sofa: whoever drives over the edge flies down to the floor and drives on.
+- In Verstecken the screen shows a cartoon, or it would give away who hides where.
+- Code: `scripts/explore/sofa_cinema.gd`, `assets/shaders/film_screen.gdshader`, `_sofa_corner` and `_sofa_board` in
+  `tools/open_room.gd`. Pictures: `--start_at=22,9,0,12.65 --stay=1 --shot_at=9.5`.
+- **Not tested:** what the live picture costs on the PC (704x396, 25 pictures a second; below 50 frames a second it drops to 8).
+
+## 25 Dec 2026: Fangen, tag in the open worlds (cloud session)
+
+![](img/fangen-2026-12-25.jpg)
+
+The third choice at "Spiel" on the Entdecken page, in the living room, Spielzeugstadt, Garten and Kinderzimmer.
+
+- One has a **big yellow foam hand** over the kart and catches. The other one gets a head start of three seconds and leaves **soap
+  bubbles** behind, so whoever has lost sight of him follows them. A round face at the edge of the picture shows where he is.
+- **Caught:** both stop and look at each other, confetti, "Hab dich!", then the hand changes over. After six times it is bedtime.
+- **Alone** he plays with one of his toys, which has a kart of its own. It lets itself be caught, and gives him time to get away.
+- **Nobody loses, no timer:** who drives away gets tired after 10 s, and for the one with the hand the pull grows from 18 s on, so his
+  kart gets there even with one key held. A Profi (or the toy) with the hand starts slowly when he is after a kid.
+- Code: `scripts/tag/` (`TagGame` extends `Explore`, `LiveField` for the way to somebody who moves, `FoamHand`, `BubbleTrail`, `TagHud`,
+  `TagSmoke`). What they play in the open worlds is `Game.play` now. Checks: eight "Fangen" runs in `check.ps1`; by hand `--mode=tag`.
+- `OpenMap` remembers which cells join: a way over the whole garden takes 6 ms instead of 77, so all open worlds start quicker.
+- **To watch on the couch:** does he drive away when he has to, or straight back to Papa? Is the toy too slow or too quick for him?
+
 ## 25 Dec 2026: the day goes by in the Kiez-Einsatz (cloud session)
 
 The first mission is by day, the second in the late afternoon, the third at sunset: orange sky, long shadows, the street lamps light the

@@ -196,7 +196,7 @@ func _make_dominoes() -> void:
 		dots.box(Vector3(0, TALL * 0.5, side * 0.215), Vector3(1.0, 0.07, 0.02), Color("fffaf0"))
 		for spot: Vector2 in [Vector2(-0.32, 0.42), Vector2(0.32, 0.9), Vector2(0.0, 0.66), Vector2(-0.32, 1.62), Vector2(0.32, 1.62), Vector2(-0.32, 2.1), Vector2(0.32, 2.1)]:
 			dots.cylinder(Vector3(spot.x, spot.y, side * 0.215), 0.15, 0.15, 0.02, Color("fffaf0"), Basis(Vector3.RIGHT, PI * 0.5), 12)
-	var white := dots.build().mesh
+	var white := dots.mesh()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, white.surface_get_arrays(0))
 	mesh.surface_set_material(1, ToyParts.material(Color("fffaf0"), 0.4, 0.4))
 	_multi = MultiMesh.new()

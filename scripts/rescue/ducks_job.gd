@@ -92,6 +92,8 @@ func build() -> void:
 			var a := TAU * k / 5.0
 			jet.position = POND + Vector3(cos(a), 0.0, sin(a)) * POND_RADIUS * 0.72
 			_fountains.append(jet)
+	else:
+		add_child(_splash)
 
 func _build_splash(p: GPUParticles3D, amount: int, life: float, speed: float) -> void:
 	p.amount = amount

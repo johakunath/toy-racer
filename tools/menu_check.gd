@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 20:
+	if _album_step < 22:
 		_album_step += 1
 		_check_album()
 		return false
@@ -309,22 +309,39 @@ func _check_album() -> void:
 		19:
 			_expect("the Entdecken card opens its page", menu.get("_page") == 1 and _game.mode == 3)
 			var play: Array = menu.get("_hide_buttons")
-			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 2)
+			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 3)
 			_expect("it offers rain and night", (menu.get("_weather_block") as Control).visible)
 			_expect("looking for the lost things is picked at first", (play[0] as Button).button_pressed and _game.open_scene() == _game.EXPLORE_SCENE)
 			(play[1] as Button).button_pressed = true
 			play[1].pressed.emit()
 			_expect("Verstecken starts its own scene", _game.open_scene() == _game.HIDE_SCENE)
+			play[2].pressed.emit()
+			_expect("Fangen starts its own scene", _game.open_scene() == _game.TAG_SCENE)
+			play[1].pressed.emit()
 			for k in _game.worlds.size():
 				(menu.get("_world_buttons")[k] as Button).pressed.emit()
 				var own: bool = _game.worlds[k].mode_scene != ""
 				_expect("%s: %s" % [_game.worlds[k].id, "keeps its own game" if own else "can be played"], (menu.get("_hide_block") as Control).visible != own
 						and _game.open_scene() == (_game.worlds[k].mode_scene if own else _game.HIDE_SCENE))
-			_expect("a world's sticker means the lost things", _game.play_sticker("world_garten") and not _game.hiding)
-			_game.hiding = false
+			_expect("a world's sticker means the lost things", _game.play_sticker("world_garten") and _game.play == 0)
+			_game.play = 0
 			_game.world = _game.worlds[0]
 			_action("ui_cancel")
 		20:
+			# "Einsatz": in the vehicle, or at the desk of the control room.
+			(menu.get("_mode_buttons")[4] as Button).grab_focus()
+			_action("ui_accept")
+		21:
+			_expect("the Einsatz card opens its page", menu.get("_page") == 1 and _game.mode == 4)
+			var seats: Array = menu.get("_seat_buttons")
+			_expect("it offers to drive or to send", (menu.get("_seat_block") as Control).visible and seats.size() == 2 and not (menu.get("_hide_block") as Control).visible)
+			_expect("driving is picked at first", (seats[0] as Button).button_pressed and _game.open_scene() == _game.RESCUE_SCENE)
+			seats[1].pressed.emit()
+			_expect("the Leitstelle starts its own scene", _game.open_scene() == _game.DISPATCH_SCENE)
+			_expect("a mission's sticker means driving", _game.play_sticker("mission_beton") and _game.open_scene() == _game.RESCUE_SCENE)
+			_game.set("mission_wish", "")
+			_action("ui_cancel")
+		22:
 			_game.mode = 1
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()

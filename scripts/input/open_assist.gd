@@ -228,7 +228,7 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 			to.y = 0.0
 			if to.length() < 0.5:
 				to = -_flat(kart.forward())
-			_escape_dir = to.normalized()
+			_escape_dir = _way_to_roll(kart, to.normalized())
 			_escape_left = ESCAPE_SECONDS
 			_recent = 0.0
 			escapes += 1
@@ -248,6 +248,28 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_no_progress += delta
 	if _no_progress >= RESCUE_SECONDS and trying:
 		wants_reset = true
+
+## Out of a wedge between two things: of all the ways round, one the ball can really roll, as near
+## to `goal` as there is.
+func _way_to_roll(kart: Kart, goal: Vector3) -> Vector3:
+	var ball := SphereShape3D.new()
+	ball.radius = Kart.BALL * 0.8
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 1
+	query.exclude = [kart.sphere.get_rid()]
+	query.transform = Transform3D(Basis.IDENTITY, kart.sphere.global_position + Vector3.UP * 0.12)
+	var space := kart.get_world_3d().direct_space_state
+	var best := goal
+	var most := -INF
+	for k in 16:
+		var way := goal.rotated(Vector3.UP, k * TAU / 16.0)
+		query.motion = way * 3.0
+		var worth := space.cast_motion(query)[0] * 3.0 + way.dot(goal)
+		if worth > most + 0.01:
+			most = worth
+			best = way
+	return best
 
 ## Nothing solid between the kart and `spot`, at the height of the kart's ball.
 func _clear_way(kart: Kart, spot: Vector3) -> bool:

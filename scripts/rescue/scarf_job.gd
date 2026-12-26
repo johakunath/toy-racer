@@ -283,7 +283,7 @@ static func _heart_mesh() -> ArrayMesh:
 	for s: float in [-1.0, 1.0]:
 		parts.ball(Vector3(s * 0.26, 0.2, 0), Vector3(0.36, 0.36, 0.2), red)
 		parts.ball(Vector3(s * 0.15, -0.12, 0), Vector3(0.24, 0.5, 0.17), red, Basis(Vector3.BACK, s * -0.7))
-	_heart = parts.build().mesh
+	_heart = parts.mesh()
 	return _heart
 
 # --- Every frame -----------------------------------------------------------------------------

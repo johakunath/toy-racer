@@ -41,7 +41,7 @@ func _dress(root: Node3D) -> void:
 	_toys.owner = root
 	_moving = RoomLife.new()
 	_moving.name = "RoomLife"
-	for part: Callable in [_big_sofa, _low_table, _play_kitchen, _workbench, _toy_chest, _play_table, _tent_trim, _play_wall, _dads_desk, _dining_table, _shelves, _veranda_bench, _plant_corner, _rattan_lamp]:
+	for part: Callable in [_big_sofa, _board, _low_table, _play_kitchen, _workbench, _toy_chest, _play_table, _tent_trim, _play_wall, _dads_desk, _dining_table, _shelves, _veranda_bench, _plant_corner, _rattan_lamp]:
 		var before := _parts.triangles
 		part.call()
 		print("  %s: %d" % [part.get_method(), _parts.triangles - before])
@@ -134,6 +134,7 @@ func _big_sofa() -> void:
 	# Body, feet, seat cushions, back cushions, arm. It has our dark grey.
 	_span(Vector3(27.2, 5.0, -25.0), Vector3(east, 10.0, 21.0), C_SOFA, 0.7)
 	_span(Vector3(13.0, 5.0, 5.0), Vector3(28.4, 10.0, 21.0), C_SOFA, 0.7)
+	_span(Vector3(26.9, 0.0, -25.5), Vector3(29.3, 5.0, -19.7), Surf.of(Color("3f8fe0"), Surf.FOAM), 0.5)
 	for k in 3:
 		var z := -14.0 + k * 13.9
 		_parts.add(BevelBox.arrays(Vector3(11.4, 2.9, 13.7), 0.95, 4), Transform3D(Basis.IDENTITY, _spot(32.9, z, 11.2)), C_SOFA_LIGHT)
@@ -143,7 +144,7 @@ func _big_sofa() -> void:
 	_span(Vector3(27.0, 9.6, -25.2), Vector3(east, 16.4, -21.0), C_SOFA, 1.5)
 	_span(Vector3(41.0, 9.6, -21.0), Vector3(east, 19.4, 21.0), C_SOFA, 0.8)
 	# Cushions: our dark ones, a teal and a mustard one.
-	for c: Array in [[36.6, -17.6, "3c3e42", 0.12, 7.0], [36.9, -9.0, "1f7f86", -0.1, 6.2], [36.6, 5.5, "3c3e42", 0.08, 7.0], [36.8, 14.6, "e0a021", -0.12, 6.4]]:
+	for c: Array in [[36.8, -17.0, "3c3e42", 0.12, 7.0], [36.9, -9.6, "1f7f86", -0.1, 6.2], [36.8, 5.4, "3c3e42", 0.08, 6.4], [38.6, 14.6, "e0a021", -0.12, 6.4]]:
 		_cushion(_spot(c[0], c[1], 12.9 + float(c[4]) * 0.44), Vector3(2.4, c[4], c[4]), Color(c[2]), Basis(Vector3.BACK, -0.32) * Basis(Vector3.RIGHT, c[3]), 0.47)
 	# The blue knitted throw over the chaise, hanging down in front with its fringe.
 	for k in 8:
@@ -154,14 +155,46 @@ func _big_sofa() -> void:
 		for t in 3:
 			_rope(_spot(x + 0.2 + t * 0.42, 4.55, 7.5), _spot(x + 0.2 + t * 0.42, 4.55, 6.7), 0.06, tone)
 	# Film night: popcorn, the picture book, his bricks.
-	_set_down(_spot(20.0, 17.4, 12.65), 0.62)
+	# Everything stands along the back, so the seat is free to drive on.
+	_set_down(_spot(37.4, 18.6, 12.65), 0.62)
 	_popcorn(Vector3.ZERO)
 	_set_free()
-	_book(_spot(31.0, 1.0, 12.65), Vector3(4.6, 0.6, 3.4), 0.4, Color("1f8a92"))
-	_book(_spot(31.2, 1.2, 13.25), Vector3(4.0, 0.5, 3.0), 0.15, Color("e8476a"))
-	for k in 5:
-		_brick(_spot(31.0 + (k % 3) * 1.9, -7.0 + int(k / 3.0) * 2.4, 12.65), k * 0.7, KNOTS[k % 4], 2 + k % 2)
-	_toy("robbe", _spot(32.0, 14.5, 12.6), 5.2, -PI * 0.5 - 0.3, ToyMotion.Kind.ROCK, 0.05, 0.3)
+	_book(_spot(37.6, 0.6, 12.65), Vector3(3.4, 0.6, 4.6), 0.1, Color("1f8a92"))
+	_book(_spot(37.5, 0.8, 13.25), Vector3(3.0, 0.5, 4.0), -0.15, Color("e8476a"))
+	for k in 4:
+		_brick(_spot(36.4 + (k % 2) * 1.9, -3.4 + int(k / 2.0) * 2.0 - 1.4, 12.65), k * 0.7, KNOTS[k % 4], 2)
+	_toy("robbe", _spot(37.4, 10.2, 12.6), 5.2, -PI * 0.5 - 0.1, ToyMotion.Kind.ROCK, 0.05, 0.3)
+
+## The climbing board from his gym set: beech with a rainbow of felt strips, and hooks on the sofa.
+func _board() -> void:
+	var from := Vector3(0, 0, OpenRoom.BOARD_Z.x)
+	var rise := OpenRoom.SEAT_Y / (OpenRoom.BOARD_Z.y - OpenRoom.BOARD_Z.x)
+	var tilt := Basis(Vector3.RIGHT, -atan(rise))
+	var long := (OpenRoom.BOARD_Z.y - OpenRoom.BOARD_Z.x) / cos(atan(rise))
+	var x := OpenRoom.BOARD_X
+	var mid := (x.x + x.y) * 0.5
+	var on := func(side: float, up: float, along: float) -> Vector3:
+		return Vector3(side, OpenRoom.FLOOR_Y, 0) + from + tilt * Vector3(0, up, along)
+	_parts.add(BevelBox.arrays(Vector3(x.y - x.x - 0.3, OpenRoom.BOARD_THICK, long), 0.16, 2), Transform3D(tilt, on.call(mid, -OpenRoom.BOARD_THICK * 0.5, long * 0.5)), C_BEECH)
+	var rainbow: Array[Color] = [Color("e8483f"), Color("ff9a2a"), Color("ffd23a"), Color("58b85a"), Color("3f8fe0"), Color("8a5cd0")]
+	var count := 18
+	for k in count:
+		var along := 1.2 + (long - 2.4) * (k + 0.5) / count
+		_parts.add(BevelBox.arrays(Vector3(x.y - x.x - 1.5, 0.1, (long - 2.4) / count - 0.55), 0.045, 1), Transform3D(tilt, on.call(mid + 0.15, 0.03, along)), Surf.of(rainbow[k % 6], Surf.WOOL))
+	# The round rail on the open side, on turned posts.
+	var side := x.x + 0.2
+	for k in 9:
+		var along := 0.8 + (long - 1.6) * k / 8.0
+		var foot: Vector3 = on.call(side, 0.0, along)
+		_parts.cylinder(foot + Vector3(0, 0.55, 0), 0.15, 0.2, 1.1, C_BEECH, Basis.IDENTITY, 10)
+		_parts.ball(foot + Vector3(0, 1.3, 0), Vector3.ONE * 0.32, rainbow[k % 6])
+	_parts.cylinder(on.call(side, 1.1, long * 0.5), 0.17, 0.17, long - 1.4, Surf.of(Color("e8483f"), Surf.PAINTED), tilt * Basis(Vector3.RIGHT, PI * 0.5), 12)
+	# Two trestles carry it, open to drive through.
+	for along: float in [long * 0.52, long * 0.8]:
+		var under: Vector3 = on.call(mid, -OpenRoom.BOARD_THICK, along)
+		for q: float in [x.x + 0.5, x.y - 0.5]:
+			_parts.cylinder(Vector3(q, (under.y + OpenRoom.FLOOR_Y) * 0.5, under.z), 0.26, 0.32, under.y - OpenRoom.FLOOR_Y, C_BEECH, Basis.IDENTITY, 12)
+		_parts.box(under + Vector3(0, -0.35, 0), Vector3(x.y - x.x - 0.6, 0.6, 0.6), C_BEECH)
 
 func _low_table() -> void:
 	# On the coffee table: cocoa, cookies, the newspaper, crayons.

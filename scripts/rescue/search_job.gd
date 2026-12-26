@@ -75,7 +75,7 @@ func _paw_prints() -> void:
 	for k in 4:
 		var a := (k - 1.5) * 0.52
 		paw.ball(Vector3(sin(a) * 0.36, 0.03, cos(a) * 0.36), Vector3(0.095, 0.03, 0.115), dark)
-	var mesh := paw.build().mesh
+	var mesh := paw.mesh()
 	var curve := Curve3D.new()
 	for p: Vector3 in [Vector3(-9.0, 0, 8.6), Vector3(-6.4, 0, 3.0), Vector3(-2.6, 0, 1.6), Vector3(0.4, 0, 3.4), Vector3(4.4, 0, 1.4), Vector3(8.8, 0, 3.0)]:
 		curve.add_point(p, Vector3(-1.4, 0, 0.3), Vector3(1.4, 0, -0.3))

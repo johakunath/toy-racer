@@ -58,9 +58,10 @@ def main() -> int:
                     hits.append(f"{file.name}:{n}: {line.strip()}")
     report("Godot 4.7 names only (no Godot 3 API)", not hits, "\n".join(hits))
 
+    # With --only too: without it a new class_name is unknown and every run hangs until its time limit.
+    _, out = run(["--import"])
+    report("Import project", not script_errors(out), "\n".join(script_errors(out)))
     if not opts.only:
-        _, out = run(["--import"])
-        report("Import project", not script_errors(out), "\n".join(script_errors(out)))
         for script, word in (("parse_check", "PARSE CHECK"), ("input_check", "INPUT CHECK"), ("menu_check", "MENU CHECK"),
                              ("drawn_track_check", "DRAWN TRACK CHECK")):
             _, out = run(["--fixed-fps", "60", "--script", f"res://tools/{script}.gd"])

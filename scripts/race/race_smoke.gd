@@ -41,8 +41,9 @@ func _init(p_race: Race) -> void:
 static func setup_players() -> void:
 	var args := Game.smoke_args
 	var count := int(args.get("players", "2"))
-	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "hide": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(args.get("mode", "race"), Game.Mode.RACE)
-	Game.hiding = args.get("mode", "race") == "hide"
+	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "hide": Game.Mode.EXPLORE, "tag": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "dispatch": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(args.get("mode", "race"), Game.Mode.RACE)
+	Game.control_room = args.get("mode", "race") == "dispatch"
+	Game.play = {"hide": Game.Play.HIDE, "tag": Game.Play.TAG}.get(args.get("mode", "race"), Game.Play.SEARCH)
 	if args.has("drawing"):  # "--drawing=0..3": a race on a painted track (Drawing.sample)
 		Game.track = DrawnTrack.def_for(Drawing.sample(int(args["drawing"])))
 	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW]:
@@ -74,6 +75,16 @@ static func setup_players() -> void:
 		var driver_index := int(args.get("driver", str(i * 2))) + i * 2 if args.has("driver") else i * 2
 		var kart_index := int(args.get("kart", "0")) + i if args.has("kart") else i  # --kart=N (menu order)
 		Game.players.append(Game.make_player(source, Game.ControlMode.FULL if is_full else Game.ControlMode.KID, i, driver_index, kart_index))
+
+const WAKE := 0.5               ## seconds before a picture in which the views are drawn (doze)
+
+## The players' views are only drawn shortly before a picture is taken: without a graphics card
+## (cloud sessions) every frame costs seconds.
+static func doze(root: Node, awake: bool) -> void:
+	for node in root.find_children("*", "SubViewport", true, false):
+		var view := node as SubViewport
+		if view.get_camera_3d() is ChaseCamera:
+			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if awake else SubViewport.UPDATE_DISABLED
 
 ## Frame rate report for "--perf" (also used by Entdecken).
 static func print_perf(frames: Array[float], window_size: Vector2i, players: int) -> void:
@@ -115,6 +126,7 @@ func _physics_process(delta: float) -> void:
 	var shot_now := false
 	if args.has("shot"):
 		if args.get("shot_at", "8") == "finish":
+			doze(race, race.state == Race.State.FINISHED)
 			_shot_wait = _shot_wait + delta if race.state == Race.State.FINISHED else 0.0
 			shot_now = _shot_wait > float(args.get("shot_wait", "4.0"))
 		elif args.get("shot_at", "8") == "hidden":
@@ -123,6 +135,7 @@ func _physics_process(delta: float) -> void:
 			shot_now = _shot_wait > 0.15
 		else:
 			shot_now = _time >= float(args.get("shot_at", "8"))
+			doze(race, _time >= float(args.get("shot_at", "8")) - WAKE)
 	if shot_now:
 		get_viewport().get_texture().get_image().save_png(args["shot"])
 		_stop()

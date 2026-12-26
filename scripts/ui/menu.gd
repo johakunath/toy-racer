@@ -35,6 +35,8 @@ var _world_block: Control
 var _world_buttons: Array[Button] = []
 var _hide_block: Control         ## Entdecken: look for the lost things, or play hide-and-seek
 var _hide_buttons: Array[Button] = []
+var _seat_block: Control         ## Einsatz: drive to the rescue, or send the vehicles (control room)
+var _seat_buttons: Array[Button] = []
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
@@ -280,21 +282,32 @@ func _build_options_page() -> void:
 	_draw_row = _option_row(column, "Eure Strecken")
 	_draw_block = _draw_row.get_parent()
 
+	# Spiel (Entdecken only): the lost things, hide-and-seek or tag. The Sandkasten has its own game.
+	var hide_group := ButtonGroup.new()
+	var hide_row := _option_row(column, "Spiel")
+	_hide_block = hide_row.get_parent()
+	for i in Game.Play.size():
+		var button := _small_option([["search", "hide", "tag"][i]], ["Suchen", "Verstecken", "Fangen"][i], hide_group, 300)
+		button.pressed.connect(func() -> void: Game.play = i as Game.Play)
+		hide_row.add_child(button)
+		_hide_buttons.append(button)
+
+	# Einsatz: in the vehicle, or at the desk of the control room.
+	var seat_group := ButtonGroup.new()
+	var seat_row := _option_row(column, "Spiel")
+	_seat_block = seat_row.get_parent()
+	for i in 2:
+		var picture := load("res://assets/ui/einsatz/%s.jpg" % ["fahren", "leitstelle"][i]) as Texture2D
+		var button := _picture_button(picture, ["Fahren", "Leitstelle"][i], seat_group, 560)
+		button.pressed.connect(func() -> void: Game.control_room = i == 1)
+		seat_row.add_child(button)
+		_seat_buttons.append(button)
+
 	# Tempo, weather and opponents side by side.
 	var settings_row := HBoxContainer.new()
 	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	settings_row.add_theme_constant_override("separation", 70)
 	column.add_child(settings_row)
-
-	# Spiel (Entdecken only): the lost things or hide-and-seek. The Sandkasten has its own game.
-	var hide_group := ButtonGroup.new()
-	var hide_row := _option_row(settings_row, "Spiel")
-	_hide_block = hide_row.get_parent()
-	for i in 2:
-		var button := _small_option([["search", "hide"][i]], ["Suchen", "Verstecken"][i], hide_group, 218)
-		button.pressed.connect(func() -> void: Game.hiding = i == 1)
-		hide_row.add_child(button)
-		_hide_buttons.append(button)
 
 	# Tempo: one, two or three arrows.
 	var speed_group := ButtonGroup.new()
@@ -452,7 +465,7 @@ func _small_option(icons: Array, text: String, group: ButtonGroup, wide: float) 
 		row.add_theme_constant_override("separation", 0)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for icon_name: String in icons:
-			var painted := icon_name in ["sun", "rain", "moon"]
+			var painted := icon_name in ["sun", "rain", "moon", "search", "hide", "tag"]
 			row.add_child(UiKit.icon_rect(icon_name, 72 if painted else 38 if icons.size() > 2 else 46, Color.WHITE if painted else UiKit.INK))
 		content.add_child(row)
 	var label := UiKit.label(text, 32 if not icons.is_empty() else 52)
@@ -766,7 +779,9 @@ func _show(page: Page) -> void:
 			if world_index >= 0:
 				_world_buttons[world_index].button_pressed = true
 			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
-			_hide_buttons[1 if Game.hiding else 0].button_pressed = true
+			_hide_buttons[Game.play].button_pressed = true
+			_seat_block.visible = Game.mode == Game.Mode.RESCUE
+			_seat_buttons[int(Game.control_room)].button_pressed = true
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day
@@ -840,7 +855,7 @@ func _dev_shot() -> void:
 		var mode_name: String = Game.smoke_args.get("mode", "race")
 		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
-		Game.hiding = Game.smoke_args.get("hiding", "0") == "1"
+		Game.play = clampi(int(Game.smoke_args.get("play", "0")), 0, 2) as Game.Play
 		if mode_name == "draw":  # an album of painted tracks to look at
 			Game.set("_settings", ConfigFile.new())
 			for k in 4:

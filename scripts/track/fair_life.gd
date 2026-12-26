@@ -153,7 +153,7 @@ func _make_wheel() -> void:
 			var a := TAU * (k + 0.5) / 4.0
 			_bar(tub, Vector3(cos(a) * 1.45, -2.4, sin(a) * 1.45), Vector3(cos(a) * 1.3, -0.55, sin(a) * 1.3), 0.07, white, 8)
 		tub.tent_roof(Vector3(0, -0.65, 0), 1.75, 0.85, cloth, 12, 0.35)
-		meshes.append(tub.build().mesh)
+		meshes.append(tub.mesh())
 	for k in GONDOLAS:
 		var g := Node3D.new()
 		add_child(g)
@@ -233,7 +233,7 @@ func _make_chairs() -> void:
 		for x: float in [-0.42, 0.42]:
 			_bar(seat, Vector3(x, 0, 0), Vector3(x, -4.95, 0.42), 0.035, _paint(Color("dfe4ee")), 6)
 			_bar(seat, Vector3(x, 0, 0), Vector3(x, -4.95, -0.42), 0.035, _paint(Color("dfe4ee")), 6)
-		seat_meshes.append(seat.build().mesh)
+		seat_meshes.append(seat.mesh())
 	var riders := {0: "baer", 3: "dino", 6: "robbe", 9: "junge"}
 	for k in CHAIRS:
 		var seat := Node3D.new()

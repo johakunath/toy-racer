@@ -137,6 +137,14 @@ if (-not $Quick) {
         @{ Name = 'Verstecken (garden): two full-mode drivers, Fast speed'; Args = @('--mode=hide', '--world=garten', '--control=full', '--input=skilled', '--speed=2') },
         @{ Name = 'Verstecken (Kinderzimmer): 2 kids (hands off), Kid speed'; Args = @('--mode=hide', '--world=kinderzimmer', '--input=none', '--speed=0') },
         @{ Name = 'Verstecken (Kinderzimmer) with the lamp off: 1 kid holding left, Kid speed'; Args = @('--mode=hide', '--world=kinderzimmer', '--weather=2', '--players=1', '--input=left', '--speed=0') },
+        @{ Name = 'Fangen (living room): 1 kid (hands off) and a toy, Gute Nacht'; Args = @('--mode=tag', '--world=wohnzimmer', '--players=1', '--input=none', '--speed=0') },
+        @{ Name = 'Fangen (living room): 2 kids holding left, Kid speed'; Args = @('--mode=tag', '--world=wohnzimmer', '--input=left', '--speed=0') },
+        @{ Name = 'Fangen (toy town): 2 kids mashing buttons, Kid speed'; Args = @('--mode=tag', '--world=spielzeugstadt', '--input=random', '--speed=0') },
+        @{ Name = 'Fangen (toy town) at night: 1 kid holding left and a toy, Kid speed'; Args = @('--mode=tag', '--world=spielzeugstadt', '--players=1', '--input=left', '--speed=0', '--weather=2', '--looks=1') },
+        @{ Name = 'Fangen (garden): kid + Papa take turns, Kid speed'; Args = @('--mode=tag', '--world=garten', '--control=mixed', '--input=none', '--speed=0', '--looks=1') },
+        @{ Name = 'Fangen (garden): two full-mode drivers, Fast speed'; Args = @('--mode=tag', '--world=garten', '--control=full', '--input=skilled', '--speed=2') },
+        @{ Name = 'Fangen (Kinderzimmer): 1 kid mashing buttons and a toy, Kid speed'; Args = @('--mode=tag', '--world=kinderzimmer', '--players=1', '--input=random', '--speed=0') },
+        @{ Name = 'Fangen (Kinderzimmer) in the rain: kid + full-mode driver, Normal speed'; Args = @('--mode=tag', '--world=kinderzimmer', '--weather=1', '--control=mixed', '--input=random', '--speed=1') },
         @{ Name = 'Malen: 2 kids (hands off) paint a line and race on it, Kid speed'; Args = @('--mode=draw', '--input=none', '--speed=0', '--laps=3') },
         @{ Name = 'Malen: 2 kids holding left paint and race, Kid speed'; Args = @('--mode=draw', '--input=left', '--speed=0', '--laps=3') },
         @{ Name = 'Malen: 2 kids mashing buttons paint and race, Kid speed'; Args = @('--mode=draw', '--input=random', '--speed=0', '--laps=3') },
@@ -223,6 +231,11 @@ if (-not $Quick) {
         @{ Name = 'Einsatz: 2 kids hold one key each, the tree still stands up'; Args = @('--mode=rescue', '--mission=baum', '--players=2', '--input=left', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: the wish from the album first (concrete, then the house), Feierabend'; Args = @('--mode=rescue', '--wish=beton', '--players=1', '--input=none', '--speed=0', '--finish=1', '--seconds=420') },
         @{ Name = 'Einsatz: 2 kids mashing buttons for 200 s, Kid speed, no helicopter'; Args = @('--mode=rescue', '--players=2', '--input=random', '--speed=0', '--seconds=200') },
+        @{ Name = 'Leitstelle: 1 kid (hands off), six calls, everybody is helped, Gute Nacht'; Args = @('--mode=dispatch', '--players=1', '--input=none', '--speed=0', '--looks=1') },
+        @{ Name = 'Leitstelle, second evening: kid + Papa send the right vehicle at once'; Args = @('--mode=dispatch', '--control=mixed', '--picks=right', '--evening=1', '--speed=0') },
+        @{ Name = 'Leitstelle, third evening: 2 kids mash buttons and pick the wrong one first'; Args = @('--mode=dispatch', '--input=random', '--picks=wrong', '--evening=2', '--speed=0') },
+        @{ Name = 'Leitstelle, fourth evening: 1 kid holds one key, Normal speed'; Args = @('--mode=dispatch', '--players=1', '--input=left', '--evening=3', '--speed=1') },
+        @{ Name = 'Leitstelle, fifth evening: 2 kids (hands off), Kid speed, no helicopter'; Args = @('--mode=dispatch', '--players=2', '--input=none', '--evening=4', '--speed=0') },
         @{ Name = 'Einsatz: two full-mode drivers at Fast speed'; Args = @('--mode=rescue', '--control=full', '--input=skilled', '--speed=2', '--finish=1', '--seconds=420') }
     )
     # Every track in data\tracks gets at least the hands-off kid race, also one added later.

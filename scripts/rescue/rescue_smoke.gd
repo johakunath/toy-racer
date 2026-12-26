@@ -41,6 +41,7 @@ const SHOTS := {
 var rescue: Rescue
 
 var _night := 0.0
+var _perf_frames: Array[float] = []
 var _seen := {}              ## moment -> seconds since it began
 var _next := 0
 
@@ -63,6 +64,10 @@ func _moments() -> Array[String]:
 	if rescue.state == Explore.State.NIGHT:
 		out.append("night")
 	return out
+
+func _process(delta: float) -> void:
+	if Game.smoke_args.has("perf"):
+		_perf_frames.append(delta)
 
 func _physics_process(delta: float) -> void:
 	var args := Game.smoke_args
@@ -135,5 +140,6 @@ func _report() -> void:
 	if not follow.is_empty():
 		print("SMOKE   the baby dinosaur was left behind %d times" % (follow[0] as FollowJob).lost_count)
 	ok = RaceSmoke.album_has(rescue.missions.slice(0, rescue.done).map(func(m: MissionDef) -> String: return "mission_" + m.id)) and ok
+	RaceSmoke.print_perf(_perf_frames, get_window().size, rescue.explorers.size())
 	print("SMOKE RESULT: %s" % ("PASS" if ok else "FAIL"))
 	_stop(0 if ok else 1)

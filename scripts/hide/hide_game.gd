@@ -73,6 +73,7 @@ func _ready() -> void:
 		_toys[j] = swap
 	for id: String in friends:
 		(friends[id] as ToyFriend).quiet()
+	get_tree().call_group(&"cinema", &"only_cartoon")  # a live film would give them away
 	_near = Vector2(views[0].distance, views[0].height)
 	hud = HideHud.new(self)
 	var overlay := CanvasLayer.new()
@@ -345,6 +346,11 @@ func _slip_in(late := false) -> void:
 			spot = place
 			break
 	if spot == null:
+		# In a nook the map knows no way into, nobody would ever be led to him: it stands before the nook.
+		var ways: PackedInt32Array = _place_fields[places[0]]
+		var cell := map.nearest_free_cell(here, 8, ways)
+		if cell >= 0 and map.steps(ways, here) >= OpenMap.NO_WAY:
+			here = map.center(cell)
 		var kinds: Array = KINDS_IN.get(Game.world.id if Game.world else "", KINDS_ROOM)
 		spot = _new_place(kinds[_rng.randi_range(0, kinds.size() - 1)], here, _rng.randi_range(0, 11))
 		places.append(spot)
