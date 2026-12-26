@@ -57,6 +57,7 @@ func _process(_delta: float) -> bool:
 		2:
 			_expect("mode page leads to options", menu.get("_page") == 1 and _game.mode == 1)
 			_check_race_page(menu)
+			_check_cup_page(menu)
 			_action("ui_accept")                     # Weiter has the focus
 		3:
 			_expect("options page leads to player selection", menu.get("_page") == 2)
@@ -160,6 +161,31 @@ func _process(_delta: float) -> bool:
 
 ## Every rescue vehicle has a bay in its garage, and an evening is one mission for each bay.
 ## Every track shows its picture and its whole name; rain and night can be picked for a race.
+## The cups: a card each, with its trophy and three races; together they visit every track.
+func _check_cup_page(menu: Node) -> void:
+	menu.call("_on_mode_picked", 1, false, true)
+	var cards := menu.get("_cup_buttons") as Array
+	_expect("the cup page shows the cups and not the tracks", (menu.get("_cup_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
+	_expect("there is a card for every cup", cards.size() == Cups.ALL.size())
+	var visited := {}
+	for k in Cups.ALL.size():
+		var cup := Cups.ALL[k]
+		_expect("the %s has a trophy" % cup["name"], Cups.picture(cup["id"]) != null)
+		(cards[k] as Button).pressed.emit()
+		_game.call("pick_cup_surprise")
+		var races := _game.call("cup_tracks") as Array
+		_expect("the %s has three different races" % cup["name"], _game.cup_id == cup["id"] and races.size() == 3 and races[0] != races[1] and races[1] != races[2] and races[0] != races[2])
+		for id: String in cup["tracks"]:
+			visited[id] = true
+	_expect("the cups visit every track", _game.tracks.all(func(def: Resource) -> bool: return visited.has(def.get("id"))))
+	var right := 0.0
+	for card: Control in cards:
+		right = maxf(right, card.get_global_rect().end.x)
+	_expect("all cups fit on the screen", right > 0.0 and right <= 1920.0)
+	(cards[0] as Button).pressed.emit()
+	menu.call("_on_mode_picked", 1)
+	_expect("Rennen shows the tracks again", not (menu.get("_cup_block") as Control).visible and (menu.get("_track_block") as Control).visible and not _game.cup)
+
 func _check_race_page(menu: Node) -> void:
 	var buttons := menu.get("_track_buttons") as Array
 	_expect("the race page has a button for every track", buttons.size() == _game.tracks.size())

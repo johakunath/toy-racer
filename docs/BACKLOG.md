@@ -120,7 +120,7 @@ builds. What is left:
 | --- | --- | --- |
 | Code | Test helpers still inside `coop_help.gd` (about 75 lines, tied to the rope) and `menu.gd` (`_dev_shot`, `_dev_perf`, about 70 lines) | When they are touched |
 | Code | `kart.gd` (970 lines): effect builders and engine sound are the cleanest parts to move out | When it is touched |
-| Checks | `menu_check.gd` does not reach the finish screen, the cup, Entdecken's Gute Nacht, going back from the players page, or the 8 s silent seat | Next menu change |
+| Checks | `menu_check.gd` does not reach the finish screen, Entdecken's Gute Nacht, going back from the players page, or the 8 s silent seat | Next menu change |
 | Builders | `living_room.gd` and `open_room.gd`: every furniture position sits inside functions, floor and walls are near copies; furniture on the road only warns | With the next indoor world |
 | Speed | Some effects build their materials at first use (tickle bubble, present, rings): a hitch is possible, not measured | If a stutter shows |
 | Tidy | Music as WAV (25 MB) could be OGG | Small |

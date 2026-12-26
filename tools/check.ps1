@@ -133,6 +133,7 @@ if (-not $Quick) {
         @{ Name = 'Riesenrunde at night (lanterns): kid + full-mode driver, Normal speed'; Args = @('--track=riesenrunde', '--weather=2', '--control=mixed', '--input=none', '--speed=1', '--laps=2', '--looks=1') },
         @{ Name = 'Sternenbahn at night (lanterns): 2 kids (hands off), Kid speed'; Args = @('--track=sternenbahn', '--weather=2', '--input=none', '--speed=0', '--laps=2') },
         @{ Name = 'Pokal: three races in a row, kid + full-mode driver, Kid speed'; Args = @('--cup=1', '--control=mixed', '--input=none', '--speed=0', '--looks=1') },
+        @{ Name = 'Pokal with a surprise: 2 kids mashing buttons, Fast speed'; Args = @('--cup=geschenk', '--input=random', '--speed=2', '--laps=2') },
         @{ Name = 'Wohnzimmer: free drive, kid steering well (gets rings)'; Args = @('--track=wohnzimmer', '--players=1', '--mode=free', '--input=skilled') },
         @{ Name = 'Riesenrunde: free drive, kid + Papa (rings, catch Papa)'; Args = @('--track=riesenrunde', '--mode=free', '--control=mixed', '--input=none', '--looks=1') },
         @{ Name = 'Sandkasten: a whole round, 2 kids (hands off), Kid speed'; Args = @('--mode=explore', '--world=sandkasten', '--input=none', '--speed=0') },
