@@ -282,7 +282,7 @@ func _put_up_fence(root: Node3D) -> void:
 				continue
 			gone -= BRICK_EVERY
 			number += 1
-			if _lift(i) or _lift(i + 1):
+			if _lift(i) or _lift(i + 1) or _railed(i * STEP):
 				continue
 			var at := b.lerp(a, clampf(gone / maxf(way, 0.01), 0.0, 1.0))
 			var ground := _surface(Vector3(at.x, _h[i], at.z))
@@ -301,6 +301,10 @@ func _put_up_fence(root: Node3D) -> void:
 	root.set("fence_look", _cfg.get("fence", 0))
 	root.set("fence_turns", turns)
 	print("fence: %d bricks" % places.size())
+
+## A bridge with railings of its own ("railed": [[from, to], ...]).
+func _railed(s: float) -> bool:
+	return _cfg.get("railed", []).any(func(part: Array) -> bool: return s > part[0] and s < part[1])
 
 # --- For the day of the race --------------------------------------------------------------------
 
