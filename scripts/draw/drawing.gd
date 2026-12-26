@@ -35,8 +35,8 @@ static func from_dict(data: Dictionary) -> Drawing:
 	d.color = data.get("color", d.color)
 	d.number = data.get("number", 0)
 	for p: Dictionary in data.get("pictures", []):
-		if TALL.has(p.get("kind", "")):
-			d.pictures.append(p)
+		if TALL.has(p.get("kind", "")) and p.get("at") is Vector2:
+			d.add_picture(p["kind"], p["at"], float(p.get("turn", 0.0)))
 	return d
 
 ## A made-up drawing for the checks and pictures: a bean, an eight, a flower with loops, a tangle.

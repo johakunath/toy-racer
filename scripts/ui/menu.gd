@@ -661,6 +661,7 @@ func _refresh_sources() -> void:
 	for slot in _slots:
 		if slot.state != PlayerSlot.SlotState.EMPTY and _find_source(slot.source.id) == null:
 			slot.leave()
+			_grace = LEFT_GRACE     # a pad that drops out must not start the race without him
 
 func _find_source(id: String) -> InputSource:
 	for source in _sources:

@@ -31,6 +31,7 @@ class Guest:
 	var tall := 1.5
 	var phase := 0.0
 	var held := true           ## a key was down the last time we looked
+	var hops := 0              ## for the checks
 	var honks_at := 0.0
 
 var guests: Array[Guest] = []  ## first place first
@@ -233,12 +234,17 @@ func _move(guest: Guest, delta: float) -> void:
 ## Any key of his: his own kart hops. (The buttons on the screen listen on their own.)
 func _hear(guest: Guest) -> void:
 	var racer := guest.racer
-	if not racer.is_human or racer.source is AiSource:
+	if not racer.is_human:
 		return
-	var intent := racer.source.read(racer.control_mode)
+	# (His kart has had an autopilot since the finish line: ask his own keys.)
+	var keys: InputSource = Game.players[racer.player_index].source
+	if keys is AiSource:
+		return
+	var intent := keys.read(racer.control_mode)
 	var down := intent.accelerate > 0.5 or absf(intent.steer) > 0.5 or intent.drift or intent.use or intent.horn
 	if down and not guest.held and guest.y <= 0.0:
 		guest.speed = HOP
+		guest.hops += 1
 		if _time > guest.honks_at:
 			guest.honks_at = _time + 0.45
 			UiKit.play(self, "boing", -9.0)

@@ -253,6 +253,7 @@ func say(sound: String, db := 0.0, pitch := 1.0) -> void:
 	player.bus = &"Effects"
 	add_child(player)
 	player.finished.connect(player.queue_free)
+	assert((player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED, "somebody looped the shared %s (LoopSound.of makes a copy)" % sound)
 	player.play()
 
 func tint(node: Node3D, color: Color) -> void:

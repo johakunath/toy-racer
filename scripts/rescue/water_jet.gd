@@ -40,11 +40,7 @@ func setup(cannon: Node3D, color: Color) -> void:
 	_ring.rotation.x = PI * 0.5
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_parent().add_child(_ring)
-	var stream := load("res://assets/sfx/hose.wav") as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
-	_sound.stream = stream
+	_sound.stream = LoopSound.of("hose")
 	_sound.bus = &"Effects"
 	_sound.volume_db = -14.0
 	_sound.unit_size = 30.0

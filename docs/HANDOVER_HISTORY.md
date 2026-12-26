@@ -1,6 +1,597 @@
 # Handover history
 
-The rounds before the twenty-sixth, newest first. The current state is in [HANDOVER.md](HANDOVER.md).
+The rounds up to 24 Dec 2026, newest first. The current state is in [HANDOVER.md](HANDOVER.md).
+
+## 24 Dec 2026: a seventh evening: the dinosaurs (cloud session)
+
+![](img/kiez-einsatz-7-2026-12-24.jpg)
+
+- **Wobbly egg (Krankenwagen):** a stegosaurus' egg rides home on a cushion on the ambulance's roof, over five speed bumps. Left
+  and right hold it up. When it falls it flies high, and two babies running behind with a jump sheet throw it back; at the
+  middle bump that always happens. In the nest it hatches, and the baby jumps straight back onto the roof.
+- **Flowers (Polizei):** a triceratops sits on the level crossing, the train has to wait. A thought bubble shows which flower she
+  would like, the police car stops at the right box and one flies to her frill. The wrong one makes her sneeze, and it lands
+  on the car. With nine on she dances off the rails and the train comes through.
+- **Slide (Feuerwehr):** the climbing tower's ladder is broken. The brachiosaurus walks along below, whoever stands over his head
+  slides down neck, back and tail into the paddling pool. A second player pushes the pool. The last one is the T-Rex.
+- Code `EggJob`, `FlowerJob`, `NeckJob`; models `tools/blender/build_dino_toys.py`; `TownTrain.wait_at()` / `go_on()` / `propped`
+  let the real train wait at a crossing. New sound `slide`.
+- **Exported game:** `tools/export_check_linux.py` packs the game with the Windows settings and plays tracks, worlds and missions
+  in it (needs the Linux export template in the cloud).
+- **Couch test:** does he let the egg fall on purpose? Does he match the colours, or try every box?
+
+## 24 Dec 2026: a sixth evening: the big building site (cloud session)
+
+![](img/kiez-einsatz-6-2026-12-24.jpg)
+
+- **One evening, one house.** The three missions build on each other: what one has done, the next one finds.
+- **Digger, the pit:** swings heap after heap of earth into the tipper. Under the last one somebody snores: a mole. Every press
+  honks, at the fifth he jumps up, a helmet falls on his head, and he is the foreman from now on.
+- **Concrete mixer, the floor:** left and right swing the chute, the concrete rises where it lands. Then nobody can wait until it is
+  dry: every press sends the next toy through it, and the prints stay (duck, frog, paw, dinosaur, heart, and the mole on his belly).
+- **Crane, the house:** eight parts swing on the hook over the place that glows, they go down and click by themselves. Once a cow
+  hangs on the hook. At the end the house opens its eyes and everybody moves in.
+- **How it is built:** `BuildingSite` is the place all three share (`become(Stage)` shows what is already done, also when a single
+  mission is started); jobs `PitJob` (extends `DigJob`), `MixerJob` (`concrete.gdshader`: level per column, heap, prints), `CraneJob`;
+  models `tools/blender/build_site_toys.py`; garage `RescueGarage.FLEETS["site"]`; karts `betonmischer`, `kran` (`missions_only`).
+- **Fans' stands:** on Gartenrunde and Sandburg-Strand their corners stood on the road; `_add_life` now moves them out. Found with the
+  new `tools/lane_check.gd`, which lists scenery that sticks into the driving lane.
+- **Couch test:** does he see that it is the same house every time? Does he say "nochmal" at the prints?
+
+## 24 Dec 2026: a fifth evening: flag thief, mad traffic light, foam (cloud session)
+
+![](img/kiez-einsatz-5-2026-12-24.jpg)
+
+- **Flag thief (Krankenwagen):** a pteranodon stole the castle's flag. The driver jumps onto the hospital's roof into the rescue
+  helicopter and flies after it over the whole town; what the thief drops hangs on his rope. At the nest it turns out that its
+  baby was cold: it gets a blanket, the king gets his flag back.
+- **Mad traffic light (Polizei):** it pulled its own plug. Left and right wave the traffic through, car by car (and a T-Rex, a
+  snail, a bathtub). Every horn is a note of "Alle meine Entchen"; when the light works again it conducts the whole song.
+- **Foam (Feuerwehr):** a soap bottle fell on the car wash. The hose melts the foam, in every heap sits a toy with a foam beard,
+  soap bubbles lift them up, every key press pops one and the toy falls into soft foam.
+- **Fixed:** the car wash stood across its street since the first version of the town, its walls blocked the lanes.
+- Code `HeliJob` (`castle_flag.gdshader`), `LightsJob`, `FoamJob` (`foam.gdshader`); models `tools/blender/build_fifth_toys.py`;
+  the helicopter is `data/karts/heli.tres` (`missions_only`). New sounds in `make_sfx.py`: rotor, screech, whistle, fizz.
+- **Couch test:** does he recognise the song? Does he wave left and right on purpose, or just press?
+
+## 24 Dec 2026: a fourth evening: moon rocket, long scarf, lost teddy (cloud session)
+
+![](img/kiez-einsatz-4-2026-12-24.jpg)
+
+- **Rocket (Feuerwehr):** pump fuel until eight lamps glow, count down from ten (every press brings the next number), then each
+  player steers his own rocket through smiling stars to the moon and it comes home on a parachute.
+- **Brachiosaurus with a cold (Krankenwagen):** drive round him, every round winds the knitted scarf once more round his neck.
+  Then he sneezes, everybody tumbles, and out flies the bee that was in his nose.
+- **Lost teddy (Polizei):** slide a magnifying glass over barrels, boxes and bushes. Frog, hedgehog, duckling and friends peep out;
+  the teddy is always in the last one, asleep.
+- **Order of the evenings:** helpers, helpers, yard, helpers, helpers, then from the start (by `sort_order` of the missions).
+- Code `RocketJob` (with `RocketFire`, shared with the Sternenbahn, and `space_shell.gdshader`), `ScarfJob` (`scarf.gdshader`),
+  `SearchJob`; models `tools/blender/build_mission_toys.py`.
+- **Couch test:** does he count along? Dad can say the numbers aloud, the game only beeps.
+
+## 24 Dec 2026: the yard's evening, three more Einsätze (cloud session)
+
+![](img/kiez-einsatz-3-2026-12-24.jpg)
+
+- **A third evening with its own garage** ("Bauhof": digger, tractor, bin lorry; orange lights, no siren, no emergency number).
+- **Digger:** rocks lie on a triceratops' nest. The arm swings left and right, scoops and tips by itself into the tipper; under
+  the rocks lies the egg, every key press makes a crack, the baby jumps out.
+- **Tractor:** the bus with his plush animals is stuck in the mud. Every press is a tug, left and right in turns pulls best;
+  it comes out with a plop and the mud lands on everybody, on the screen too.
+- **Bin lorry:** the full container has the hiccups. He drives left and right and catches what flies out with the lorry's mouth.
+  At the end the lorry burps.
+- Digger and bin lorry are for the Einsatz only (`missions_only` in the kart's `.tres`), not in the race menu.
+- **How it is built:** `MissionDef.fleet` picks the garage (`RescueGarage.FLEETS`); jobs `DigJob`, `PullJob`, `CatchJob`; models
+  `tools/blender/build_yard_toys.py`. The evenings go round: helpers 1, helpers 2, yard.
+- **All Einsätze:** the pull toward the goal starts after 24 s of one drive (was 40), for kids who hold one key.
+- **Couch test:** which of the nine does he ask for again? Does he find out by himself that left-right-left-right pulls best?
+
+## 24 Dec 2026: Sandkasten, everybody fills one jar (cloud session)
+
+![](img/sandkasten-2026-12-24.jpg)
+
+- **New arena**, picked like a world: Entdecken, then "Sandkasten". Bricks pop out of the sand, everybody drives through
+  them, they fly into the family's jar. After 90 seconds the bricks build a figure (duck or toadstool, dinosaur or elephant,
+  rocket or fire engine: the more bricks, the bigger). There is always one; nobody loses and no player's number is shown.
+- A mole with a helmet throws bricks and ducks when a kart comes; golden bricks count five; in the last 15 seconds it
+  rains bricks. Traktor and Bauarbeiterin drive along and help, slower than the players.
+- **A kid who gets no brick for a while** reaches farther and the next bricks pop up beside him (holding one key all the
+  time: 45 bricks in a round, 9 without this).
+- Code `scripts/arena/` (`BrickArena` extends `Explore`; `BrickFigure` holds the figures as simple shapes); the sandbox is
+  built by `tools/build_sandbox.gd`. A world with a game of its own names its scene in `mode_scene` (`WorldDef`).
+  Pictures: `--mode=explore --world=sandkasten --shots=<folder> --quick=26 --stock=120 --figure=dino --sharp=0.5`.
+- **Tune after playing:** `GOALS`, `HELPER_SPEED`, `SECONDS` at the top of `brick_arena.gd`.
+
+## 24 Dec 2026: Bergab-Abenteuer, a race from A to B (cloud session)
+
+![](img/bergab-2026-12-24.jpg)
+
+- **New track** (sketch B): 1.96 km from a snowy summit (114 m) down to the lake. Piste with sledges and snowmen, ice cave,
+  a spiral on a viaduct round a rock needle, waterfall, forest, a meadow with cows (and a side lane), the village, a splash
+  through the lake, finish. About 3.5 minutes at Kid speed.
+- **No laps:** the race ends at `finish_s` in the track's `.tres`; the screen shows five dots, one per stage, instead of laps.
+- **Behind the finish a cable car** carries everybody back up in 16 seconds (free drive, or `--laps=2`).
+- Builder config `"bergab"` in `build_round_track.gd`; still parts `tools/track_alpine.gd`; what moves
+  `scripts/track/alpine_life.gd`; shaders `alpine`, `brook`, `ice`, road materials 33 to 37; light `Look.ALPINE`. Music
+  "Downhill Yodel" (`map_music.py bergab`).
+- **Not tested:** frame rate on the PC (this is the biggest outdoor map so far), and nobody has heard the music.
+
+## 24 Dec 2026: three more Einsätze (cloud session)
+
+![](img/kiez-einsatz-2-2026-12-24.jpg)
+
+- **Cat in the tree (Feuerwehr):** left and right turn the ladder, the cat climbs onto the basket and rides down.
+- **Ducks on the street (Polizei):** the duck family follows him across while the cars wait.
+- **T-Rex with toothache (Krankenwagen):** brush left and right, he rinses, then roars with shining teeth.
+- **Every evening is different:** one mission per vehicle, the next evening another one (`Game.evening_missions()`).
+  For checks: `--evening=N`, `--mission=<id>`; one job is `LadderJob`, `DucksJob`, `BrushJob` in `scripts/rescue/`.
+- **Couch test:** does he say who has to come before he sees the vehicles? Does he laugh at the T-Rex or is the roar too loud?
+
+## 24 Dec 2026: the open living room looks lived in (cloud session)
+
+![](img/entdecken-wohnzimmer-2026-12-24.jpg)
+
+- **Same room, same colours, same driving:** all 92 solid boxes are identical to before (compared by script), and so are the
+  hiding places, friends and parking spots. Only what stands on them is new.
+- **New:** padded sofa with cushions, throw and popcorn; play kitchen with a glowing oven; workbench with a tool wall; tent
+  with folds, pennants and fairy lights; dad's desk with a cartoon on the screen; laid dining table with velvet chairs;
+  real shelves; clear box full of bricks; striped bench on the veranda; rattan lamp.
+- **Invented, not in the real room:** the giraffe that measures how tall he is, and the world map on the play corner's wall.
+  To take them out: delete `_play_wall` from the list in `_dress()` and rebuild.
+- **Bedtime:** dusk over the river with moon, stars and lit windows; the tent glows (`RoomEvening`, `river_evening.gdshader`).
+- **Fixed:** a friend who gets the last thing finishes his jump for joy before he falls asleep.
+- **Fixed on all tracks with a jump:** a fast kart that left the ground one frame before the lip skipped the big leap
+  (`LIP_GRACE` in `kart.gd`; found by the full check, replay: Spielplatz, `--seed=266387`).
+- Built by `tools/open_room_decor.gd` (one mesh, 345,000 triangles), called from `build_open_room.gd`.
+- **Not tested:** frame rate on the PC.
+
+## 24 Dec 2026: the Kurvenkurs is a farm (cloud session)
+
+![](img/kurvenkurs-farm-2026-12-24.jpg)
+
+- **Theme chosen by Johannes** (sketch A, Bauernhof). The route, stars, arrows, jump, train and side lane are unchanged.
+- **Road:** a field track with loose straw between long straw rolls (`feldweg`, materials 31 and 32 in `road.gdshader`).
+- **Buildings and fields:** red barn with silo and weathercock, windmill, henhouse, hay wagon, corn with a scarecrow and
+  a crow, a ploughed field where his Traktor goes round, hay stacks where the side lane had brick towers.
+- **Animals:** 4 cows, 5 sheep, 4 pigs in the mud, 3 horses, 6 hens. They graze, turn their heads after the karts and
+  call (moo, baa, oink, cluck, neigh; one voice per kind, at most every 5 seconds).
+- Still parts: `tools/track_farm.gd` (config key `"farm"`); what moves: `scripts/track/farm_life.gd`; animals:
+  `tools/make_farm_toys.py` -> `assets/models/farm/`; voices: `tools/make_sfx.py --only farm_animals`.
+- **Not tested:** frame rate on the PC, and whether the animal voices sound right (made by calculation, nobody has heard them).
+
+## 24 Dec 2026: Kiez-Einsatz, rescue missions in Spielzeugstadt (cloud session)
+
+![](img/kiez-einsatz-2026-12-24.jpg)
+
+- **New mode "Einsatz"** (red card with the siren in the menu). The phone rings, he picks the vehicle, drives there with
+  siren and blue lights along golden arrows, does the job with left and right, drives home. After three missions the
+  garage closes and the town sleeps. About five minutes. No timer, no score, no losing, nothing waits for a press.
+- **Bakery (Feuerwehr, 112):** aim the hose, flames become smiling clouds, a rainbow; then the wall goes up brick by brick.
+- **Swing (Krankenwagen, 112):** the bunny fell off, hops into the ambulance, gets three big plasters in the hospital
+  and bounces on the bed until the balloons fly.
+- **Baby dinosaur (Polizei, 110; the second player rides the police motorbike):** it follows the police car home. Too far
+  ahead, and it sits down and calls; the arrows then lead back to it. Each time it learns to run faster.
+- **Hospital, dinosaur museum, swing and the bakery's front** stand in the town now, in Entdecken too
+  (`scripts/explore/town_landmarks.gd`). The other houses are untouched: the nicer ones from the local session are only on
+  Johannes' PC and must still be pushed.
+- **A new mission** is one `.tres` in `data/missions/`: caller, place, vehicle, job (`hose`, `plaster`, `follow`). A new kind
+  of job is one script next to `scripts/rescue/hose_job.gd` (`RescueJob`), listed in `RescueJob.KINDS`.
+- **He always arrives:** the pull is stronger than in Entdecken, and after 40 seconds of one drive it slowly wins over a
+  held key (`OpenAssist.insist`). Checked with a kid who holds one key all the time and with one who mashes buttons.
+- Models: `tools/blender/build_rescue_toys.py` -> `assets/models/rescue/`. Pictures without playing:
+  `--mode=rescue --mission=<id> --shots=<folder>`.
+- **The rare crash in the checks is explained and guarded.** Both crash reports point at the same place: Godot 4.7's sound
+  thread reads the volume of a 3D sound that the main thread has just freed. `Game._process` now waits for the sound thread
+  once a frame. With a machine under heavy load: 2 crashes in 66 runs without it, none in 66 with it. That fits, but is
+  too few to prove it.
+- **Not tested on the PC:** frame rate, how loud the siren is on the projector, `check.ps1` on Windows.
+
+**Five-minute couch test for the Einsatz**
+
+| Watch | What it tells us |
+| --- | --- |
+| Does he understand the phone's picture without a word from you? | If not, the picture has to show the accident happening |
+| Which vehicle does he pick first? | A wrong one only honks. Does he look at the flashing one next? |
+| Does he follow the golden arrows, or drive where he likes? | Where he gets lost: note the place in the town |
+| Does he find out by himself that left and right move the hose and the plaster? | If he waits, the game does it slowly for him; that must not feel like watching a film |
+| The baby dinosaur sits down and calls: does he turn round for it? | If he does not notice, it needs to call louder |
+| Which mission does he ask for again? | That one gets the next ideas from the backlog |
+
+## 24 Dec 2026: the Gartenrunde is a full garden (cloud session)
+
+![](img/gartenrunde-2026-12-24.jpg)
+
+- Same road. New round it: our house with shutters and a tiled roof behind the terrace, a parasol table, board fence with
+  sunflowers, a vegetable patch with a scarecrow, flower beds, toadstools, a picnic and a swing with his toys on it.
+- All in `tools/track_garden.gd` (config keys `house`, `fence`, `patch`, `beds`, `things`, `swing`, `picnic`), built from the
+  models of "Garten entdecken". The toys are placed by `GardenLife` at run time.
+
+## 24 Dec 2026: Rennwagen, Krankenwagen and Zug are new (cloud session)
+
+![](img/new-vehicles-2026-12-24.jpg)
+
+- **Rennwagen:** a single-seater with wings, side pods, number 7 and slicks, in the player's colour (was Kenney's).
+- **Krankenwagen:** checks, hearts, 112, a teddy on the stretcher. The roof on its hinge (horn) is glass now, so the
+  driver can be seen when it is shut.
+- **Zug:** still green and navy like the toy, now a steam engine with a face, bell, coal and six spoked wheels.
+  Steam comes out of the chimney (horn).
+- **Buggy, Feuerwehr, Rakete, Badewanne:** their rims were hidden behind a black disc; now you see the spokes. The Kart
+  was left as it is (local session).
+- All in `tools/blender/build_open_karts.py` (Blender needs `numpy`). `tools/vehicle_sheet.tscn` takes `--only=`,
+  `--yaws=`; `tools/look_shot.tscn` takes `--vehicles=`.
+- The old models are gone (owner's OK, 24 Dec 2026): `assets/kenney_car_kit/` and `models/toys/zug.glb`.
+  `models/toys/krankenwagen.glb` stays, it stands in the Wohnzimmer.
+- **Co-op check:** the rope's pull itself is measured now too; with too few comparable stretches the speeds alone
+  could fail a good run.
+
+## 24 Dec 2026: Piratenbad (cloud session)
+
+![](img/piratenbad-2026-12-24.jpg)
+
+- **New track** (716 m, 4 laps, about 5 minutes at Kid speed) from the third sketch of 23 Dec: up a stack of towels
+  onto the bathtub's rim, over a plank onto the pirate ship, a jump off its bow into sponges, through the turning drum
+  of the washing machine, over a step stool (small jump) and through three rolls of toilet paper.
+- **Bath toys** (`assets/models/bath/`, built by `tools/make_bath_toys.py`): shark, whale, octopus, ducks, parrot.
+  `BathLife` moves them, plus bubbles that pop when a kart drives into them, cannons that shoot bubbles, the drum with
+  its washing, tap, shower and the crew's hats. Nothing has a collider, nothing is built in headless runs.
+- Room, tub, ship and furniture: `tools/track_bath.gd` (config key `"bath"`, shapes shared with `TrackRoom`). Walls and
+  floor: `tiles.gdshader`. Road surfaces 26 to 30 in `road.gdshader` (mosaic, towel, enamel, sponge, tissue). Light
+  `Atmosphere.Look.BATH`. Music "Bathtub Buccaneers" (`map_music.py piratenbad`).
+- 4 new Piratenbad races in `check.ps1`.
+- **Not tested on the PC:** frame rate with two players.
+
+## 24 Dec 2026: "Garten entdecken" (cloud session)
+
+![](img/garten.jpg) ![](img/garten-nacht.jpg)
+
+- **Third Entdecken world** (layout A, chosen by the owner; sketch in `mockups/garten.png`): a big oak with a tree
+  house. A ramp winds up round the trunk into the hut, a long yellow slide leads down again. Round it: terrace with
+  the house (start and bedtime), vegetable patch to weave through, bean tunnel, hedge maze, washing line, pond with
+  a bridge (instead of the sketched jetty: no dead end), lawn sprinkler with a rainbow, pile of leaves, flower beds.
+- **Lives there:** frogs hop over the bridge, the hedgehog rolls up when a kart comes near, leaves fly, flowers bend
+  aside, bees, butterflies, gnomes. Bedtime: fairy lights, wall lamps, fireflies.
+- **8 new lost things** (kite, rubber boot, shovel, ball, duck, watering can, carrot, strawberry); Hasi, Schnecki and
+  Robbie wait for three of them. `FindBox` takes its slots from the loaded world now.
+- World: `tools/build_garden.gd` (uses the town builder's helpers) -> `scenes/worlds/garten.tscn`; what moves:
+  `scripts/explore/garden_world.gd`; models: `tools/make_garden_world.py`; pictures of lost things: `tools/find_icons.gd`.
+  Music "Under the Oak" (`map_music.py garten`).
+- **Bug fixed, also in Spielzeugstadt:** on the open worlds' bridges the kart did not feel the ground (gas ignored,
+  half steering). The bridges' faces are wound the other way round; the kart's ground ray sees both sides now.
+- 9 new Garten scenarios in `check.ps1`.
+
+## 23 Dec 2026: Sternenbahn (cloud session)
+
+![](img/sternenbahn-2026-12-23.jpg)
+
+- **New track** (738 m, 5 laps, about 6 minutes at Kid speed): a glowing rainbow road through toy space, laid like a
+  cloverleaf. It crosses itself three times and goes round a planet in each leaf. Two long jumps, the
+  second over Saturn's ring; coloured hoops and a star gate to drive through. Nobody can fall off.
+- **Space toys** (`assets/models/space/`, built by `tools/make_space_toys.py`, no paid tools): sleeping moon, Mars,
+  Saturn, Earth, three aliens, teddy astronaut, rocket, flying saucer, smiling stars. `SpaceLife` moves
+  them: planets look after the nearest kart, aliens hop and wave, the rocket takes off when karts pass
+  the start, flies a round and lands.
+- Station, landing pad, gates, islands: `tools/track_space.gd` (config key `"space"`). Road: style `regenbogen`
+  (`MAT_RAINBOW`, `MAT_NEON` in `road.gdshader`). Light `Atmosphere.Look.SPACE`, sky `space.gdshader`. New toy
+  colour kind `Surf.GLOW` (lamps, neon). Music "Twinkle Rocket" (starts with "Twinkle, twinkle, little star").
+- **Garden gnomes** of the Gartenrunde are new models (`tools/make_garden_toys.py`); their heads follow the karts.
+- Scenery moves every drawn frame now (physics interpolation is off below the track, on for karts).
+
+## 23 Dec 2026: the Christmas room (cloud session)
+
+![](img/weihnachtsrunde-2026-12-23.jpg)
+
+- **Weihnachtsrunde, same road, a full room:** gingerbread village on cotton-wool snow with his toys skating on the
+  pond, gingerbread castle, brick fireplace with stockings, snow globe, Advent wreath, candle arches and stars in
+  the windows, nutcrackers and snowmen that look after the karts, a rocking horse, and Santa's sleigh that
+  flies round the room.
+- Still parts: `tools/track_xmas_room.gd` (config key `"xmas_room"`); what moves: `scripts/track/xmas_life.gd`;
+  figures: `tools/make_xmas_toys.py` -> `assets/models/xmas/` (no paid tools). `LivingRoom.build` takes wallpaper colours.
+- **Fairer co-op check:** the magic rope's pull is now measured on the same stretches of road with and without it.
+  Before, one seed in about ten failed by bad luck. 16 seeds: the kid is up to 13 % faster on the rope.
+
+- **One crash in the checks** (Gartenrunde, seed 466328): explained on 24 Dec, see Kiez-Einsatz above. `check_linux.py`
+  prints the crash report if it ever comes back.
+
+## 23 Dec 2026: the Riesenrunde is a fairground (cloud session)
+
+![](img/riesenrunde-2026-12-23.jpg)
+
+- **Same road, new surroundings:** a Ferris wheel (his toys ride in it), a carousel with jumping horses, a swing
+  carousel, a dragon roller coaster that waits in its station and then crosses over the road twice, a circus
+  tent, booths with giant ice cream and popcorn, garlands over the road, hot-air balloons.
+- Still parts: `tools/track_fair.gd` (config key `"fair"`); what moves: `scripts/track/fair_life.gd`; horses, dragon
+  and sweets: `tools/make_fair_toys.py` -> `assets/models/fair/` (no paid tools). No colliders anywhere.
+
+## 23 Dec 2026: Dino-Vulkan (cloud session)
+
+![](img/dino-vulkan-2026-12-23.jpg)
+
+- **New track** (776 m, 4 laps, about 5 minutes at Kid speed): over the river, once and a half round the
+  volcano up to its rim, jump over your own road, down the back of a giant skeleton and out through its
+  jaws, past the nest, through the river, under a brachiosaurus.
+- **Dinosaurs** (`assets/models/dinos/`, built by `tools/make_dinos.py`, no paid tools): brachiosaurus, T-rex
+  (roars when a kart comes near), triceratops, stegosaurus, pteranodons that fly, hatchlings that pop out
+  of their eggs. `DinoLife` moves them; also lava lake, smoke, an eruption every 13 seconds or so.
+- Landscape, river, bones and nests: `tools/track_dino.gd` (its config key `"dino"` in `build_round_track.gd`).
+  Shaders: `lava.gdshader`, `jungle.gdshader`; light `Atmosphere.Look.JUNGLE`; music "Dinosaur Stomp".
+- **Menu:** from nine tracks on there are two rows of track buttons. The Entdecken buttons show a picture of each world.
+- **Cleaned up** (owner: "delete everything unused"): the Kenney mini characters, old kart models, unused
+  Kenney track parts and icons. Kept: `kenney_car_kit/race*.glb` with its textures (the racing car's source).
+
+## 23 Dec 2026: new vehicles (cloud session)
+
+![](img/vehicles-2026-12-23.jpg)
+
+- **Four new ones to sit in:** Buggy, Feuerwehr (honk: blue lights), Rakete (honk: a looping),
+  Badewanne with foam and a rubber duck (honk: it hops). The computer toys drive them too.
+- **Kart, Oldtimer and Motorrad remodelled**; all three, the Buggy, the Rakete and the Badewanne take the player's colour.
+  The racing car is unchanged (local session).
+- All seven come from `tools/blender/build_open_karts.py` (Blender, no paid tools). A material in the colour of
+  `paint_key` takes the player's colour (`KartPaint` now also handles plain materials).
+
+## 23 Dec 2026: Wohnzimmer rebuilt (cloud session)
+
+![](img/wohnzimmer-2026-12-23.jpg)
+
+- **New route over the furniture** (904 m, 3 laps, about 4 1/2 minutes at Kid speed): up a giant ruler
+  lying on stacks of books, along the sofa, off its armrest into a heap of cushions (teddy cheers),
+  through the play-rug town, up a wooden bridge onto the coffee table, off its end, back through the
+  camp under the table, under the bridge, round the jack-in-the-box. No side lane any more.
+- Still things: `tools/track_room.gd`. Moving things: `RoomLife` (wooden train, television with a
+  cartoon, robot vacuum with Hasi, jack-in-the-box that pops up when a kart comes, fairy lights).
+- Colours follow the decision "Room colours"; new light `Atmosphere.Look.COZY_ROOM`. Entdecken's living
+  room is unchanged.
+- The builder can make several jumps per track now (`"more_jumps": [[s, height], ...]`).
+- **To do on the PC:** `check.ps1`, frame rate with two players on this track, export.
+
+## 23 Dec 2026: two new tracks and five laps (cloud session, PR #11)
+
+![](img/new-tracks-2026-12-23.jpg)
+
+- **Every race has 5 laps now** (owner: races were over too fast); a Pokal race has one less, so 4.
+  Default in `TrackDef.laps`; a single track can have its own `laps` in its builder config. At Kid
+  speed that is about 2 minutes on Kurvenkurs and 5 to 6 on the long tracks (Riesenrunde,
+  Spielplatz, Sandburg). Test runs race at most 3 laps unless `--laps=N` says so.
+- **Spielplatz-Runde** (738 m): up the climbing net onto the tower, over the road that later comes
+  back out under it, then the open slide or the **tube slide with a looping** (right side; a ride like
+  `LoopRide`: `TubeRide`), seesaw jump, swings over the road, once round the big tree, wobbly bridge
+  over the pond. Still things: `tools/track_play.gd`; moving things: `PlayLife`.
+- **Sandburg-Strand** (697 m): along the waves, out on the pier round the lighthouse, up onto the
+  giant sandcastle and round its corner on the wall, jump off the wall over the moat, round the beach
+  umbrella, back in through the gate under the wall road, through the courtyard, over the drawbridge
+  and the dunes. Builder: `tools/track_beach.gd`; sea, palms, crab, gulls, boats, duck: `BeachLife`;
+  the coast line is one formula in `Shore` and `shore.gdshaderinc` (keep both the same).
+- Both have their own music (Slide and Swing, Sandcastle Samba) in `tools/map_music.py`.
+- **Fixed on the way:** tiny black dots with a white haze in grass (colours a little below zero in
+  the shaders).
+- **To do on the PC:** the same as for the graphics round below: `check.ps1`, frame rate with two
+  players (also on Sandburg-Strand), export.
+
+## 23 Dec 2026: Graphics round (cloud session, PR #10)
+
+![](img/graphics-2026-12-23.jpg)
+
+- **Everything you see is redrawn, nothing you drive on is changed:** real materials (asphalt, wood,
+  cloth, plush, stone), deep grass, leafy trees and hedges, far mountains and woods, new skies, clear
+  water, rounded toy bricks, a new start gate. How it works: [GRAPHICS.md](GRAPHICS.md).
+- **Waldkurs** is an autumn forest with an earth track, logs and campfires. Its old tiles stay
+  underneath, invisible, as the driving surface.
+- **Spielzeugstadt:** lawn, streets, bridges, trees and hedges are dressed at load. `build_town.gd`, its
+  scene, the houses and the racing car were not touched (local session).
+- **Effects:** boost jets, tyre smoke and dust, skid lines, soap-bubble shield, golden stars, moving turbo arrows.
+- **Exit hang fixed:** leaving the game while shaders still compile could hang (engine bug).
+- **To do on the PC:** `check.ps1`, the export, and the frame rate with two players on the projector
+  (`--perf=1`, read `quality_step`). It could not be measured in the cloud (no graphics card there);
+  `SmoothPlay` lowers the quality by itself if it is too slow.
+
+## 12 Dec 2026: Map themes and gameplay cues
+
+- Each race track and each Entdecken world has its own loop. Rennen, Pokal, time trial and free drive select the theme of the loaded track. Races with a last lap cross-fade into the faster recording of that track's theme.
+- Kurvenkurs keeps the approved Push and Go. Waldkurs plays Pinecone Parade, Riesenrunde plays Big Wheel Bounce, Wohnzimmer (race) plays Cushion Hop, Gartenrunde plays Watering Can Sprint, and Weihnachtsrunde plays Tinsel Express.
+- Wohnzimmer (Entdecken) plays Little Things and Spielzeugstadt plays Town Trolley. The menu has the quieter Push and Go arrangement and Gute Nacht has the music-box lullaby.
+- Track stars and free-drive rings use the approved pickup chime. All kart boosts, including items, arrow pads, drift and trick boosts, share the approved wind-up cue. Arrow pads play it once through the kart. Shield hits keep their own sound.
+- The Kurvenkurs theme, star and turbo WAVs match the audition files byte for byte. `tools/make_music.py` and `tools/make_sfx.py` regenerate the audio. The scores for the seven new themes are in `tools/map_music.py`.
+- Focused Godot checks confirmed all eight theme selections and loop modes, the six final-lap arrangements, the music switch and gameplay cues. The updated `builds/ToyRacer.exe` passed a two-player Waldkurs race and Spielzeugstadt through Gute Nacht. Projector listening is pending.
+
+## Twenty-ninth round (6 Dec 2026): owner's couch test
+
+- **The big-headed figures are gone:** they were not in any vehicle but the cheering crowd by the
+  start line (Kurvenkurs, Wohnzimmer, Riesenrunde, Gartenrunde), 8 Kenney Mini Characters incl.
+  the alien and the robot. `living_room.gd` `crowd()` now puts 8 of our own toys there (2.8 m,
+  hopping); the four tracks are rebuilt. Nothing in the game loads `assets/characters/kenney_mini/`
+  any more (files kept; deleting them needs the owner's OK). DECISIONS "Drivers" updated.
+- **Kart first, then the driver:** on the selection screen the vehicle row is now the top row and a
+  new player starts on it (`PlayerSlot.ROW_ORDER`; row numbers inside stay driver 0, kart 1).
+  `menu_check.gd` follows the new order.
+- **Toy vehicles are vehicles:** Polizei, Flieger, Duplo-Flieger, Jumbo, Traktor and the toy
+  Motorrad are picked in the vehicle row, after the karts; then the driver row is empty, grey and
+  skipped. The driver row lists only toys that sit in a kart. Data unchanged (still drivers with
+  `is_vehicle`); `PlayerSlot` builds the combined row. Open: the vehicle row now has two
+  "Motorrad"; owner: the toy one is now "Polizeimotorrad".
+- **Owner liked Spielzeugstadt** (Entdecken in town): worth more of it.
+- **Checks:** run on Linux in a cloud session (no PowerShell there): parse, input and menu checks
+  pass, plus the kid races listed in the commit. `check.ps1` on the PC is still to be run.
+
+## Twenty-eighth round (1 Dec 2026): vehicles, Gartenrunde, Weihnachtsrunde, Spielzeugstadt
+
+Pictures of everything below: [img/shots-2026-12-01/](img/shots-2026-12-01/).
+
+- **Checks first:** `check.ps1` on main (PR #4) failed once: the co-op rope check needed 40 % rope
+  time, and in one seed the test dad sat behind the kid most of the race. It now judges the rope
+  only while dad is really in reach (`coop_help.gd`, rope tied 100 % of that time in every seed).
+- **One Kart** (`data/karts/kart.tres`) replaces Kart Lila/Rosa/Gelb/Grün/Sand (the other four
+  files are deleted, owner OK). Its body takes the player's colour in the selection screen, the
+  race, the finish screen and Entdecken; AI karts get the colours nobody picked. `KartPaint`
+  repaints only the body's own palette colour on a copy of the colormap, on the body mesh only,
+  so frame, exhausts and wheels keep theirs. Saved picks of the old karts become the Kart.
+  DECISIONS "Vehicles" updated. ![](img/shots-2026-12-01/kart-colours.jpg)
+- **Rennwagen without helmet:** `tools/blender/remove_helmet.py` cuts the helmet out of Kenney's
+  body mesh and closes the fin; the game uses `race-open.glb`. `tools/vehicle_sheet.tscn` shows
+  every vehicle with a toy driver: no Kenney figure anywhere.
+- **Roads that cross themselves** (the building block): the racing-line search weighs height
+  (`Track.HEIGHT_WEIGHT`), so a kart under a bridge is never placed on it; every race smoke now
+  checks this (`level checks ... faults=0`; with the weighting off Gartenrunde fails with 110
+  faults). The round-track builder allows a crossing where one road is 2.6 m higher, builds the
+  raised part as a deck on legs that keep off the road below, keeps walls under it low, and knows
+  plateau hills, per-point heights and a printout of each point's distance. The chase camera
+  ducks under a deck.
+- **Gartenrunde** (340 m, 3 laps): a figure 8 that starts under the garden bench and later runs
+  over it, watering-can jump, puddle that splashes, hose and molehill bumps, sprinkler, tulip
+  tunnel, gnomes, terrace, hedge. ![](img/shots-2026-12-01/garten-on-bench.jpg)
+- **Weihnachtsrunde** (422 m, 2 laps, evening light): present canyon, the road spirals 1 1/4
+  times up round the Christmas tree (green garland with lights, 3.4 m per turn), jump onto the
+  sofa, down the armrest, past the cat and the cookie plate, over the toy train's level crossing
+  (`LevelCrossing`: bell and barriers; the train only crosses when no kart is coming, so nobody
+  waits). **Not yet: the candy-cane looping** (next, BACKLOG). ![](img/shots-2026-12-01/xmas-presents.jpg)
+- **Spielzeugstadt** (Entdecken, first version, `tools/build_town.gd`): curvy streets, a river
+  with a wooden and a stone bridge (bridges come by themselves where a street crosses the river),
+  roundabout with fountain, fire station (in and through), Duplo shop (in, turn, out), car wash
+  (brushes, bubbles, a sparkle), car park with a ramp onto the roof, landmark houses, park with
+  pond, 8 lost things and 3 friends. Pick it on the Entdecken options page under "Welt"
+  (`data/worlds/`). `OpenMap` keeps a ground height per cell now. Later: castle hill, paint shop,
+  train, the car park as a spiral. ![](img/shots-2026-12-01/town-wooden-bridge.jpg)
+- **Checks:** 4 Gartenrunde, 3 Weihnachtsrunde and 4 Spielzeugstadt scenarios in `check.ps1`; all
+  kid runs at zero resets. The bot finds all 8 things in town in about 2 minutes.
+- **Loading screen** (`assets/ui/splash.png`): rendered again with all 21 toys as they are now
+  (Koba's current model, the seven newer animals); layout in `tools/blender/render_splash_toys.py`.
+- **Item key:** the box next to a held item already shows the player's fire key (E, Enter or the
+  pad's X); pictures from test runs lacked it because the test input has no keys
+  (`--input=keyboard` shows it). The watering can's spout was moved up: the camera flew through it.
+- **Local jobs** (nicer models and textures for the three maps, Blender and ComfyUI on his PC,
+  with where each one plugs in): [LOCAL_JOBS_2026-12.md](LOCAL_JOBS_2026-12.md).
+- **Later the same day (owner's wishes):**
+  - Loading screen sizes: Koba, Hasi, the motorbike and Bobo smaller, Springlöwe, Fuchsi, the
+    T-Rex and the police car bigger (`render_splash_toys.py` layout). In the game the police car
+    is bigger (`model_scale` 1.45) and the three Duplo people sit in the kart (0.72).
+  - **Candy-cane looping** in Weihnachtsrunde (north straight): `LoopRide` (scripts/kart): the kart
+    clicks onto the rail, rides round in 2.3 s, the camera watches from the side, drops off with a
+    turbo. No steering, no physics: nobody falls out. `Track.loops`, builder key "looping"; the
+    rail is built from the same path the karts ride. Every kid rides it every lap (checked).
+    ![](img/shots-2026-12-01/xmas-looping.jpg)
+  - Spielzeugstadt: **paint shop** (drive through, the Kart gets the next colour; `KartVisual.repaint`)
+    and the **castle hill** (5.5 m, winding road, a castle with a courtyard; the police friend's toy
+    car is up there now). Still later: tunnel, town train, car-park spiral (need roads under roads).
+- **Evening round (owner: tunnel, town train, looping, castle road, water):**
+  - Looping: a teardrop that winds sideways past itself (in on the right lane, out on the left)
+    like a real coaster loop, with striped guardrails all round (`LoopRide.WIDTH`, `side_offset`).
+  - Castle road "floating": the hill's triangles were wound the wrong way for drawing, so the hill
+    was invisible from above. The hill is now one triangle mesh (drawn = collides), the road takes
+    its height from the same triangles (`_mesh_h`).
+  - Water: the river and the town pond use the race tracks' toon water (foam at the banks,
+    ripples drifting downstream: `flow` in `toon_water.gdshader`); the garden puddle too.
+  - Tunnel through the castle hill (`TUNNEL_Z`, `PORTAL_X` in `build_town.gd`): a cutting, stone
+    portals, a roof the camera ducks under, lamps; road and rail side by side behind a low wall.
+  - Town train (`TownTrain`, Kurvenkurs' engine and wagons): a 905 m rail round the town and
+    through the tunnel, rail bridges over the river, 4 level crossings that close and ring. No
+    collision; a kart on the rail is pushed gently aside.
+- **Night round (owner: looping 3x longer and much higher, car park with a spiral):**
+  - Looping: a round circle seen from the side, 17 m high (`radius` 8.5, `shift` 0,
+    `LoopRide.WIDTH` 1), winding sideways so the way out runs beside the way in; a 4 s ride
+    (`seconds` in the track's "looping"; was `LoopRide.SECONDS`), candy-cane towers with beams
+    holding the top. (A stretched 24 m version first; the owner wants it round.)
+    ![](img/shots-2026-12-01/xmas-looping-big.jpg)
+  - Car park: two storeys (10 m), with a spiral tower beside it (`SPIRAL*` in `build_town.gd`). In
+    from the north (a short street), 1 3/4 turns up round a striped core, then a bridge onto the
+    roof with the sock. Solid under the first turn, so nobody drives under a low ramp.
+    ![](img/shots-2026-12-01/town-car-park-spiral.jpg)
+  - `OpenMap` has levels now: under a body in the group `deck` the floors below count too (one
+    cell per floor, `levels`, `plane`). Everything else maps as before. Collision triangles face
+    up when (b - a) x (c - a) points down (found the hard way: the first deck was invisible to rays).
+  - Explore smoke: `--expect=<id>` (that thing must be found), `--leave=<id>` with `--found=8`,
+    `--start_at=x,z,yaw,y`. Two new checks: a kid on gas up the spiral to the sock and home, and a
+    button-masher inside the spiral (no helicopter). A rescue in a smoke run now prints what the
+    kart touches; that found two old pockets: a 2 m slot beside the Duplo shop's shelf (shelf now
+    wall to wall, counter against the wall) and the roof's square corners (diagonal railings).
+- **Codex review of the two commits above, fixed:**
+  - On the looping's rail a racer's place stands still (`Racer.tick` skips `progress.update`
+    while riding and updates it once the kart drops off, `Kart.ride_ended`); before, the loop's far
+    side made it look 17 m behind (wrong places, wrong catch-up). The kid stuck-watchdog
+    (`Assist._watch_for_trouble`) rests during a ride.
+  - A 9 m lead-in on the right lane (`lead` in the track's "looping", `LoopRide.lead_share`):
+    karts click on before the way out comes down over the left lane, so nobody drives through it.
+    The ride is 4.6 s. The support beams touch the rail now.
+  - `OpenMap.open_spot` looks on the kart's own floor first (`SAME_FLOOR`), so the stuck-kart glide
+    on the spiral never aims at the lawn below.
+  - New check: a kid on gas from the car park roof down the spiral to the Duplo shop.
+  - Not done: time-trial records are kept per track id only, so an old Weihnachtsrunde best time
+    stays after the course change (the track is a day old; not worth a record version).
+- **Couch test to do:** the bench crossing and the spiral at Kid speed (does he understand going
+  under and over?), the sofa jump, Spielzeugstadt's bridges and the car-park spiral, and whether he
+  ever sees the Christmas train cross.
+
+## Twenty-seventh round (1 Dec 2026): code audit and small fixes
+
+A full read of the code (kart and input, race and tracks and Entdecken, menus and tools) found no
+crash and no break of the kid promise. `tools\check.ps1` ran on main after PR #4: everything passed
+except the Kurvenkurs co-op race, which failed once in six runs because its limit was tighter than
+its own noise. Fixed here, with the small things from the audit:
+
+- **Checks:** the co-op limit matches the measured spread (`coop_help.gd` `smoke_report`). Every
+  `--smoke` run prints `SMOKE seed=N`; `--seed=N` replays it exactly (two runs with the same seed
+  gave the same numbers). `check.ps1` gives every track in `data/tracks/` a hands-off kid race, also
+  one added later. The round-track builder now fails (exit 1) on a layout fault (hill in the side
+  lane, side lane too tight, pond on the road) instead of only printing it.
+- **Small bugs:** a kid kart that finished kept its boost limit; the tunnel caterpillar's eyes
+  moved faster at high frame rates; a friend without a thing would have crashed Entdecken and a
+  thing for a missing friend would have blocked bedtime (neither happens with today's room);
+  the `--trace` helper printed twice as often as meant at 120 ticks.
+- **Dead code removed** (nothing called it): `Game.driver_by_id`, `Game.COLOR_NAMES`,
+  `Kart.is_protected`, `Track.wrap_index`, `ToyParts.box`, `drive_help` / `any_button` and the
+  three hint texts of the input sources, `FindBox.is_lit`, `GoodNight.is_open`, four colour
+  constants in the builders.
+- **Docs:** this file starts with what is current; the rounds before are in
+  [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md). `tools/requirements.txt` lists the Python packages.
+
+**Second half of the day (owner: "do everything"):**
+
+- **Menu:** a seat that was joined and then left alone for 8 s gives way like a seat kept from
+  the last race (`Menu.SILENT_SEAT`), so a key pressed by accident cannot block the start.
+  From five tracks on, the track name sits under its outline (tried with 5 and 7 tracks).
+- **Kart:** a rescue ends a running boost (`Kart.place`).
+- **Code:** the headless checks moved out of the game scripts into `RaceSmoke` and
+  `ExploreSmoke` (child nodes that only exist in a `--smoke` run). What a race and Entdecken
+  did twice (screen halves, player audio bus, shadows for two views, rumble, soft bumps, pause
+  button, kart dressing) is in `SplitScreen`. `race.gd` 965 -> 659 lines, `explore.gd`
+  577 -> 368. Same seed, same race numbers before and after.
+- **Speed:** the magic rope cost 2.2 ms a frame (measured, windowed co-op race); it now writes
+  its two tubes into kept arrays: 0.25 ms, same picture. Pillow feathers share 4 materials
+  instead of 36.
+- **Track builders write the same file for the same track.** Godot gave every saved node a
+  random id and unnamed nodes a build-wide counter, so each rebuild changed hundreds of lines.
+  `TrackBuildCommon.stable_node_ids` and `name_unnamed` fix both. All five scenes were rebuilt
+  once: only node header lines changed. A rebuild that shows a diff now means a real change.
+- **Removed:** `tools/render_driver_refs.gd` (it only served the Kenney drivers), the two old
+  copies in `.claude/worktrees/` and their branches.
+
+Still open, in BACKLOG.md ("From the audit, 1 Dec 2026"): test helpers inside `coop_help.gd`
+and `menu.gd`, `kart.gd` in smaller parts, more menu checks, the living-room builders, music
+as OGG.
+
+## Twenty-sixth round (1 Dec 2026): new tracks planned, Kenney drivers gone
+
+Planned in a cloud session without Windows or Godot, so **`tools\check.ps1` has not run on
+these changes. Run it first.**
+
+- **Next to build (owner, 1 Dec 2026), in this order:** Gartenrunde (figure 8 over and under the
+  garden bench), Weihnachtsrunde (spiral up the Christmas tree, jump onto the sofa, presents,
+  candy-cane looping; a first version without looping is fine before Christmas), Spielzeugstadt
+  (free roaming in a curvy town with river, bridges, castle hill, drive-in buildings).
+  Mock-ups with height profiles: [docs/mockups/tracks-2026-12-01.html](mockups/tracks-2026-12-01.html)
+  and one PNG per track in `docs/mockups/`. Spielplatz-Runde and Sandburg-Strand are wanted later;
+  everything is in BACKLOG.md ("New tracks, 1 Dec 2026"), including the building blocks
+  (self-crossing roads, auto looping, steeper slopes, open world with height) and the Blender jobs.
+- **Kenney drivers removed:** the 8 Mini Characters (Alien, Bauarbeiter, Ben, Lena, Mia, Ritter,
+  Robo, Tom) are no longer drivers: their `.tres` in `data/drivers/` and portraits are deleted. The
+  models stay in `assets/characters/kenney_mini/` because the tracks use them as fans. The AI pool
+  (`race.gd` `_ai_driver_pool`) already took every 3D driver the humans did not pick; now only our
+  toys are left in it (all 19 have a model), so toy vehicles (Polizei, Flieger, Traktor, Jumbo ...)
+  show up as AI more often. 19 drivers remain; `menu_check.gd` needs at least 8. Saved per-device
+  driver ids that pointed at a removed driver fall back to the driver with the seat's number (`PlayerSlot._index_of_driver`).
+- **Vehicles (owner, 1 Dec 2026), to do first in the next local session:** one "Kart" in the
+  player's colour replaces the five coloured karts (selection screen too); the Rennwagen's built-in
+  helmet goes (Blender; the toy clips into it); check that no Kenney figure shows in any vehicle.
+  Details in BACKLOG.md. PR #4 was merged into main without `check.ps1` (owner's request): run it
+  first.
 
 ## 30 Nov 2026: plush photos, privacy, fresh exe
 

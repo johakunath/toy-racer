@@ -107,8 +107,12 @@ func _profile(cfg: Dictionary, length: float) -> void:
 	var tilts := PackedFloat32Array()      # left side higher: + (like _bank)
 	floors.resize(_count)
 	tilts.resize(_count)
+	var guess := _base[0]
 	for i in _count:
-		var middle := Vector3(_pos[i].x, _base[i], _pos[i].z)
+		# From where the floor was one step before: on top of a humpback bridge the given height is
+		# too low, the ray would start inside the bridge and find the river bed.
+		guess = guess if absf(guess - _base[i]) < 2.4 else _base[i]
+		var middle := Vector3(_pos[i].x, guess, _pos[i].z)
 		var left := _surface(middle - _right[i] * 2.6)
 		var here := _surface(middle)
 		var right := _surface(middle + _right[i] * 2.6)
@@ -121,6 +125,7 @@ func _profile(cfg: Dictionary, length: float) -> void:
 				_fault("s %.0f: no floor in the world near %s." % [i * STEP, middle])
 				_problems += 1
 		floors[i] = y
+		guess = y
 		tilts[i] = (left - right) / 5.2 if left > -INF and right > -INF else 0.0
 	for i in _count:
 		var sum := 0.0
@@ -156,6 +161,11 @@ func _profile(cfg: Dictionary, length: float) -> void:
 		for i in range(i0, i1 + 1):
 			_h[i] = _arc(from, to, flight["up"], float(i - i0) / (i1 - i0))
 	for i in _count:
+		# A rescued kart is set down on this line: it must never run inside a bridge.
+		var top := _surface(Vector3(_pos[i].x, _h[i], _pos[i].z))
+		if not _lift(i) and top - _h[i] > 0.5:
+			_fault("s %.0f: the line is %.1f m inside the world's floor." % [i * STEP, top - _h[i]])
+			_problems += 1
 		_pos[i].y = _h[i]
 
 ## Height at u = 0..1 of a flight that rises `up` metres above its start.
@@ -272,7 +282,7 @@ func _put_up_fence(root: Node3D) -> void:
 				continue
 			gone -= BRICK_EVERY
 			number += 1
-			if _lift(i) or _lift(i + 1):
+			if _lift(i) or _lift(i + 1) or _railed(i * STEP):
 				continue
 			var at := b.lerp(a, clampf(gone / maxf(way, 0.01), 0.0, 1.0))
 			var ground := _surface(Vector3(at.x, _h[i], at.z))
@@ -291,6 +301,10 @@ func _put_up_fence(root: Node3D) -> void:
 	root.set("fence_look", _cfg.get("fence", 0))
 	root.set("fence_turns", turns)
 	print("fence: %d bricks" % places.size())
+
+## A bridge with railings of its own ("railed": [[from, to], ...]).
+func _railed(s: float) -> bool:
+	return _cfg.get("railed", []).any(func(part: Array) -> bool: return s > part[0] and s < part[1])
 
 # --- For the day of the race --------------------------------------------------------------------
 

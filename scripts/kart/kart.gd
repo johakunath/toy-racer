@@ -9,6 +9,8 @@ signal honked
 signal item_changed(item: int)
 ## The kart used a tickle bubble: the race picks the target and flies the bubble.
 signal tickle_thrown
+## The kart used a rainbow: the race lays it on the road behind it (RainbowRoad).
+signal rainbow_started
 signal bricks_changed(count: int)
 signal spark_tier_changed(tier: int)
 ## A request for controller vibration (only human karts on a pad listen to it).
@@ -96,6 +98,8 @@ var has_item: bool:
 		return item != Items.NONE
 ## Set by the race: returns the item this kart gets from a star (Items.pick with its odds).
 var item_picker := Callable()
+var giant: Giant                 ## the item "Riese": grown to nearly twice its size
+var rainbow_boosts := 0          ## how often a rainbow on the road gave it a push (the checks report it)
 var wobbles := 0                 ## how often the kart was tickled (the checks report it)
 var bricks := 0                  ## held now (0..MAX_BRICKS)
 var bricks_picked := 0           ## picked up this race (for the family jar)
@@ -172,6 +176,8 @@ var _placed := false
 var _grip: PhysicsMaterial  ## kept while the ball is slippery (set_slippery)
 
 func _ready() -> void:
+	giant = Giant.new(self)
+	add_child(giant)
 	sphere.body_entered.connect(_on_sphere_body_entered)
 	_ground_gravity = sphere.gravity_scale
 	sparkles.emitting = false
@@ -181,7 +187,7 @@ func _ready() -> void:
 	_build_shield()
 	var high := AudioStreamPlayer3D.new()
 	high.name = "EngineHigh"
-	high.stream = _looped(load("res://assets/sfx/engine_high.wav") as AudioStreamWAV)
+	high.stream = LoopSound.of("engine_high")
 	high.bus = &"Engines"
 	high.volume_db = -60.0
 	high.max_distance = 45.0
@@ -202,11 +208,7 @@ func _ready() -> void:
 	container.add_child(_spark_sound)
 	_rumble = AudioStreamPlayer3D.new()
 	_rumble.name = "RumbleSound"
-	var rumble_stream := load("res://assets/sfx/rumble.wav") as AudioStreamWAV
-	rumble_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	rumble_stream.loop_begin = 0
-	rumble_stream.loop_end = int(rumble_stream.get_length() * rumble_stream.mix_rate)
-	_rumble.stream = rumble_stream
+	_rumble.stream = LoopSound.of("rumble")
 	_rumble.bus = &"Effects"
 	_rumble.volume_db = -80.0
 	_rumble.max_distance = 30.0
@@ -248,6 +250,7 @@ func stand_in(world: Node3D) -> void:
 ## Put the kart on the ground at a transform (+Z = forward) and stop it.
 func place(xform: Transform3D) -> void:
 	set_slippery(false)
+	giant.stop()
 	if ride:
 		ride = null
 		sphere.freeze = false
@@ -298,7 +301,7 @@ func speed() -> float:
 func speed_multiplier() -> float:
 	var stat := kart_def.top_speed if kart_def else 1.0
 	var boost := 0.0 if _boost_capped() else _boost_factor()
-	return class_factor * stat * pace * (1.0 + catchup + tow) * (1.0 + boost) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
+	return class_factor * stat * pace * (1.0 + catchup + tow) * (1.0 + giant.more_speed()) * (1.0 + boost) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
 
 ## Turn rate in rad/s at full steer.
 func steer_rate() -> float:
@@ -311,7 +314,7 @@ func top_speed() -> float:
 ## The speed the kart reaches by itself right now, in m/s: top speed with pacing, catch-up,
 ## the magic rope and bricks, but without a boost. Boost targets and caps are measured from it.
 func cruise_speed() -> float:
-	return top_speed() * pace * (1.0 + catchup + tow) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
+	return top_speed() * pace * (1.0 + catchup + tow) * (1.0 + giant.more_speed()) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
 
 func is_boosting() -> bool:
 	return _boost_left > 0.0
@@ -608,11 +611,25 @@ func use_item() -> void:
 			impact_sound.play()
 		Items.TICKLE:
 			tickle_thrown.emit()
+		Items.GIANT:
+			giant.start()
+		Items.RAINBOW:
+			boost(1.2, 0.3)
+			rainbow_started.emit()
+
+## On a rainbow in the road (the race calls this while the kart is on it).
+func rainbow_push() -> void:
+	if _boost_left > 0.12:
+		return
+	rainbow_boosts += 1
+	boost(0.7, 0.28)
+	_spark_sound.pitch_scale = 1.0 + 0.12 * (rainbow_boosts % 6)
+	_spark_sound.play()
 
 ## Hit by a tickle bubble: a shield pops, a superstar shrugs it off, otherwise the kart spins
-## round twice with a giggle and loses only a little speed.
+## round twice with a giggle and loses only a little speed. A giant does not even notice.
 func wobble() -> void:
-	if _star_left > 0.0:
+	if _star_left > 0.0 or giant.on():
 		return
 	if _shield_left > 0.0:
 		_shield_left = 0.0
@@ -707,6 +724,7 @@ func set_slippery(on: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if not _placed:
 		return
+	giant.tick(delta)
 	if ride:
 		_ride_step(delta)
 		return
@@ -908,7 +926,7 @@ func _effect_engine(delta: float) -> void:
 		target_pitch += 0.2
 	if _boost_left > 0.0:
 		target_pitch += 0.5
-	_engine_main.pitch_scale = lerpf(_engine_main.pitch_scale, target_pitch, delta * 2.0)
+	_engine_main.pitch_scale = lerpf(_engine_main.pitch_scale, target_pitch * giant.voice(), delta * 2.0)
 	# The whine comes in over the top of the speed range and with every boost.
 	var high := smoothstep(0.55, 1.0, speed_factor) + (0.4 if _boost_left > 0.0 else 0.0)
 	var high_volume := lerpf(-40.0, -11.0, clampf(high, 0.0, 1.0)) + engine_db_offset
@@ -941,12 +959,6 @@ func use_doppler() -> void:
 	engine_sound.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 	(_engine_high as AudioStreamPlayer3D).doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 
-static func _looped(wav: AudioStreamWAV) -> AudioStreamWAV:
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_begin = 0
-	wav.loop_end = int(wav.get_length() * wav.mix_rate)
-	return wav
-
 func _effect_trails(delta: float) -> void:
 	var drift_intensity := absf(linear_speed - acceleration) + (absf(calculated_lean) * 2.0)
 	if drifting:
@@ -964,7 +976,7 @@ func _effect_marker(delta: float) -> void:
 	if not marker.visible:
 		return
 	_marker_time += delta
-	marker.position.y = 1.75 + sin(_marker_time * 3.0) * 0.08
+	marker.position.y = 1.75 * giant.size + sin(_marker_time * 3.0) * 0.08
 	marker.rotation.y += delta * 2.0
 
 func _align_with_y(xform: Transform3D, new_y: Vector3) -> Transform3D:

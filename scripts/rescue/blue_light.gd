@@ -41,11 +41,7 @@ func _init(top: float, width: float, sound: bool, blue := true) -> void:
 		_lamps.append(mat)
 	if sound and blue:
 		_siren = AudioStreamPlayer3D.new()
-		var stream := load("res://assets/sfx/siren.wav") as AudioStreamWAV
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_begin = 0
-		stream.loop_end = int(stream.get_length() * stream.mix_rate)
-		_siren.stream = stream
+		_siren.stream = LoopSound.of("siren")
 		_siren.bus = &"Effects"
 		_siren.volume_db = LOUD
 		_siren.max_distance = 80.0
