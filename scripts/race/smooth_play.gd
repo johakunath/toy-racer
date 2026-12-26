@@ -52,11 +52,16 @@ func _process(_delta: float) -> void:
 	_times.sort()
 	var middle := _times[WINDOW / 2]
 	_times.clear()
-	if middle > SLOW_MS and step < STEPS:
+	if middle > _slow_ms() and step < STEPS:
 		step += 1
 		_step_for[_views] = step
 		_apply()
 		_settle = 0.7
+
+## A projector at 50 pictures a second never shows more, however fast the PC is.
+func _slow_ms() -> float:
+	var rate := DisplayServer.screen_get_refresh_rate()
+	return maxf(SLOW_MS, 1100.0 / rate) if rate > 0.0 else SLOW_MS
 
 func _viewports() -> Array[SubViewport]:
 	var out: Array[SubViewport] = []

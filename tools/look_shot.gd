@@ -6,6 +6,7 @@ extends Node
 ##   godot --path . --resolution 1280x720 res://tools/look_shot.tscn -- --track=<id> --at=8,60,140 --out=<folder>
 ##   ... --world=<id> --cams="x,y,z>x,y,z;..." --out=<folder>      (eye > look at, also for tracks)
 ##   ... --drawing=0..3    a track painted by nobody (Drawing.sample), instead of --track
+##   --fx=2         the first kart is a giant, the second one paints a rainbow
 ##   --fx=1         the karts show their effects (boost, drift sparks, shield), with bricks on the road
 ##   --ride=0.2,0.5  the first kart in the track's tube slide, at these shares of the ride
 ##   --bedtime=1  an Entdecken world after the last find: evening light (the checks' own way takes minutes)
@@ -96,6 +97,8 @@ func _ready() -> void:
 			label = "s%03d" % int(shot)
 			_place_karts(shot)
 			_chase(shot)
+			if args.get("fx", "0") == "2":
+				_show_big_items(shot)
 		elif shot is int:
 			label = "podium"
 		elif shot is String:
@@ -186,6 +189,22 @@ func _show_effects() -> void:
 			kart.trail_right.emitting = true
 		else:
 			kart._shield.visible = true
+
+## The first kart has eaten well, the one ahead of it paints a rainbow.
+func _show_big_items(s: float) -> void:
+	_karts[0].giant.left = Giant.SECONDS
+	_karts[0].giant._tall = 1.0
+	_karts[0].giant.size = Giant.SIZE
+	_karts[0].visual.scale = Vector3.ONE * Giant.SIZE
+	var rainbow := RainbowRoad.new(_karts[2])
+	add_child(rainbow)
+	rainbow.tick(1.0)
+	for k in 60:
+		rainbow.paint(_track.transform_at(s + 9.0 - (59 - k) * 0.75, 1.4 * smoothstep(0.0, 1.0, (k - 20) / 30.0)))
+	rainbow.tick(1.5)
+	var at := _track.transform_at(s)
+	var focus := at.origin + Vector3(0, 1.45, 0)
+	_camera.look_at_from_position(focus - at.basis.z * 8.2 + at.basis.x * 0.8 + Vector3(0, 2.7, 0), focus + at.basis.z * 2.5, Vector3.UP)
 
 ## The first kart inside the tube slide, seen from where the chase camera watches.
 func _ride(u: float) -> void:

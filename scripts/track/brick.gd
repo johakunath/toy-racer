@@ -39,10 +39,13 @@ func _process(delta: float) -> void:
 			set_deferred("monitoring", true)
 
 func _on_body_entered(body: Node) -> void:
-	if _hidden_for > 0.0:
-		return
 	var kart := body.get_parent() as Kart
-	if kart == null:
+	if kart:
+		collect(kart)
+
+## Picked up by this kart (a giant takes the ones beside it too).
+func collect(kart: Kart) -> void:
+	if _hidden_for > 0.0:
 		return
 	kart.add_brick()
 	_mesh_instance.visible = false

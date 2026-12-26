@@ -56,11 +56,7 @@ func _init(world_parent: Node) -> void:
 	_keys.offset_top = -150
 	_keys.offset_bottom = -40
 	add_child(_keys)
-	var stream := load("res://assets/sfx/phone_ring.wav") as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
-	_ring.stream = stream
+	_ring.stream = LoopSound.of("phone_ring")
 	_ring.bus = &"Effects"
 	_ring.volume_db = -6.0
 	add_child(_ring)

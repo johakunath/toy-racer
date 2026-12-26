@@ -394,7 +394,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var ways := {"ui_left": Vector2i.LEFT, "ui_right": Vector2i.RIGHT, "ui_up": Vector2i.UP, "ui_down": Vector2i.DOWN}
 	for action: String in ways:
-		if event.is_action_pressed(action, true):
+		# A stick sends an event for every tremble: only the push counts, held keys repeat.
+		if event.is_action_pressed(action, true) and (not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(action, event)):
 			get_viewport().set_input_as_handled()
 			if _busy <= 0.0:
 				_move(ways[action])

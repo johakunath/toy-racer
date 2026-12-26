@@ -21,7 +21,8 @@ func follow(karts: Array) -> void:
 			_beams[kart] = _beam()
 		var light: SpotLight3D = _beams[kart]
 		light.light_energy = BRIGHT * strength
-		light.visible = strength > 0.02
+		var body := kart.get("visual") as Node3D
+		light.visible = strength > 0.02 and (body == null or body.visible)   # who hides shines on nothing
 		if light.visible:
 			var forward: Vector3 = kart.call("forward")
 			var at: Vector3 = (kart.call("ground_position") as Vector3) + Vector3(0, 1.1, 0) + forward * 1.2

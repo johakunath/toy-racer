@@ -192,4 +192,5 @@ static func play(parent: Node, sound: String, volume_db := 0.0) -> void:
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	parent.add_child(player)
 	player.finished.connect(player.queue_free)
+	assert((player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED, "somebody looped the shared %s (LoopSound.of makes a copy)" % sound)
 	player.play()

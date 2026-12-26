@@ -19,6 +19,7 @@ const BESIDE := 2.6            ## ... and this far left and right of its middle
 
 ## The trip: world id -> ids of the things found there.
 static var found := {}
+static var carried := {}       ## world -> {thing: number of the player who had it on his kart}
 static var trips := 0          ## for the checks: doors taken so far
 static var _from := ""         ## the world they have just left ("" = they start from the menu)
 static var _room: PackedScene  ## held, so the loaded world stays loaded
@@ -36,6 +37,7 @@ static func arrive() -> String:
 	_from = ""
 	if from == "":
 		found.clear()
+		carried.clear()
 		trips = 0
 	return from
 
@@ -117,10 +119,11 @@ func is_loaded() -> bool:
 	return not _asked or ResourceLoader.load_threaded_get_status(target.scene_path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 ## The picture has closed over the screen: on to the other world.
-func go_through(from: WorldDef, things: Array[String]) -> void:
+func go_through(from: WorldDef, things: Array[String], on_karts: Dictionary) -> void:
 	if _asked and ResourceLoader.load_threaded_get_status(target.scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 		_room = ResourceLoader.load_threaded_get(target.scene_path) as PackedScene
 	found[from.id] = things
+	carried[from.id] = on_karts
 	_from = from.id
 	trips += 1
 	Game.world = target

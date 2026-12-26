@@ -136,7 +136,7 @@ builds. What is left:
 | --- | --- | --- |
 | Tuning | Boost share: 25 to 45 % of a race on Kurvenkurs, Wohnzimmer and Waldkurs (target once was 5 to 15 %). Fewer arrows or shorter boosts if it feels like too much | Johannes decides |
 | UI | Pause menu: a kid can pick "Neustart" for everybody. A hold-to-confirm if it happens | If it happens |
-| Items | A leading kid's tickle has no target (bubble flies ahead at nobody) | Small |
+| Items | ~~A leading kid's tickle has no target~~ | Done, 26 Dec 2026: it flies back to the next one behind |
 | Input | Two pads of one model start as Kind when their saved modes differ; a per-seat memory would avoid dad's two presses | If two equal pads are used |
 | Checks | The menu check only walks through "Rennen"; free drive's two seats and the 4 s / 5 s waits have no check | Next menu change |
 

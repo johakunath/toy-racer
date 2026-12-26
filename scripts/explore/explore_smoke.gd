@@ -18,6 +18,7 @@ static var _before := 0.0          ## seconds
 static var _before_resets := 0
 static var _before_driven := {}    ## player index -> metres
 static var _tour_start := ""     ## the world a tour began in
+static var _tour_carried := ""
 static var _tour_found := {}      ## world id -> how many things were found when they left it
 static var _tour_seconds := 0.0
 static var _tour_resets := 0
@@ -150,8 +151,17 @@ func _tour(delta: float) -> void:
 		if _tour_start == "":
 			_tour_start = here
 		print("SMOKE   door %d: in %s with %d found" % [PictureDoor.trips, here, explore.found])
-		if explore.found != int(_tour_found.get(here, 0)):
-			_end_tour("%d things should be in the box" % int(_tour_found.get(here, 0)))
+		var kept := 0
+		if PictureDoor.trips > 0 and here == _tour_start and _tour_carried != "":
+			# The last player had a friend's thing on his kart when they left here.
+			for thing in explore.things:
+				if thing.id == _tour_carried:
+					kept = 1 if thing.found else 0
+					if not thing.found and explore.explorers.back().carrying != thing:
+						_end_tour("%s fell off the kart in the door" % thing.id)
+						return
+		if explore.found != int(_tour_found.get(here, 0)) + kept:
+			_end_tour("%d things should be in the box" % (int(_tour_found.get(here, 0)) + kept))
 			return
 		if PictureDoor.trips > 0 and here == _tour_start:
 			_end_tour("" if _tour_found.size() == 4 and _tour_resets == 0 else "%d worlds, %d helicopter rescues" % [_tour_found.size(), _tour_resets])
@@ -162,6 +172,11 @@ func _tour(delta: float) -> void:
 					_find_now(thing)
 					break
 		_tour_found[here] = explore.found
+		if here == _tour_start:
+			for thing in explore.things:
+				if not thing.found and thing.for_friend != "" and _tour_carried == "":
+					_tour_carried = thing.id
+					explore._pick_up(explore.explorers.back(), thing)
 		for door in explore.doors:
 			if explore.aim == null or not _tour_found.has(door.target.id) or (_tour_found.size() > 3 and door.target.id == _tour_start):
 				explore.aim = door

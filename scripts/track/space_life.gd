@@ -390,7 +390,7 @@ func _make_rocket() -> void:
 	_smoke.position = rocket + Vector3(0, 0.6, 0)
 	add_child(_smoke)
 	_launch = AudioStreamPlayer3D.new()
-	_launch.stream = load("res://assets/sfx/rumble.wav")
+	_launch.stream = LoopSound.of("rumble")
 	_launch.bus = &"Effects"
 	_launch.unit_size = 12.0
 	_launch.max_distance = 90.0
@@ -531,8 +531,10 @@ func _fly_rocket(delta: float) -> void:
 		var x := nose.cross(_rocket.place.basis.z).normalized()
 		_rocket.root.transform = Transform3D(Basis(x, nose, x.cross(nose)), at)
 		_flame.power = 1.0 if u < 0.85 else 0.6
+	_launch.position = _rocket.root.position
 	if _flight >= FLIGHT:
 		_flight = -1.0
+		_launch.stop()
 		_wait = 9.0
 		_flame.hide()
 		_smoke.emitting = false

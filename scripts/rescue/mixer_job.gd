@@ -113,10 +113,7 @@ func start() -> void:
 		add_child(m.rope)
 		_mixers.append(m)
 	_sound = AudioStreamPlayer.new()
-	var loop := (load("res://assets/sfx/rumble.wav") as AudioStreamWAV).duplicate() as AudioStreamWAV
-	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	loop.loop_end = int(loop.get_length() * loop.mix_rate)
-	_sound.stream = loop
+	_sound.stream = LoopSound.of("rumble")
 	_sound.bus = &"Effects"
 	_sound.volume_db = -16.0
 	_sound.pitch_scale = 1.3

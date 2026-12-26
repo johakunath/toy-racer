@@ -52,6 +52,10 @@ static func line_of(drawing: Drawing) -> PaintedLine:
 		_lines[key] = PaintedLine.from(drawing.line)
 	return _lines[key]
 
+## Worked out somewhere else (DrawGame does it beside the picture, which would stand still for so long).
+static func remember(drawing: Drawing, painted: PaintedLine) -> void:
+	_lines[hash(drawing.line)] = painted
+
 func make(drawing: Drawing) -> Track:
 	line = line_of(drawing)
 	var cfg := {"id": ID, "points": Array(line.points), "point_heights": Array(line.heights), "zones": [[0.0, "buntstift"]]}

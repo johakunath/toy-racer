@@ -193,10 +193,7 @@ func start() -> void:
 	for i in explorers.size():
 		_copters.append(_make_copter(i))
 	_sound = AudioStreamPlayer.new()
-	var loop := (load("res://assets/sfx/rotor.wav") as AudioStreamWAV).duplicate() as AudioStreamWAV
-	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	loop.loop_end = int(loop.get_length() * loop.mix_rate)
-	_sound.stream = loop
+	_sound.stream = LoopSound.of("rotor")
 	_sound.bus = &"Effects"
 	_sound.volume_db = -40.0
 	_sound.pitch_scale = 0.4

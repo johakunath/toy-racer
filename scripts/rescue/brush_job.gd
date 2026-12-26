@@ -205,11 +205,7 @@ func start() -> void:
 		_aim.append(Vector3(side * 2.6, 9.0, 9.0))
 		node.position = Vector3(side * 6.0, 2.0, 12.0)
 	_scrub_sound = AudioStreamPlayer.new()
-	var stream := load("res://assets/sfx/brush.wav") as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
-	_scrub_sound.stream = stream
+	_scrub_sound.stream = LoopSound.of("brush")
 	_scrub_sound.bus = &"Effects"
 	_scrub_sound.volume_db = -60.0
 	add_child(_scrub_sound)

@@ -7,32 +7,36 @@ class_name Items extends RefCounted
 ##   SPRING        the kart jumps (with a trick and a landing boost)
 ##   TICKLE        a pink bubble flies to the kart ahead and makes it wobble (never to a kid)
 ##   TRIPLE_TURBO  three turbos, one per press (for karts at the back)
+##   GIANT         the kart grows to nearly twice its size for a while (Giant)
+##   RAINBOW       a rainbow on the road that makes everybody faster who drives over it (RainbowRoad)
 
-enum { NONE, TURBO, SUPERSTAR, BUBBLE, SPRING, TICKLE, TRIPLE_TURBO }
+enum { NONE, TURBO, SUPERSTAR, BUBBLE, SPRING, TICKLE, TRIPLE_TURBO, GIANT, RAINBOW }
 
 const ICONS := {
 	TURBO: "item_turbo", SUPERSTAR: "item_superstar", BUBBLE: "item_bubble",
 	SPRING: "item_spring", TICKLE: "item_tickle", TRIPLE_TURBO: "item_turbo3",
+	GIANT: "item_giant", RAINBOW: "item_rainbow",
 }
-const ALL: Array[int] = [TURBO, SUPERSTAR, BUBBLE, SPRING, TICKLE, TRIPLE_TURBO]
+const ALL: Array[int] = [TURBO, SUPERSTAR, BUBBLE, SPRING, TICKLE, TRIPLE_TURBO, GIANT, RAINBOW]
 
 ## Odds (weights) by place, Mario Kart style: the leader gets small things, the middle a mix,
 ## the back of the field strong catch-up items. `behind` runs from 0 (leading) to 1 (last or
 ## far behind); the odds blend between the three tables.
-const FRONT_ODDS := {BUBBLE: 40, TICKLE: 35, TURBO: 25}
-const MIDDLE_ODDS := {TURBO: 40, SPRING: 20, TICKLE: 15, SUPERSTAR: 15, BUBBLE: 10}
-const BACK_ODDS := {TRIPLE_TURBO: 40, SUPERSTAR: 30, TURBO: 20, SPRING: 10}
+const FRONT_ODDS := {BUBBLE: 30, TICKLE: 28, TURBO: 20, RAINBOW: 22}
+const MIDDLE_ODDS := {TURBO: 32, SPRING: 17, TICKLE: 12, SUPERSTAR: 13, BUBBLE: 8, GIANT: 18}
+const BACK_ODDS := {TRIPLE_TURBO: 35, SUPERSTAR: 25, TURBO: 15, SPRING: 7, GIANT: 18}
 ## A kid always gets something good, and the tickle for fun; behind, mostly turbos.
-const KID_FRONT_ODDS := {TURBO: 30, SUPERSTAR: 20, SPRING: 30, TICKLE: 20}
-const KID_BACK_ODDS := {TRIPLE_TURBO: 40, SUPERSTAR: 35, TURBO: 15, SPRING: 10}
-## A grown-up driving ahead of a kid in the race gets the small things.
-const AHEAD_OF_KID_ODDS := {BUBBLE: 45, TICKLE: 35, TURBO: 20}
+const KID_FRONT_ODDS := {TURBO: 20, SUPERSTAR: 15, SPRING: 20, TICKLE: 15, GIANT: 20, RAINBOW: 10}
+const KID_BACK_ODDS := {TRIPLE_TURBO: 34, SUPERSTAR: 28, TURBO: 10, SPRING: 8, GIANT: 20}
+## A grown-up driving ahead of a kid in the race gets the small things, and often the rainbow that
+## helps the kid behind him.
+const AHEAD_OF_KID_ODDS := {BUBBLE: 30, TICKLE: 25, TURBO: 15, RAINBOW: 30}
 
 ## Short German words for the HUD hint next to the item slot (for the grown-ups; the pictures
 ## say the same).
 const WORDS := {
 	TURBO: "Turbo", SUPERSTAR: "Superstern", BUBBLE: "Schutzblase",
-	SPRING: "Hüpfer", TICKLE: "Kitzeln", TRIPLE_TURBO: "3x Turbo",
+	SPRING: "Hüpfer", TICKLE: "Kitzeln", TRIPLE_TURBO: "3x Turbo", GIANT: "Riese", RAINBOW: "Regenbogen",
 }
 
 static func word(item: int) -> String:

@@ -10,6 +10,8 @@ var game: HideGame
 var _night := 0.0
 var _taken := {}
 var _done := false
+var _rolled := 0.0                       ## the furthest a hidden kart got from its hiding place
+var _shines := false                     ## or gave itself away by its lights
 var _perf_frames: Array[float] = []
 var _starts: Array[float] = []
 
@@ -33,6 +35,9 @@ func _physics_process(delta: float) -> void:
 		_pictures()
 	if Game.smoke_args.has("near") and game.part == HideGame.Part.HIDE and game.part_time > 2.0 and game.spot == null:
 		game._slip_in(false)
+	if game.part == HideGame.Part.SEEK and game.hider and game.part_time > 1.0:
+		_rolled = maxf(_rolled, Vector2(game.hider.kart.ground_position().x - game.spot.global_position.x, game.hider.kart.ground_position().z - game.spot.global_position.z).length())
+		_shines = _shines or game.hider.kart.marker.visible or game.hider.kart.visual.visible
 	if game.part == HideGame.Part.SEEK and _starts.size() <= game.round_nr:
 		_starts.append(game.play_time)
 		if Game.smoke_args.has("near") and game.spot:
@@ -83,6 +88,9 @@ func _report(enough: bool) -> void:
 	var ok := (enough or (game.seek_times.size() == HideGame.ROUNDS and game.state == Explore.State.NIGHT)) and game.places.size() >= 8
 	if game.resets > 0 and Game.speed_class == Game.SpeedClass.KID:
 		print("SMOKE   the helicopter had to come")
+		ok = false
+	if _rolled > 0.6 or _shines:
+		print("SMOKE   the hidden kart rolled %.1f m away%s" % [_rolled, ", its colour could be seen" if _shines else ""])
 		ok = false
 	ok = OpenWeather.lit(game) and ok
 	RaceSmoke.print_perf(_perf_frames, get_window().size, game.explorers.size())

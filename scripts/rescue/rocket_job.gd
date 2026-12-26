@@ -133,7 +133,7 @@ func start() -> void:
 	_make_sky()
 	_make_numbers()
 	_rumble = AudioStreamPlayer.new()
-	_rumble.stream = load("res://assets/sfx/rumble.wav")
+	_rumble.stream = LoopSound.of("rumble")
 	_rumble.bus = &"Effects"
 	add_child(_rumble)
 	stage.open(to_scene(Vector3(0, 9.0, 36)), to_scene(Vector3(0, 6.4, 0)), 42.0)
@@ -305,6 +305,7 @@ func tick(delta: float) -> void:
 				_fly(i, delta)
 			if _part_time >= FLIGHT:
 				_go(Part.MOON)
+				_rumble.stop()          # nobody hears an engine on the moon
 				say("giggle", 1.0, 0.7)
 				UiKit.play(self, "fanfare", -6.0)
 				for ship in _ships:

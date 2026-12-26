@@ -27,6 +27,7 @@ const GIFT_ARC := 2.6           ## metres the present climbs in the middle of it
 ## other window of this many seconds to measure what it does, and dad gets an item to give.
 const SMOKE_GAP := 5.0
 const SMOKE_WINDOW := 8.0
+const SMOKE_ROLL_OUT := 1.2        ## seconds after a boost before his speed says anything about the rope
 const SMOKE_PARTS := 24            ## stretches of the track that are compared with each other
 const SMOKE_GIFT_EVERY := 14.0
 
@@ -56,6 +57,7 @@ var _reach_ticks := 0       ## smoke: ticks with dad clearly inside the rope's r
 var _reach_rope_ticks := 0  ## ... and of those, ticks with the rope tied on
 var _pull_sum := 0.0               ## the pull at work on the kid's kart, and the ticks it was looked at
 var _pull_n := 0.0
+var _smoke_pushed_at := -9.0
 var _towed_sum := PackedFloat64Array()
 var _towed_n := PackedFloat64Array()
 var _free_sum := PackedFloat64Array()
@@ -385,8 +387,11 @@ func _smoke_sample(link: Link) -> void:
 		_pull_sum += with_pull / maxf(link.kid.kart.cruise_speed(), 0.1) - 1.0
 		_pull_n += 1.0
 		link.kid.kart.tow = tow
-	# Skip the start of each window (the kart needs a moment to change speed) and boosts.
-	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or link.kid.kart.is_boosting():
+	# Skip the start of each window (the kart needs a moment to change speed), boosts and the moment
+	# after them: he still rolls faster then, and with rainbows on the road that is every few seconds.
+	if link.kid.kart.is_boosting() or link.kid.kart.giant.on():
+		_smoke_pushed_at = _time
+	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or _time - _smoke_pushed_at < SMOKE_ROLL_OUT:
 		return
 	# Measured against what the kart would reach without the rope: bricks, pacing and catch-up help
 	# change all the time and would hide the pull.
@@ -439,16 +444,19 @@ func smoke_report() -> bool:
 	print("SMOKE COOP pull=+%.1f%% of top speed over %d ticks" % [100.0 * pull, int(_pull_n)])
 	print("SMOKE COOP rope=%.0f%% kid_speed_towed=%.3f kid_speed_without_pull=%.3f gain=%+.1f%% compared=%.0f gifts_sent=%d gifts_arrived=%d gifts_back=%d gifts_used=%d" % [
 		100.0 * rope_share, towed, free, 100.0 * (towed / maxf(free, 0.01) - 1.0), both, _gifts_sent, _gifts_got, _gifts_back, _gifts_used])
-	# Speed: the same stretches of road with and without the pull. 23 Dec 2026, 16 seeds: every run
-	# with 1000 compared samples or more was faster on the rope (+0.5 to +12.8 %); with fewer, other
-	# karts in the way hide it (-9 to +2 %), so there it only may not slow him down a lot.
+	# Speed: the same stretches of road with and without the pull. That is only a fair comparison when
+	# nothing else pushes him now and then, so the check gives everybody the same harmless item
+	# ("--item=bubble"; 26 Dec 2026, 16 seeds: +3.0 to +6.4 %, 503 to 2160 samples; with a rope that
+	# does not pull, 13 seeds: at most +1.8 % where 400 samples or more were compared). With all items a
+	# rainbow or a giant outweighs the rope (one seed: -7 % on the very race that has +5 % with
+	# bubbles), there he only may not be slowed down a lot.
 	# The rope is judged where it should work: whenever the test dad is in reach it must be tied on.
 	# How long the test dad manages to stay in reach depends on the run (items, catch-up), so it
 	# only needs to be long enough to measure (1 Dec 2026: one seed in seven had him behind the
 	# kid for most of the race, rope 38 %, under the old 40 % rule).
-	# Under 100 samples the two speeds say nothing (24 Dec 2026: one seed in the Riesenrunde
-	# had 39 and came out at -14 %): there the pull itself, measured above, has to do.
-	var towed_enough := both < 100.0 or towed > free * (0.97 if both >= 1000.0 else 0.85)
+	var towed_enough := both < 100.0 or towed > free * 0.85
+	if Game.smoke_args.get("item") == "bubble":
+		towed_enough = both >= 400.0 and towed > free * 1.025
 	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and pull > 0.03 and _pull_n > 300.0 and towed_enough \
 		and _gifts_sent >= 2 and _gifts_got + _gifts_back >= _gifts_sent - 1  # every present lands somewhere
 	if not ok:

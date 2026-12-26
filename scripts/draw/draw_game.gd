@@ -35,6 +35,8 @@ const STAND_SECONDS := 3.4
 
 var step := Step.PAINT
 var step_time := 0.0
+var _thinking := -1                    ## the helper thread that works out the road
+var _thought: Array[PaintedLine] = []
 var drawing := Drawing.new()
 var line: CrayonStroke
 var painter: Explorer            ## who draws the line ...
@@ -75,6 +77,7 @@ func _weather() -> Atmosphere.Weather:
 
 func _exit_tree() -> void:
 	super()
+	_have_thought()
 	_stand_cards(1.0)
 
 func _add_smoke() -> void:
@@ -416,6 +419,7 @@ func _enter(next: Step) -> void:
 ## Back at the flag: the line is closed, everybody looks at the sheet from above.
 func _close() -> void:
 	drawing.line = line.points
+	_think()
 	_enter(Step.HOLD)
 	state = State.ENDING
 	_hud.finish()
@@ -437,7 +441,8 @@ func _roll_out() -> void:
 func _tick_show() -> void:
 	match step:
 		Step.HOLD:
-			if step_time > HOLD_SECONDS:
+			if step_time > HOLD_SECONDS and WorkerThreadPool.is_task_completed(_thinking):
+				_have_thought()
 				_make_track()
 				_crooked = line.points.duplicate()
 				_smooth = DrawnTrack.line_of(drawing).on_paper(_crooked.size())
@@ -488,6 +493,20 @@ func _tick_show() -> void:
 			if step_time > DrawHud.PAGE_SECONDS:
 				set_physics_process(false)
 				Game.race_on(def)
+
+## Which road can his scribble be? A tangle takes a second or two: a helper thread finds out while
+## everybody looks at the sheet.
+func _think() -> void:
+	var raw := drawing.line.duplicate()
+	var out := _thought
+	_thinking = WorkerThreadPool.add_task(func() -> void: out.append(PaintedLine.from(raw)), true, "painted line")
+
+func _have_thought() -> void:
+	if _thinking < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_thinking)
+	_thinking = -1
+	DrawnTrack.remember(drawing, _thought.pop_back())
 
 ## The real track, made as small as the drawing and laid exactly over it. Only to look at.
 func _make_track() -> void:

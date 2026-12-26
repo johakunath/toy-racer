@@ -80,6 +80,11 @@ func pop_up(at: Vector3, toward: Vector3) -> void:
 	visible = true
 	UiKit.play(self, "pop", -2.0)
 
+## The round is over: he goes home and keeps what he has not thrown.
+func pack_up() -> void:
+	_left = 0
+	duck_down()
+
 func duck_down() -> void:
 	if state == State.UP or state == State.HEAP:
 		state = State.DOWN

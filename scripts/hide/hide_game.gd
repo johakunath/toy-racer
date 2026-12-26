@@ -359,6 +359,7 @@ func _slip_in(late := false) -> void:
 	spot.taken = true
 	# He sits with his back to the way out: so his camera stands in front and he sees his own eyes blink.
 	hider.kart.place(Transform3D(Basis(Vector3.UP, spot.rotation.y + PI), spot.global_position))
+	hider.kart.sphere.freeze = true         # or it would roll out of there on a slope
 	_step_back(hider, true)
 	hider.kart.frozen = true
 	hider.kart.intent.clear()
@@ -377,6 +378,7 @@ func _step_back(e: Explorer, away: bool) -> void:
 func _shrink(e: Explorer, small: bool) -> void:
 	var visual := e.kart.visual
 	var tween := visual.create_tween()
+	e.kart.marker.visible = not small       # (his lights go out with him: Headlights, OpenWeather)
 	if small:
 		tween.tween_property(visual, "scale", Vector3.ONE * 0.05, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		tween.tween_callback(visual.hide)
@@ -455,6 +457,7 @@ func _find() -> void:
 		_shrink(hider, false)
 		_step_back(hider, false)
 		var turn := Basis(Vector3.UP, spot.rotation.y)
+		hider.kart.sphere.freeze = false
 		hider.kart.place(Transform3D(turn, out))
 		hider.kart.drop_in(2.6, 0.55)
 		hider.kart.frozen = true

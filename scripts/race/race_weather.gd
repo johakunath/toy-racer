@@ -63,11 +63,8 @@ func put_away_karts() -> void:
 
 ## A sound that goes on and on, everywhere (the open worlds use it too).
 static func loop_sound(parent: Node, file: String, db: float) -> void:
-	var stream := (load("res://assets/sfx/%s.wav" % file) as AudioStreamWAV).duplicate() as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	var player := AudioStreamPlayer.new()
-	player.stream = stream
+	player.stream = LoopSound.of(file)
 	player.bus = &"Effects"
 	player.volume_db = db
 	player.autoplay = true
@@ -188,8 +185,7 @@ static func lantern(kind: int) -> Mesh:
 				var a := lerpf(deg_to_rad(-66), deg_to_rad(66), j / 12.0)
 				moon.append(Vector2(0.56 - cos(a) * 0.42 - 0.02, sin(a) * 0.55))
 			_slab(parts, c, moon, 0.24, PAPER[4])
-			parts.ball(c + Vector3(-0.3, 0.12, 0.13), Vector3(0.06, 0.07, 0.03), DARK, Basis.IDENTITY, 0)
-			parts.ball(c + Vector3(-0.27, -0.14, 0.13), Vector3(0.12, 0.025, 0.03), DARK, Basis(Vector3.BACK, 0.35), 0)
+			_face(parts, c + Vector3(-0.25, 0, 0.125), 0.95)
 		3:         # a star
 			_slab(parts, c, _rays(5, 0.74, 0.36), 0.26, PAPER[1])
 			_face(parts, c + Vector3(0, 0, 0.135), 0.75)

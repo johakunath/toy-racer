@@ -102,13 +102,14 @@ func _tick_egg(delta: float) -> void:
 	_woken += 1
 	for e in explorers:
 		e.kart.honk()
+	if _woken >= HONKS:
+		_hatch()
+		return
 	mole.wiggle(0.5)
 	var roll_over := mole.create_tween()
 	roll_over.tween_property(mole.body, "rotation:x", -PI * 0.5 + (0.4 if _woken % 2 else -0.25), 0.25)
 	if _woken == 3:
 		say("yawn" if ResourceLoader.exists("res://assets/sfx/yawn.wav") else "sleepy", -6.0, 1.2)
-	if _woken >= HONKS:
-		_hatch()
 
 func _hatch() -> void:
 	part = Part.HATCH
