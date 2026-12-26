@@ -35,6 +35,7 @@ void fragment() {
 var order: Array[Racer] = []
 var team_place := 0
 var cup_end := false
+var ghost_beaten := false     ## time trial: faster than the ghost
 
 var _again: Button
 var _lock := 0.0
@@ -128,19 +129,24 @@ func _make_top(humans: Array[Racer], new_record: bool, team: bool) -> void:
 	row.add_child(UiKit.icon_rect(picture, 96, UiKit.SUN))
 	column.add_child(row)
 	if Game.cup:
-		column.add_child(_cup_progress())
+		# In the corner: under the title it would cover the names on the podium.
+		var races := _cup_progress()
+		UiKit.pin(races, Control.PRESET_TOP_LEFT, Vector2(40, 34))
+		_content.add_child(races)
 	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
 		var best := Game.best_time(Game.speed_class)
 		var text := "Zeit  %s" % UiKit.format_time(humans[0].finish_time)
 		if new_record:
 			text += "   Neuer Rekord!"
+		elif ghost_beaten:
+			text += "   Geist besiegt!"
 		elif best > 0.0:
 			text += "   Bestzeit  %s" % UiKit.format_time(best)
 		var time_row := HBoxContainer.new()
 		time_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		time_row.add_theme_constant_override("separation", 18)
-		time_row.add_child(UiKit.icon_rect("clock", 72, Color.WHITE))
-		time_row.add_child(UiKit.label(text, 58, UiKit.SUN if new_record else Color.WHITE, 16, UiKit.INK))
+		time_row.add_child(UiKit.icon_rect("ghost" if ghost_beaten else "clock", 72, Color.WHITE))
+		time_row.add_child(UiKit.label(text, 58, UiKit.SUN if new_record or ghost_beaten else Color.WHITE, 16, UiKit.INK))
 		column.add_child(time_row)
 
 ## The brick jar, the present and the buttons in one row; the corner on the right stays free for
@@ -296,20 +302,22 @@ func _open_present() -> void:
 	UiKit.play(self, "pop")
 	UiKit.play(self, "star", -3.0)
 
-## The cup so far: one track shape per race; done races bright, this one ringed, next ones dim.
+## The cup so far: a picture per race; this one ringed, next ones dim, a surprise stays a "?".
 func _cup_progress() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 26)
+	row.add_theme_constant_override("separation", 14)
 	var tracks := Game.cup_tracks()
+	var ids: Array = Cups.of(Game.cup_id)["tracks"]
 	for i in tracks.size():
 		var panel := PanelContainer.new()
 		var here := i == Game.cup_round
 		var fill := Color(1, 1, 1, 0.9) if i <= Game.cup_round else Color(1, 1, 1, 0.3)
 		panel.add_theme_stylebox_override("panel", UiKit.box(fill, 24, UiKit.SUN if here else UiKit.INK, 8 if here else 3))
-		var icon := TrackIcon.new(tracks[i].outline)
-		icon.custom_minimum_size = Vector2(58, 58)
-		panel.add_child(icon)
+		var secret: bool = i > Game.cup_round and ids[i] == Cups.SURPRISE
+		var picture := UiKit.track_picture(null if secret else tracks[i], Vector2(94, 54))
+		picture.modulate.a = 1.0 if i <= Game.cup_round else 0.55
+		panel.add_child(picture)
 		row.add_child(panel)
 	return row
 

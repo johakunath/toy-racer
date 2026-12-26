@@ -43,10 +43,11 @@ var rumble_on := true
 ## Team race: all humans are one team against the AI toys (a race, scored by the best human).
 var team_race := false
 
-## Cup ("Pokal"): three races in a row, each a lap shorter than usual (about ten minutes in
+## Cup ("Pokal", one of `Cups.ALL`): three races in a row, each a lap shorter than usual (about ten minutes in
 ## all). Every racer gets stars by place in each race; after the last race everyone's stars are
 ## added up and every player gets a trophy. The computer drivers stay the same for the cup.
-const CUP_TRACKS: Array[String] = ["kurvenkurs", "wohnzimmer", "riesenrunde"]
+var cup_id := "teddy"
+var _cup_surprise: TrackDef       ## the track behind the "?" of a cup, for as long as the cup lasts
 var cup := false
 var cup_round := 0
 ## Stars per racer (Racer.cup_key()): total so far and the last race's.
@@ -118,6 +119,7 @@ func _ready() -> void:
 	_load_catalog()
 	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
 	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
+	cup_id = Cups.of("" if smoke else _settings.get_value("options", "cup", ""))["id"]
 	world = world_by_id(smoke_args.get("world", "" if smoke else _settings.get_value("options", "world", "")))
 	if not OS.has_feature("editor") and not smoke and not OS.get_cmdline_user_args().has("--windowed"):
 		# Exclusive fullscreen: lowest input lag and smooth 144 Hz on the monitor.
@@ -301,6 +303,7 @@ func save_options() -> void:
 	_settings.set_value("options", "play", play)
 	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
 	_settings.set_value("options", "world", world.id if world else "")
+	_settings.set_value("options", "cup", cup_id)
 	_save()
 
 ## Per-device memory: colour, driver, kart, control mode. Returns {} for a device never seen before.
@@ -450,13 +453,24 @@ func race_laps() -> int:
 
 func cup_tracks() -> Array[TrackDef]:
 	var out: Array[TrackDef] = []
-	for id in CUP_TRACKS:
+	for id: String in Cups.of(cup_id)["tracks"]:
+		if id == Cups.SURPRISE:
+			if _cup_surprise:
+				out.append(_cup_surprise)
+			continue
 		var def := track_by_id(id)
 		if def and def.id == id:
 			out.append(def)
 	if out.is_empty():
 		out = tracks.slice(0, 3)
 	return out
+
+## Another surprise than the last time, and never one of the cup's own tracks.
+func pick_cup_surprise() -> void:
+	var own: Array = Cups.of(cup_id)["tracks"]
+	var last := _cup_surprise
+	var free := tracks.filter(func(def: TrackDef) -> bool: return not own.has(def.id) and def != last)
+	_cup_surprise = free.pick_random() if not free.is_empty() else null
 
 func is_last_cup_race() -> bool:
 	return cup_round >= cup_tracks().size() - 1
@@ -473,6 +487,7 @@ func start_cup() -> void:
 	cup_last.clear()
 	cup_ai_drivers.clear()
 	cup_ai_karts.clear()
+	pick_cup_surprise()
 	track = cup_tracks()[0]
 	start_race()
 
@@ -512,6 +527,10 @@ func play_sticker(id: String) -> bool:
 			mode = Mode.RESCUE
 			mission_wish = what
 			control_room = false
+		"cup":
+			mode = Mode.RACE
+			cup = true
+			cup_id = what
 	return true
 
 func start_race() -> void:

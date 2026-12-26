@@ -29,6 +29,8 @@ checks never pay for it.
   (usage at the top of `look_shot.gd`; `--fx=1` shows boost, drift and shield).
   `--load=1` also prints the heaviest view (triangles and draw calls, shadows apart). On 25 Dec 2026 every
   map measured so far was under 2 M triangles and 950 draw calls per view.
+  26 Dec 2026, `--load=10`: Stadtrennen 2.1 M in 1168 (shadows 2.5 M in 1064), Sofasprung 0.8 M in 594 (shadows
+  2.5 M in 1745). The heaviest so far: measure these two first on the real PC.
 - On the real PC: `--smoke --perf=1` prints `PERF ... quality_step=N`; 0 means everything is on.
 - `python3 tools/check_linux.py [--quick] [--only TEXT] [--jobs N]`: the scenarios of `check.ps1` on Linux.
 

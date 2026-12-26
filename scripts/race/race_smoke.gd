@@ -51,9 +51,12 @@ static func setup_players() -> void:
 	Game.speed_class = clampi(int(args.get("speed", "0")), 0, 2) as Game.SpeedClass
 	Game.ai_count = clampi(int(args.get("ai", "3")), 0, Game.MAX_AI)
 	Game.team_race = args.get("team", "0") == "1"
-	# --cup=1 plays all cup races one after another (--cup_round=N starts at race N, from 0).
-	if args.get("cup", "0") == "1" and not Game.cup:
+	# --cup=1 (the first cup) or --cup=<id in Cups> plays all its races one after another
+	# (--cup_round=N starts at race N, from 0).
+	if args.get("cup", "0") != "0" and not Game.cup:
 		Game.cup = true
+		Game.cup_id = Cups.of(args["cup"])["id"]
+		Game.pick_cup_surprise()
 		Game.cup_round = clampi(int(args.get("cup_round", "0")), 0, Game.cup_tracks().size() - 1)
 		Game.track = Game.cup_tracks()[Game.cup_round]
 	var control: String = args.get("control", "kid")
@@ -126,9 +129,11 @@ func _physics_process(delta: float) -> void:
 	var shot_now := false
 	if args.has("shot"):
 		if args.get("shot_at", "8") == "finish":
-			doze(race, race.state == Race.State.FINISHED)
+			doze(race, race.state == Race.State.FINISHED and race.podium == null)  # the podium has its own camera
 			_shot_wait = _shot_wait + delta if race.state == Race.State.FINISHED else 0.0
 			shot_now = _shot_wait > float(args.get("shot_wait", "4.0"))
+			for stage in race.find_children("*", "RescueStage", true, false):
+				(stage.get("_viewport") as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS if _shot_wait > float(args.get("shot_wait", "4.0")) - WAKE else SubViewport.UPDATE_DISABLED
 		elif args.get("shot_at", "8") == "hidden":
 			# The first moment a player's kart is hidden from his camera (X-ray pictures).
 			_shot_wait = _shot_wait + delta if _time > 4.0 and humans.any(_kart_hidden) else 0.0
@@ -207,6 +212,17 @@ func _report() -> void:
 		print("SMOKE   " + race.playground.summary())
 		if Game.smoke_args.get("input", "") == "skilled":
 			ok = ok and race.playground.rings_done.values().max() > 0  # a good driver gets rings
+	if race.ghost and race.ghost.run:
+		var far := race.ghost.run.pose(race.ghost.run.seconds).origin.distance_to(race.track.pos_at(race.track.finish_s if race.track.finish_s > 0.0 else 0.0))
+		print("SMOKE   ghost: %.1f s, %d entries, ends %.1f m from the line, gap %.1f s, beaten=%s" % [race.ghost.run.seconds, race.ghost.run.places.size(), far, race.ghost.gap, race.ghost.beaten])
+		if far > 12.0 or absf(race.ghost.gap - (race.humans[0].finish_time - race.ghost.run.seconds)) > 0.5:
+			print("SMOKE   the ghost does not drive like the player did")
+			ok = false
+	elif race.ghost and Game.smoke_args.get("ghost", "0") == "1" and ok and race.state == Race.State.FINISHED:
+		print("SMOKE   once more, with the ghost of this drive")
+		_stop()
+		Game.start_race()
+		return
 	if Game.cup and race.state == Race.State.FINISHED:
 		var stars := []
 		for racer in race.racers:

@@ -102,6 +102,31 @@ static func rounded_picture(size: float, radius := 24) -> Panel:
 	mask.add_child(pic)
 	return mask
 
+## A small picture of a track, or a white "?" on pink for a track nobody knows yet.
+static func track_picture(def: TrackDef, size: Vector2, radius := 12) -> Control:
+	if def == null or def.picture() == null:
+		var panel := Panel.new()
+		panel.custom_minimum_size = size
+		panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_theme_stylebox_override("panel", box(Color("ff5f8f"), radius))
+		if def == null:
+			var mark := label("?", roundi(size.y * 0.8), Color.WHITE)
+			mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+			mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			panel.add_child(mark)
+		else:
+			var shape := TrackIcon.new(def.outline)
+			shape.set_anchors_preset(Control.PRESET_FULL_RECT)
+			panel.add_child(shape)
+		return panel
+	var picture := rounded_picture(size.y, radius)
+	picture.custom_minimum_size = size
+	(picture.get_child(0) as TextureRect).texture = def.picture()
+	(picture.get_child(0) as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	return picture
+
 ## A big card button: icon on top, short label below.
 static func card_button(icon_name: String, text: String, size: Vector2, icon_size := 150) -> Button:
 	var b := Button.new()

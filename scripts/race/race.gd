@@ -40,6 +40,7 @@ var huds: Array[PlayerHud] = []
 var screens: Array[SplitScreen.Screen] = []
 var state := State.COUNTDOWN
 var race_time := 0.0
+var ghost: Ghost                 ## time trial: the best drive so far
 var resets := 0                  ## rescues so far (the checks want none at Kid speed)
 var pause_menu: PauseMenu
 var playground: Playground       ## free drive only
@@ -98,6 +99,11 @@ func _ready() -> void:
 		playground.name = "Playground"
 		playground.setup(track, humans, huds)
 		_world.add_child(playground)
+	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
+		ghost = Ghost.new()
+		ghost.setup(self)
+		_karts.add_child(ghost)
+		huds[0].ghost = ghost
 	Music.stop(0.6)  # quiet for the countdown; the race tune starts with "Los!"
 	if humans.size() > 1:
 		SplitScreen.cheaper_shadows(_world)
@@ -664,6 +670,7 @@ func _show_finish_screen() -> void:
 	var record := false
 	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
 		record = Game.submit_time(Game.speed_class, humans[0].finish_time)
+		_finish_screen.ghost_beaten = ghost.finish(humans[0].finish_time)
 	var picked := _bank_bricks()
 	Game.unlock_sticker()  # a present after every race (the finish screen opens it)
 	StickerPop.show_new(self, _earn_album_stickers(), FinishScreen.LOCK_SECONDS + 0.6)
@@ -720,6 +727,8 @@ func _loose_things() -> Array[Node]:
 ## The album: this track, and what the players drove.
 func _earn_album_stickers() -> Array[String]:
 	var ids: Array[String] = ["track_" + Game.track.id]
+	if Game.cup and Game.is_last_cup_race():
+		ids.append("cup_" + Game.cup_id)
 	for racer in humans:
 		ids.append_array(Game.seat_stickers(racer.kart_def, racer.driver))
 	_album_done = true
