@@ -13,6 +13,23 @@ class_name WorldTrack extends Track
 const FENCE_COLORS: Array[Color] = [Color("e3241b"), Color("f4f6fb")]
 const CHUNK := 48                  ## bricks drawn together
 
+## Before the world wakes up: what stands on its pavements where the race cuts a corner is put away.
+func _enter_tree() -> void:
+	var life := get_node_or_null("World/QuartersLife")
+	if life == null or not "stand_places" in life:
+		return
+	var line := (get_node("RacingLine") as Path3D).curve
+	var places: Array[Transform3D] = []
+	var kinds := PackedByteArray()
+	for k in life.stand_places.size():
+		var at: Vector3 = life.stand_places[k].origin
+		var near := line.get_closest_point(at)
+		if absf(near.y - at.y) > 3.0 or Vector2(near.x - at.x, near.z - at.z).length() > half_width + 0.7:
+			places.append(life.stand_places[k])
+			kinds.append(life.stand_kinds[k])
+	life.stand_places.assign(places)
+	life.stand_kinds = kinds
+
 func _ready() -> void:
 	super()
 	var world := get_node("World") as Node3D
