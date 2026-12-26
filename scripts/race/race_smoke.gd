@@ -120,7 +120,10 @@ func _physics_process(delta: float) -> void:
 		race.reset_racer(humans[0])  # helicopter screenshots
 	if args.has("item") and _time - delta <= 0.0:
 		# "--item=giant": every star gives this item, to test it and to take pictures.
-		var wanted: int = Items.ALL[maxi(Items.ICONS.values().find("item_" + String(args["item"])), 0)]
+		var number := Items.ICONS.values().find("item_" + String(args["item"]))
+		if number < 0:
+			push_error("--item=%s: there is no such item" % args["item"])
+		var wanted: int = Items.ALL[maxi(number, 0)]
 		for racer in race.racers:
 			racer.kart.item_picker = func() -> int: return wanted
 			racer.kart.receive_item(wanted)
