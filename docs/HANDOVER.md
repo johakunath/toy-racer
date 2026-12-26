@@ -28,7 +28,7 @@ What they found is fixed; the ones worth knowing:
 - **Settings** are written beside the old file first, and `settings.cfg.backup` holds those of the evening before. Best times start again (the races got longer, the old times could never be beaten).
 - **Projector at 50 Hz:** no longer taken for a slow PC. **Export:** runs with a window now, or the ready-made shaders are missing in the exe
   and it stutters. An editor window may show for a minute; that is fine. If the first drive on a track stutters all the same, look there.
-- The packed game has played all tracks, worlds and missions (`tools/export_check_linux.py`), before these fixes.
+- The packed game has played all tracks, worlds and missions with these fixes in it (`tools/export_check_linux.py`).
 - **The magic rope check** gives everybody bubbles only (`--item=bubble`): with rainbows and giants on the road
   it could not tell a working rope from a broken one. Now a working rope came out at +3.0 to +6.4 % (16 seeds), a
   rope that does not pull at +1.8 % at most (13 seeds); the limit is +2.5 %. The rope itself is unchanged.
