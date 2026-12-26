@@ -104,8 +104,8 @@ func _arrange() -> void:
 		var card := _slots[k].card
 		card.position = Vector2(_slot_width() * k + 8.0, 0)
 		card.size = Vector2(_slot_width() - 16.0, SHELF)
-	# The little stage is as wide as the row: one slot of it is SLOT metres.
-	_camera.size = SLOT * _slots.size() * SHELF / maxf(_shelf.size.x, 1.0)
+	# The little stage is as wide as the row, SLOT metres for each of five vehicles; fewer have more room.
+	_camera.size = SLOT * 5.0 * SHELF / maxf(_shelf.size.x, 1.0)
 
 func _slot_width() -> float:
 	return _shelf.size.x / _slots.size()
@@ -151,7 +151,7 @@ func _build_shelf() -> void:
 		_stage.add_child(slot.visual)
 		slot.visual.build(slot.unit.seat[0], slot.unit.seat[1])
 		slot.size = SIZE * float(RescueGarage.SCALE.get(slot.unit.vehicle, RescueGarage.SCALE_KART))
-		slot.visual.position = Vector3((k - (_slots.size() - 1) * 0.5) * SLOT, 0, 0)
+		slot.visual.position = Vector3(((k + 0.5) / _slots.size() - 0.5) * SLOT * 5.0, 0, 0)
 		slot.visual.rotation.y = TURN
 		slot.visual.scale = Vector3.ONE * slot.size
 
@@ -283,7 +283,7 @@ func _move_slot(k: int, delta: float) -> void:
 	var lift := 0.12 + 0.1 * absf(sin(_time * 5.0)) if chosen else 0.0
 	# Out in the town: it rolls out of its place to the left and leaves it empty.
 	var ease_out := smoothstep(0.5, 1.0, slot.gone)
-	slot.visual.position = Vector3((k - (_slots.size() - 1) * 0.5) * SLOT, lift + absf(wobble), 0)
+	slot.visual.position = Vector3(((k + 0.5) / _slots.size() - 0.5) * SLOT * 5.0, lift + absf(wobble), 0)
 	slot.visual.rotation = Vector3(0, TURN + (sin(_time * 1.6) * 0.22 if chosen else 0.0), wobble)
 	slot.visual.scale = Vector3.ONE * slot.size * lerpf(1.0, 0.001, ease_out)
 	slot.visual.visible = ease_out < 0.99
