@@ -437,7 +437,7 @@ func _time_up() -> void:
 	clock = 0.0
 	_enter(Round.LAST)
 	UiKit.play(self, "fanfare", -4.0)
-	mole.duck_down()
+	mole.pack_up()
 	# What still lies in the sand sinks back into it.
 	for k in range(bricks.size() - 1, -1, -1):
 		if bricks[k].state != ArenaBrick.State.FLY:
@@ -524,3 +524,7 @@ func _confetti(at: Vector3, color: Color) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if phase == Round.PLAY:
 		super(event)
+
+func _on_joy_connection_changed(device: int, connected: bool) -> void:
+	if phase == Round.PLAY:
+		super(device, connected)

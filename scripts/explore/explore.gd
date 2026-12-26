@@ -180,6 +180,18 @@ func _remember_found() -> void:
 			else:
 				thing.hide()
 
+	# What somebody had on his kart when the other one drove through the door is still there.
+	var on_karts: Dictionary = PictureDoor.carried.get(Game.world.id if Game.world else "", {})
+	for thing in things:
+		var number: int = on_karts.get(thing.id, -1)
+		if number >= 0 and number < explorers.size() and not thing.found and explorers[number].carrying == null:
+			_pick_up(explorers[number], thing)
+
+func _pick_up(e: Explorer, thing: LostThing) -> void:
+	e.carrying = thing
+	thing.ride_on(e.kart)
+	_box.carrying(thing.id, e.color)
+
 func _spawn_explorers() -> void:
 	_karts = Node3D.new()
 	_karts.name = "Karts"
@@ -342,9 +354,7 @@ func _check_pickups() -> void:
 				mark_found(thing, e)
 				thing.celebrate()
 			elif e.carrying == null:
-				e.carrying = thing
-				thing.ride_on(e.kart)
-				_box.carrying(thing.id, e.color)
+				_pick_up(e, thing)
 				UiKit.play(self, "gift", -2.0)
 				_hop(e)
 
@@ -390,7 +400,11 @@ func _go_through(door: PictureDoor) -> void:
 		for thing in things:
 			if thing.found:
 				ids.append(thing.id)
-		door.go_through(_world_def(), ids))
+		var on_karts := {}
+		for e in explorers:
+			if e.carrying:
+				on_karts[e.carrying.id] = explorers.find(e)
+		door.go_through(_world_def(), ids, on_karts))
 
 func _check_gifts() -> void:
 	for id: String in friends:

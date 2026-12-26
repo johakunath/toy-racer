@@ -62,6 +62,7 @@ func _process(_delta: float) -> void:
 			_glows[e] = glow
 		var under := _glows[e] as OmniLight3D
 		under.light_color = e.color
+		under.visible = e.kart.visual.visible
 		under.global_position = e.kart.ground_position() + Vector3(0, 0.7, 0) - e.kart.forward() * 0.9
 	_headlights.follow(karts)
 
