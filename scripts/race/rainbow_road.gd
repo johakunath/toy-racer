@@ -38,7 +38,7 @@ func _ready() -> void:
 	if Surf.unseen():
 		return
 	if _shader == null:
-		_shader = load("res://assets/shaders/rainbow.gdshader")
+		_shader = load("res://assets/shaders/rainbow_road.gdshader")
 	_look = ShaderMaterial.new()
 	_look.shader = _shader
 	_look.set_shader_parameter("last", LAST)
