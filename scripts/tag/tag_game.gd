@@ -12,6 +12,7 @@ enum Part { READY, CHASE, CAUGHT }
 const ROUNDS := 6
 const HEAD_START := 3            ## seconds, counted aloud; only the one with the hand waits
 const CATCH_RADIUS := 3.7        ## metres, flat: early, a hug and no crash
+const REACH_OVER := 1.0          ## metres: what is lower than this does not stop the hand
 const CAUGHT_SECONDS := 3.4
 const NOT_BEFORE := 1.5          ## seconds: who drives right back into the hand gets a moment
 ## Seconds of a chase after which he who drives away gets slower, and how slow in the end.
@@ -241,8 +242,16 @@ func _chase(delta: float) -> void:
 		_giggle = 5.5
 		HidePlace.say(runner.kart, "giggle", -3.0, 1.0 + 0.3 * _rng.randf())
 	var gap := runner.kart.ground_position() - catcher.kart.ground_position()
-	if part_time > NOT_BEFORE and Vector2(gap.x, gap.z).length() < CATCH_RADIUS and absf(gap.y) < SAME_FLOOR:
+	if part_time > NOT_BEFORE and Vector2(gap.x, gap.z).length() < CATCH_RADIUS and absf(gap.y) < SAME_FLOOR and _in_reach():
 		_caught()
+
+## The hand reaches over a brick on the floor, but not through the side of the tent.
+func _in_reach() -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(catcher.kart.ground_position() + Vector3.UP * REACH_OVER,
+		runner.kart.ground_position() + Vector3.UP * REACH_OVER)
+	for e in everybody():
+		ray.exclude += [e.kart.sphere.get_rid()]
+	return world.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 ## Slowed down on the flat, but never uphill: a tired kart stood still on the castle hill.
 func _strength(e: Explorer, share: float) -> float:
