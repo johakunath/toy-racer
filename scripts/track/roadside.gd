@@ -32,6 +32,10 @@ const PROPS: Array[Dictionary] = [
 ## "prop_scale" makes all buildings bigger (in the living room the toys are giants).
 const TRACK_TUNING := {
 	"wohnzimmer": {"prop_scale": 1.5},
+	# The town has its own police station and its own brick shop.
+	"stadtrennen": {"props": false},
+	# The living room is full of its own toys.
+	"sofasprung": {"props": false},
 	# On the beach both stand on the land side, clear of the huts and the waves.
 	"sandburg_strand": {"polizeiwache": {"s": 52.0, "side": -1.0, "lateral": 15.0}, "duplo_laden": {"s": 634.0, "side": -1.0, "lateral": 13.0}},
 	# In dinosaur country they stand past the river and the triceratops.
@@ -71,7 +75,7 @@ func _ready() -> void:
 		return  # --roadside=0: without, for comparing frame rates
 	var tuning: Dictionary = TRACK_TUNING.get(Game.track.id if Game.track else "", {})
 	_collect_keep_out()
-	for prop in PROPS:
+	for prop: Dictionary in PROPS if tuning.get("props", true) else []:
 		var cfg := prop.duplicate()
 		cfg.merge(tuning.get(cfg["id"], {}), true)
 		cfg["height"] = float(cfg["height"]) * float(tuning.get("prop_scale", 1.0))
@@ -294,7 +298,7 @@ func _add_fans(start_s: float) -> void:
 
 ## Nobody gets wet: an umbrella over everyone who watches in the rain. At night they carry lanterns.
 func _dress_for_weather(rig: DriverRig, k: int) -> void:
-	var air := _track.get_node_or_null("Atmosphere") as Atmosphere
+	var air := Atmosphere.of(_track)
 	if air == null or Atmosphere.weather == Atmosphere.Weather.OWN or Surf.unseen():
 		return
 	var hand := rig.get_node("Pivot") as Node3D

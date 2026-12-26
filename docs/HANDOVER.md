@@ -1,6 +1,39 @@
 # Handover
 
-Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 26 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 26 Dec 2026: Sofasprung, a race through the living room (cloud session)
+
+![](img/sofasprung-2026-12-26.jpg)
+
+The fourteenth track drives through the **open living room of Entdecken**: past the armchair, round the puzzle mats, through the
+blanket tent, over a jump on the veranda, round the robot vacuum, under the long bench, up the rainbow board onto the **sofa**, and
+off it with a **somersault through three hoops**. 440 m, 6 laps, about 4 to 5 minutes at Kid speed.
+
+- **The leap carries everybody**, it needs no aim (the same part as the slide: `Track.tubes`, new keys `nose` and `flip`).
+- A road of grey tape with white lines lies on the floor; coloured wooden blocks are the kerb. 19 animals watch.
+- In the evening (weather night) the room goes to bed: lamps on, tent aglow.
+- The robot vacuum stands still in the race (`still` in the config), or it would push the karts off the line.
+- Built with `tools/build_world_race.gd -- --track=sofasprung`. If furniture moves, run it again; it prints what stands in the way.
+- **Not tested:** the frame rate on the PC; whether the somersault is too much for him (then `up` and `flip` in `tools/world_race.gd`).
+
+## 26 Dec 2026: Stadtrennen, a race through Spielzeugstadt (cloud session)
+
+![](img/stadtrennen-2026-12-26.jpg)
+
+The thirteenth track drives through the **real toy town** (the very scene of Entdecken): over the stone bridge, through the car
+wash, beside the town train and through its tunnel, over the wooden bridge, round the fountain, up the spiral tower, over the roof
+of the car park and down a big yellow **wave slide**. 810 m, 4 laps, about 5 minutes at Kid speed. Route A of `docs/mockups/stadtrennen.png`.
+
+- The streets are fenced off with red and white toy bricks; pennants, chequered flags and 27 big animals that dance when a kart
+  comes by. At night the street lamps and the windows are lit.
+- **The slide takes everybody**, it needs no aim; each kart keeps to its own side on it.
+- Its tune is the town's own one, only faster ("Town Grand Prix").
+- **The nicer town houses on the PC** show up in the race too once they are pushed: the race has no copy of the town. If a street or a
+  house moves, run `tools/build_world_race.gd` again; it prints what stands in the way.
+- Code: `tools/world_race.gd` + `build_world_race.gd` (a race through any open world: points on its streets, heights measured on its
+  floor), `scripts/track/world_track.gd`, `street_crowd.gd`. Five "Stadtrennen" runs in `check.ps1`.
+- **Not tested:** the frame rate on the PC with two players (the whole town, twice).
 
 ## 25 Dec 2026: the Leitstelle, the control room of the Einsatz (cloud session)
 

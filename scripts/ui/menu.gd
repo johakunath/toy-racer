@@ -492,7 +492,7 @@ func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# A long name must stay inside its card.
 	var size := mini(font, 36) if wide < 350 else font
-	while size > 18 and label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide + 14:
+	while size > 18 and label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide - 6:
 		size -= 1
 	label.add_theme_font_size_override("font_size", size)
 	return button

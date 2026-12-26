@@ -1,6 +1,6 @@
 """tools/check.ps1 for Linux (cloud sessions): the same checks, with the scenarios read from it.
 
-Run:  python3 tools/check_linux.py [--quick] [--jobs N] [--only TEXT]
+Run:  python3 tools/check_linux.py [--quick] [--jobs N] [--only "TEXT|TEXT"]
 """
 import argparse
 import concurrent.futures
@@ -76,7 +76,7 @@ def main() -> int:
             scenarios.append((f"{track.stem}: 2 kids (hands off) + 3 AI, Kid speed", sorted(wanted)))
     if opts.quick:
         scenarios = scenarios[:1]
-    scenarios = [s for s in scenarios if opts.only.lower() in s[0].lower()]
+    scenarios = [s for s in scenarios if any(part.strip().lower() in s[0].lower() for part in opts.only.split("|"))]
 
     def race(scenario: tuple) -> tuple:
         code, out = run(["--fixed-fps", "60", "res://scenes/race.tscn", "--", "--smoke", *scenario[1]])

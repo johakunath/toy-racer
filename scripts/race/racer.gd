@@ -68,7 +68,7 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 			var ahead := fposmod(s - float(tube["from"]), track.length)
 			var before := fposmod(_last_s - float(tube["from"]), track.length)
 			if ahead < 5.0 and before > track.length - 5.0 and not kart.riding() and TubeRide.takes(tube, progress.lateral):
-				kart.start_ride(TubeRide.from_tube(tube))
+				kart.start_ride(TubeRide.from_tube(tube, progress.lateral))
 				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
 					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
 		if kart.in_ramp_air():

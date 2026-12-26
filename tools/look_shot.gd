@@ -47,7 +47,7 @@ func _ready() -> void:
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
 	_camera.current = true
-	var atmosphere := world.get_node_or_null("Atmosphere") as Atmosphere
+	var atmosphere := Atmosphere.of(world)
 	if atmosphere:
 		_camera.add_child(atmosphere.make_camera_weather())
 	get_viewport().msaa_3d = Viewport.MSAA_4X

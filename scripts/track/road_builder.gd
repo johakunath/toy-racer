@@ -29,6 +29,9 @@ const STYLES := {
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "solid": true, "open": true, "bare_edge": true, "mat": MAT_SAND},
 	"seilbahn": {"road": Color("ffffff"), "line": Color.TRANSPARENT, "kerb_a": Color("ffffff"), "kerb_b": Color("ffffff"),
 		"barrier": Color("ffffff"), "skirt": Color("ffffff"), "deck": true, "legs": false, "open": true, "bare_edge": true, "flat": true, "lift": true},
+	# The street of an open world (tools/world_race.gd): only what the race adds is drawn.
+	"strasse": {"road": Color("5a5d6b"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("e3241b"), "skirt": Color("5a5d6b"), "flat": true},
 	"rennbahn": {"road": Color("4a4c5a"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a")},
 	# Farm: a trodden field track between long rolls of straw.
@@ -957,6 +960,9 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 ## Two bits of road must keep apart, except where one crosses over the other high enough.
+## Two parts of the track side by side need at least this much from line to line.
+var _least_gap := 2.0 * (HALF_WIDTH + 0.6) + 3.0
+
 func _check_gaps() -> bool:
 	var min_gap := INF
 	var crossings := 0
@@ -975,7 +981,7 @@ func _check_gaps() -> bool:
 				where = Vector2i(i, j)
 	_say("%s: closest pass %.1f m (s %.0f at %.1f m high and s %.0f at %.1f m), bridges %d" % [
 		_id, min_gap, where.x * STEP, _h[where.x], where.y * STEP, _h[where.y], crossings])
-	if min_gap < 2.0 * (HALF_WIDTH + 0.6) + 3.0:
+	if min_gap < _least_gap:
 		_fault("Two parts of the track are too close together (raise one at least %.1f m higher to make a bridge)." % BRIDGE_CLEARANCE)
 		return false
 	return true

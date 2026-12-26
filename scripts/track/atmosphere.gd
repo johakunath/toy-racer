@@ -248,6 +248,11 @@ var _env: Environment
 var _sun: DirectionalLight3D
 var _fill: DirectionalLight3D
 
+## The light of a track: its own, or that of the open world it leads through (WorldTrack).
+static func of(track: Node) -> Atmosphere:
+	var own := track.get_node_or_null("Atmosphere") as Atmosphere
+	return own if own else track.get_node_or_null("World/Atmosphere") as Atmosphere
+
 func _ready() -> void:
 	add_to_group(&"atmosphere")
 	_cfg = _weathered(LOOKS[look])

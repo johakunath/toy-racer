@@ -3,7 +3,7 @@ class_name RescueActor extends Node3D
 ## standing on the ground, looking to +z. It breathes, hops from place to place and dances.
 
 const FOLDERS := ["res://assets/models/toys/%s.glb", "res://assets/models/dinos/%s.glb", "res://assets/models/farm/%s.glb",
-	"res://assets/models/garden/%s.glb", "res://assets/models/space/%s.glb"]
+	"res://assets/models/garden/%s.glb", "res://assets/models/space/%s.glb", "res://assets/models/zoo/%s.glb"]
 
 var tall := 1.0
 var breath := 1.0                ## how lively it stands there (0 = like a statue)

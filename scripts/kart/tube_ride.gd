@@ -12,13 +12,18 @@ const VIEW_SPAN := 0.13      ## the cameras follow a rail smoothed over this sha
 var tube: Dictionary
 var _points := PackedVector3Array()
 var _ups := PackedVector3Array()
+var _lane := 0.0                 ## metres right of the rail
 
-static func from_tube(p_tube: Dictionary) -> TubeRide:
+## `p_lateral`: where the kart was across the road. On a slide with "lanes" (metres to each side) it
+## stays on its side, so several karts slide beside each other.
+static func from_tube(p_tube: Dictionary, p_lateral := 0.0) -> TubeRide:
 	var ride_down := TubeRide.new()
 	ride_down.tube = p_tube
 	ride_down._points = p_tube["points"]
 	ride_down._ups = p_tube["ups"]
 	ride_down.seconds = p_tube["seconds"]
+	var room := float(p_tube.get("lanes", 0.0))
+	ride_down._lane = clampf(p_lateral, -room, room)
 	return ride_down
 
 ## Does a kart at `lateral` metres right of the line go into this tube?
@@ -42,15 +47,23 @@ func _point(u: float) -> Vector3:
 
 func _rail(u: float) -> Transform3D:
 	var step := 0.6 / _points.size()
-	var ahead := (_point(minf(u + step, 1.0)) - _point(maxf(u - step, 0.0))).normalized()
+	var way := _point(minf(u + step, 1.0)) - _point(maxf(u - step, 0.0))
+	way.y *= float(tube.get("nose", 1.0))   # a flying kart keeps its nose up
+	var ahead := way.normalized()
 	var f := clampf(u, 0.0, 1.0) * (_ups.size() - 1)
 	var i := mini(int(f), _ups.size() - 2)
 	var up := _ups[i].lerp(_ups[i + 1], f - i)
 	up = (up - ahead * up.dot(ahead)).normalized()
-	return Transform3D(Basis(up.cross(ahead).normalized(), up, ahead), _point(u))
+	var left := up.cross(ahead).normalized()
+	return Transform3D(Basis(left, up, ahead), _point(u) - left * _lane)
 
 func pose(u: float) -> Transform3D:
 	var rail := _rail(u)
+	if tube.has("flip"):
+		# A somersault round the kart's middle, over well before it lands.
+		var turn := Basis(rail.basis.x, -TAU * smoothstep(0.12, 0.72, u) * float(tube["flip"]))
+		var middle := rail.origin + rail.basis.y * 0.6
+		rail = Transform3D(turn * rail.basis, middle + turn * (rail.origin - middle))
 	if has_from and u < GRAB:
 		var w := smoothstep(0.0, 1.0, u / GRAB)
 		var q := from.basis.get_rotation_quaternion().slerp(rail.basis.get_rotation_quaternion(), w)

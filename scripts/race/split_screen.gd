@@ -57,7 +57,7 @@ static func add_screen(row: HBoxContainer, kart: Kart, player_index: int, calm: 
 	# His own kart shows through walls only in his own half (XRay).
 	camera.cull_mask &= ~XRay.others_mask(player_index)
 	camera.current = true
-	var atmosphere := world.get_node_or_null("Atmosphere") as Atmosphere
+	var atmosphere := Atmosphere.of(world)
 	if atmosphere:
 		camera.add_child(atmosphere.make_camera_weather())
 	screen.camera = camera
