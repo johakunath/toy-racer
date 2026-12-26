@@ -10,7 +10,7 @@ On the Einsatz page "Spiel" offers **Fahren** (as before) and **Leitstelle**. Sk
 
 - **Left:** the real town from above. A call is a bubble with a live picture of who needs help. **Right:** a big live camera.
   **Below:** the vehicles. Left and right move a frame in the player's colour, the button of the garage sends.
-- The vehicle **drives there by itself** (dotted line on the map) and does its job on the big screen: the same 21 jobs as in the Einsatz.
+- The vehicle **drives there by itself** (dotted line on the map) and does its job on the big screen: 20 of the 24 jobs of the Einsatz.
   A vehicle on its way home can be sent again at once. A wrong pick only honks, and the right vehicle blinks.
 - **Two players:** while somebody calls, the kid goes on helping with the job on the screen (left and right) and the grown-up sends;
   when nobody calls, both help. The frame shows who moves what.
