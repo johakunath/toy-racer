@@ -17,6 +17,7 @@ const CALLS := 6
 ## Not from here: the baby dinosaur has to be waited for on the road, and the building site's jobs
 ## stand on one another.
 const NOT_HERE := ["follow", "pit", "mixer", "crane"]
+const TRAIN_JOBS := ["pump", "flowers"]   ## both hold up the town train: never in one evening
 const APART := 27.0              ## metres between two scenes of one evening
 const HELPERS := ["paper_polizei", "feuerwehr", "krankenwagen"]
 const FIRST_RING := 1.4          ## seconds
@@ -109,6 +110,8 @@ static func pick_calls(missions: Array[MissionDef], evening: int) -> Array[Missi
 		for k in all.size():
 			var def: MissionDef = all[(evening + int(turn[1]) + k) % all.size()]
 			var fits := out.all(func(other: MissionDef) -> bool:
+				if def.job in TRAIN_JOBS and other.job in TRAIN_JOBS:
+					return false        # there is only one town train to hold up
 				return other != def and other.place.distance_to(def.place) > APART and (other.vehicle in HELPERS or other.vehicle != def.vehicle))
 			if fits:
 				out.append(def)

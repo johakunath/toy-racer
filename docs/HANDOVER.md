@@ -14,6 +14,22 @@ Everything below was built in the cloud between 23 and 26 Dec 2026. In this orde
 4. **Listen:** sirens, animal voices, piano, the tunes of the new maps. None of them has ever been heard.
 5. **`tools\export.ps1`**, then the couch tests: one short one stands in each entry below.
 
+## 26 Dec 2026: a second code review of the big parts (cloud session)
+
+Four extra reviews (race core, Einsatz + Leitstelle, open worlds + Malen, menu + saving + Windows scripts) beside the ones by Codex.
+What they found is fixed; the ones worth knowing:
+
+- **Karts on two road levels** pushed each other through the bridge deck. Now only within 1.5 m of height (`SplitScreen.karts_touch`).
+- **Sounds that never ended:** somebody looped a loaded sound, which everybody shares. Loops come from `LoopSound.of("name")` now, and
+  the checks stop when a shared sound is looped. The volcano, the space rocket, the moon rocket and the sleepy tree rumbled on for ever.
+- **Stadtrennen:** the racing line ran through its two humpback bridges, so a rescue there would have ended inside. The builder stops at that now.
+- **Podium:** the keys of whoever had finished did nothing. Check: "Podium: his own key makes his own kart hop".
+- **Verstecken:** a hidden kart rolled away on slopes and shone at night. **Doors:** a friend's thing fell off dad's or the kid's kart.
+- **Settings** are written beside the old file first. Best times start again (the races got longer, the old times could never be beaten).
+- **Projector at 50 Hz:** no longer taken for a slow PC. **Export:** runs with a window now, or the ready-made shaders are missing in the exe
+  and it stutters. An editor window may show for a minute; that is fine. If the first drive on a track stutters all the same, look there.
+- The packed game has played all tracks, worlds and missions (`tools/export_check_linux.py`), before these fixes.
+
 ## 26 Dec 2026: five cups (cloud session)
 
 ![](img/pokale-2026-12-26.jpg)

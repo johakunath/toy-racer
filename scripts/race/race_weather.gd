@@ -63,11 +63,8 @@ func put_away_karts() -> void:
 
 ## A sound that goes on and on, everywhere (the open worlds use it too).
 static func loop_sound(parent: Node, file: String, db: float) -> void:
-	var stream := (load("res://assets/sfx/%s.wav" % file) as AudioStreamWAV).duplicate() as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	var player := AudioStreamPlayer.new()
-	player.stream = stream
+	player.stream = LoopSound.of(file)
 	player.bus = &"Effects"
 	player.volume_db = db
 	player.autoplay = true

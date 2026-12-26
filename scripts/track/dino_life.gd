@@ -155,7 +155,7 @@ func _make_lava() -> void:
 		if _glow == null:
 			_glow = light
 	_rumble = AudioStreamPlayer3D.new()
-	_rumble.stream = load("res://assets/sfx/rumble.wav")
+	_rumble.stream = LoopSound.of("rumble")
 	_rumble.bus = &"Effects"
 	_rumble.unit_size = 24.0
 	_rumble.max_distance = 170.0
@@ -319,10 +319,13 @@ func _erupt(delta: float) -> void:
 		_next_eruption = EVERY + 3.0 * sin(_time)
 		_erupting = 1.0
 		_burst.restart()
-		if _rumble.stream:
-			_rumble.pitch_scale = 0.75
-			_rumble.play()
+		_rumble.pitch_scale = 0.75
+		_rumble.play()
 	_erupting = maxf(_erupting - delta * 0.35, 0.0)
+	# It dies down with the lava, or the whole track would rumble all race long.
+	_rumble.volume_db = linear_to_db(maxf(sqrt(_erupting), 0.001))
+	if _erupting <= 0.0 and _rumble.playing:
+		_rumble.stop()
 	_glow.light_energy = 4.6 + 0.5 * sin(_time * 5.3) + 0.4 * sin(_time * 8.1) + 6.0 * _erupting
 
 # --- Plants --------------------------------------------------------------------------------

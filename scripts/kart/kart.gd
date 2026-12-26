@@ -187,7 +187,7 @@ func _ready() -> void:
 	_build_shield()
 	var high := AudioStreamPlayer3D.new()
 	high.name = "EngineHigh"
-	high.stream = _looped(load("res://assets/sfx/engine_high.wav") as AudioStreamWAV)
+	high.stream = LoopSound.of("engine_high")
 	high.bus = &"Engines"
 	high.volume_db = -60.0
 	high.max_distance = 45.0
@@ -208,11 +208,7 @@ func _ready() -> void:
 	container.add_child(_spark_sound)
 	_rumble = AudioStreamPlayer3D.new()
 	_rumble.name = "RumbleSound"
-	var rumble_stream := load("res://assets/sfx/rumble.wav") as AudioStreamWAV
-	rumble_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	rumble_stream.loop_begin = 0
-	rumble_stream.loop_end = int(rumble_stream.get_length() * rumble_stream.mix_rate)
-	_rumble.stream = rumble_stream
+	_rumble.stream = LoopSound.of("rumble")
 	_rumble.bus = &"Effects"
 	_rumble.volume_db = -80.0
 	_rumble.max_distance = 30.0
@@ -962,12 +958,6 @@ func engine_bus() -> StringName:
 func use_doppler() -> void:
 	engine_sound.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 	(_engine_high as AudioStreamPlayer3D).doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
-
-static func _looped(wav: AudioStreamWAV) -> AudioStreamWAV:
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_begin = 0
-	wav.loop_end = int(wav.get_length() * wav.mix_rate)
-	return wav
 
 func _effect_trails(delta: float) -> void:
 	var drift_intensity := absf(linear_speed - acceleration) + (absf(calculated_lean) * 2.0)
