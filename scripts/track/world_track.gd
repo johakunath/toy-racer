@@ -53,9 +53,6 @@ func _ready() -> void:
 	_put_up_fence()
 	add_child(StreetCrowd.new(self, crowd, crowd_who))
 	if Atmosphere.weather == Atmosphere.Weather.NIGHT:
-		var life := world.get_node_or_null("QuartersLife")
-		if life:
-			life.evening_falls()
 		get_tree().call_group(&"bedtime", &"evening_falls")
 
 func _put_up_fence() -> void:
