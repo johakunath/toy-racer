@@ -699,7 +699,7 @@ func _open_podium() -> void:
 			thing.hide()  # nobody drives any more, and it would stick out of a step
 	_stage = RescueStage.new(_row)
 	add_child(_stage)
-	var air := track.get_node_or_null("Atmosphere") as Atmosphere
+	var air := Atmosphere.of(track)
 	if air:
 		_stage.camera.add_child(air.make_camera_weather())
 	var far := podium.eye + (podium.eye - podium.aim) * 0.45 + Vector3.UP * 2.0

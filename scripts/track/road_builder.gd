@@ -29,6 +29,9 @@ const STYLES := {
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a"), "deck": true, "legs": false, "solid": true, "open": true, "bare_edge": true, "mat": MAT_SAND},
 	"seilbahn": {"road": Color("ffffff"), "line": Color.TRANSPARENT, "kerb_a": Color("ffffff"), "kerb_b": Color("ffffff"),
 		"barrier": Color("ffffff"), "skirt": Color("ffffff"), "deck": true, "legs": false, "open": true, "bare_edge": true, "flat": true, "lift": true},
+	# The street of an open world (tools/world_race.gd): only what the race adds is drawn.
+	"strasse": {"road": Color("5a5d6b"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
+		"barrier": Color("e3241b"), "skirt": Color("5a5d6b"), "flat": true},
 	"rennbahn": {"road": Color("4a4c5a"), "line": Color("e9ecf5"), "kerb_a": Color("e3241b"), "kerb_b": Color("f3f4f8"),
 		"barrier": Color("2f7fe8"), "skirt": Color("3fb44a")},
 	# Farm: a trodden field track between long rolls of straw.

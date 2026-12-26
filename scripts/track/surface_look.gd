@@ -17,15 +17,21 @@ static func dress(root: Node) -> void:
 		return  # checks draw nothing
 	# Scenery moves every drawn frame (_process), only karts move in physics steps.
 	(root as Node3D).physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var road := root.get_node_or_null("Road") as MeshInstance3D
-	if road and road.mesh and road.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2:
-		road.material_override = _road()
+	dress_course(root)
 	var grass := root.get_node_or_null("Grass") as MeshInstance3D
 	if grass:
 		grass.material_override = lawn()
 	if TownLook.fits(root):
 		TownLook.dress(root as Node3D)
 	dress_things(root)
+
+## The road of a track, and its gates.
+static func dress_course(root: Node) -> void:
+	if Surf.unseen():
+		return
+	var road := root.get_node_or_null("Road") as MeshInstance3D
+	if road and road.mesh and road.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2:
+		road.material_override = _road()
 	# The plain gate at the start, and the one at the end of a race from A to B.
 	for title: String in ["Gate", "FinishGate"]:
 		var gate := root.get_node_or_null(title) as Node3D

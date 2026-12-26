@@ -1,6 +1,24 @@
 # Handover
 
-Updated 25 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 26 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+
+## 26 Dec 2026: Stadtrennen, a race through Spielzeugstadt (cloud session)
+
+![](img/stadtrennen-2026-12-26.jpg)
+
+The thirteenth track drives through the **real toy town** (the very scene of Entdecken): over the stone bridge, through the car
+wash, beside the town train and through its tunnel, over the wooden bridge, round the fountain, up the spiral tower, over the roof
+of the car park and down a big yellow **wave slide**. 810 m, 4 laps, about 5 minutes at Kid speed. Route A of `docs/mockups/stadtrennen.png`.
+
+- The streets are fenced off with red and white toy bricks; pennants, chequered flags and 27 big animals that dance when a kart
+  comes by. At night the street lamps and the windows are lit.
+- **The slide takes everybody**, it needs no aim; each kart keeps to its own side on it.
+- Its tune is the town's own one, only faster ("Town Grand Prix").
+- **The nicer town houses on the PC** show up in the race too once they are pushed: the race has no copy of the town. If a street or a
+  house moves, run `tools/build_world_race.gd` again; it prints what stands in the way.
+- Code: `tools/world_race.gd` + `build_world_race.gd` (a race through any open world: points on its streets, heights measured on its
+  floor), `scripts/track/world_track.gd`, `street_crowd.gd`. Five "Stadtrennen" runs in `check.ps1`.
+- **Not tested:** the frame rate on the PC with two players (the whole town, twice).
 
 ## 25 Dec 2026: the Leitstelle, the control room of the Einsatz (cloud session)
 

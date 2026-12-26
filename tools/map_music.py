@@ -43,6 +43,25 @@ RACE_SONGS = {
         D5 F#5 A5 F#5 D5 ~ . .
         """,
     ),
+    # The race through the toy town: the tune of its streets (Town Trolley), now in a hurry.
+    "stadtrennen": Song(
+        "Town Grand Prix", 134, 4, "mallet", "reed", "sprint",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 A2 Bm2 A2",
+        """
+        D5 F#5 A5 F#5 D6 ~ A5 F#5
+        B4 D5 G5 D5 B5 ~ G5 D5
+        C#5 E5 A5 E5 C#6 ~ A5 E5
+        D5 F#5 A5 D6 A5 ~ . A5
+        B5 . F#5 B5 D6 . B5 F#5
+        G5 . D5 G5 B5 . G5 D5
+        E5 G5 B5 E6 D6 B5 G5 E5
+        A5 ~ C#6 A5 E5 ~ . A5
+        B5 A5 G5 B5 D6 ~ B5 G5
+        C#6 B5 A5 C#6 E6 ~ C#6 A5
+        D6 C#6 B5 F#5 B5 ~ D6 B5
+        A5 G5 E5 C#5 A4 ~ . .
+        """,
+    ),
     # An alpine polka with yodel leaps; the accordion answers the flute.
     "bergab": Song(
         "Downhill Yodel", 128, 4, "flute", "reed", "polka",

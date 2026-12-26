@@ -27,7 +27,7 @@ func _init(track: Track, karts: Array[Kart], players: Dictionary) -> void:
 
 func _ready() -> void:
 	set_process(false)
-	var air := _track.get_node_or_null("Atmosphere") as Atmosphere
+	var air := Atmosphere.of(_track)
 	if air == null:
 		return
 	if Atmosphere.weather == Atmosphere.Weather.RAIN and air.falls() == WeatherFall.Kind.RAIN:

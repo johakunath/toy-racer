@@ -23,6 +23,7 @@ const MODELS := {
 	"track_sternenbahn": [["space/alien_green", Vector3.ZERO, 1.0, 15.0]],
 	"track_piratenbad": [["bath/parrot", Vector3.ZERO, 1.0, 25.0, 42.0]],
 	"track_bergab": [["xmas/snowman", Vector3.ZERO, 1.0, 15.0]],
+	"track_stadtrennen": [["zoo/penguin", Vector3.ZERO, 1.0, 15.0]],
 	"world_wohnzimmer": [["rescue/bed", Vector3.ZERO, 1.0, 35.0]],
 	"world_spielzeugstadt": [["props/duplo_laden", Vector3.ZERO, 1.0, 30.0]],
 	"world_kinderzimmer": [["kids/teddy", Vector3.ZERO, 1.0, 20.0]],
