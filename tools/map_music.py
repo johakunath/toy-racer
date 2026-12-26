@@ -62,6 +62,25 @@ RACE_SONGS = {
         A5 G5 E5 C#5 A4 ~ . .
         """,
     ),
+    # Round the living room: big hops up to the sofa, and a long run down again.
+    "sofasprung": Song(
+        "Sofa Safari", 124, 4, "tines", "flute", "bounce",
+        "F2 C3 Dm3 Bb2 F2 Gm2 C3 F2 Bb2 F2 Gm2 C3",
+        """
+        F5 . C5 F5 A5 ~ F5 C5
+        E5 . C5 E5 G5 ~ . E5
+        D5 F5 A5 D6 . A5 F5 D5
+        Bb4 D5 F5 . Bb5 ~ A5 F5
+        C5 F5 A5 C6 . A5 F5 .
+        Bb5 . G5 D5 G5 ~ . Bb5
+        C6 Bb5 G5 E5 C5 . E5 G5
+        A5 ~ F5 . C5 ~ . C5
+        D5 F5 Bb5 D6 ~ Bb5 F5 .
+        C6 . A5 F5 C5 ~ F5 A5
+        Bb5 A5 G5 F5 D5 . G5 Bb5
+        C6 G5 E5 G5 C5 ~ . .
+        """,
+    ),
     # An alpine polka with yodel leaps; the accordion answers the flute.
     "bergab": Song(
         "Downhill Yodel", 128, 4, "flute", "reed", "polka",

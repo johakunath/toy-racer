@@ -51,6 +51,7 @@ Spielzeugstadt.
 | Piratenbad | Lap course | A bathroom: over the bathtub's rim, across a pirate ship, through a washing machine | **Built 24 Dec 2026** (716 m, 4 laps) |
 | Bergab-Abenteuer | A to B | From a snowy summit down to the lake (sketch B): ice cave, spiral on a viaduct, waterfall, meadow, splash. A cable car carries everybody back up | **Built 24 Dec 2026** (1.96 km down, about 3.5 minutes at Kid speed) |
 | Stadtrennen | Lap course in an open world | Through the streets of Spielzeugstadt: car wash, train tunnel, car park, slide from its roof | **Built 26 Dec 2026** (810 m, 4 laps); `tools/world_race.gd` can lead a race through the other open worlds too |
+| Sofasprung | Lap course in an open world | Through the open living room, up the board, over the sofa and off it with a somersault | **Built 26 Dec 2026** (440 m, 6 laps) |
 | Sandkasten-Arena | Arena | Round sandbox, bricks pop out of the sand, everyone fills the family jar in 90 s | **Built 24 Dec 2026**: the bricks build a figure at the end |
 
 Building blocks these need (build once, reuse):
@@ -144,7 +145,7 @@ builds. What is left:
 | Area | Item | When |
 | --- | --- | --- |
 | World | ~~A door between the living room and the Kinderzimmer~~ | Done, 25 Dec 2026: picture doors between all four open worlds (`PictureDoor`) |
-| World | A race track that runs through the open room | Later (Johannes) |
+| World | A race track that runs through the open room | **Built 26 Dec 2026**: Sofasprung |
 | Play | Hide-and-seek: built on 25 Dec 2026 as "Verstecken" (the players themselves hide). Dad hiding the remote control is still open | Done |
 | Play | Bricks and the brick jar in Entdecken (not wired yet; the yoga mat has turbo arrows). "Catch Papa" is built: "Fangen", 25 Dec 2026 | When he wants more to do |
 | Play | A way up onto the sofa: built on 25 Dec 2026 (board, live film on the wall) | Done |

@@ -493,7 +493,10 @@ func start_ride(p_ride: LoopRide) -> void:
 	else:
 		loops_ridden += 1
 	rumble_requested.emit(0.2, 0.4, 0.15)
-	UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
+	if ride is TubeRide and (ride as TubeRide).tube.has("flip"):
+		UiKit.play(self, "boing", -3.0)
+	else:
+		UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
 
 func riding() -> bool:
 	return ride != null

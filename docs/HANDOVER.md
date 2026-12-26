@@ -2,6 +2,21 @@
 
 Updated 26 Dec 2026. What is current comes first; the rounds before the twenty-sixth are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
+## 26 Dec 2026: Sofasprung, a race through the living room (cloud session)
+
+![](img/sofasprung-2026-12-26.jpg)
+
+The fourteenth track drives through the **open living room of Entdecken**: past the armchair, round the puzzle mats, through the
+blanket tent, over a jump on the veranda, round the robot vacuum, under the long bench, up the rainbow board onto the **sofa**, and
+off it with a **somersault through three hoops**. 440 m, 6 laps, about 4 to 5 minutes at Kid speed.
+
+- **The leap carries everybody**, it needs no aim (the same part as the slide: `Track.tubes`, new keys `nose` and `flip`).
+- A road of grey tape with white lines lies on the floor; coloured wooden blocks are the kerb. 19 animals watch.
+- In the evening (weather night) the room goes to bed: lamps on, tent aglow.
+- The robot vacuum stands still in the race (`still` in the config), or it would push the karts off the line.
+- Built with `tools/build_world_race.gd -- --track=sofasprung`. If furniture moves, run it again; it prints what stands in the way.
+- **Not tested:** the frame rate on the PC; whether the somersault is too much for him (then `up` and `flip` in `tools/world_race.gd`).
+
 ## 26 Dec 2026: Stadtrennen, a race through Spielzeugstadt (cloud session)
 
 ![](img/stadtrennen-2026-12-26.jpg)

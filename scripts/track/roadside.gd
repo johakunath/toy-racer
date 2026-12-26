@@ -34,6 +34,8 @@ const TRACK_TUNING := {
 	"wohnzimmer": {"prop_scale": 1.5},
 	# The town has its own police station and its own brick shop.
 	"stadtrennen": {"props": false},
+	# The living room is full of its own toys.
+	"sofasprung": {"props": false},
 	# On the beach both stand on the land side, clear of the huts and the waves.
 	"sandburg_strand": {"polizeiwache": {"s": 52.0, "side": -1.0, "lateral": 15.0}, "duplo_laden": {"s": 634.0, "side": -1.0, "lateral": 13.0}},
 	# In dinosaur country they stand past the river and the triceratops.

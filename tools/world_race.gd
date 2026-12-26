@@ -22,6 +22,10 @@ func build(cfg: Dictionary, p_world: Node3D) -> Error:
 	world = p_world
 	_cfg = cfg
 	_space = world.get_world_3d().direct_space_state
+	_least_gap = cfg.get("least_gap", _least_gap)
+	if cfg.has("jump"):
+		# The lip on a point of the racing line (every 4th slice), or the line rounds it off and nobody flies.
+		cfg["jump"] = snappedf(cfg["jump"], STEP * 4.0) + 0.3
 	var err := lay_out(cfg)
 	if err != OK:
 		return err
@@ -38,6 +42,8 @@ func build(cfg: Dictionary, p_world: Node3D) -> Error:
 	_add_gate(root, 0, "Gate")
 	if cfg.has("slide"):
 		_slide(root, cfg["slide"])
+	if cfg.has("flight"):
+		_flight(root, cfg["flight"])
 	for s: float in cfg.get("flags", []):
 		_garland(s)
 	_find_crowd(root, cfg.get("crowd", []))
@@ -141,8 +147,21 @@ func _profile(cfg: Dictionary, length: float) -> void:
 				var u := (d - flat) / ((i1 - i0) * STEP - flat)
 				var n := float(slide["waves"])
 				_h[i] = lerpf(crest, _h[i1], u - 0.86 * sin(TAU * n * u) / (TAU * n))
+	if cfg.has("flight"):
+		var flight: Dictionary = cfg["flight"]
+		var i0 := _slice(flight["from"])
+		var i1 := _slice(flight["to"])
+		var from := _h[i0]
+		var to := _h[i1]
+		for i in range(i0, i1 + 1):
+			_h[i] = _arc(from, to, flight["up"], float(i - i0) / (i1 - i0))
 	for i in _count:
 		_pos[i].y = _h[i]
+
+## Height at u = 0..1 of a flight that rises `up` metres above its start.
+static func _arc(from: float, to: float, up: float, u: float) -> float:
+	var a := 2.0 * up + sqrt(4.0 * up * up + 4.0 * up * (from - to))
+	return from + a * u - (a + from - to) * u * u
 
 ## Arrow boards only stand on the ground.
 func _find_decks() -> void:
@@ -186,6 +205,15 @@ func _add_course(root: Node3D) -> void:
 		if i <= _ramp_to:
 			return C_RAMP if (i >> 1) % 2 == 0 else C_BLACK
 		return Color("e3241b") if (i >> 1) % 2 == 0 else C_KERB_WHITE)
+	# Indoors the road is a tape stuck on the floor: asphalt with white lines.
+	if _cfg.has("tape"):
+		var stuck := func(i: int) -> bool: return _cfg["tape"].any(func(part: Array) -> bool: return i * STEP >= part[0] and i * STEP < part[1]) and not plate.call(i)
+		_ribbon(st, -HALF_WIDTH, 0.0, up, HALF_WIDTH, 0.0, up, func(i: int) -> Color: return Color("4a4c5a") if stuck.call(i) else Color.TRANSPARENT)
+		_mat = MAT_LINE
+		for side: float in [-1.0, 1.0]:
+			_ribbon(st, side * (HALF_WIDTH - 0.3 - 0.09), 0.012, up, side * (HALF_WIDTH - 0.3 + 0.09), 0.012, up,
+				func(i: int) -> Color: return C_KERB_WHITE if stuck.call(i) else Color.TRANSPARENT)
+		_ribbon(st, -0.09, 0.012, up, 0.09, 0.012, up, func(i: int) -> Color: return C_KERB_WHITE if stuck.call(i) and i > 1 and i < _count - 1 and (i >> 1) % 3 != 2 else Color.TRANSPARENT)
 	_mat = MAT_LINE
 	var squares := int(round(2.0 * HALF_WIDTH / STEP))
 	for row in 3:
@@ -259,6 +287,8 @@ func _put_up_fence(root: Node3D) -> void:
 			places.append(Vector3(at.x, ground, at.z))
 			turns.append(turn)
 	root.set("fence", places)
+	root.set("still", PackedStringArray(_cfg.get("still", [])))
+	root.set("fence_look", _cfg.get("fence", 0))
 	root.set("fence_turns", turns)
 	print("fence: %d bricks" % places.size())
 
@@ -431,6 +461,63 @@ func _slide(track: Track, cfg: Dictionary) -> void:
 			_tube(p + across * side * (SLIDE_HALF - 0.2) - Vector3(0, 0.1, 0), Vector3(p.x, foot, p.z) + across * side * (SLIDE_HALF + 0.5), 0.2, Color("1f7fe0"))
 			_parts.cylinder(Vector3(p.x, foot + 0.15, p.z) + across * side * (SLIDE_HALF + 0.5), 0.5, 0.6, 0.3, Color("1f7fe0"))
 		_tube(p - across * (SLIDE_HALF - 0.1) - Vector3(0, 0.45, 0), p + across * (SLIDE_HALF - 0.1) - Vector3(0, 0.45, 0), 0.16, Color("1f7fe0"))
+
+## A leap that everybody makes: a trampoline at its start, a somersault through three hoops that hang
+## from balloons, and a soft landing on a mat between cushions.
+func _flight(track: Track, cfg: Dictionary) -> void:
+	var i0 := _slice(cfg["from"])
+	var i1 := _slice(cfg["to"])
+	const N := 60
+	var rail := PackedVector3Array()
+	var ups := PackedVector3Array()
+	var from := _at(i0, 0.0, 0.0)
+	var to := _at(i1, 0.0, 0.0)
+	for k in N + 1:
+		var u := float(k) / N
+		var f := lerpf(i0, i1, u)
+		var at := _at(int(f), 0.0, 0.0).lerp(_at(int(f) + 1, 0.0, 0.0), f - int(f))
+		at.y = _arc(from.y, to.y, cfg["up"], u)
+		rail.append(at)
+		ups.append(Vector3.UP)
+	track.tubes = [{"from": cfg["from"], "to": cfg["to"], "side": 1.0, "grab": -99.0, "seconds": cfg["seconds"], "points": rail, "ups": ups,
+		"top": 0.3, "view": cfg["view"], "lift": true, "lanes": 1.7, "nose": 0.3, "flip": 1.0}]
+	print("flight: %.0f m far, from %.1f m to %.1f m high" % [_flat(from, to), from.y, to.y])
+	var ahead := (rail[1] - rail[0])
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	# The trampoline: legs, springy black cloth, a fat blue rim.
+	var spot := from - ahead * 2.0 + Vector3(0, 0.02, 0)
+	_parts.cylinder(spot, 2.75, 2.75, 0.05, Color("23242c"), Basis.IDENTITY, 40)
+	for k in 32:
+		var a := k * TAU / 32.0
+		var b := (k + 1) * TAU / 32.0
+		_tube(spot + Vector3(cos(a), 0.03, sin(a)) * 3.0, spot + Vector3(cos(b), 0.03, sin(b)) * 3.0, 0.24, CLOTH[3] if k % 4 < 2 else Color("f4f6fb"))
+	# The hoops.
+	for k in 3:
+		var u: float = [0.2, 0.46, 0.7][k]
+		var j := int(u * N)
+		var way := (rail[j + 1] - rail[j - 1]).normalized()
+		var side := way.cross(Vector3.UP).normalized()
+		var over := side.cross(way).normalized()
+		var middle := rail[j] + Vector3(0, 0.6, 0)
+		const R := 3.5
+		for e in 40:
+			var a := e * TAU / 40.0
+			var b := (e + 1) * TAU / 40.0
+			_tube(middle + (side * cos(a) + over * sin(a)) * R, middle + (side * cos(b) + over * sin(b)) * R, 0.19, CLOTH[[0, 1, 2][k]] if e % 4 < 2 else Color("f4f6fb"))
+		for b in 3:
+			var knot := middle + (side * sin((b - 1) * 0.7) + over * cos((b - 1) * 0.7)) * R
+			var balloon := knot + side * (b - 1) * 1.1 + Vector3(0, 3.6 + 0.5 * (b % 2), 0)
+			_tube(knot, balloon, 0.03, Color("f4f6fb"))
+			_parts.ball(balloon + Vector3(0, 1.0, 0), Vector3(1.05, 1.25, 1.05), CLOTH[(k * 2 + b) % 6])
+			_parts.cylinder(balloon - Vector3(0, 0.25, 0), 0.02, 0.22, 0.35, CLOTH[(k * 2 + b) % 6])
+	# The mat, and cushions along it.
+	var way_out := (rail[N] - rail[N - 1])
+	way_out.y = 0.0
+	way_out = way_out.normalized()
+	var turned := Basis(way_out.cross(Vector3.UP), Vector3.UP, -way_out)
+	for k in 4:
+		_parts.box(to + way_out * (k * 2.6 - 4.4) + Vector3(0, 0.02, 0), Vector3(HALF_WIDTH * 2.0, 0.05, 2.56), CLOTH[3] if k % 2 == 0 else CLOTH[1], turned)
 
 ## The way in: two fat posts with balls, a banner with arrows pointing up and over.
 func _slide_gate(at: Vector3, right: Vector3) -> void:
