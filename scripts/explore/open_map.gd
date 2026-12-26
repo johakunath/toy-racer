@@ -10,6 +10,7 @@ class_name OpenMap extends RefCounted
 ## level 0 the top one). Bodies in the group NO_DRIVE (a river) block their cells.
 ## A world without DRIVE bodies (the living room) is flat: height 0, one level, as before.
 
+const NO_WAY := 100000          ## steps() where a field does not reach
 const CELL := 2.0
 const PROBE_RADIUS := 1.3   ## a cell is free if a ball this big fits at kart height
 const PROBE_HEIGHT := 1.5
@@ -211,7 +212,7 @@ func _joining(flat: int, h: float) -> int:
 func steps(field: PackedInt32Array, p: Vector3) -> int:
 	var i := nearest_free_cell(p, 2)
 	if i < 0 or field.is_empty() or field[i] < 0:
-		return 100000
+		return NO_WAY
 	return field[i]
 
 ## Flat direction to drive from `p` to follow a field: a few cells down the hill, so the
