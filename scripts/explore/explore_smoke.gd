@@ -74,13 +74,13 @@ func _physics_process(delta: float) -> void:
 	if explore._leaving:
 		_leave()
 		return
-	if args.has("start_at") and PictureDoor.trips == 0 and time - delta < 0.2 and time >= 0.2:
-		# "--start_at=x,z,yaw[,y]": the first kart starts there (pictures, the paint shop test).
+	if args.has("start_at") and PictureDoor.trips == 0 and time >= 0.2 and (time - delta < 0.2 or args.has("stay")):
+		# "--start_at=x,z,yaw[,y]": the first kart starts there (pictures, the paint shop test),
+		# and with "--stay=1" it is held there.
 		var v := str(args["start_at"]).split_floats(",")
 		var kart := explore.explorers[0].kart
 		kart.place(Transform3D(Basis(Vector3.UP, v[2] if v.size() > 2 else 0.0), Vector3(v[0], v[3] if v.size() > 3 else 0.0, v[1])))
-		kart.frozen = args.has("stay")  # "--stay=1": and stands still
-		kart.sphere.freeze = args.has("stay")  # (or the help for stuck karts would push it)
+		kart.frozen = args.has("stay")
 	if args.has("found") and PictureDoor.trips == 0 and time - delta < 0.5 and time >= 0.5:
 		var n := clampi(int(args["found"]), 0, explore.things.size())
 		for k in n:

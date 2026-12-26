@@ -117,7 +117,7 @@ static func pick_calls(missions: Array[MissionDef], evening: int) -> Array[Missi
 
 ## Instead of lost things: the scenes of the calls.
 func _spawn_things() -> void:
-	for def in pick_calls(Game.missions, Game.dispatch_number()):
+	for def: MissionDef in pick_calls(Game.missions, Game.dispatch_number()).slice(0, int(Game.smoke_args.get("calls", CALLS))):
 		var call := Call.new()
 		call.def = def
 		call.job = RescueJob.make(def)

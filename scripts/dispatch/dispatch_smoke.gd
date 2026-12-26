@@ -4,6 +4,7 @@ class_name DispatchSmoke extends Node
 ##   --evening=N        whose calls (Dispatch.pick_calls)
 ##   --picks=right|wrong|none    what the players do: "right" sends the vehicle that is needed after
 ##                      a moment, "wrong" first sends another one, "none" (default) touches nothing
+##   --calls=N          a short evening of N calls
 ##   --shots=<folder>   pictures on the way     --until=N   enough after N calls (pictures)
 
 const LONGEST := 60.0            ## seconds: so long may a call wait for its vehicle at most
@@ -17,6 +18,7 @@ var _answered := {}              ## call -> seconds when a vehicle was picked by
 var _worst := 0.0
 var _live_since := 0.0
 var _perf_frames: Array[float] = []
+var _awake := 0                  ## frames the big views have been awake (pictures)
 
 func _init(p_game: Dispatch) -> void:
 	game = p_game
@@ -72,10 +74,11 @@ func _pictures() -> void:
 		if _taken.has(title):
 			continue
 		awake = awake or due[title] < RaceSmoke.WAKE
-		if due[title] <= 0.0:
+		if due[title] <= 0.0 and _awake > 2:
 			_taken[title] = true
 			get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [Game.smoke_args["shots"], _taken.size(), title])
 	# Without a graphics card a picture takes seconds: the big views sleep in between.
+	_awake = _awake + 1 if awake else 0
 	game.stage.sleep(not awake)
 	game._desk.sleep(not awake)
 
@@ -85,7 +88,7 @@ func _report(enough: bool) -> void:
 	print("SMOKE mode=Leitstelle speed=%s time=%.1fs calls=%d/%d sent=%d alone=%d resets=%d longest_wait=%.1fs" % [Game.SPEED_NAMES[Game.speed_class],
 		game.play_time, game.done, game.calls.size(), game.sent, game.sent_alone, game.resets, _worst])
 	print("SMOKE   calls: %s" % ", ".join(game.calls.map(func(c: Dispatch.Call) -> String: return "%s (%s)" % [c.def.id, c.def.vehicle])))
-	if game.calls.size() != Dispatch.CALLS:
+	if game.calls.size() != int(Game.smoke_args.get("calls", Dispatch.CALLS)):
 		print("SMOKE   not enough calls fit into this evening")
 		ok = false
 	if Game.speed_class == Game.SpeedClass.KID and game.resets > 0:
