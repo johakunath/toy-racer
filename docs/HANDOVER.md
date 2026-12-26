@@ -25,7 +25,7 @@ What they found is fixed; the ones worth knowing:
 - **Stadtrennen:** the racing line ran through its two humpback bridges, so a rescue there would have ended inside. The builder stops at that now.
 - **Podium:** the keys of whoever had finished did nothing. Check: "Podium: his own key makes his own kart hop".
 - **Verstecken:** a hidden kart rolled away on slopes and shone at night. **Doors:** a friend's thing fell off dad's or the kid's kart.
-- **Settings** are written beside the old file first. Best times start again (the races got longer, the old times could never be beaten).
+- **Settings** are written beside the old file first, and `settings.cfg.backup` holds those of the evening before. Best times start again (the races got longer, the old times could never be beaten).
 - **Projector at 50 Hz:** no longer taken for a slow PC. **Export:** runs with a window now, or the ready-made shaders are missing in the exe
   and it stutters. An editor window may show for a minute; that is fine. If the first drive on a track stutters all the same, look there.
 - The packed game has played all tracks, worlds and missions (`tools/export_check_linux.py`), before these fixes.

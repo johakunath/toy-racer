@@ -95,6 +95,8 @@ var _settings := ConfigFile.new()
 var _track_before_cup: TrackDef
 var _track_before_drawing: TrackDef
 
+var _kept_backup := false
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false  # see _notification
@@ -442,20 +444,27 @@ static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
 		out.append("toy_" + driver.id)
 	return out
 
-## Written beside the old file first: a power cut in the middle must not cost him his stickers.
+## Written beside the old file first, and the one of the last evening is kept: a power cut in the
+## middle must not cost him his stickers.
 func _save() -> void:
 	if not save_enabled:
 		return
+	if not _kept_backup:
+		_kept_backup = true
+		if FileAccess.file_exists(SETTINGS_PATH):
+			DirAccess.copy_absolute(SETTINGS_PATH, SETTINGS_PATH + ".backup")
 	var fresh := SETTINGS_PATH + ".new"
 	if _settings.save(fresh) != OK or DirAccess.rename_absolute(fresh, SETTINGS_PATH) != OK:
 		_settings.save(SETTINGS_PATH)
 
 func _load_settings() -> void:
-	var fresh := SETTINGS_PATH + ".new"
-	if not FileAccess.file_exists(SETTINGS_PATH):
-		_settings.load(fresh)       # cut off between the two steps of _save, or the very first start
-	elif _settings.load(SETTINGS_PATH) != OK:
-		DirAccess.copy_absolute(SETTINGS_PATH, SETTINGS_PATH + ".damaged")
+	for ending: String in ["", ".new", ".backup"]:
+		var file := SETTINGS_PATH + ending
+		if FileAccess.file_exists(file) and _settings.load(file) == OK and not _settings.get_sections().is_empty():
+			_kept_backup = ending != ""     # a damaged file must not take the good one's place
+			return
+		_settings.clear()
+	_settings.load(SETTINGS_PATH)           # better the readable half than nothing
 
 # --- Cup ---------------------------------------------------------------------------------
 
