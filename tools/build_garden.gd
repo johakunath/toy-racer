@@ -99,6 +99,7 @@ const G_FRIENDS := [
 const G_STARTS := [Vector2(-4, 84), Vector2(4, 84)]
 const G_PARKING := [Vector2(-3.5, 91), Vector2(3.5, 91), Vector2(10.5, 91), Vector2(-10.5, 91)]
 
+const C_BLACK := Color("1c1d24")
 const C_PATH := Color("dcbf8c")
 const C_SOIL := Color("6b4428")
 const C_SOIL_LIGHT := Color("82573a")
@@ -114,6 +115,12 @@ var _models: Node3D
 var _flowers: Node3D
 var _path_lines: Array = []
 var _windows := PackedVector4Array()
+
+## A basis whose y runs along `dir` (for cylinders from one point to another).
+static func _along(dir: Vector3) -> Basis:
+	var y := dir.normalized()
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	return Basis(x, y, x.cross(y).normalized())
 
 func _process(_delta: float) -> bool:
 	_root = Node3D.new()

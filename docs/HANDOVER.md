@@ -1,18 +1,48 @@
 # Handover
 
-Updated 26 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 28 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
-## Start here: back at the PC
+## Start here
 
-Everything below was built in the cloud between 23 and 26 Dec 2026. In this order, in a local session:
+The Kart and the town houses from the PC and everything the cloud sessions built between 23 and 26 Dec 2026 are one version
+since 28 Dec. Still open, in this order:
 
-1. **Push the nicer town houses first.** They exist only on the PC. Commit them on a branch, merge main into it, then run
-   `tools/build_town.gd` once, and `tools/build_world_race.gd` too (the Stadtrennen drives through the same town).
-2. **`tools\check.ps1`.** It has grown to about 190 checks. A failure that prints a seed can be replayed with `--seed=N`.
-3. **Frame rates:** `tools/frame_rates.py` with nothing else open. Look at Stadtrennen, Sofasprung and Weihnachtsrunde with two
-   players first. If the rate drops, the game turns effects down by itself (`SmoothPlay`).
-4. **Listen:** sirens, animal voices, piano, the tunes of the new maps. None of them has ever been heard.
-5. **`tools\export.ps1`**, then the couch tests: one short one stands in each entry below.
+1. **Listen:** sirens, animal voices, piano, the tunes of the new maps. None of them has ever been heard.
+2. **Couch tests:** one short one stands in each entry below.
+3. **Frame rates:** `tools/frame_rates.py` with nothing else open (20 minutes). Measured on 28 Dec with two players at 1920x1080 (average / slowest 1 %):
+   Stadtrennen 116 / 71 fps, Spielzeugstadt 164 / 116, at night 152 / 102. Sofasprung, Weihnachtsrunde and the rest are not measured.
+   If the rate drops, the game turns effects down by itself (`SmoothPlay`).
+A failed check that prints a seed can be replayed with `--seed=N`.
+
+## 28 Dec 2026: PC and cloud versions joined (Kart, town houses, bakery mission)
+
+Pictures: [img/shots-2026-12-22/](img/shots-2026-12-22/) (Kart, houses). The bakery mission now: ![](img/baeckerei-2026-12-28.jpg)
+
+- **The Kart is the one from the PC** (`tools/blender/build_kart.py` -> `assets/models/karts/kart.glb`): hot-rod body that takes the
+  player's colour nearly everywhere, two exhaust pipes, a steering wheel that turns. Boost flames and the new jets come out of the
+  pipes (`exhaust-*` markers), stickers sit on `sticker-*` markers; karts without markers work as before. The cloud's flat go-kart
+  of 23 Dec is not used: Koba sat on top of it, Schnecki and the T-Rex poked through the seat. `build_open_karts.py --only gokart` builds it.
+- **Every toy fits:** `driver_fit` in a kart's `.tres` moves, sizes and tips single toys. Koba has a seated model for vehicles
+  (`loewe_fahrer.glb`, `tools/blender/seat_koba.py`); looked at in all ten vehicles a toy can sit in. The standing one stays in the living room.
+- **Spielzeugstadt:** nine houses, fire station, toy shop, car wash, paint shop and car park are Blender models
+  (`tools/blender/build_town_buildings.py`, `town_halls.py`, shared parts in `town_parts.py` and `toy_kit.py`). `build_town.gd` places
+  them (`HOUSES`) and keeps the solid walls; in front of each house 1.9 m are solid. The ice cream shop stands 7 m further west.
+  The four trees that hid the plain station are gone. At night the windows are lit (`TownQuartersLife.evening_falls`).
+- **Bakery mission:** the flat front that stood before the bakery in every mode is gone. The flames sit in the real windows, and the
+  wall to rebuild belongs to a baking oven beside the house (`oven` in `build_rescue_toys.py`). `front.glb` is not used any more
+  (kept; deleting needs the owner's OK).
+- **Bin mission:** its camera stood inside the toy shop. `RescueSmoke` now fails when a mission's camera looks at a wall.
+- **Stuck karts in the living room:** the grippy ball jammed between a sofa leg and the wall. The cloud's fix (`Kart.set_slippery`,
+  `open_spot(pos, clear_way)`) does the same as the one begun on the PC, so that one was dropped. 40 runs with two
+  kids mashing buttons (30 there, 10 in town, the four seeds that had failed among them): no rescue at all.
+- **After moving a house:** `build_town.gd`, then `build_world_race.gd`, then all missions. The 16 things "in the way" that the
+  Stadtrennen build lists now are kerbs, the railway and the car park, the same as before the new houses.
+- Blender 5.3 on the PC: `build_open_karts.py` and what borrows its helpers run there again (`sharp()`).
+- Godot left vertex colours off on some imported materials, so `toy_kit.py` paints with one small palette texture per model. A part
+  that brings its own UV map turns the whole model white (3D text did).
+- **Checks:** all of `check.ps1`, split over ten processes. Every race, world and mission run passed (183 of them). The parse check failed:
+  `build_garden.gd` borrowed `_along` and `C_BLACK` from `build_town.gd`, which had dropped them. Both are in the garden builder now,
+  garden and sandpit build the same as before, and `check.ps1 -Quick` passes.
 
 ## 26 Dec 2026: a second code review of the big parts (cloud session)
 
