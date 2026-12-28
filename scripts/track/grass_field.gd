@@ -127,7 +127,10 @@ static func _flower_mesh() -> ArrayMesh:
 		]
 		for t in range(1, pts.size() - 1):
 			for v: Vector3 in [pts[0], pts[t], pts[t + 1]]:
-				_vertex(st, top + head * v, petal, 1.0)
+				# UV.x: how far out on the petal (the shader deepens the colour toward the middle).
+				st.set_color(petal)
+				st.set_uv(Vector2(Vector2(v.x, v.z).length() / 0.29, 1.0))
+				st.add_vertex(top + head * v)
 	var middle := Color("ffb21e")
 	middle.a = 0.0
 	for k in 6:

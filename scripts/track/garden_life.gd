@@ -1,21 +1,23 @@
 class_name GardenLife extends Node3D
 ## What moves in Gartenrunde (the still things come from tools/track_garden.gd): the lawn
 ## sprinkler's water sweeping back and forth over the road, a splash and a "plitsch" when a kart
-## drives through the puddle. The gnomes stand still (their head points are kept for later).
+## drives through the puddle. The gnomes look after the karts and nod.
 ## Nothing here has collision: it can never touch, stop or block a kart.
 
 @export var puddles: Array[Vector4] = []   ## x, y (road surface), z, radius
 @export var sprinkler := Vector3.INF       ## foot of the sprinkler (INF: none)
 @export var sprinkler_reach := 26.0        ## metres the water flies
-@export var gnome_heads: Array[Vector3] = []
+@export var swing := Vector4.INF           ## x, y, z, yaw: a swing with two of his toys (INF: none)
+@export var picnic := Vector4.INF          ## x, y, z, yaw: the blanket they sit round
+@export var gnomes := 0                    ## how many children named Gnome0, Gnome1 ...
 
 const C_WATER := Color(0.55, 0.8, 1.0, 0.75)
 const DROPS := 72
-const SPLASH_DROPS := 40
 const SPRINKLER_RATE := 30.0      ## drops per second
 const SPRINKLER_SWEEP := 1.1      ## radians to each side of its middle direction
 const SPRINKLER_SPEED := 0.45     ## sweeps per second (radians of phase)
 const FLIGHT := 1.6               ## seconds a sprinkler drop flies
+const GNOME_SEES := 24.0          ## metres from which the gnomes follow a kart
 const SPLASH_SPEED := 3.0         ## a kart must be at least this fast (m/s) to splash
 const SPLASH_GAP := 0.35          ## seconds between two splashes of one kart
 
@@ -31,9 +33,17 @@ var _karts: Array[Node3D] = []
 var _scan_wait := 0.0
 var _splash_at := {}              ## kart -> time of its last splash
 var _splash_sound: AudioStreamPlayer3D
+var _seats: Array[Node3D] = []     ## the swing's seats
+var _heads: Array[Node3D] = []     ## the gnomes' heads, and how far each is turned
+var _gnome_turn := PackedFloat32Array()
 var _floor_y := -1.0               ## drops vanish below this (the lawn)
 
 func _ready() -> void:
+	if not Surf.unseen():
+		_build_toys()
+	_gnome_turn.resize(gnomes)
+	for k in gnomes:
+		_heads.append(get_node("Gnome%d" % k).find_child("head", true, false) as Node3D)
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
@@ -76,9 +86,37 @@ func _ready() -> void:
 	if sprinkler != Vector3.INF:
 		_floor_y = sprinkler.y - 0.3
 
+## His toys on the swing and round the picnic blanket.
+func _build_toys() -> void:
+	if swing != Vector4.INF:
+		var frame := (load("res://assets/models/rescue/swing.glb") as PackedScene).instantiate() as Node3D
+		frame.transform = Transform3D(Basis(Vector3.UP, swing.w), Vector3(swing.x, swing.y, swing.z))
+		add_child(frame)
+		ToyLook.apply(frame, ToyLook.Kind.KART)
+		for k in 2:
+			var seat := frame.find_child(["seat-a", "seat-b"][k], true, false) as Node3D
+			var rider := RescueActor.new()
+			rider.setup(["loewenjunges", "katze"][k], 2.7)
+			rider.position = Vector3(0, -6.4, 0)
+			seat.add_child(rider)
+			_seats.append(seat)
+	if picnic != Vector4.INF:
+		var turn := Basis(Vector3.UP, picnic.w)
+		for spec: Array in [["elch", 3.8, Vector3(-6.8, 0, 0)], ["hase", 3.2, Vector3(0.6, 0, -6.2)], ["loewe", 3.6, Vector3(6.9, 0, 1.0)], ["robbe", 2.2, Vector3(-2.6, 0, -6.0)]]:
+			var guest := RescueActor.new()
+			guest.setup(spec[0], spec[1])
+			var off := turn * (spec[2] as Vector3)
+			guest.position = Vector3(picnic.x, picnic.y, picnic.z) + off
+			guest.rotation.y = atan2(-off.x, -off.z)
+			guest.breath = 2.0
+			add_child(guest)
+
 func _process(delta: float) -> void:
 	_time += delta
+	for k in _seats.size():
+		_seats[k].rotation.x = sin(_time * (1.5 + 0.12 * k) + k * 1.7) * 0.55
 	_scan(delta)
+	_turn_gnomes(delta)
 	if sprinkler != Vector3.INF:
 		_sprinkle(delta)
 	for kart in _karts:
@@ -94,6 +132,26 @@ func _process(delta: float) -> void:
 		if drop.global_position.y < _floor_y or _age[k] > FLIGHT * 1.4:
 			_age[k] = 99.0
 			drop.visible = false
+
+## Each gnome turns its head after the nearest kart (as far as a neck goes) and nods to it.
+func _turn_gnomes(delta: float) -> void:
+	for k in _heads.size():
+		var head := _heads[k]
+		var stand := head.get_parent() as Node3D
+		var turn := 0.0
+		var nod := 0.0
+		var reach := GNOME_SEES
+		for kart in _karts:
+			var ball := kart.get("sphere") as Node3D if is_instance_valid(kart) else null
+			if ball == null:
+				continue
+			var to := stand.global_basis.inverse() * (ball.global_position - head.global_position)
+			if to.length() < reach:
+				reach = to.length()
+				turn = clampf(atan2(to.x, to.z), -1.3, 1.3)
+				nod = 0.05 + 0.09 * sin(_time * 7.0 + k)
+		_gnome_turn[k] = lerpf(_gnome_turn[k], turn, 1.0 - exp(-delta * 7.0))
+		head.basis = Basis(Vector3.UP, _gnome_turn[k]) * Basis(Vector3.RIGHT, nod) * Basis(Vector3.BACK, 0.05 * sin(_time * 1.6 + k * 2.0))
 
 func _scan(delta: float) -> void:
 	_scan_wait -= delta

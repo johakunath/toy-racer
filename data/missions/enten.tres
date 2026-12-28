@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "enten"
+display_name = "Die Enten wollen über die Straße"
+sort_order = 60
+phone = "110"
+vehicle = "paper_polizei"
+caller = "bauarbeiterin"
+caller_height = 2.9
+guest = "duck_mother"
+guest_height = 3.4
+job = "ducks"
+place = Vector2(-19.2, 84)
+place_yaw = 1.72
+arrive_distance = 9.0
+home = Vector2(77, 2)
+home_yaw = 0.0

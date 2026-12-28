@@ -21,7 +21,16 @@ const FEELERS: Array[float] = [-0.95, -0.45, 0.0, 0.45, 0.95]  ## radians, + = r
 const AVOID_GAIN := 1.5
 const PULL_HAND := 0.22           ## kid: how much the pull steers (0..1), with the stick at rest
 const PULL_AFTER := 0.6           ## seconds the stick must rest before the pull starts
+const PULL_LATE := 0.6            ## ... and how much it steers when the stick has rested for long:
+const LATE_SECONDS := Vector2(5.0, 13.0)  ## with the gentle pull alone a kart can circle round a thing for ever
+const DOOR_HAND := 0.3            ## how much a door's opening helps him in ...
+const DOOR_SECONDS := 0.8         ## ... and for how long after he let go of the stick (never a kid who only watches)
 const STICK_FEEL := 0.9
+## A fast kart that turns toward the thing eases off, or it circles round a narrow way in for ever
+## (Kid speed is never this fast): from this angle on, down to this many m/s, with this much gas.
+const TURN_OFF := 0.7
+const TURN_SPEED := 13.0
+const TURN_GAS := 0.4
 const STUCK_SPEED := 1.2          ## m/s
 const KID_STUCK_SECONDS := 1.0    ## then back out ...
 const OTHER_STUCK_SECONDS := 4.0   ## grown-ups and bots: only when really stuck (like the race rescue)
@@ -34,9 +43,17 @@ const ESCAPE_SECONDS := 1.3       ## the glide out of a corner ...
 const ESCAPE_PUSH := 16.0         ## ... with this push (m/s²)
 
 var kid := false
+## How much the pull steers (Kiez-Einsatz pulls harder: there he has somewhere to go).
+var pull_hand := PULL_HAND
+## 0..1: how much the way wins over a held stick. The Kiez-Einsatz raises it slowly when a drive
+## takes very long, so that a kid who keeps one key pressed arrives too.
+var insist := 0.0
 ## Flat unit vector toward the next thing to find (zero = none). Set by the explore mode.
 var guide := Vector3.ZERO
 var wants_reset := false
+## He is on his way through a PictureDoor: its middle (INF = no). Then no feeler steers him away
+## from the wall behind it, and his last push on the stick is helped through the opening.
+var door := Vector3.INF
 ## The floor map (set by the explore mode): where open floor is, for gliding out of corners.
 var map: OpenMap
 ## For the checks: how often the kart backed out by itself, and glided out of a corner.
@@ -61,6 +78,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	_out.use = false
 	_out.gift = false
 	_watch(raw, kart, delta)
+	kart.set_slippery(_escape_left > 0.0)
 	if _escape_left > 0.0:
 		_escape_left -= delta
 		kart.nudge(_escape_dir * ESCAPE_PUSH)
@@ -93,18 +111,33 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 		_rest = 0.0
 	else:
 		_rest += delta
+	var through := 0.0
+	if door != Vector3.INF:
+		avoid = 0.0
+		near = 0.0
+		ahead = 0.0
+		if _rest < DOOR_SECONDS:
+			through = clampf(-_flat(kart.forward()).signed_angle_to(_flat(door - kart.ground_position()), Vector3.UP) * 1.6, -DOOR_HAND, DOOR_HAND)
 	var pull := 0.0
 	if guide != Vector3.ZERO and _rest > PULL_AFTER:
 		var fwd := _flat(kart.forward())
 		var angle := fwd.signed_angle_to(guide, Vector3.UP)  # + = guide is to the left
-		pull = clampf(-angle * 1.3, -1.0, 1.0) * PULL_HAND
+		pull = clampf(-angle * 1.3, -1.0, 1.0) * lerpf(pull_hand, maxf(pull_hand, PULL_LATE), smoothstep(LATE_SECONDS.x, LATE_SECONDS.y, _rest))
+	if guide != Vector3.ZERO and insist > 0.0:
+		var off := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
+		pull = lerpf(pull, clampf(-off * 1.3, -1.0, 1.0), insist)
 	# The stick fades a little only when it steers right into the thing that is close.
 	var toward := signf(raw.steer) == -signf(avoid) and absf(avoid) > 0.05
 	var stick := raw.steer * STICK_FEEL * (1.0 - near * 0.6 if toward else 1.0)
-	_out.steer = clampf(stick + avoid * near + pull * (1.0 - near), -1.0, 1.0)
+	stick *= 1.0 - insist
+	_out.steer = clampf(stick + avoid * near + pull * (1.0 - near) + through, -1.0, 1.0)
 	var want := lerpf(CRUISE, 1.0, clampf(raw.accelerate, 0.0, 1.0))
 	if ahead > 0.0:
 		want = minf(want, lerpf(CRUISE, SLOW_NEAR, ahead))
+	if guide != Vector3.ZERO and kart.speed() > TURN_SPEED:
+		var side := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
+		if absf(side) > TURN_OFF and (_rest > PULL_AFTER or raw.steer * side < -0.15):
+			want = minf(want, TURN_GAS)
 	_out.accelerate = want
 	_out.brake = 0.0
 	_out.drift = false
@@ -185,11 +218,17 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_stuck = 0.0
 		if _recent >= AGAIN and map and map.is_ready():
 			# Stuck again right after backing out: glide toward open floor.
-			var to := map.open_spot(pos) - pos
+			# The nearest spot may lie behind a wall (the gap between a bridge and the river bank):
+			# first look for one with a clear way.
+			var clear_way := func(spot: Vector3) -> bool: return _clear_way(kart, spot)
+			var spot := map.open_spot(pos, clear_way)
+			if spot.is_equal_approx(pos):
+				spot = map.open_spot(pos)
+			var to := spot - pos
 			to.y = 0.0
 			if to.length() < 0.5:
 				to = -_flat(kart.forward())
-			_escape_dir = to.normalized()
+			_escape_dir = _way_to_roll(kart, to.normalized())
 			_escape_left = ESCAPE_SECONDS
 			_recent = 0.0
 			escapes += 1
@@ -209,6 +248,34 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_no_progress += delta
 	if _no_progress >= RESCUE_SECONDS and trying:
 		wants_reset = true
+
+## Out of a wedge between two things: of all the ways round, one the ball can really roll, as near
+## to `goal` as there is.
+func _way_to_roll(kart: Kart, goal: Vector3) -> Vector3:
+	var ball := SphereShape3D.new()
+	ball.radius = Kart.BALL * 0.8
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 1
+	query.exclude = [kart.sphere.get_rid()]
+	query.transform = Transform3D(Basis.IDENTITY, kart.sphere.global_position + Vector3.UP * 0.12)
+	var space := kart.get_world_3d().direct_space_state
+	var best := goal
+	var most := -INF
+	for k in 16:
+		var way := goal.rotated(Vector3.UP, k * TAU / 16.0)
+		query.motion = way * 3.0
+		var worth := space.cast_motion(query)[0] * 3.0 + way.dot(goal)
+		if worth > most + 0.01:
+			most = worth
+			best = way
+	return best
+
+## Nothing solid between the kart and `spot`, at the height of the kart's ball.
+func _clear_way(kart: Kart, spot: Vector3) -> bool:
+	var from := kart.sphere.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, Vector3(spot.x, from.y, spot.z), 1, [kart.sphere.get_rid()])
+	return kart.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 static func _flat(v: Vector3) -> Vector3:
 	v.y = 0.0

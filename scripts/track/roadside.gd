@@ -32,6 +32,17 @@ const PROPS: Array[Dictionary] = [
 ## "prop_scale" makes all buildings bigger (in the living room the toys are giants).
 const TRACK_TUNING := {
 	"wohnzimmer": {"prop_scale": 1.5},
+	# The town has its own police station and its own brick shop.
+	"stadtrennen": {"props": false},
+	# The living room is full of its own toys.
+	"sofasprung": {"props": false},
+	# On the beach both stand on the land side, clear of the huts and the waves.
+	"sandburg_strand": {"polizeiwache": {"s": 52.0, "side": -1.0, "lateral": 15.0}, "duplo_laden": {"s": 634.0, "side": -1.0, "lateral": 13.0}},
+	# In dinosaur country they stand past the river and the triceratops.
+	"dino_vulkan": {"polizeiwache": {"s": 58.0, "lateral": 14.5}, "duplo_laden": {"s": 73.0, "lateral": 13.5}},
+	# In space there is only the station to stand on.
+	"piratenbad": {"polizeiwache": {"s": 34.0, "side": 1.0, "lateral": 12.0}, "duplo_laden": {"s": 47.0, "side": 1.0, "lateral": 10.5}},
+	"sternenbahn": {"polizeiwache": {"s": 730.0, "side": -1.0, "lateral": 10.0}, "duplo_laden": {"s": 715.0, "side": -1.0, "lateral": 9.4}},
 }
 ## Track scenery props must not stand inside (node names; the fan stand and living-room
 ## furniture), and groups whose children each count as one obstacle.
@@ -64,7 +75,7 @@ func _ready() -> void:
 		return  # --roadside=0: without, for comparing frame rates
 	var tuning: Dictionary = TRACK_TUNING.get(Game.track.id if Game.track else "", {})
 	_collect_keep_out()
-	for prop in PROPS:
+	for prop: Dictionary in PROPS if tuning.get("props", true) else []:
 		var cfg := prop.duplicate()
 		cfg.merge(tuning.get(cfg["id"], {}), true)
 		cfg["height"] = float(cfg["height"]) * float(tuning.get("prop_scale", 1.0))
@@ -281,8 +292,38 @@ func _add_fans(start_s: float) -> void:
 		rig.build(idle[k], 1.0 if idle[k].is_vehicle else FAN_SCALE)
 		rig.global_transform = Transform3D(_facing(s, side, 1.1 if idle[k].is_vehicle else 0.35), _spot(s, side * (FAN_LATERAL + 0.35 * (slot % 2))))
 		_play_idle(rig)
+		_dress_for_weather(rig, k)
 		_fans.append(rig)
 	_fan_wait.resize(_fans.size())
+
+## Nobody gets wet: an umbrella over everyone who watches in the rain. At night they carry lanterns.
+func _dress_for_weather(rig: DriverRig, k: int) -> void:
+	var air := Atmosphere.of(_track)
+	if air == null or Atmosphere.weather == Atmosphere.Weather.OWN or Surf.unseen():
+		return
+	var hand := rig.get_node("Pivot") as Node3D
+	var box := _local_box(rig)
+	var beside := box.end.x * 0.75 + 0.12
+	if Atmosphere.weather == Atmosphere.Weather.NIGHT:
+		var lantern := MeshInstance3D.new()
+		lantern.mesh = RaceWeather.lantern(k % 6)
+		lantern.scale = Vector3.ONE * 0.62
+		lantern.position = Vector3(beside, 0.0, box.end.z * 0.5)
+		lantern.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hand.add_child(lantern)
+	elif air.falls() == WeatherFall.Kind.RAIN:
+		var parts := ToyParts.new(0.5, 0.4)
+		var color: Color = Game.PLAYER_COLORS[k % Game.PLAYER_COLORS.size()]
+		var r := clampf(maxf(box.size.x, box.size.z) * 0.62, 0.75, 1.5)
+		var top := box.end.y + 0.3
+		var dome := PackedVector2Array()
+		for j in 9:
+			var a := PI * 0.5 * j / 8.0
+			dome.append(Vector2(maxf(cos(a), 0.01) * r, top + sin(a) * r * 0.5))
+		parts.turned(Vector3.ZERO, dome, [color, Color("fff6e0")] as Array[Color], 8, true)
+		parts.cylinder(Vector3(beside * 0.45, (top + r * 0.5 + 0.35) * 0.5 + 0.1, box.end.z * 0.7), 0.03, 0.03, top + r * 0.5 - 0.35, Color("6b4a2f"), Basis.IDENTITY, 8)
+		parts.ball(Vector3(0, top + r * 0.5 + 0.05, 0), Vector3.ONE * 0.07, Color("ffc21e"), Basis.IDENTITY, 0)
+		hand.add_child(parts.build())
 
 ## Models drive by default; a standing fan uses an idle animation if the model has one.
 func _play_idle(rig: DriverRig) -> void:

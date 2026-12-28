@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "eiswagen"
+display_name = "Der Eiswagen ohne Räder"
+sort_order = 270
+fleet = "tow"
+phone = ""
+vehicle = "abschlepper"
+caller = "elch"
+caller_height = 2.7
+job = "tow"
+place = Vector2(38, 62)
+place_yaw = -0.5
+arrive_distance = 19.0
+home = Vector2(12.5, 34.5)
+home_yaw = 0.1

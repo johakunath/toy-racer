@@ -53,7 +53,7 @@ var _look := Vector3.ZERO
 
 ## True when the menu should show the flyover (a real window, not switched off).
 static func wanted() -> bool:
-	return DisplayServer.get_name() != "headless" and Game.smoke_args.get("backdrop", "1") != "0" \
+	return not Surf.unseen() and Game.smoke_args.get("backdrop", "1") != "0" \
 		and not Game.tracks.is_empty()
 
 func _ready() -> void:
@@ -218,6 +218,12 @@ func _lighten(root: Node) -> void:
 		if sun.shadow_enabled:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 			sun.directional_shadow_max_distance = 60.0
+	for node in root.find_children("*", "WorldEnvironment", true, false):
+		var env := (node as WorldEnvironment).environment
+		env.ssil_enabled = false
+		env.ssr_enabled = false
+	for node in root.find_children("*", "TurfField", true, false):
+		SmoothPlay.thin(node, 0.4)
 
 ## Three toy karts with drivers, built once and moved to each new track.
 func _add_karts() -> void:
@@ -243,7 +249,7 @@ func _add_karts() -> void:
 ## are a little ahead in other lanes.
 func _place_karts() -> void:
 	_kart_s.clear()
-	var start := randf() * _track.length
+	var start := randf() * (_track.length if _track.finish_s <= 0.0 else _track.finish_s * 0.8)
 	for i in _karts.size():
 		_kart_s.append(start + i * 7.0)
 	_drive(0.0)

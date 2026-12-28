@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KartDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/kart_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/karts/muellauto.glb" id="2"]
+[ext_resource type="AudioStream" path="res://assets/kenney_racing/audio/engine.ogg" id="3"]
+
+[resource]
+script = ExtResource("1")
+missions_only = true
+ai_can_use = false
+horn_trick = 0
+id = "muellauto"
+display_name = "Müllauto"
+sort_order = 51
+model_scene = ExtResource("2")
+seat_position = Vector3(0, 0.34, 0.22)
+seat_scale = 1.1
+engine_sound = ExtResource("3")
+horn_pitch = 0.75

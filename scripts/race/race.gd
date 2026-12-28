@@ -27,6 +27,7 @@ const BRICK_CLEAR := 7.0         ## metres kept free around stars, turbo pads an
 ## count as last place (strong catch-up items).
 const ITEM_GAP_FROM := 10.0
 const ITEM_GAP_FULL := 50.0
+const PODIUM_CLEAR := 18.0       ## metres round the podium (up to the camera) without stars and bricks
 const FINISH_WAIT := 30.0        ## a finished kid waits at most this long for a grown-up
 ## Nodes of a track scene (written by the track builders) that the race looks up by name.
 const STARS_NODE := "Stars"
@@ -39,6 +40,7 @@ var huds: Array[PlayerHud] = []
 var screens: Array[SplitScreen.Screen] = []
 var state := State.COUNTDOWN
 var race_time := 0.0
+var ghost: Ghost                 ## time trial: the best drive so far
 var resets := 0                  ## rescues so far (the checks want none at Kid speed)
 var pause_menu: PauseMenu
 var playground: Playground       ## free drive only
@@ -48,14 +50,22 @@ var _world: Node3D
 var _karts: Node3D
 var _overlay: CanvasLayer
 var _finish_screen: FinishScreen
+var podium: Podium               ## after the race; everybody stands on it
+var _stage: RescueStage          ## the podium's camera, one picture for everybody
+var _row: HBoxContainer          ## the players' halves
 var _countdown := COUNTDOWN_SECONDS + 1.0
 var _countdown_shown := 99
 var _finish_delay := -1.0
 var _finish_cap := -1.0           ## seconds until the finish screen comes although a grown-up still drives
+var _album_done := false
 var _bricks_banked := false
 var _kid_context := false
 var _bump_ready_at := {}         ## Kart -> race time when it can get the next bump boost
 var _ai_item_wait := {}          ## Racer -> seconds until the AI uses its item
+var rainbows_laid := 0           ## for the checks
+var _rainbows: Array[RainbowRoad] = []
+var _brick_holder: Node3D
+var _giant_bumped := {}          ## Kart -> race time until which a giant's bump leaves it alone
 var _bubbles: Array[Dictionary] = []  ## tickle bubbles in flight
 var _rng := RandomNumberGenerator.new()
 
@@ -64,17 +74,25 @@ func _ready() -> void:
 		_rng.seed = Game.smoke_seed  # a test run can be replayed ("--seed=N")
 	if Game.players.is_empty():
 		_use_default_setup()
-	if Game.mode == Game.Mode.EXPLORE:
+	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW]:
 		# "--mode=explore" (checks) or a stale setting: the open living room has its own scene.
 		set_physics_process(false)
 		set_process(false)
 		set_process_unhandled_input(false)  # no pause menu exists in this frame
-		get_tree().change_scene_to_file.call_deferred(Game.EXPLORE_SCENE)
+		Game.start_race.call_deferred()
 		return
 	_build_world()
 	_spawn_racers()
 	_place_bricks()
 	_world.add_child(Roadside.new(track, racers))  # toy buildings and watching toys at the start
+	if Game.weather != Atmosphere.Weather.OWN:
+		var all: Array[Kart] = []
+		var players := {}
+		for racer in racers:
+			all.append(racer.kart)
+			if racer.is_human:
+				players[racer.kart] = racer.color
+		_world.add_child(RaceWeather.new(track, all, players))
 	_build_views()
 	coop = CoopHelp.new(track, humans, huds)  # magic rope and gifts between humans
 	add_child(coop)
@@ -85,6 +103,11 @@ func _ready() -> void:
 		playground.name = "Playground"
 		playground.setup(track, humans, huds)
 		_world.add_child(playground)
+	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
+		ghost = Ghost.new()
+		ghost.setup(self)
+		_karts.add_child(ghost)
+		huds[0].ghost = ghost
 	Music.stop(0.6)  # quiet for the countdown; the race tune starts with "Los!"
 	if humans.size() > 1:
 		SplitScreen.cheaper_shadows(_world)
@@ -111,7 +134,11 @@ func _build_world() -> void:
 	_world = Node3D.new()
 	_world.name = "World"
 	add_child(_world)
-	track = (load(Game.track.scene_path) as PackedScene).instantiate() as Track
+	Atmosphere.weather = Game.weather
+	if Game.track.drawing:
+		track = DrawnTrack.build(Game.track.drawing)
+	else:
+		track = (load(Game.track.scene_path) as PackedScene).instantiate() as Track
 	_world.add_child(track)
 	_karts = Node3D.new()
 	_karts.name = "Karts"
@@ -190,6 +217,7 @@ func _spawn_racers() -> void:
 func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int, paint: Color) -> Racer:
 	var racer := Racer.new()
 	racer.laps = Game.race_laps()
+	racer.stages = Track.STAGES if track.finish_s > 0.0 else 0
 	racer.paint = paint
 	var kart := KART_SCENE.instantiate() as Kart
 	_karts.add_child(kart)
@@ -205,6 +233,7 @@ func _make_racer(kart_def: KartDef, driver: DriverDef, slot: int, paint: Color) 
 	racers.append(racer)
 	kart.item_picker = _pick_item.bind(racer)
 	kart.tickle_thrown.connect(_throw_tickle.bind(racer))
+	kart.rainbow_started.connect(_lay_rainbow.bind(racer))
 	return racer
 
 # --- Items -------------------------------------------------------------------------------
@@ -232,7 +261,7 @@ func _pick_item(racer: Racer) -> int:
 	for other in racers:
 		if other != racer and not other.assist.kid and not _same_team(racer, other):
 			can_tickle = true
-	if (item == Items.TICKLE and not can_tickle) or (item == Items.BUBBLE and racers.size() < 2) \
+	if (item == Items.TICKLE and not can_tickle) or (item in [Items.BUBBLE, Items.RAINBOW] and racers.size() < 2) \
 			or Game.mode == Game.Mode.TIME_TRIAL:
 		item = Items.TURBO
 	return item
@@ -241,7 +270,8 @@ func _pick_item(racer: Racer) -> int:
 func _same_team(a: Racer, b: Racer) -> bool:
 	return Game.team_race and a.is_human and b.is_human
 
-## A tickle bubble flies to the nearest kart ahead. Kid-mode players are never a target.
+## A tickle bubble flies to the nearest kart ahead; when a player leads, back to the nearest one
+## behind (the kid in front tickles his dad). Kid-mode players are never a target.
 func _throw_tickle(thrower: Racer) -> void:
 	var target: Racer = null
 	var best := TICKLE_RANGE
@@ -252,6 +282,15 @@ func _throw_tickle(thrower: Racer) -> void:
 		if gap > 0.5 and gap < best:
 			best = gap
 			target = other
+	if target == null and thrower.is_human:
+		best = TICKLE_RANGE
+		for other in racers:
+			if other == thrower or other.finished or other.assist.kid or _same_team(thrower, other):
+				continue
+			var gap := thrower.progress.distance() - other.progress.distance()
+			if gap >= 0.0 and gap < best:
+				best = gap
+				target = other
 	var bubble := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.35
@@ -296,6 +335,32 @@ func _fly_bubbles(delta: float) -> void:
 			node.queue_free()
 			_bubbles.remove_at(i)
 
+func _lay_rainbow(racer: Racer) -> void:
+	var rainbow := RainbowRoad.new(racer.kart)
+	_world.add_child(rainbow)
+	_rainbows.append(rainbow)
+	rainbows_laid += 1
+
+## Rainbows push whoever is on them; giants sweep up the bricks beside them.
+func _tick_big_items(delta: float) -> void:
+	for i in range(_rainbows.size() - 1, -1, -1):
+		_rainbows[i].tick(delta)
+		if _rainbows[i].done():
+			_rainbows[i].queue_free()
+			_rainbows.remove_at(i)
+	for i in racers.size():
+		# Each kart is looked at every fourth tick.
+		if (Engine.get_physics_frames() + i) % 4 != 0 or racers[i].finished:
+			continue
+		var kart := racers[i].kart
+		# Racing around a kid the toys drive as fast as he can bear: no rainbow for them.
+		if (racers[i].is_human or not _kid_context) and _rainbows.any(func(r: RainbowRoad) -> bool: return r.carries(kart)):
+			kart.rainbow_push()
+		if kart.giant.on() and _brick_holder:
+			for brick: Brick in _brick_holder.get_children():
+				if brick.global_position.distance_squared_to(kart.ground_position()) < Giant.REACH * Giant.REACH:
+					brick.collect(kart)
+
 # --- Bricks ------------------------------------------------------------------------------
 
 ## Rows of toy bricks along the racing line, kept clear of stars, turbo pads and the start.
@@ -310,12 +375,15 @@ func _place_bricks() -> void:
 		for child in group.get_children():
 			taken.append(track.s_at(track.closest_index((child as Node3D).global_position)))
 	var holder := Node3D.new()
+	_brick_holder = holder
 	holder.name = "Bricks"
 	_world.add_child(holder)
 	var patterns := [[-1.6, 0.0, 1.6], [-1.2, -0.4, 0.4, 1.2], [0.8, 1.6], [-1.6, -0.8]]
 	var number := 0
-	for row in BRICK_ROWS:
-		var s := (row + 0.5) * track.length / BRICK_ROWS
+	# A track from A to B is driven once: as many rows as in a whole race on a round one.
+	var rows := BRICK_ROWS if track.finish_s <= 0.0 else BRICK_ROWS * 3
+	for row in rows:
+		var s := (row + 0.5) * track.road_length() / rows
 		var clear := true
 		for t in taken:
 			if absf(s - t) < BRICK_CLEAR:
@@ -377,6 +445,7 @@ func _ai_driver_pool(configs: Array[PlayerConfig]) -> Array[DriverDef]:
 
 func _build_views() -> void:
 	var row := SplitScreen.make_row(self)
+	_row = row
 	for racer in humans:
 		var screen := SplitScreen.add_screen(row, racer.kart, racer.player_index,
 			racer.control_mode == Game.ControlMode.KID, humans.size() > 1, track)
@@ -427,6 +496,7 @@ func _physics_process(delta: float) -> void:
 		_update_places()
 		_update_pacing(delta)
 		_soft_bumps()
+		_tick_big_items(delta)
 
 	if _finish_cap > 0.0 and _finish_delay < 0.0:
 		_finish_cap -= delta
@@ -464,11 +534,14 @@ func _tick_countdown(delta: float) -> void:
 
 func _check_laps() -> void:
 	if Game.mode == Game.Mode.FREE_DRIVE:
+		# No finish here: the first whole round brings the stickers.
+		if not _album_done and humans.any(func(r: Racer) -> bool: return r.progress.laps_done() >= 1):
+			StickerPop.show_new(self, _earn_album_stickers())
 		return
 	for racer in racers:
 		if racer.finished:
 			continue
-		var laps_done := racer.progress.lap
+		var laps_done := racer.progress.laps_done()
 		if laps_done > racer.lap_times.size():
 			racer.note_lap(race_time)
 			if laps_done >= Game.race_laps():
@@ -581,12 +654,21 @@ func _soft_bumps() -> void:
 			var a := racers[i].kart
 			var b := racers[j].kart
 			var closing := SplitScreen.soft_bump(a, b, racers[i].assist.kid, racers[j].assist.kid)
+			if closing >= 0.0 and a.giant.on() != b.giant.on() and not _same_team(racers[i], racers[j]):
+				_giant_bump(racers[i] if b.giant.on() else racers[j])
 			if closing > 1.5:
 				a.bumped.emit(clampf(closing / 10.0, 0.0, 0.6))
 				b.bumped.emit(clampf(closing / 10.0, 0.0, 0.6))
 				if racers[i].is_human or racers[j].is_human:
 					_bump_boost(a)
 					_bump_boost(b)
+
+## Bumped by a giant: a short, funny wobble, but never for a kid.
+func _giant_bump(small: Racer) -> void:
+	if small.assist.kid or small.finished or race_time < float(_giant_bumped.get(small.kart, 0.0)):
+		return
+	_giant_bumped[small.kart] = race_time + 3.5
+	small.kart.wobble()
 
 func _bump_boost(kart: Kart) -> void:
 	if race_time < float(_bump_ready_at.get(kart, 0.0)):
@@ -640,13 +722,69 @@ func _show_finish_screen() -> void:
 	var record := false
 	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
 		record = Game.submit_time(Game.speed_class, humans[0].finish_time)
+		_finish_screen.ghost_beaten = ghost.finish(humans[0].finish_time)
 	var picked := _bank_bricks()
 	Game.unlock_sticker()  # a present after every race (the finish screen opens it)
+	StickerPop.show_new(self, _earn_album_stickers(), FinishScreen.LOCK_SECONDS + 0.6)
 	if Game.cup:
 		var order: Array[Racer] = racers.duplicate()
 		order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 		Game.award_cup_stars(order)
 	_finish_screen.open(racers, humans, record, picked, Game.team_race and Game.mode == Game.Mode.RACE)
+	await _finish_screen.covered
+	_open_podium()
+
+## Checks and pictures: straight to the podium.
+func finish_now() -> void:
+	if state != State.FINISHED:
+		_show_finish_screen()
+
+func finish_buttons_awake() -> bool:
+	return _finish_screen.buttons_awake()
+
+## The karts are put away; their doubles come down on the podium in front of the finish arch.
+func _open_podium() -> void:
+	set_physics_process(false)
+	_karts.visible = false
+	_karts.process_mode = Node.PROCESS_MODE_DISABLED  # engines and running items fall silent too
+	var weather := _world.get_node_or_null("RaceWeather") as RaceWeather
+	if weather:
+		weather.put_away_karts()
+	podium = Podium.new()
+	_world.add_child(podium)
+	podium.setup(track, _finish_screen.order, _finish_screen.team_place, _finish_screen.cup_end)
+	for thing: Node3D in _loose_things():
+		if thing.global_position.distance_to(podium.global_position) < PODIUM_CLEAR:
+			thing.hide()  # nobody drives any more, and it would stick out of a step
+	_stage = RescueStage.new(_row)
+	add_child(_stage)
+	var air := Atmosphere.of(track)
+	if air:
+		_stage.camera.add_child(air.make_camera_weather())
+	var far := podium.eye + (podium.eye - podium.aim) * 0.45 + Vector3.UP * 2.0
+	_stage.open(far, podium.aim, podium.fov)
+	_stage.move(podium.eye, podium.aim, podium.fov, 2.2)
+	_finish_screen.show_podium(podium, _stage.camera)
+
+## Stars, pads and bricks on the road.
+func _loose_things() -> Array[Node]:
+	var things: Array[Node] = []
+	for title: String in [STARS_NODE, PADS_NODE]:
+		var holder := track.get_node_or_null(title)
+		if holder:
+			things.append_array(holder.get_children())
+	things.append_array(_world.find_children("*", "Brick", true, false))
+	return things.filter(func(n: Node) -> bool: return n is Node3D)
+
+## The album: this track, and what the players drove.
+func _earn_album_stickers() -> Array[String]:
+	var ids: Array[String] = ["track_" + Game.track.id]
+	if Game.cup and Game.is_last_cup_race():
+		ids.append("cup_" + Game.cup_id)
+	for racer in humans:
+		ids.append_array(Game.seat_stickers(racer.kart_def, racer.driver))
+	_album_done = true
+	return Game.earn(ids)
 
 ## Puts this race's bricks into the family jar, once. Also when the race is left through the
 ## pause menu, and in free drive, which has no finish screen.
@@ -660,4 +798,5 @@ func _bank_bricks() -> int:
 	return picked
 
 func _exit_tree() -> void:
+	Atmosphere.weather = Atmosphere.Weather.OWN  # the menu and the open worlds have their own light
 	_bank_bricks()

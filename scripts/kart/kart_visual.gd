@@ -28,6 +28,7 @@ var trick: HornTrick
 ## own X axis. Purely visual. Shut by default (menus too); a honk opens it, the next one shuts it.
 var roof: Node3D
 var roof_open := false
+var roof_locked := false     ## somebody rides on it (Kiez-Einsatz): honks leave it shut
 var _roof_rest := Vector3.ZERO
 var _roof_angle := 0.0       ## radians open
 var _roof_speed := 0.0
@@ -50,6 +51,7 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 	body = null
 	roof = null
 	roof_open = false
+	roof_locked = false
 	_roof_sound = null
 	fork = null
 	lean_node = null
@@ -95,6 +97,13 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 		_roof_sound.bus = &"Effects"
 		_roof_sound.volume_db = -6.0
 		add_child(_roof_sound)
+	if body:
+		for part in model.find_children("on-*", "Node3D", true, false):
+			var spot := body.transform.affine_inverse() * (part as Node3D).transform
+			part.owner = null
+			part.get_parent().remove_child(part)   # an arm that leans and bounces with the body
+			body.add_child(part)
+			(part as Node3D).transform = spot
 	if body == null and not wheels.is_empty():
 		# Some packs hang the wheels on the body mesh. Use that mesh as the body and move the
 		# wheels next to it, so the body can lean and bounce without taking the wheels along.
@@ -103,6 +112,7 @@ func build(p_kart: KartDef, p_driver: DriverDef, p_paint := Color(0, 0, 0, 0)) -
 			body = wheel_parent
 			for wheel in wheels:
 				var local := body.transform * wheel.transform
+				wheel.owner = null  # the scene that owned it does not reach the new place
 				wheel.get_parent().remove_child(wheel)
 				body.get_parent().add_child(wheel)
 				wheel.transform = local
@@ -246,6 +256,10 @@ func _sticker(id: String, width: float) -> Sprite3D:
 	sticker.double_sided = false
 	return sticker
 
+## The vehicle's box in this node's space (where lamps go).
+func outline() -> AABB:
+	return _model_box()
+
 ## The model's outline in this node's space (without the driver and the wheels, unless `all`).
 func _model_box(all := false) -> AABB:
 	var box := AABB()
@@ -298,7 +312,7 @@ func animate_roof(delta: float, speed_share: float) -> void:
 ## Honk: the vehicle's trick. The roof flips open or shut; every other kart's driver hops.
 func play_trick() -> void:
 	if roof:
-		if _roof_wait <= 0.0:
+		if _roof_wait <= 0.0 and not roof_locked:
 			roof_open = not roof_open
 			_roof_wait = ROOF_TOGGLE_GAP
 		if driver:

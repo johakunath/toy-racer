@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "haus"
+display_name = "Das Haus am Haken"
+sort_order = 220
+fleet = "site"
+phone = ""
+vehicle = "kran"
+caller = "bauarbeiterin"
+caller_height = 2.9
+job = "crane"
+place = Vector2(-3, -24.5)
+place_yaw = 0.12
+arrive_distance = 16.0
+home = Vector2(-33, 4)
+home_yaw = -2.85

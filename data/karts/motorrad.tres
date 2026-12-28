@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="KartDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/kart_def.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/kenney_racing/models/vehicle-motorcycle.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/karts/motorrad.glb" id="2"]
 [ext_resource type="AudioStream" path="res://assets/kenney_racing/audio/engine-motorcycle.ogg" id="3"]
 
 [resource]
@@ -11,7 +11,8 @@ id = "motorrad"
 display_name = "Motorrad"
 sort_order = 150
 model_scene = ExtResource("2")
-seat_position = Vector3(0, 0.5, -0.12)
+paint_key = Color(0.267, 0.192, 0.788, 1)
+seat_position = Vector3(0, 0.47, -0.17)
 top_speed = 1.02
 acceleration = 1.05
 handling = 1.05

@@ -12,6 +12,7 @@ const TRACKS := {
 }
 const FADE_SECONDS := 0.8
 const SILENT := -40.0
+const HUSHED := -15.0
 const MAP_MUSIC_DIR := "res://assets/music/"
 
 var _players: Array[AudioStreamPlayer] = []
@@ -75,6 +76,11 @@ func hurry() -> void:
 	var faster := _current + "_final"
 	if TRACKS.has(faster) or ResourceLoader.exists(_map_music_path(faster)):
 		play(faster, 1.2)
+
+## Quieter while something in the world plays a tune of its own (the chime bars), then back.
+func hush(on: bool) -> void:
+	if _players[_active].playing and _current != "":
+		_fade(_active, HUSHED if on else 0.0, 0.35 if on else 1.5)
 
 func stop(seconds := 1.2) -> void:
 	_current = ""

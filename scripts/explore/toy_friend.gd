@@ -15,6 +15,7 @@ var state := State.WAITING
 var excited := false
 
 var _holder: Node3D
+var _hop: Tween
 var _bubble: Node3D
 var _time := 0.0
 var _zzz: Label3D
@@ -122,6 +123,19 @@ func _process(delta: float) -> void:
 		_zzz.position.y = height + 1.0 + fposmod(_time * 0.8, 3.0)
 		_zzz.modulate.a = 1.0 - fposmod(_time * 0.8, 3.0) / 3.0
 
+## No bubble: he asks for nothing (Kiez-Einsatz, where the phone's bubble says it).
+func quiet() -> void:
+	_bubble.visible = false
+
+## What moves with the toy's body (a hat goes on here).
+func holder() -> Node3D:
+	return _holder
+
+## He got his thing before they went through a door: no bubble, he is happy.
+func has_it_already() -> void:
+	state = State.HAPPY
+	_bubble.visible = false
+
 ## The thing arrived: the bubble pops, three jumps and a spin.
 func be_happy() -> void:
 	state = State.HAPPY
@@ -129,6 +143,7 @@ func be_happy() -> void:
 	pop.tween_property(_bubble, "scale", Vector3.ONE * 1.4, 0.12)
 	pop.tween_property(_bubble, "scale", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	var hop := create_tween()
+	_hop = hop
 	for k in 3:
 		hop.tween_property(_holder, "position:y", height * 0.25, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		hop.tween_property(_holder, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -139,6 +154,9 @@ func be_happy() -> void:
 func fall_asleep() -> void:
 	state = State.ASLEEP
 	_bubble.visible = false
+	# The one who has just got the last thing finishes his jump for joy first.
+	if _hop and _hop.is_running():
+		await _hop.finished
 	var tween := create_tween()
 	tween.tween_property(_holder, "rotation:z", 0.22, 1.5).set_trans(Tween.TRANS_SINE)
 	tween.parallel().tween_property(_holder, "scale", Vector3(1.04, 0.94, 1.04), 1.5)

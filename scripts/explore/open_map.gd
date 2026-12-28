@@ -10,6 +10,7 @@ class_name OpenMap extends RefCounted
 ## level 0 the top one). Bodies in the group NO_DRIVE (a river) block their cells.
 ## A world without DRIVE bodies (the living room) is flat: height 0, one level, as before.
 
+const NO_WAY := 100000          ## steps() where a field does not reach
 const CELL := 2.0
 const PROBE_RADIUS := 1.3   ## a cell is free if a ball this big fits at kart height
 const PROBE_HEIGHT := 1.5
@@ -30,6 +31,8 @@ var plane := 0               ## cells per level (nx * nz); cell i is on level i 
 var levels := 1
 var blocked := PackedByteArray()
 var height := PackedFloat32Array()   ## ground height per cell
+var _joined: Array[PackedInt32Array] = []  ## cell -> its neighbours, remembered (nothing moves after build)
+var _known := PackedByteArray()
 
 ## Probes every cell against layer 1 (furniture, walls). Call from _physics_process.
 func build(space: PhysicsDirectSpaceState3D, lo: Vector2, hi: Vector2) -> void:
@@ -149,22 +152,33 @@ func field_to(target: Vector3) -> PackedInt32Array:
 	var start := nearest_free_cell(target, 5)
 	if start < 0:
 		return dist
-	var queue: Array[int] = [start]
+	var queue := PackedInt32Array([start])
 	dist[start] = 0
 	var head := 0
 	while head < queue.size():
 		var i := queue[head]
 		head += 1
+		var next := dist[i] + 1
 		for j in _neighbours(i):
 			if dist[j] < 0:
-				dist[j] = dist[i] + 1
+				dist[j] = next
 				queue.append(j)
 	return dist
 
 ## Free neighbours of a cell (8 ways; diagonals only past two free sides), on any floor that
 ## joins this one (a small step up or down).
-func _neighbours(i: int) -> Array[int]:
-	var out: Array[int] = []
+func _neighbours(i: int) -> PackedInt32Array:
+	if _known.size() != blocked.size():
+		_known.resize(blocked.size())
+		_known.fill(0)
+		_joined.resize(blocked.size())
+	if _known[i] == 0:
+		_known[i] = 1
+		_joined[i] = _find_neighbours(i)
+	return _joined[i]
+
+func _find_neighbours(i: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	var flat := i % plane
 	@warning_ignore("integer_division")
 	var cz := flat / nx
@@ -198,7 +212,7 @@ func _joining(flat: int, h: float) -> int:
 func steps(field: PackedInt32Array, p: Vector3) -> int:
 	var i := nearest_free_cell(p, 2)
 	if i < 0 or field.is_empty() or field[i] < 0:
-		return 100000
+		return NO_WAY
 	return field[i]
 
 ## Flat direction to drive from `p` to follow a field: a few cells down the hill, so the
@@ -253,15 +267,16 @@ func nearest_free_cell(p: Vector3, radius: int, field := PackedInt32Array()) -> 
 ## A spot with room all around (for putting a stuck kart back), near `p`. On the kart's own
 ## floor first (a kart on the spiral ramp is never sent toward the lawn below it), any floor
 ## only if its own has no such spot nearby.
-func open_spot(p: Vector3) -> Vector3:
+func open_spot(p: Vector3, reachable := Callable()) -> Vector3:
 	var cx := int(floor((p.x - origin.x) / CELL))
 	var cz := int(floor((p.z - origin.y) / CELL))
 	for same_floor: bool in [true, false]:
 		for radius in range(1, 12):
-			var best := -1
-			var best_d := INF
+			var found: Array[Array] = []  # [distance², cell]
 			for dz in range(-radius, radius + 1):
 				for dx in range(-radius, radius + 1):
+					if reachable.is_valid() and maxi(absi(dx), absi(dz)) < radius:
+						continue  # tried with the smaller squares
 					var x := cx + dx
 					var z := cz + dz
 					if x < 1 or z < 1 or x >= nx - 1 or z >= nz - 1:
@@ -273,10 +288,10 @@ func open_spot(p: Vector3) -> Vector3:
 						var at := center(i)
 						if same_floor and absf(at.y - p.y) > SAME_FLOOR:
 							continue
-						var d := _d2(at, p)
-						if d < best_d:
-							best_d = d
-							best = i
-			if best >= 0:
-				return center(best)
+						found.append([_d2(at, p), i])
+			found.sort()
+			for spot in found:
+				var at := center(spot[1])
+				if not reachable.is_valid() or reachable.call(at):
+					return at
 	return Vector3(p.x, p.y, p.z)

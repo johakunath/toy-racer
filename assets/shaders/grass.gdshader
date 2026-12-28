@@ -2,7 +2,7 @@ shader_type spatial;
 // Grass tufts, reeds and flowers of a GrassField (MultiMesh). They sway in the wind, tips most,
 // and far ones sink into the lawn instead of popping out of sight.
 // Mesh: COLOR.rgb = own colour (sRGB), COLOR.a = 1 where the instance colour paints (petals),
-// UV.y = 0 at the root, 1 at the tip. INSTANCE_CUSTOM: rgb = petal colour (sRGB), a = phase 0..1.
+// UV.y = 0 at the root, 1 at the tip; UV.x on petals = 0 at the middle, 1 at the rim. INSTANCE_CUSTOM: rgb = petal colour (sRGB), a = phase 0..1.
 render_mode cull_disabled, world_vertex_coords;
 
 // Same direction the clouds drift (Atmosphere._wind).
@@ -17,7 +17,7 @@ varying vec3 petal;
 varying float shade;
 
 vec3 to_linear(vec3 c) {
-	return pow(c, vec3(2.2));
+	return pow(max(c, vec3(0.0)), vec3(2.2));  // edge pixels can be a little below 0
 }
 
 void vertex() {
@@ -41,9 +41,10 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(to_linear(COLOR.rgb) * shade, petal, COLOR.a);
+	vec3 bloom = petal * mix(0.5, 1.05, smoothstep(0.15, 0.8, UV.x)) + vec3(0.05) * smoothstep(0.7, 1.0, UV.x);
+	ALBEDO = mix(to_linear(COLOR.rgb) * shade * mix(0.55, 1.1, UV.y), bloom, COLOR.a);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;
-	BACKLIGHT = ALBEDO * 0.3;
+	BACKLIGHT = ALBEDO * 0.45;
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 }

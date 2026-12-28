@@ -10,7 +10,8 @@ $exe = Join-Path $builds 'ToyRacer.exe'
 New-Item -ItemType Directory -Force $builds | Out-Null
 
 Write-Host "Exporting to $exe ..."
-$r = Invoke-Godot @('--headless', '--export-release', 'Windows Desktop', $exe)
+# With a window (it closes by itself): without one Godot leaves the ready-made shaders out, and the game stutters at first sight of everything.
+$r = Invoke-Godot @('--export-release', 'Windows Desktop', $exe)
 $problems = @($r.Output -split "`r?`n" | Where-Object { $_ -match 'SCRIPT ERROR|Parse Error|export templates|Cannot export|Project export for preset .* failed' })
 if (-not (Test-Path $exe) -or $problems.Count -gt 0) {
     Write-Host "EXPORT FAILED" -ForegroundColor Red

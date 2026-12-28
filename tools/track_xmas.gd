@@ -18,25 +18,25 @@ const TREE_HEIGHT := 24.0
 const TREE_RADIUS := 8.4        ## at the bottom tier; the spiral's inner barrier is at 9.8 m
 const TIERS := 6
 const PORTAL := 15.0            ## level crossing: metres from the road centre to each tunnel box
-const C_NEEDLES := Color("16793a")
-const C_NEEDLES_LIGHT := Color("23a04c")
-const C_TRUNK := Color("7a4a26")
-const C_POT := Color("c8102e")
-const C_GOLD := Color("ffc81e")
+static var C_NEEDLES := Surf.of(Color("16793a"), Surf.NEEDLES)
+static var C_TRUNK := Surf.of(Color("7a4a26"), Surf.BARK)
+static var C_POT := Surf.of(Color("c8102e"), Surf.CERAMIC)
+static var C_GOLD := Surf.of(Color("ffc81e"), Surf.BAUBLE)
 const C_WHITE := Color("f4f6fb")
 const C_RED := Color("e3241b")
 const C_BLACK := Color("1c1d24")
-const C_RAIL := Color("c9ced8")
-const C_SLEEPER := Color("8b5a2b")
-const C_SOFA := Color("505256")
-const C_CAT := Color("ff8a2a")
-const C_CAT_LIGHT := Color("ffd29a")
+static var C_RAIL := Surf.of(Color("c9ced8"), Surf.METAL)
+static var C_SLEEPER := Surf.of(Color("8b5a2b"), Surf.WOOD_X)
+static var C_SOFA := Surf.of(Color("85878c"), Surf.LINEN)   ## our dark grey sofa, in candle light
+static var C_CAT := Surf.of(Color("ff8a2a"), Surf.PLUSH)
+static var C_CAT_LIGHT := Surf.of(Color("ffd29a"), Surf.PLUSH)
 const BAUBLES: Array[Color] = [Color("e3241b"), Color("ffc81e"), Color("2f7fe8"), Color("f4f6fb"), Color("b04de0")]
 const PAPER: Array[Color] = [Color("e3241b"), Color("2f7fe8"), Color("3fb44a"), Color("ffc81e"), Color("b04de0"), Color("ff7a12"), Color("f4f6fb")]
 const RIBBON: Array[Color] = [Color("ffc81e"), Color("f4f6fb"), Color("e3241b"), Color("3fb44a")]
 const BULBS: Array[Color] = [Color("ffd23a"), Color("ff5c8a"), Color("3ee0ff"), Color("7dff5a"), Color("ff8a1e")]
 
 var _b: Object
+var _root: Node3D
 var _pos := PackedVector3Array()
 var _right := PackedVector3Array()
 var _bank := PackedFloat32Array()
@@ -63,7 +63,7 @@ func _setup(builder: Object) -> void:
 	_right = builder.get("_right")
 	_bank = builder.get("_bank")
 	_count = builder.get("_count")
-	var consts := (builder.get_script() as Script).get_script_constant_map()
+	var consts := TrackBuildCommon.consts(builder)
 	_step = consts["STEP"]
 	_road_y = consts["ROAD_Y"]
 	_floor = _road_y - 0.03
@@ -74,6 +74,8 @@ func _setup(builder: Object) -> void:
 func _build(root: Node3D, cfg: Dictionary) -> void:
 	var x: Dictionary = cfg["xmas"]
 	_parts = ToyParts.new(0.5, 0.35)
+	_parts.thrifty = true
+	_root = root
 	_glow.clear()
 	for c in BULBS:
 		var st := SurfaceTool.new()
@@ -137,17 +139,15 @@ func _rand(a: float, b: float) -> float:
 	return lerpf(a, b, float(_seed % 10000) / 10000.0)
 
 func _box(center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	_parts.add(box.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), center), color)
+	_parts.box(center, size, color, Basis(Vector3.UP, yaw))
 
 ## A glowing bulb (own surface per colour, emissive).
 func _bulb(at: Vector3, r: float, k: int) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 2.0
-	sphere.radial_segments = 8
-	sphere.rings = 4
+	sphere.radial_segments = 14
+	sphere.rings = 7
 	var arrays := sphere.get_mesh_arrays()
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -169,27 +169,40 @@ func _tree(foot: Vector3) -> void:
 	_parts.cylinder(foot + Vector3(0, 3.6, 0), 0.9, 1.0, 2.0, C_TRUNK)
 	var bottom := 3.2
 	var span := TREE_HEIGHT - bottom - 1.0
+	# A slim dark core; the real boughs grow round it when the track loads (SurfaceLook, node FirTree).
 	for k in TIERS:
 		var y0 := bottom + span * k / TIERS
-		var r := TREE_RADIUS * (1.0 - float(k) / (TIERS + 0.6))
+		var r := TREE_RADIUS * 0.5 * (1.0 - float(k) / (TIERS + 0.6))
 		var h := span / TIERS * 1.7
-		_parts.cylinder(foot + Vector3(0, y0 + h * 0.5, 0), 0.0, r, h, C_NEEDLES if k % 2 == 0 else C_NEEDLES_LIGHT, Basis.IDENTITY, 20)
-		# Baubles round the tier's lower rim.
-		var n := 4 + (TIERS - k) * 2
+		_parts.cylinder(foot + Vector3(0, y0 + h * 0.5, 0), 0.0, r, h, C_NEEDLES.darkened(0.2), Basis.IDENTITY, 20)
+	# Shiny baubles at the tips of the boughs, wound round the tree in rows.
+	var wide := func(y: float) -> float: return TREE_RADIUS * (1.0 - (y - bottom) / span) + 0.12
+	for row in 9:
+		var y := bottom + 0.7 + (span - 3.0) * row / 9.0
+		var r: float = wide.call(y)
+		var n := maxi(3, int(r * 1.9))
 		for b in n:
-			var a := TAU * (b + 0.5 * k) / n
-			var p := foot + Vector3(cos(a) * r * 0.86, y0 + 0.35, sin(a) * r * 0.86)
-			_parts.ball(p, Vector3.ONE * (0.55 - k * 0.04), BAUBLES[(b + k) % BAUBLES.size()])
-			_parts.cylinder(p + Vector3(0, 0.6 - k * 0.04, 0), 0.16, 0.16, 0.22, C_GOLD)
+			var a := TAU * (b + 0.37 * row) / n
+			var big := 0.62 - row * 0.03 if (b + row) % 3 else 0.42
+			var p := foot + Vector3(cos(a) * r, y - 0.35, sin(a) * r)
+			_parts.ball(p, Vector3.ONE * big, Surf.of(BAUBLES[(b + row) % BAUBLES.size()], Surf.BAUBLE))
+			_parts.cylinder(p + Vector3(0, big + 0.05, 0), 0.13, 0.13, 0.2, C_GOLD)
 	# Fairy lights winding up the tree.
-	var turns := 4.5
-	var steps := 90
+	var turns := 6.5
+	var steps := 150
 	for k in steps:
 		var u := float(k) / steps
 		var y := bottom + 0.6 + u * (span - 1.5)
-		var r := TREE_RADIUS * (1.0 - (y - bottom) / span) * 0.98 + 0.2
+		var r: float = float(wide.call(y)) + 0.05
 		var a := TAU * turns * u
-		_bulb(foot + Vector3(cos(a) * r, y, sin(a) * r), 0.22, k)
+		_bulb(foot + Vector3(cos(a) * r, y, sin(a) * r), 0.17, k)
+	var fir := Marker3D.new()
+	fir.name = "FirTree"
+	fir.position = foot + Vector3(0, 0.4, 0)
+	fir.set_meta("height", TREE_HEIGHT + 0.6)
+	fir.set_meta("radius", TREE_RADIUS)
+	_root.add_child(fir)
+	fir.owner = _root
 	# The star on top: five golden points round a ball.
 	var top := foot + Vector3(0, TREE_HEIGHT + 0.6, 0)
 	_parts.ball(top, Vector3.ONE * 1.0, C_GOLD)
@@ -244,13 +257,19 @@ func _present(bottom: Vector3, size: Vector3, yaw: float, k: int) -> void:
 	if ribbon == paper:
 		ribbon = C_WHITE
 	var c := bottom + Vector3(0, size.y * 0.5, 0)
+	paper = Surf.of(paper, Surf.GIFT)
+	ribbon = Surf.of(ribbon, Surf.SATIN)
 	_box(c, size, paper, yaw)
 	_box(c, Vector3(size.x * 0.18, size.y + 0.04, size.z + 0.04), ribbon, yaw)
 	_box(c, Vector3(size.x + 0.04, size.y + 0.04, size.z * 0.18), ribbon, yaw)
-	var top := bottom + Vector3(0, size.y + 0.25, 0)
-	var across := Basis(Vector3.UP, yaw) * Vector3.RIGHT
-	for e: float in [-1.0, 1.0]:
-		_parts.ball(top + across * e * size.x * 0.13, Vector3(size.x * 0.13, 0.28, size.x * 0.08), ribbon, Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, e * 0.4))
+	# A bow: two pairs of loops, a knot and two tails.
+	var top := bottom + Vector3(0, size.y + 0.04, 0)
+	var w := minf(size.x, 4.0)
+	for e in 4:
+		var turned := Basis(Vector3.UP, yaw + PI * 0.25 + e * PI * 0.5)
+		var small := 1.0 if e % 2 == 0 else 0.8
+		_parts.ball(top + turned * Vector3(w * 0.15 * small, w * 0.075, 0), Vector3(w * 0.16 * small, w * 0.075, w * 0.075), ribbon, turned * Basis(Vector3.BACK, 0.42))
+	_parts.ball(top + Vector3(0, w * 0.06, 0), Vector3(w * 0.055, w * 0.06, w * 0.055), ribbon)
 
 # --- The sofa ------------------------------------------------------------------------------
 
@@ -268,25 +287,37 @@ func _sofa_back(side: float) -> void:
 		return
 	var depth := 4.0
 	var height := 7.0
-	for n in range(0, seat.size() - 1, 2):
-		var i := seat[n]
-		var a := _at(i, side * (_edge + depth * 0.5), 0.0)
-		var b := _at(i + 2, side * (_edge + depth * 0.5), 0.0)
+	var gap := 1.9                    # room for the throw cushions between barrier and backrest
+	var middle := side * (_edge + gap + depth * 0.5)
+	var pads := maxi(1, roundi(seat.size() * _step / 9.0))
+	for n in pads:
+		var i := seat[int(float(n) / pads * (seat.size() - 1))]
+		var i2 := seat[int(float(n + 1) / pads * (seat.size() - 1))]
+		var a := _at(i, middle, 0.0)
+		var b := _at(i2, middle, 0.0)
 		var yaw := atan2(b.x - a.x, b.z - a.z)
-		var length := Vector2(b.x - a.x, b.z - a.z).length() + 0.05
-		var floor_y := _floor
-		var top := a.y + height
-		_box(Vector3((a.x + b.x) * 0.5, (floor_y + top) * 0.5, (a.z + b.z) * 0.5), Vector3(depth, top - floor_y, length), C_SOFA, yaw)
-		_box(Vector3((a.x + b.x) * 0.5, top + 0.4, (a.z + b.z) * 0.5), Vector3(depth * 0.8, 0.8, length), C_SOFA.lightened(0.08), yaw)
-	# Two throw pillows leaning on the back, a red one and a white one with a star.
-	for k in 2:
-		var i := seat[int(seat.size() * (0.3 + 0.4 * k))]
-		var p := _at(i, side * (_edge + 0.6), 2.4)
+		var length := Vector2(b.x - a.x, b.z - a.z).length()
+		var y := minf(a.y, b.y)
+		var turn := Basis(Vector3.UP, yaw)
+		var c := Vector3((a.x + b.x) * 0.5, 0, (a.z + b.z) * 0.5)
+		_box(Vector3(c.x, (_floor + y - 0.3) * 0.5, c.z) - _right[i] * side * gap * 0.5, Vector3(depth + gap, y - 0.3 - _floor, length + 0.1), C_SOFA, yaw)
+		_box(Vector3(c.x, (_floor + y + height) * 0.5, c.z) + _right[i] * side * 0.7, Vector3(depth - 1.4, y + height - _floor, length + 0.1), C_SOFA, yaw)
+		_parts.add(BevelBox.arrays(Vector3(depth, height + 0.6, length - 0.1), 0.9, 4, 0.25), Transform3D(turn, Vector3(c.x, y + height * 0.5 + 0.1, c.z)), C_SOFA)
+	# A knitted blanket hangs over the back, throw cushions lean on it.
+	var cushions: Array = [[Color("d8323a"), Surf.WOOL], [Color("fbf4e6"), Surf.PLUSH], [Color("1f7a46"), Surf.LINEN], [Color("ffc233"), Surf.LINEN], [Color("d8323a"), Surf.LINEN], [Color("fbf4e6"), Surf.WOOL]]
+	for k in cushions.size():
+		var i := seat[int(seat.size() * (0.1 + 0.8 * k / (cushions.size() - 1.0)))]
+		var tall := 4.6 if k % 2 == 0 else 3.8
 		var fwd := _forward(i)
-		var basis := Basis(fwd, -side * 0.35) * Basis(Vector3.UP, atan2(fwd.x, fwd.z))
-		_parts.ball(p, Vector3(0.9, 2.2, 2.4), C_RED if k == 0 else C_WHITE, basis)
-		if k == 1:
-			_parts.ball(p - _right[i] * side * 0.85, Vector3(0.12, 0.7, 0.7), C_GOLD, basis)
+		var turn := Basis(fwd, side * -0.24) * Basis(Vector3.UP, atan2(fwd.x, fwd.z) + 0.12 * (k % 3 - 1))
+		var size := Vector3(1.1, tall, tall)
+		_parts.add(BevelBox.arrays(size, 0.42, 3, 0.5), Transform3D(turn, _at(i, side * (_edge + 0.95), tall * 0.5 - 0.3)), Surf.of(cushions[k][0], cushions[k][1]))
+	for n in range(int(seat.size() * 0.42), int(seat.size() * 0.58)):
+		var i := seat[n]
+		var a := _at(i, middle, 0.0)
+		var stripe: Color = [Color("c22830"), Color("fbf4e6"), Color("c22830"), Color("1f7a46")][n / 2 % 4]
+		var yaw := atan2(_forward(i).x, _forward(i).z)
+		_box(Vector3(a.x, a.y + height - 0.9, a.z), Vector3(depth + 0.75, 4.2, _step + 0.06), Surf.of(stripe, Surf.WOOL), yaw)
 
 # --- Level crossing ------------------------------------------------------------------------
 
@@ -440,12 +471,12 @@ func _cookies(c: Vector3) -> void:
 	if not _b.call("_is_clear", c, 7.0):
 		push_error("Weihnachtsrunde: the cookie plate is on the road; move it.")
 		return
-	_parts.cylinder(c + Vector3(0, 0.2, 0), 6.0, 5.2, 0.4, C_WHITE, Basis.IDENTITY, 32)
-	_parts.cylinder(c + Vector3(0, 0.42, 0), 5.0, 5.0, 0.05, Color("e8eef8"), Basis.IDENTITY, 32)
+	_parts.cylinder(c + Vector3(0, 0.2, 0), 6.0, 5.2, 0.4, Surf.of(C_WHITE, Surf.CERAMIC), Basis.IDENTITY, 40)
+	_parts.cylinder(c + Vector3(0, 0.42, 0), 5.0, 5.0, 0.05, Surf.of(Color("dfe7f4"), Surf.CERAMIC), Basis.IDENTITY, 32)
 	for k in 7:
 		var a := TAU * k / 7.0
 		var p := c + Vector3(cos(a) * 3.0, 0.7 + (k % 2) * 0.35, sin(a) * 3.0)
-		_parts.cylinder(p, 1.3, 1.3, 0.35, Color("c98a4b") if k % 3 else Color("8a4a26"), Basis(Vector3(sin(a), 0, -cos(a)), 0.15), 16)
+		_parts.cylinder(p, 1.3, 1.3, 0.35, Surf.of(Color("c98a4b") if k % 3 else Color("8a4a26"), Surf.SOIL), Basis(Vector3(sin(a), 0, -cos(a)), 0.15), 16)
 		_parts.ball(p + Vector3(0, 0.2, 0), Vector3(0.25, 0.08, 0.25), BAUBLES[k % BAUBLES.size()])
 	# A glass of milk beside the plate.
 	_parts.cylinder(c + Vector3(7.5, 2.5, 1.5), 1.5, 1.3, 5.0, Color("fbfbff"), Basis.IDENTITY, 20)

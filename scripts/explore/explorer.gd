@@ -14,6 +14,8 @@ var carrying: LostThing
 ## Metres driven (the checks report it).
 var distance := 0.0
 var found := 0
+## play_time when he picked something up last: a door right behind it does not take him along then.
+var fetched_at := -100.0
 
 var _last := Vector3.INF
 

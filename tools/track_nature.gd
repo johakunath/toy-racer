@@ -5,6 +5,8 @@ class_name TrackNature extends RefCounted
 ## Grass grows thick along the barriers, on the embankments of raised road and in clumps and
 ## flower patches on the lawn near the road, never on the road. Ponds must lie on flat lawn
 ## clear of the road and its embankments; otherwise the builder reports an error and leaves them out.
+## A third value true puts the pond under a bridge ("deck"). "bare": [[middle, radius or half size
+## (Vector2)], ...] keeps grass and trees off sandboxes and rubber mats.
 
 const CELL := 8.0             # grid size of the nearest-slice lookup
 const SEEN := 40.0            # grass further than this from the road is never seen up close
@@ -20,11 +22,13 @@ var _right := PackedVector3Array()
 var _count := 0
 var _edge := 0.0      # centre line to the outer side of the barrier
 var _slope := 1.5     # embankment: metres outward per metre of height
+var _half := 3.6      # centre line to the wall face
 var _ground_y := 0.0  # height of the lawn
 var _grid := {}       # Vector2i cell -> PackedInt32Array of slices
 var _near_d2 := 0.0
 var _ponds: Array[Vector3] = []  # x, z, radius
 var _deck := PackedByteArray()   # 1 = the road is a deck on legs here (no embankment)
+var _bare: Array = []            # [middle, radius] or [middle, half size]: sandboxes, mats; nothing grows
 var _pond_seeds := PackedInt32Array()
 var _spots := PackedVector4Array()
 var _kinds := PackedByteArray()
@@ -39,7 +43,7 @@ static func add(root: Node3D, builder: Object, cfg: Dictionary) -> void:
 	nature._add_ponds(root, water)
 	if grass:
 		nature._add_plants(root)
-	return
+		nature._add_turf(root)
 
 func _setup(builder: Object, cfg: Dictionary) -> void:
 	_b = builder
@@ -48,9 +52,11 @@ func _setup(builder: Object, cfg: Dictionary) -> void:
 	_right = builder.get("_right")
 	_count = builder.get("_count")
 	_deck = builder.get("_deck")
-	var consts := (builder.get_script() as Script).get_script_constant_map()
+	_bare = cfg.get("bare", [])
+	var consts := TrackBuildCommon.consts(builder)
 	var barrier: Array = consts["BARRIER"]
 	_edge = float(consts["HALF_WIDTH"]) + (barrier[barrier.size() - 1] as Vector2).x
+	_half = consts["HALF_WIDTH"]
 	_slope = consts["SKIRT_SLOPE"]
 	_ground_y = float(consts["ROAD_Y"]) - 0.03
 	for i in _count:
@@ -97,7 +103,7 @@ func _ground(x: float, z: float) -> float:
 	# A side lane (fork) on this side: keep off it and its island too.
 	var fork: Dictionary = _b.get("_fork")
 	if not fork.is_empty() and side == float(_b.get("_fork_side")):
-		if ad < float(_b.call("_lane_outer", k)) + (_edge - float(_b.get_script().get_script_constant_map()["HALF_WIDTH"])) + 0.12:
+		if ad < float(_b.call("_lane_outer", k)) + (_edge - _half) + 0.12:
 			return BLOCKED
 	# A wooden deck on legs (a bench, a bridge) has no embankment: lawn under it.
 	if _deck.size() > k and _deck[k] == 1:
@@ -110,10 +116,24 @@ func _ground(x: float, z: float) -> float:
 	return top.y - (ad - _edge) / _slope - 0.04
 
 func _in_pond(x: float, z: float, margin: float) -> bool:
+	if is_bare(_bare, x, z, margin):
+		return true
 	for j in _ponds.size():
 		var p := _ponds[j]
 		var off := Vector2(x - p.x, z - p.y)
 		if off.length() < Pond.shore_radius(off.angle(), p.z, _pond_seeds[j]) + Pond.SHORE + margin:
+			return true
+	return false
+
+## Is (x, z) on (or within `margin` of) one of a track's "bare" spots?
+static func is_bare(spots: Array, x: float, z: float, margin: float) -> bool:
+	for spot: Array in spots:
+		var off := Vector2(x, z) - (spot[0] as Vector2)
+		if spot[1] is Vector2:
+			var half: Vector2 = spot[1]
+			if absf(off.x) < half.x + margin and absf(off.y) < half.y + margin:
+				return true
+		elif off.length() < float(spot[1]) + margin:
 			return true
 	return false
 
@@ -128,6 +148,55 @@ func _put(x: float, y: float, z: float, size: float, kind: int) -> void:
 	_spots.append(Vector4(snappedf(x, 0.01), snappedf(y, 0.01), snappedf(z, 0.01), snappedf(size, 0.01)))
 	_kinds.append(kind)
 
+# --- Turf --------------------------------------------------------------------------------------
+
+const TURF_CELL := 0.5        # metres per pixel of the turf map
+const TURF_REACH := 48.0      # metres of lawn round the road that get turf
+
+## The small picture that tells TurfField where grass grows, how high the ground is and how tall
+## it gets: thick and tall along the barriers and in the meadows, mown elsewhere.
+func _add_turf(root: Node3D) -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in _pos:
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	lo = (lo - Vector2.ONE * TURF_REACH).floor()
+	hi = (hi + Vector2.ONE * TURF_REACH).ceil()
+	var size := Vector2i((hi - lo) / TURF_CELL)
+	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 21
+	noise.frequency = 0.035
+	for y in size.y:
+		for x in size.x:
+			var p := lo + (Vector2(x, y) + Vector2(0.5, 0.5)) * TURF_CELL
+			var h := _ground(p.x, p.y)
+			var grows := h > BLOCKED and not _in_pond(p.x, p.y, 0.15)
+			var tall := 0.0
+			if h > _ground_y + 0.01:
+				h += 0.07  # up on the embankment's surface
+				tall = 0.45
+			if grows:
+				var out := sqrt(_near_d2) - _edge if _near_d2 < INF else 50.0
+				tall = maxf(maxf(tall, 1.0 - smoothstep(0.4, 1.8, out)), smoothstep(0.18, 0.42, noise.get_noise_2d(p.x, p.y)))
+			else:
+				# Under the barrier the height runs on, so the grass beside it does not sink in.
+				var k := _nearest(p.x, p.y) if h <= BLOCKED else -1
+				h = _pos[k].y + _ground_y if k >= 0 and _deck[k] == 0 else _ground_y
+			image.set_pixel(x, y, Color(clampf((h - _ground_y) / TurfField.HEIGHT_RANGE, 0.0, 1.0), 1.0 if grows else 0.0, tall))
+	var path := "res://scenes/tracks/%s_turf.res" % _id
+	ResourceSaver.save(image, path, ResourceSaver.FLAG_COMPRESS)
+	var turf := TurfField.new()
+	turf.name = "Turf"
+	turf.map = load(path)
+	turf.origin = lo
+	turf.cell = TURF_CELL
+	turf.ground_y = _ground_y
+	root.add_child(turf)
+	turf.owner = root
+	print("%s turf map: %d x %d" % [_id, size.x, size.y])
+
 # --- Ponds -------------------------------------------------------------------------------------
 
 func _add_ponds(root: Node3D, water: Array) -> void:
@@ -141,6 +210,9 @@ func _add_ponds(root: Node3D, water: Array) -> void:
 			var a := TAU * s / 36.0
 			if _ground(mid.x + cos(a) * (reach + 0.5), mid.y + sin(a) * (reach + 0.5)) != _ground_y:
 				flat = false
+		if entry.size() > 2 and entry[2]:
+			clear = 1.0  # under a bridge on purpose
+			flat = true
 		if clear < 1.0 or not flat:
 			push_error("%s: the pond at %s is too close to the road (%.1f m of lawn) or on an embankment (%s); left out." % [
 				_id, mid, clear, not flat])

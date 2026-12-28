@@ -21,11 +21,8 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = 0.5
 	add_child(collision)
-	if _meshes.is_empty():
-		for color in COLORS:
-			_meshes.append(_build_mesh(color))
 	_mesh_instance = MeshInstance3D.new()
-	_mesh_instance.mesh = _meshes[absi(hash(name)) % _meshes.size()]
+	_mesh_instance.mesh = mesh_of(absi(hash(name)))
 	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh_instance)
 	_time = randf() * TAU
@@ -42,15 +39,25 @@ func _process(delta: float) -> void:
 			set_deferred("monitoring", true)
 
 func _on_body_entered(body: Node) -> void:
-	if _hidden_for > 0.0:
-		return
 	var kart := body.get_parent() as Kart
-	if kart == null:
+	if kart:
+		collect(kart)
+
+## Picked up by this kart (a giant takes the ones beside it too).
+func collect(kart: Kart) -> void:
+	if _hidden_for > 0.0:
 		return
 	kart.add_brick()
 	_mesh_instance.visible = false
 	set_deferred("monitoring", false)
 	_hidden_for = RESPAWN_SECONDS
+
+## The brick's mesh in one of the COLORS (any number).
+static func mesh_of(color_index: int) -> ArrayMesh:
+	if _meshes.is_empty():
+		for color in COLORS:
+			_meshes.append(_build_mesh(color))
+	return _meshes[color_index % _meshes.size()]
 
 ## A 2x1 toy brick with two studs, about 0.5 m long.
 static func _build_mesh(color: Color) -> ArrayMesh:
@@ -64,14 +71,8 @@ static func _build_mesh(color: Color) -> ArrayMesh:
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.25
-	var box := BoxMesh.new()
-	box.size = Vector3(0.5, 0.28, 0.25)
-	var stud := CylinderMesh.new()
-	stud.top_radius = 0.075
-	stud.bottom_radius = 0.075
-	stud.height = 0.08
-	stud.radial_segments = 12
-	stud.rings = 1
+	var box := BevelBox.mesh(Vector3(0.5, 0.28, 0.25), 0.03)
+	var stud := BevelBox.cylinder(0.078, 0.078, 0.09, 18)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.append_from(box, 0, Transform3D.IDENTITY)

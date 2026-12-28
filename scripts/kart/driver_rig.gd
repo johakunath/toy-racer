@@ -108,6 +108,7 @@ func animate(delta: float, steer: float, speed: float, surge: float) -> void:
 	if _pivot == null:
 		return
 	_time += delta
+	delta = minf(delta, 0.03)  # a longer step (a stutter) would make the springs run away for good
 	var target_lean := steer * clampf(speed, 0.0, 1.2) * _lean_amount
 	var target_pitch := clampf(-surge * 0.35, -0.3, 0.3)
 	if _vehicle:

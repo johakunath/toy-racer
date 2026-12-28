@@ -36,8 +36,6 @@ func _scan(dir_path: String) -> void:
 		if ext not in ["gd", "tscn", "tres"]:
 			continue
 		var path := dir_path.path_join(file)
-		if path.contains("/kenney_racing/models/Library/mesh-library.tscn"):
-			continue  # kit helper scene, references a model the kit does not ship
 		_count += 1
 		var res := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REUSE)
 		if res == null:

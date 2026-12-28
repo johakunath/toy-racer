@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "schal"
+display_name = "Der Brachiosaurus hat Schnupfen"
+sort_order = 110
+phone = "112"
+vehicle = "krankenwagen"
+caller = "brachio"
+caller_height = 15.0
+guest = ""
+guest_height = 1.0
+job = "scarf"
+place = Vector2(106, -27)
+place_yaw = 1.45
+arrive_distance = 15.0
+home = Vector2(12.5, 34.5)
+home_yaw = 1.5

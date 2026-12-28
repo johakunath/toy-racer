@@ -16,6 +16,7 @@ const READY := 2
 
 var _frame := 0
 var _step := 0
+var _album_step := 0
 var _wait := 0
 var _fails: Array[String] = []
 var _checks := 0
@@ -41,15 +42,22 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
+	if _album_step < 22:
+		_album_step += 1
+		_check_album()
+		return false
 	_step += 1
 	var menu := current_scene
 	match _step:
 		1:
 			_expect("menu scene is running", menu != null and menu.name == "Menu")
 			_expect("drivers and karts are in the catalog", _game.drivers.size() >= 8 and _game.karts.size() >= 4)
+			_check_missions()
 			_action("ui_accept")                     # Rennen has the focus
 		2:
 			_expect("mode page leads to options", menu.get("_page") == 1 and _game.mode == 1)
+			_check_race_page(menu)
+			_check_cup_page(menu)
 			_action("ui_accept")                     # Weiter has the focus
 		3:
 			_expect("options page leads to player selection", menu.get("_page") == 2)
@@ -151,6 +159,219 @@ func _process(_delta: float) -> bool:
 			return _finish()
 	return false
 
+## Every rescue vehicle has a bay in its garage, and an evening is one mission for each bay.
+## Every track shows its picture and its whole name; rain and night can be picked for a race.
+## The cups: a card each, with its trophy and three races; together they visit every track.
+func _check_cup_page(menu: Node) -> void:
+	menu.call("_on_mode_picked", 1, false, true)
+	var cards := menu.get("_cup_buttons") as Array
+	_expect("the cup page shows the cups and not the tracks", (menu.get("_cup_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
+	_expect("there is a card for every cup", cards.size() == Cups.ALL.size())
+	var visited := {}
+	for k in Cups.ALL.size():
+		var cup := Cups.ALL[k]
+		_expect("the %s has a trophy" % cup["name"], Cups.picture(cup["id"]) != null)
+		(cards[k] as Button).pressed.emit()
+		_game.call("pick_cup_surprise")
+		var races := _game.call("cup_tracks") as Array
+		_expect("the %s has three different races" % cup["name"], _game.cup_id == cup["id"] and races.size() == 3 and races[0] != races[1] and races[1] != races[2] and races[0] != races[2])
+		for id: String in cup["tracks"]:
+			visited[id] = true
+	_expect("the cups visit every track", _game.tracks.all(func(def: Resource) -> bool: return visited.has(def.get("id"))))
+	var right := 0.0
+	for card: Control in cards:
+		right = maxf(right, card.get_global_rect().end.x)
+	_expect("all cups fit on the screen", right > 0.0 and right <= 1920.0)
+	(cards[0] as Button).pressed.emit()
+	menu.call("_on_mode_picked", 1)
+	_expect("Rennen shows the tracks again", not (menu.get("_cup_block") as Control).visible and (menu.get("_track_block") as Control).visible and not _game.cup)
+
+func _check_race_page(menu: Node) -> void:
+	var buttons := menu.get("_track_buttons") as Array
+	_expect("the race page has a button for every track", buttons.size() == _game.tracks.size())
+	for i in _game.tracks.size():
+		_expect("%s has a picture on the race page" % _game.tracks[i].display_name, _game.tracks[i].picture() != null)
+	var right := 0.0
+	for button: Control in buttons:
+		right = maxf(right, button.get_global_rect().end.x)
+	_expect("all track pictures fit on the screen", right > 0.0 and right <= 1920.0)
+	var weather := menu.get("_weather_buttons") as Array
+	_expect("sun, rain and night are on offer", weather.size() == 3 and (menu.get("_weather_block") as Control).visible)
+	(weather[2] as Button).pressed.emit()
+	_expect("a press on the moon picks the night", int(_game.weather) == 2)
+	(weather[0] as Button).pressed.emit()
+	_expect("a press on the sun picks the track's own light", int(_game.weather) == 0)
+
+func _check_missions() -> void:
+	var fleets: Dictionary = (load("res://scripts/rescue/rescue_garage.gd") as GDScript).get_script_constant_map()["FLEETS"]
+	var bays := func(fleet: String) -> Array: return fleets.get(fleet, []).map(func(bay: Array) -> String: return bay[1])
+	for def: MissionDef in _game.missions:
+		_expect("mission %s: its vehicle %s stands in the garage" % [def.id, def.vehicle], bays.call(def.fleet).has(def.vehicle))
+	var seen := {}
+	var args: Dictionary = _game.smoke_args
+	for n in ceili(_game.missions.size() / 3.0):
+		args["evening"] = str(n)
+		var evening: Array[MissionDef] = _game.evening_missions()
+		_expect("evening %d has one mission for each of three vehicles" % n, evening.size() == 3 and evening.all(func(def: MissionDef) -> bool: return not seen.has(def.id)))
+		for def in evening:
+			seen[def.id] = true
+	args.erase("evening")
+	_expect("the evenings bring every mission", seen.size() == _game.missions.size())
+
+## The sticker album: every sticker has its picture and name, new ones wait at the button and are
+## stuck in when the page is open, the keys walk and turn the pages, Esc closes it.
+func _check_album() -> void:
+	var menu := current_scene
+	var album: GDScript = load("res://scripts/core/album.gd")
+	var pages: Array = album.call("pages")
+	var book: Node = menu.get("_album")
+	match _album_step:
+		1:
+			var seen := {}
+			for page: Dictionary in pages:
+				_expect("an album page has 1 to 18 stickers", page["stickers"].size() in range(1, 19))
+				for id: String in page["stickers"]:
+					_expect("sticker %s has a picture" % id, album.call("picture", id) != null)
+					_expect("sticker %s has a name" % id, album.call("title", id) != "")
+					_expect("sticker %s is there once" % id, not seen.has(id))
+					_expect("sticker %s has a sound" % id, ResourceLoader.exists("res://assets/sfx/%s.wav" % album.call("sound", id)[0]))
+					seen[id] = true
+			var ids: Array[String] = [pages[0]["stickers"][1], pages[0]["stickers"][1], "nonsense"]
+			_expect("a first sticker is new once", _game.earn(ids).size() == 1 and _game.album_count(ids[0]) == 2)
+			_expect("a second time it is not new", _game.earn(ids.slice(0, 1)).is_empty() and _game.album_count(ids[0]) == 3)
+			_expect("it waits to be stuck in", _game.album_fresh().size() == 1)
+			(menu.get("_album_button") as Button).grab_focus()
+			_action("ui_accept")
+		2:
+			_expect("the album opens", book != null and book.get("_at") == 0)
+			_expect("the new sticker is stuck in", _game.album_fresh().is_empty())
+			_action("ui_right")
+		3:
+			_expect("right walks to the next sticker", book.get("_cursor") == Vector2i(1, 0))
+			_action("ui_accept")                     # it wobbles
+			_action("ui_left")
+		4:
+			_expect("left walks back", book.get("_cursor") == Vector2i(0, 0))
+			_action("ui_left")
+			for k in 6:
+				_action("ui_right")
+			_wait = 40                               # the page turns
+		5:
+			_expect("walking over the edge turns the page", book.get("_at") == 1)
+			_action("ui_left")
+			_wait = 40
+		6:
+			_expect("and back", book.get("_at") == 0 and book.get("_cursor").x == 5)
+			_action("ui_cancel")
+		7:
+			_expect("Esc closes the album", menu.get("_album") == null)
+			_expect("the cards are back", (menu.get("_album_button") as Button).is_visible_in_tree())
+			(menu.get("_album_button") as Button).grab_focus()
+			_action("ui_accept")
+		8:
+			_action("ui_right")
+			_action("ui_accept")                     # the track's sticker: it sings ...
+		9:
+			_expect("a track's sticker shows the arrow to play", (book.get("_go") as Control).visible)
+			_action("ui_accept")                     # ... and once more: off we go
+			_wait = 10
+		10:
+			_expect("a sticker pressed twice leads to the seats", menu.get("_album") == null and menu.get("_page") == 2)
+			_expect("with its track", _game.mode == 1 and "track_" + _game.track.id == pages[0]["stickers"][1])
+			_expect("a vehicle is not a place to go to", not _game.play_sticker("kart_heli"))
+			_expect("a mission's sticker is a wish", _game.play_sticker("mission_beton") and _game.mode == 4)
+			var wished: Array[MissionDef] = _game.evening_missions()
+			_expect("on the building site only what comes after it follows", wished.size() == 2 and wished[0].id == "beton" and wished[1].id == "haus")
+			_game.play_sticker("mission_schaukel")
+			wished = _game.evening_missions()
+			_expect("elsewhere the whole evening follows", wished.size() == 3 and wished[0].id == "schaukel")
+			_key(KEY_ESCAPE)
+		11:
+			_expect("Esc goes back to the options", menu.get("_page") == 1)
+			_action("ui_cancel")
+		12:
+			_expect("and to the first page", menu.get("_page") == 0)
+		13:
+			_game.mission_wish = ""
+			_game.mode = 1
+			_game.track = _game.tracks[0]
+			_game.set("_settings", ConfigFile.new())
+			(menu.get("_mode_buttons")[1] as Button).grab_focus()
+		14:
+			# "Malen": without a kept drawing only the empty sheet is on offer.
+			(menu.get("_mode_buttons")[5] as Button).grab_focus()
+			_action("ui_accept")
+		15:
+			_expect("the Malen card opens its page", menu.get("_page") == 1 and _game.mode == 5)
+			_expect("it offers a sheet, not the tracks", (menu.get("_draw_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
+			_expect("first only the empty sheet", (menu.get("_draw_row") as Control).get_child_count() == 1)
+			_action("ui_cancel")
+			# Six painted, four are kept, the newest first.
+			var sample := (load("res://scripts/draw/drawing.gd") as GDScript)
+			for k in 6:
+				_game.keep_drawing(sample.call("sample", k % 4))
+			var kept: Array = _game.drawings()
+			_expect("the album keeps four drawings, the newest first", kept.size() == 4 and kept[0].number == 6 and kept[3].number == 3)
+			var before: Object = sample.call("sample", 1)
+			_expect("a kept drawing is the one they painted", kept[0].pictures.size() == before.pictures.size() and kept[0].line[0].distance_to(before.line[0]) < 0.2)
+		16:
+			(menu.get("_mode_buttons")[5] as Button).grab_focus()
+			_action("ui_accept")
+			_wait = 10
+		17:
+			var row := menu.get("_draw_row") as Control
+			_expect("the empty sheet and the four drawings", row.get_child_count() == 5)
+			var last := row.get_child(4) as Button
+			_expect("they fit on the screen", last.get_global_rect().end.x <= 1920.0)
+			_expect("a new sheet is the first choice", menu.get("_drawing") == null)
+			last.pressed.emit()
+			_expect("a press picks a kept drawing", menu.get("_drawing") != null and menu.get("_drawing").number == 3)
+			_action("ui_cancel")
+			_game.set("_settings", ConfigFile.new())
+		18:
+			# "Entdecken": look for the lost things, or play hide-and-seek in the same worlds.
+			(menu.get("_mode_buttons")[3] as Button).grab_focus()
+			_action("ui_accept")
+		19:
+			_expect("the Entdecken card opens its page", menu.get("_page") == 1 and _game.mode == 3)
+			var play: Array = menu.get("_hide_buttons")
+			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 3)
+			_expect("it offers rain and night", (menu.get("_weather_block") as Control).visible)
+			_expect("looking for the lost things is picked at first", (play[0] as Button).button_pressed and _game.open_scene() == _game.EXPLORE_SCENE)
+			(play[1] as Button).button_pressed = true
+			play[1].pressed.emit()
+			_expect("Verstecken starts its own scene", _game.open_scene() == _game.HIDE_SCENE)
+			play[2].pressed.emit()
+			_expect("Fangen starts its own scene", _game.open_scene() == _game.TAG_SCENE)
+			play[1].pressed.emit()
+			for k in _game.worlds.size():
+				(menu.get("_world_buttons")[k] as Button).pressed.emit()
+				var own: bool = _game.worlds[k].mode_scene != ""
+				_expect("%s: %s" % [_game.worlds[k].id, "keeps its own game" if own else "can be played"], (menu.get("_hide_block") as Control).visible != own
+						and _game.open_scene() == (_game.worlds[k].mode_scene if own else _game.HIDE_SCENE))
+			_expect("a world's sticker means the lost things", _game.play_sticker("world_garten") and _game.play == 0)
+			_game.play = 0
+			_game.world = _game.worlds[0]
+			_action("ui_cancel")
+		20:
+			# "Einsatz": in the vehicle, or at the desk of the control room.
+			(menu.get("_mode_buttons")[4] as Button).grab_focus()
+			_action("ui_accept")
+		21:
+			_expect("the Einsatz card opens its page", menu.get("_page") == 1 and _game.mode == 4)
+			var seats: Array = menu.get("_seat_buttons")
+			_expect("it offers to drive or to send", (menu.get("_seat_block") as Control).visible and seats.size() == 2 and not (menu.get("_hide_block") as Control).visible)
+			_expect("driving is picked at first", (seats[0] as Button).button_pressed and _game.open_scene() == _game.RESCUE_SCENE)
+			seats[1].pressed.emit()
+			_expect("the Leitstelle starts its own scene", _game.open_scene() == _game.DISPATCH_SCENE)
+			_expect("a mission's sticker means driving", _game.play_sticker("mission_beton") and _game.open_scene() == _game.RESCUE_SCENE)
+			_game.set("mission_wish", "")
+			_action("ui_cancel")
+		22:
+			_game.mode = 1
+			_game.set("_settings", ConfigFile.new())
+			(menu.get("_mode_buttons")[1] as Button).grab_focus()
+
 func _check_soundtracks() -> void:
 	var music := root.get_node("Music")
 	# Exercise the real players without audible output or writes to saved options.
@@ -227,9 +448,6 @@ func _vehicle_driver() -> int:
 		if drivers[i].is_vehicle:
 			return i
 	return -1
-
-func _driver_count() -> int:
-	return (_game.get("drivers") as Array).size()
 
 func _slot(i: int) -> Object:
 	return (current_scene.get("_slots") as Array)[i]

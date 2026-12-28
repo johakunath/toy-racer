@@ -25,15 +25,31 @@ var _pages := {}
 var _mode_buttons := {}  ## Game.Mode -> its card
 var _team_button: Button
 var _cup_button: Button
+var _cup_block: HBoxContainer
+var _cup_buttons: Array[Button] = []
+var _album_button: Button
+var _album: AlbumBook
+## How much bigger a picture card is than its picture.
+const CARD_RIM := Vector2i(24, 60)
+
 var _track_block: Control
 var _world_block: Control
 var _world_buttons: Array[Button] = []
+var _hide_block: Control         ## Entdecken: look for the lost things, or play hide-and-seek
+var _hide_buttons: Array[Button] = []
+var _seat_block: Control         ## Einsatz: drive to the rescue, or send the vehicles (control room)
+var _seat_buttons: Array[Button] = []
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
 var _track_buttons: Array[Button] = []
 var _ai_row: Control
 var _ai_buttons: Array[Button] = []
+var _weather_block: Control
+var _draw_block: Control
+var _draw_row: HBoxContainer
+var _drawing: Drawing            ## a kept track they painted (null: paint a new one)
+var _weather_buttons: Array[Button] = []
 var _next_button: Button
 var _slot_row: HBoxContainer
 var _slots: Array[PlayerSlot] = []
@@ -54,6 +70,7 @@ func _ready() -> void:
 		# The exported game cannot be started on another scene; "-- --smoke" jumps to the race.
 		Game.start_race.call_deferred()
 		return
+	Game.mission_wish = ""
 	theme = MenuStyle.theme()
 	add_child(UiKit.background())
 	if MenuBackdrop.wanted():
@@ -85,18 +102,20 @@ func _build_mode_page() -> void:
 	MenuStyle.bob(logo)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 26)
+	row.add_theme_constant_override("separation", 18)
 	column.add_child(row)
 	# Big coloured cards, one colour per mode: [icon, label, colour, mode, team, cup].
 	var cards := [
 		["wheel", Game.MODE_NAMES[Game.Mode.FREE_DRIVE], MenuStyle.MODE_COLORS[0], Game.Mode.FREE_DRIVE, false, false],
 		["search", Game.MODE_NAMES[Game.Mode.EXPLORE], MenuStyle.EXPLORE_COLOR, Game.Mode.EXPLORE, false, false],
+		["siren", Game.MODE_NAMES[Game.Mode.RESCUE], MenuStyle.RESCUE_COLOR, Game.Mode.RESCUE, false, false],
+		["crayon", Game.MODE_NAMES[Game.Mode.DRAW], MenuStyle.DRAW_COLOR, Game.Mode.DRAW, false, false],
 		["flag", Game.MODE_NAMES[Game.Mode.RACE], MenuStyle.MODE_COLORS[1], Game.Mode.RACE, false, false],
 		["team", "Team", MenuStyle.MODE_COLORS[2], Game.Mode.RACE, true, false],
 		["trophy", "Pokal", MenuStyle.MODE_COLORS[3], Game.Mode.RACE, false, true],
 		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
 	]
-	var card_size := Vector2(282, 400)
+	var card_size := Vector2(212, 400)
 	for spec: Array in cards:
 		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
 		button.pressed.connect(_on_mode_picked.bind(spec[3], spec[4], spec[5]))
@@ -108,16 +127,80 @@ func _build_mode_page() -> void:
 			_cup_button = button
 		else:
 			_mode_buttons[spec[3]] = button
+	# The last row: the sticker album in the middle, "Ende" at the right.
 	var quit_row := HBoxContainer.new()
-	quit_row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(quit_row)
+	var balance := Control.new()
+	balance.custom_minimum_size.x = 220
+	quit_row.add_child(balance)
+	_album_button = _make_album_button()
+	var album_holder := MenuStyle.holder(_album_button)
+	album_holder.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	quit_row.add_child(album_holder)
 	# Two presses close the game: one stray press (down, then A) must not end the evening.
 	var quit := UiKit.pill_button("exit", "Ende", Vector2(220, 84))
 	_quit_button = quit
 	quit.pressed.connect(_on_quit_pressed)
 	quit.focus_exited.connect(_disarm_quit)
+	quit.size_flags_vertical = Control.SIZE_SHRINK_END
 	quit_row.add_child(quit)
 	MenuStyle.pop_on_focus(quit, 1.05)
+
+## The way into the album: a red book cover; stickers that wait to be stuck in peek out of it.
+func _make_album_button() -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(430, 136)
+	var color := Album.COVER
+	button.add_theme_stylebox_override("normal", MenuStyle.card(color, 34, color.darkened(0.35), 6, 14))
+	button.add_theme_stylebox_override("hover", MenuStyle.card(color.lightened(0.08), 34, Color.WHITE, 6, 16))
+	button.add_theme_stylebox_override("pressed", MenuStyle.card(color.darkened(0.12), 34, Color.WHITE, 6, 8))
+	button.add_theme_stylebox_override("focus", MenuStyle.focus_ring(34))
+	button.add_child(MenuStyle.lip(color, 34, 18.0))
+	button.add_child(MenuStyle.gloss(26))
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_bottom = -12
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(UiKit.icon_rect("album", 96, Color.WHITE))
+	row.add_child(UiKit.label("Album", 56, Color.WHITE, 14, color.darkened(0.55)))
+	button.add_child(row)
+	button.pressed.connect(_open_album)
+	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
+## Up to three new stickers look over the button's edge.
+func _show_waiting_stickers() -> void:
+	for old in _album_button.find_children("Waiting*", "", false, false):
+		old.queue_free()
+	var fresh := Game.album_fresh().slice(-3)
+	for k in fresh.size():
+		var view := StickerView.new(fresh[k], 120.0, 1)
+		view.name = "Waiting%d" % k
+		view.position = Vector2(350 + 62 * k, -34 + 14 * (k % 2))
+		view.rotation = 0.14 * (k - 1)
+		_album_button.add_child(view)
+		var wave := view.create_tween().set_loops()
+		wave.tween_property(view, "rotation", view.rotation + 0.16, 0.6).set_trans(Tween.TRANS_SINE)
+		wave.tween_property(view, "rotation", view.rotation - 0.16, 0.6).set_trans(Tween.TRANS_SINE)
+
+func _open_album() -> void:
+	UiKit.play(self, "select")
+	var book := AlbumBook.new()
+	(_pages[Page.MODE] as Control).hide()
+	add_child(book)
+	_album = book
+	# A sticker pressed twice: straight to the seats.
+	book.play.connect(func(id: String) -> void:
+		_album = null
+		if Game.play_sticker(id):
+			_show(Page.PLAYERS))
+	book.closed.connect(func() -> void:
+		_album = null
+		(_pages[Page.MODE] as Control).show()
+		_show_waiting_stickers()
+		_album_button.grab_focus())
 
 func _on_quit_pressed() -> void:
 	if _quit_armed > 0.0:
@@ -136,6 +219,7 @@ func _disarm_quit() -> void:
 
 func _on_mode_picked(mode: int, team := false, cup := false) -> void:
 	Game.mode = mode as Game.Mode
+	Game.mission_wish = ""
 	Game.team_race = team
 	Game.cup = cup
 	UiKit.play(self, "select")
@@ -158,81 +242,118 @@ func _build_options_page() -> void:
 	title_row.add_child(_options_title)
 	column.add_child(title_row)
 
-	# Strecke: each button shows the shape of its track.
+	# Strecke: a picture of each track, in two rows; he picks by what he sees.
 	var track_group := ButtonGroup.new()
-	var track_row := _option_row(column, "Strecke")
-	_track_block = track_row.get_parent() as Control
-	# Four or more tracks share the row: narrower buttons, smaller outlines. From five tracks on
-	# the name goes under the outline (a long name next to it would not fit any more).
-	var track_count := Game.tracks.size()
-	var track_width := minf(500.0, (1820.0 - 24.0 * (track_count - 1)) / maxf(1.0, track_count))
-	var stacked := track_count >= 5
-	var outline_size := 140.0 if track_width >= 480.0 else (96.0 if stacked else 104.0)
-	for i in track_count:
+	var tracks_box := VBoxContainer.new()
+	tracks_box.add_theme_constant_override("separation", 14)
+	column.add_child(tracks_box)
+	_track_block = tracks_box
+	var per_row := ceili(Game.tracks.size() / 2.0) if Game.tracks.size() > 5 else Game.tracks.size()
+	var picture_width := clampi((1840 - 16 * (per_row - 1)) / per_row - CARD_RIM.x, 200, 330)
+	var track_row: HBoxContainer = null
+	for i in Game.tracks.size():
+		if i % per_row == 0:
+			track_row = HBoxContainer.new()
+			track_row.alignment = BoxContainer.ALIGNMENT_CENTER
+			track_row.add_theme_constant_override("separation", 16)
+			tracks_box.add_child(track_row)
 		var def := Game.tracks[i]
-		var button := _option_button([], def.display_name, track_group, Vector2(track_width, 170))
-		var content := button.get_child(0) as BoxContainer
-		var name_label := content.get_child(0) as Label
-		if stacked:
-			# The button's own row lays out side by side: a column takes its place.
-			var column_box := VBoxContainer.new()
-			column_box.alignment = BoxContainer.ALIGNMENT_CENTER
-			column_box.set_anchors_preset(Control.PRESET_FULL_RECT)
-			column_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.remove_child(name_label)
-			button.remove_child(content)
-			content.queue_free()
-			button.add_child(column_box)
-			column_box.add_child(name_label)
-			content = column_box
-			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			name_label.add_theme_font_size_override("font_size", 30 if track_count <= 6 else 24)
-			name_label.clip_text = true  # a very long name is cut rather than pushing the row wider
-			name_label.custom_minimum_size.x = track_width - 16.0
-		elif track_width < 480.0:
-			# Long names ("Wohnzimmer", "Riesenrunde") must stay inside the narrower button.
-			name_label.add_theme_font_size_override("font_size", 36)
-		var icon := TrackIcon.new(def.outline)
-		icon.custom_minimum_size = Vector2(outline_size, outline_size)
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		content.add_child(icon)
-		content.move_child(icon, 0)
-		content.add_theme_constant_override("separation", 4 if stacked else 18)
+		var button := _picture_button(def.picture(), def.display_name, track_group, picture_width, 0.5, 30)
+		if def.picture() == null:   # a brand-new track: the shape of its road until a picture is taken
+			var shape := TrackIcon.new(def.outline)
+			shape.set_anchors_preset(Control.PRESET_FULL_RECT)
+			button.get_child(0).get_child(0).add_child(shape)
 		button.pressed.connect(func() -> void: Game.track = def)
 		track_row.add_child(button)
 		_track_buttons.append(button)
+
+	# Pokal only: the cups instead of the tracks, each with its trophy and its three races.
+	var cup_group := ButtonGroup.new()
+	_cup_block = HBoxContainer.new()
+	_cup_block.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cup_block.add_theme_constant_override("separation", 16)
+	column.add_child(_cup_block)
+	for cup in Cups.ALL:
+		var button := _cup_card(cup, cup_group)
+		button.pressed.connect(func() -> void: Game.cup_id = cup["id"])
+		_cup_block.add_child(button)
+		_cup_buttons.append(button)
 
 	# Welt (Entdecken only): the living room or the toy town, a picture and the name.
 	var world_group := ButtonGroup.new()
 	var world_row := _option_row(column, "Welt")
 	_world_block = world_row.get_parent() as Control
 	for def in Game.worlds:
-		var button := _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
-		button.pressed.connect(func() -> void: Game.world = def)
+		var button := _picture_button(def.picture, def.display_name, world_group, [456, 392, 300][clampi(Game.worlds.size() - 3, 0, 2)]) if def.picture \
+				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
+		button.pressed.connect(func() -> void:
+			Game.world = def
+			_hide_block.visible = def.mode_scene == "")
 		world_row.add_child(button)
 		_world_buttons.append(button)
 
+	# Malen: a new sheet, or a track they have painted before. Filled when the page opens.
+	_draw_row = _option_row(column, "Eure Strecken")
+	_draw_block = _draw_row.get_parent()
+
+	# Spiel (Entdecken only): the lost things, hide-and-seek or tag. The Sandkasten has its own game.
+	var hide_group := ButtonGroup.new()
+	var hide_row := _option_row(column, "Spiel")
+	_hide_block = hide_row.get_parent()
+	for i in Game.Play.size():
+		var button := _small_option([["search", "hide", "tag"][i]], ["Suchen", "Verstecken", "Fangen"][i], hide_group, 300)
+		button.pressed.connect(func() -> void: Game.play = i as Game.Play)
+		hide_row.add_child(button)
+		_hide_buttons.append(button)
+
+	# Einsatz: in the vehicle, or at the desk of the control room.
+	var seat_group := ButtonGroup.new()
+	var seat_row := _option_row(column, "Spiel")
+	_seat_block = seat_row.get_parent()
+	for i in 2:
+		var picture := load("res://assets/ui/einsatz/%s.jpg" % ["fahren", "leitstelle"][i]) as Texture2D
+		var button := _picture_button(picture, ["Fahren", "Leitstelle"][i], seat_group, 560)
+		button.pressed.connect(func() -> void: Game.control_room = i == 1)
+		seat_row.add_child(button)
+		_seat_buttons.append(button)
+
+	# Tempo, weather and opponents side by side.
+	var settings_row := HBoxContainer.new()
+	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	settings_row.add_theme_constant_override("separation", 70)
+	column.add_child(settings_row)
+
 	# Tempo: one, two or three arrows.
 	var speed_group := ButtonGroup.new()
-	var speed_row := _option_row(column, "Tempo")
+	var speed_row := _option_row(settings_row, "Tempo")
 	for i in 3:
 		var icons: Array[String] = []
 		for k in i + 1:
 			icons.append("chevron")
-		var button := _option_button(icons, Game.SPEED_NAMES[i], speed_group)
+		var button := _small_option(icons, Game.SPEED_NAMES[i], speed_group, 172)
 		button.pressed.connect(func() -> void: Game.speed_class = i as Game.SpeedClass)
 		speed_row.add_child(button)
 		_speed_buttons.append(button)
 
+	# Wetter: the track's own light, rain or night.
+	var weather_group := ButtonGroup.new()
+	var weather_row := _option_row(settings_row, "Wetter")
+	_weather_block = weather_row.get_parent()
+	for i in 3:
+		var button := _small_option([["sun", "rain", "moon"][i]], ["Sonne", "Regen", "Nacht"][i], weather_group, 172)
+		button.pressed.connect(func() -> void: Game.weather = i as Atmosphere.Weather)
+		weather_row.add_child(button)
+		_weather_buttons.append(button)
+
 	# Gegner: zero to three robots.
 	var ai_group := ButtonGroup.new()
-	var ai_buttons_row := _option_row(column, "Gegner")
+	var ai_buttons_row := _option_row(settings_row, "Gegner")
 	_ai_row = ai_buttons_row.get_parent()
 	for i in Game.MAX_AI + 1:
 		var icons: Array[String] = []
 		for k in i:
 			icons.append("robot")
-		var button := _option_button(icons, str(i), ai_group, Vector2(250, 120))
+		var button := _small_option(icons, str(i), ai_group, 128)
 		button.pressed.connect(func() -> void: Game.ai_count = i)
 		ai_buttons_row.add_child(button)
 		_ai_buttons.append(button)
@@ -277,6 +398,29 @@ func _build_options_page() -> void:
 	for nav_button in nav.get_children():
 		MenuStyle.pop_on_focus(nav_button as Control, 1.06)
 
+## The cards of "Malen": the empty sheet first (it is the one picked), then the kept drawings.
+func _fill_drawings() -> void:
+	for old in _draw_row.get_children():
+		_draw_row.remove_child(old)
+		old.queue_free()
+	_drawing = null
+	var group := ButtonGroup.new()
+	var kept: Array[Drawing] = Game.drawings()
+	var wide := 330 if kept.size() > 3 else 380
+	for k in kept.size() + 1:
+		var drawing: Drawing = kept[k - 1] if k > 0 else null
+		var button := _picture_button(null, "Neu malen" if k == 0 else "Bild %d" % drawing.number, group, wide, 0.7)
+		var sheet := PaintedMap.new(drawing)
+		sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+		button.get_child(0).get_child(0).add_child(sheet)
+		if k == 0:
+			var crayon := UiKit.icon_rect("crayon", 170, Color.WHITE)
+			crayon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+			sheet.add_child(crayon)
+		button.pressed.connect(func() -> void: _drawing = drawing)
+		_draw_row.add_child(button)
+		button.button_pressed = k == 0
+
 ## Icon only: a faded pad means "no rumble".
 func _refresh_rumble_button() -> void:
 	_rumble_button.modulate = Color.WHITE if Game.rumble_on else Color(1, 1, 1, 0.4)
@@ -300,7 +444,7 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 	button.toggle_mode = true
 	button.button_group = group
 	button.custom_minimum_size = min_size
-	var content := HBoxContainer.new()
+	var content := BoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_theme_constant_override("separation", 4)
 	content.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -316,6 +460,90 @@ func _option_button(icons: Array[String], text: String, group: ButtonGroup, min_
 		content.move_child(gap, content.get_child_count() - 2)
 	button.add_child(content)
 	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
+## A small, almost square option: icons above, one short word below.
+func _small_option(icons: Array, text: String, group: ButtonGroup, wide: float) -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.button_group = group
+	button.custom_minimum_size = Vector2(wide, 126)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 0)
+	content.set_anchors_preset(Control.PRESET_FULL_RECT)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not icons.is_empty():
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 0)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for icon_name: String in icons:
+			var painted := icon_name in ["sun", "rain", "moon", "search", "hide", "tag"]
+			row.add_child(UiKit.icon_rect(icon_name, 72 if painted else 38 if icons.size() > 2 else 46, Color.WHITE if painted else UiKit.INK))
+		content.add_child(row)
+	var label := UiKit.label(text, 32 if not icons.is_empty() else 52)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(label)
+	button.add_child(content)
+	MenuStyle.pop_on_focus(button, 1.05)
+	return button
+
+## An option with a big picture and the name under it: he picks by what he sees.
+func _picture_button(texture: Texture2D, text: String, group: ButtonGroup, wide: int, shape := 0.5625, font := 44) -> Button:
+	var high := roundi(wide * shape)
+	var button := _option_button([], text, group, Vector2(wide, high) + Vector2(CARD_RIM))
+	var content := button.get_child(0) as BoxContainer
+	content.vertical = true
+	var picture := UiKit.rounded_picture(high, 20)
+	picture.custom_minimum_size = Vector2(wide, high)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	(picture.get_child(0) as TextureRect).texture = texture
+	(picture.get_child(0) as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	content.add_child(picture)
+	content.move_child(picture, 0)
+	var label := content.get_child(1) as Label
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# A long name must stay inside its card.
+	var size := mini(font, 36) if wide < 350 else font
+	while size > 18 and label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide - 6:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
+	return button
+
+## One cup to pick: its trophy big on its colour, below it small pictures of its three races.
+func _cup_card(cup: Dictionary, group: ButtonGroup) -> Button:
+	const WIDE := 326
+	const TALL := 230
+	const SMALL := Vector2(102, 62)
+	var button := _option_button([], cup["name"], group, Vector2(WIDE, TALL + SMALL.y + 26) + Vector2(CARD_RIM))
+	var content := button.get_child(0) as BoxContainer
+	content.vertical = true
+	var label := content.get_child(0) as Label
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 38)
+	var back := Panel.new()
+	back.custom_minimum_size = Vector2(WIDE, TALL)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_theme_stylebox_override("panel", UiKit.box(cup["color"], 20))
+	var trophy := TextureRect.new()
+	trophy.texture = Cups.picture(cup["id"])
+	trophy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	trophy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	trophy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	trophy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(trophy)
+	content.add_child(back)
+	content.move_child(back, 0)
+	var races := HBoxContainer.new()
+	races.alignment = BoxContainer.ALIGNMENT_CENTER
+	races.add_theme_constant_override("separation", 10)
+	races.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id: String in cup["tracks"]:
+		races.add_child(UiKit.track_picture(null if id == Cups.SURPRISE else Game.track_by_id(id), SMALL))
+	content.add_child(races)
+	content.move_child(races, 1)
 	return button
 
 # --- Page 3: players -----------------------------------------------------------------------
@@ -433,6 +661,7 @@ func _refresh_sources() -> void:
 	for slot in _slots:
 		if slot.state != PlayerSlot.SlotState.EMPTY and _find_source(slot.source.id) == null:
 			slot.leave()
+			_grace = LEFT_GRACE     # a pad that drops out must not start the race without him
 
 func _find_source(id: String) -> InputSource:
 	for source in _sources:
@@ -555,6 +784,8 @@ func _start_race() -> void:
 	set_process(false)
 	if Game.cup:
 		Game.start_cup()
+	elif Game.mode == Game.Mode.DRAW and _drawing:
+		Game.race_on(DrawnTrack.def_for(_drawing))
 	else:
 		Game.start_race()
 
@@ -581,20 +812,34 @@ func _show(page: Page) -> void:
 	MenuStyle.page_in(_pages[page] as Control)
 	match page:
 		Page.MODE:
+			_show_waiting_stickers()
 			(_cup_button if Game.cup or Game.came_from_cup else _team_button if Game.team_race else _mode_buttons[Game.mode] as Button).grab_focus()
 			Game.came_from_cup = false
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
-			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search"][Game.mode])
-			# A cup always drives its three tracks; Entdecken has no track (it picks a world below).
-			_track_block.visible = not Game.cup and Game.mode != Game.Mode.EXPLORE
+			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon"][Game.mode])
+			# A cup has its own three tracks; Entdecken has no track (it picks a world below).
+			_cup_block.visible = Game.cup
+			for k in Cups.ALL.size():
+				if Cups.ALL[k]["id"] == Game.cup_id:
+					_cup_buttons[k].button_pressed = true
+			_track_block.visible = not Game.cup and Game.mode in [Game.Mode.FREE_DRIVE, Game.Mode.RACE, Game.Mode.TIME_TRIAL]
+			_draw_block.visible = Game.mode == Game.Mode.DRAW
+			if _draw_block.visible:
+				_fill_drawings()
 			# Entdecken picks a world instead (when there is more than one).
 			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
 			var world_index := Game.worlds.find(Game.world)
 			if world_index >= 0:
 				_world_buttons[world_index].button_pressed = true
-			_ai_row.visible = Game.mode == Game.Mode.RACE
+			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
+			_hide_buttons[Game.play].button_pressed = true
+			_seat_block.visible = Game.mode == Game.Mode.RESCUE
+			_seat_buttons[int(Game.control_room)].button_pressed = true
+			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
+			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day
+			_weather_buttons[Game.weather].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)
 			if track_index >= 0:
 				_track_buttons[track_index].button_pressed = true
@@ -639,11 +884,36 @@ func _is_swap_press(event: InputEvent) -> bool:
 
 func _dev_shot() -> void:
 	var page_name: String = Game.smoke_args.get("page", "mode")
-	if page_name != "mode":
+	if page_name == "album" or Game.smoke_args.has("album"):
+		# "--page=album --album=N": double page N of an album that is about half full, two stickers new.
+		# "--page=mode --album=N": the button with waiting stickers.
+		Game.set("_settings", ConfigFile.new())
+		var earned: Array[String] = []
+		for page: Dictionary in Album.pages():
+			for id: String in page["stickers"]:
+				for times in [0, 1, 1, 2, 0, 4, 1][hash(id) % 7]:
+					earned.assign([id])
+					Game.earn(earned)
+		var here: Array = Album.pages()[int(Game.smoke_args.get("album", "0"))]["stickers"].filter(func(id: String) -> bool: return Game.album_count(id) > 0)
+		Game.album_seen(Game.album_fresh().filter(func(id: String) -> bool: return not here.slice(1, 4).has(id)))
+		_show_waiting_stickers()
+		if page_name == "album":
+			_open_album()
+			if Game.smoke_args.has("go"):    # "--go=1": the arrow of a sticker that can be played
+				_album.call_deferred("_press")
+		elif Game.smoke_args.has("pop"):
+			# "--pop=N": N new stickers land at the edge of the picture, as after a race.
+			StickerPop.show_new(self, Album.pages()[0]["stickers"].slice(0, int(Game.smoke_args["pop"])), 0.0)
+	elif page_name != "mode":
 		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
 		var mode_name: String = Game.smoke_args.get("mode", "race")
-		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE}.get(mode_name, Game.Mode.RACE)
+		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
+		Game.play = clampi(int(Game.smoke_args.get("play", "0")), 0, 2) as Game.Play
+		if mode_name == "draw":  # an album of painted tracks to look at
+			Game.set("_settings", ConfigFile.new())
+			for k in 4:
+				Game.keep_drawing(Drawing.sample(3 - k))
 		Game.cup = mode_name == "cup"
 		_show(Page.OPTIONS)
 	if page_name == "join":

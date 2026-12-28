@@ -1,11 +1,11 @@
 class_name LostThing extends Node3D
-## One of the 8 lost things in the living room: big, bright, glowing, turning slowly, with a
+## One of the 8 lost things of an Entdecken world: big, bright, glowing, turning slowly, with a
 ## soft beam of light above it so it can be seen from far away. Toy models from
-## tools/blender/build_lost_things.py, simple shapes as a fallback.
+## tools/blender/build_lost_things.py (the garden's: tools/make_garden_world.py), simple shapes as a
+## fallback.
 ## Found: it spins up and pops (the Fundkiste fills). A friend's thing rides above the kart
 ## until it reaches the friend.
 
-const IDS: Array[String] = ["sock", "remote", "crayon", "puzzle", "brick", "dummy", "car", "dino"]
 const GLOW := Color(1.0, 0.88, 0.4)
 
 var id := ""
@@ -20,10 +20,9 @@ var _light: OmniLight3D
 var _time := 0.0
 var _leaving := false
 
-## The picture of a thing (Fundkiste, bubbles): rendered from its model (.png), else drawn (.svg).
+## The picture of a thing (Fundkiste, bubbles): rendered from its model.
 static func icon_path(thing_id: String) -> String:
-	var png := "res://assets/icons/find_%s.png" % thing_id
-	return png if ResourceLoader.exists(png) else "res://assets/icons/find_%s.svg" % thing_id
+	return "res://assets/icons/find_%s.png" % thing_id
 
 func setup(p_id: String, p_for: String) -> void:
 	id = p_id
@@ -124,6 +123,16 @@ func fly_to(spot: Vector3) -> void:
 	tween.tween_property(self, "global_position", spot, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_model, "scale", Vector3.ONE * 0.8, 0.7)
 	_burst(spot)
+
+## Given to the friend before they went through a door: it still lies there.
+func lie_at(spot: Vector3) -> void:
+	_leaving = true
+	_beam.visible = false
+	_ring.visible = false
+	_light.visible = false
+	global_position = spot
+	_model.position.y = 0.0
+	_model.scale = Vector3.ONE * 0.8
 
 ## Coloured paper bits flying out.
 func _burst(at: Vector3) -> void:

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "schaukel"
+display_name = "Von der Schaukel gefallen"
+sort_order = 20
+phone = "112"
+vehicle = "krankenwagen"
+caller = "elch"
+caller_height = 5.4
+guest = "hase"
+guest_height = 4.2
+job = "plaster"
+place = Vector2(74, 76)
+place_yaw = -0.35
+arrive_distance = 13.0
+second_place = "hospital"
+second_arrive = 14.0
+home = Vector2(12.5, 34.5)
+home_yaw = 1.5

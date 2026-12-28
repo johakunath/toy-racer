@@ -2,13 +2,14 @@ extends Node
 ## Autoload "Game": what the next race should look like, the driver/kart catalog,
 ## saved settings, and scene switching. Menus write to it, the race scene reads it.
 
-enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE }
+enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW }
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
+enum Play { SEARCH, HIDE, TAG }
 
 const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
-const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken"]
+const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
 const MAX_AI := 3
 
@@ -21,11 +22,20 @@ const MENU_SCENE := "res://scenes/menu.tscn"
 const RACE_SCENE := "res://scenes/race.tscn"
 ## The open living room (mode "Entdecken"): no track, no laps.
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
+const RESCUE_SCENE := "res://scenes/rescue.tscn"
+const DISPATCH_SCENE := "res://scenes/dispatch.tscn"
+const HIDE_SCENE := "res://scenes/hide.tscn"
+const TAG_SCENE := "res://scenes/tag.tscn"
+## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
+const DRAW_SCENE := "res://scenes/draw.tscn"
+const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
 const SETTINGS_PATH := "user://settings.cfg"
 
 var mode := Mode.RACE
 var speed_class := SpeedClass.KID
 var ai_count := MAX_AI
+## Sun (each track's own light), rain or night for the races. It only changes how a track looks.
+var weather := Atmosphere.Weather.OWN
 var players: Array[PlayerConfig] = []
 var track: TrackDef
 var music_on := true
@@ -33,10 +43,11 @@ var rumble_on := true
 ## Team race: all humans are one team against the AI toys (a race, scored by the best human).
 var team_race := false
 
-## Cup ("Pokal"): three races in a row, each a lap shorter than usual (about ten minutes in
+## Cup ("Pokal", one of `Cups.ALL`): three races in a row, each a lap shorter than usual (about ten minutes in
 ## all). Every racer gets stars by place in each race; after the last race everyone's stars are
 ## added up and every player gets a trophy. The computer drivers stay the same for the cup.
-const CUP_TRACKS: Array[String] = ["kurvenkurs", "wohnzimmer", "riesenrunde"]
+var cup_id := "teddy"
+var _cup_surprise: TrackDef       ## the track behind the "?" of a cup, for as long as the cup lasts
 var cup := false
 var cup_round := 0
 ## Stars per racer (Racer.cup_key()): total so far and the last race's.
@@ -48,10 +59,18 @@ var cup_ai_karts: Array[KartDef] = []
 
 var drivers: Array[DriverDef] = []
 var karts: Array[KartDef] = []
+## Vehicles only the Kiez-Einsatz uses (KartDef.missions_only).
+var mission_karts: Array[KartDef] = []
 var tracks: Array[TrackDef] = []
 ## Open worlds for Entdecken (data/worlds) and the one picked.
 var worlds: Array[WorldDef] = []
+## The Kiez-Einsatz's missions (data/missions), in their order.
+var missions: Array[MissionDef] = []
 var world: WorldDef
+## What they play in the open worlds: look for the lost things, "Verstecken" or "Fangen".
+var play := Play.SEARCH
+## The Einsatz from the control room (Dispatch), instead of in the vehicle.
+var control_room := false
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
 var smoke := false
@@ -66,16 +85,23 @@ var mouse_active := false
 ## The menu's mode page opens on the Pokal card after a cup.
 var came_from_cup := false
 
+## Picked in the sticker album ("--wish=<id>" in checks): the evening of the Einsatz begins with it.
+var mission_wish := ""
+
 ## Seed of a "--smoke" run ("--seed=N" sets it; printed at the start of the run).
 var smoke_seed := 0
 
 var _settings := ConfigFile.new()
 var _track_before_cup: TrackDef
+var _track_before_drawing: TrackDef
+
+var _kept_backup := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false  # see _notification
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN  # until the mouse moves (see mouse_active)
-	_settings.load(SETTINGS_PATH)
+	_load_settings()
 	_parse_cmdline()
 	if smoke or not smoke_args.is_empty():
 		save_enabled = false  # test and screenshot runs
@@ -88,15 +114,25 @@ func _ready() -> void:
 		_stickers_in_memory = clampi(int(smoke_args["stickers"]), 0, STICKERS.size())  # screenshots
 	speed_class = clampi(_settings.get_value("options", "speed_class", SpeedClass.KID), 0, 2) as SpeedClass
 	ai_count = clampi(_settings.get_value("options", "ai_count", MAX_AI), 0, MAX_AI)
+	weather = clampi(int(smoke_args.get("weather", 0 if smoke else _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
 	music_on = _settings.get_value("options", "music", true)
 	rumble_on = _settings.get_value("options", "rumble", true)
+	play = clampi(int(_settings.get_value("options", "play", 0)), 0, Play.size() - 1) as Play
 	_load_catalog()
 	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
 	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
+	cup_id = Cups.of("" if smoke else _settings.get_value("options", "cup", ""))["id"]
 	world = world_by_id(smoke_args.get("world", "" if smoke else _settings.get_value("options", "world", "")))
 	if not OS.has_feature("editor") and not smoke and not OS.get_cmdline_user_args().has("--windowed"):
 		# Exclusive fullscreen: lowest input lag and smooth 144 Hz on the monitor.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+
+## Godot 4.7 bug (rare crash, about 1 race in 300 on a busy machine): when a 3D sound's volume
+## changes, the old values are freed a frame later even if the sound thread is still reading them.
+## Taking its lock once a frame waits until it is done; that is all it does.
+func _process(_delta: float) -> void:
+	AudioServer.lock()
+	AudioServer.unlock()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length_squared() > 4.0:
@@ -126,6 +162,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _load_catalog() -> void:
 	drivers.clear()
 	karts.clear()
+	mission_karts.clear()
 	tracks.clear()
 	for res in _load_dir("res://data/tracks"):
 		if res is TrackDef:
@@ -136,16 +173,78 @@ func _load_catalog() -> void:
 		if res is WorldDef and ResourceLoader.exists((res as WorldDef).scene_path):
 			worlds.append(res)
 	worlds.sort_custom(func(a: WorldDef, b: WorldDef) -> bool: return a.sort_order < b.sort_order)
+	missions.clear()
+	for res in _load_dir("res://data/missions"):
+		if res is MissionDef and str(smoke_args.get("mission", (res as MissionDef).id)) == (res as MissionDef).id:
+			missions.append(res)
+	missions.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
 	for res in _load_dir("res://data/drivers"):
 		if res is DriverDef:
 			drivers.append(res)
 	for res in _load_dir("res://data/karts"):
 		if res is KartDef:
-			karts.append(res)
+			(mission_karts if (res as KartDef).missions_only else karts).append(res)
 	drivers.sort_custom(func(a: DriverDef, b: DriverDef) -> bool:
 		return a.sort_order < b.sort_order or (a.sort_order == b.sort_order and a.id < b.id))
 	karts.sort_custom(func(a: KartDef, b: KartDef) -> bool:
 		return a.sort_order < b.sort_order or (a.sort_order == b.sort_order and a.id < b.id))
+
+## Tonight's missions: one per vehicle of a garage (MissionDef.fleet), in their order. First the
+## police, fire engine and ambulance through all their missions, then the yard, then from the start.
+## "--evening=N" picks the evening in checks.
+func evening_missions() -> Array[MissionDef]:
+	var evenings: Array[Array] = []
+	var fleets: Array[String] = []
+	for def in missions:
+		if not fleets.has(def.fleet):
+			fleets.append(def.fleet)
+	for fleet in fleets:
+		var by_vehicle := {}
+		for def in missions:
+			if def.fleet == fleet:
+				by_vehicle.get_or_add(def.vehicle, []).append(def)
+		var rounds := 0
+		for all: Array in by_vehicle.values():
+			rounds = maxi(rounds, all.size())
+		for n in rounds:
+			evenings.append(by_vehicle.values().map(func(all: Array) -> MissionDef: return all[n % all.size()]))
+	var out: Array[MissionDef] = []
+	if evenings.is_empty():
+		return out
+	# In the order of their missions, so the yard has its turn between the helpers' evenings.
+	var first := func(evening: Array) -> int: return evening.map(func(def: MissionDef) -> int: return def.sort_order).min()
+	evenings.sort_custom(func(a: Array, b: Array) -> bool: return first.call(a) < first.call(b))
+	var wish := str(smoke_args.get("wish", mission_wish))
+	for all: Array in evenings:
+		if wish != "" and all.any(func(def: MissionDef) -> bool: return def.id == wish):
+			out.assign(all)
+			out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
+			# The wish comes first, then the others. On the building site one job stands on the one
+			# before, so there only the later ones follow.
+			while out[0].id != wish:
+				var earlier: MissionDef = out.pop_front()
+				if earlier.fleet != "site":
+					out.append(earlier)
+			return out
+	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
+	out.assign(evenings[evening % evenings.size()])
+	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
+	return out
+
+## The control room's evening (Dispatch): it counts its own, so the Einsatz skips none.
+func dispatch_number() -> int:
+	return int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "dispatches", 0))))
+
+func dispatch_begun() -> void:
+	_settings.set_value("family", "dispatches", int(_settings.get_value("family", "dispatches", 0)) + 1)
+	_save()
+
+## The first mission of an evening is done: next time the others have their turn.
+func evening_begun() -> void:
+	if mission_wish != "":
+		return     # an extra evening: the others keep their turn
+	_settings.set_value("family", "evenings", int(_settings.get_value("family", "evenings", 0)) + 1)
+	_save()
 
 func _load_dir(dir_path: String) -> Array[Resource]:
 	var out: Array[Resource] = []
@@ -180,7 +279,7 @@ func world_by_id(id: String) -> WorldDef:
 	return worlds[0] if not worlds.is_empty() else null
 
 func kart_by_id(id: String) -> KartDef:
-	for k in karts:
+	for k: KartDef in karts + mission_karts:
 		if k.id == id:
 			return k
 	return karts[0] if not karts.is_empty() else null
@@ -200,10 +299,13 @@ func favourite_kart(driver: DriverDef) -> KartDef:
 func save_options() -> void:
 	_settings.set_value("options", "speed_class", speed_class)
 	_settings.set_value("options", "ai_count", ai_count)
+	_settings.set_value("options", "weather", weather)
 	_settings.set_value("options", "music", music_on)
 	_settings.set_value("options", "rumble", rumble_on)
-	_settings.set_value("options", "track", track.id if track else "")
+	_settings.set_value("options", "play", play)
+	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
 	_settings.set_value("options", "world", world.id if world else "")
+	_settings.set_value("options", "cup", cup_id)
 	_save()
 
 ## Per-device memory: colour, driver, kart, control mode. Returns {} for a device never seen before.
@@ -228,15 +330,36 @@ func save_device_prefs(device_id: String, prefs: Dictionary) -> void:
 	_settings.set_value("devices", device_id, prefs)
 	_save()
 
+## The tracks the family has painted, the newest first.
+func drawings() -> Array[Drawing]:
+	var out: Array[Drawing] = []
+	for data: Dictionary in _settings.get_value("family", "drawings", []):
+		out.append(Drawing.from_dict(data))
+	return out
+
+func keep_drawing(drawing: Drawing) -> void:
+	var all: Array = _settings.get_value("family", "drawings", []).duplicate()
+	drawing.number = int(_settings.get_value("family", "drawn", 0)) + 1
+	_settings.set_value("family", "drawn", drawing.number)
+	all.push_front(drawing.to_dict())
+	_settings.set_value("family", "drawings", all.slice(0, DRAWINGS))
+	_save()
+
+## Times count for one number of laps. (The section "best_times" holds those of the old, shorter races.)
+const BEST_TIMES := "best_times_2"
+
+func _best_key(speed: int) -> String:
+	return "%s_%d_%d" % [track.id, speed, track.laps]
+
 func best_time(speed: int) -> float:
-	return _settings.get_value("best_times", "%s_%d" % [track.id, speed], 0.0)
+	return _settings.get_value(BEST_TIMES, _best_key(speed), 0.0)
 
 ## Stores the time if it beats the old one. Returns true for a new record.
 func submit_time(speed: int, seconds: float) -> bool:
 	var old := best_time(speed)
 	if old > 0.0 and seconds >= old:
 		return false
-	_settings.set_value("best_times", "%s_%d" % [track.id, speed], seconds)
+	_settings.set_value(BEST_TIMES, _best_key(speed), seconds)
 	_save()
 	return true
 
@@ -279,9 +402,69 @@ func unlock_sticker() -> String:
 	last_sticker = STICKERS[count]
 	return last_sticker
 
+# --- The sticker album (Album) -------------------------------------------------------------
+
+## How often the family earned this sticker (0 = not yet).
+func album_count(id: String) -> int:
+	return _settings.get_value("album", id, 0)
+
+## Something was done: a race driven, a mission finished, a thing found. Returns the stickers
+## the album did not have yet (StickerPop shows them).
+func earn(ids: Array[String]) -> Array[String]:
+	var new_ones: Array[String] = []
+	for id in ids:
+		if Album.picture(id) == null:
+			continue
+		if album_count(id) == 0 and not new_ones.has(id):
+			new_ones.append(id)
+		_settings.set_value("album", id, album_count(id) + 1)
+	if not new_ones.is_empty():
+		var waiting := album_fresh()
+		waiting.append_array(new_ones)
+		_settings.set_value("family", "album_fresh", waiting)
+	_save()
+	return new_ones
+
+## Earned, but nobody has looked at them in the album yet.
+func album_fresh() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(_settings.get_value("family", "album_fresh", []))
+	return out
+
+func album_seen(ids: Array) -> void:
+	_settings.set_value("family", "album_fresh", album_fresh().filter(func(id: String) -> bool: return not ids.has(id)))
+	_save()
+
+## The stickers for what somebody drives: the vehicle, and the toy in it.
+static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
+	var out: Array[String] = []
+	if kart and not (driver and driver.is_vehicle):
+		out.append("kart_" + kart.id)
+	if driver:
+		out.append("toy_" + driver.id)
+	return out
+
+## Written beside the old file first, and the one of the last evening is kept: a power cut in the
+## middle must not cost him his stickers.
 func _save() -> void:
-	if save_enabled:
+	if not save_enabled:
+		return
+	if not _kept_backup:
+		_kept_backup = true
+		if FileAccess.file_exists(SETTINGS_PATH):
+			DirAccess.copy_absolute(SETTINGS_PATH, SETTINGS_PATH + ".backup")
+	var fresh := SETTINGS_PATH + ".new"
+	if _settings.save(fresh) != OK or DirAccess.rename_absolute(fresh, SETTINGS_PATH) != OK:
 		_settings.save(SETTINGS_PATH)
+
+func _load_settings() -> void:
+	for ending: String in ["", ".new", ".backup"]:
+		var file := SETTINGS_PATH + ending
+		if FileAccess.file_exists(file) and _settings.load(file) == OK and not _settings.get_sections().is_empty():
+			_kept_backup = ending != ""     # a damaged file must not take the good one's place
+			return
+		_settings.clear()
+	_settings.load(SETTINGS_PATH)           # better the readable half than nothing
 
 # --- Cup ---------------------------------------------------------------------------------
 
@@ -289,17 +472,31 @@ func _save() -> void:
 func race_laps() -> int:
 	if track == null:
 		return 1
-	return maxi(1, track.laps - 1) if cup else track.laps
+	var laps := track.laps
+	if smoke:
+		laps = int(smoke_args.get("laps", mini(laps, 3)))  # test runs are short unless --laps says so
+	return maxi(1, laps - 1) if cup else laps
 
 func cup_tracks() -> Array[TrackDef]:
 	var out: Array[TrackDef] = []
-	for id in CUP_TRACKS:
+	for id: String in Cups.of(cup_id)["tracks"]:
+		if id == Cups.SURPRISE:
+			if _cup_surprise:
+				out.append(_cup_surprise)
+			continue
 		var def := track_by_id(id)
 		if def and def.id == id:
 			out.append(def)
 	if out.is_empty():
 		out = tracks.slice(0, 3)
 	return out
+
+## Another surprise than the last time, and never one of the cup's own tracks.
+func pick_cup_surprise() -> void:
+	var own: Array = Cups.of(cup_id)["tracks"]
+	var last := _cup_surprise
+	var free := tracks.filter(func(def: TrackDef) -> bool: return not own.has(def.id) and def != last)
+	_cup_surprise = free.pick_random() if not free.is_empty() else null
 
 func is_last_cup_race() -> bool:
 	return cup_round >= cup_tracks().size() - 1
@@ -316,6 +513,7 @@ func start_cup() -> void:
 	cup_last.clear()
 	cup_ai_drivers.clear()
 	cup_ai_karts.clear()
+	pick_cup_surprise()
 	track = cup_tracks()[0]
 	start_race()
 
@@ -335,15 +533,62 @@ func award_cup_stars(order: Array[Racer]) -> void:
 
 # --- Scene switching -----------------------------------------------------------------------
 
+## A sticker of the album as a wish: sets mode and place. False when there is nothing to play.
+func play_sticker(id: String) -> bool:
+	if not Album.playable(id):
+		return false
+	var what := id.trim_prefix(id.get_slice("_", 0) + "_")
+	mission_wish = ""
+	team_race = false
+	cup = false
+	match id.get_slice("_", 0):
+		"track":
+			mode = Mode.DRAW if what == Album.PAINTED else Mode.RACE
+			track = track_by_id(what)
+		"world":
+			mode = Mode.EXPLORE
+			play = Play.SEARCH
+			world = world_by_id(what)
+		"mission":
+			mode = Mode.RESCUE
+			mission_wish = what
+			control_room = false
+		"cup":
+			mode = Mode.RACE
+			cup = true
+			cup_id = what
+	return true
+
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(EXPLORE_SCENE if mode == Mode.EXPLORE else RACE_SCENE)
+	get_tree().change_scene_to_file(DRAW_SCENE if mode == Mode.DRAW else open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+
+## A race on a painted track (DrawnTrack.def_for); the track picked before comes back with the menu.
+func race_on(painted: TrackDef) -> void:
+	if track == null or track.drawing == null:
+		_track_before_drawing = track
+	track = painted
+	mode = Mode.RACE
+	team_race = false
+	cup = false
+	start_race()
+
+## The scene of a mode without a race track (Entdecken's worlds, the Einsatz).
+func open_scene() -> String:
+	if mode == Mode.RESCUE:
+		return DISPATCH_SCENE if control_room else RESCUE_SCENE
+	if world and world.mode_scene != "":
+		return world.mode_scene
+	return [EXPLORE_SCENE, HIDE_SCENE, TAG_SCENE][play]
 
 func go_to_menu() -> void:
 	came_from_cup = cup
 	if _track_before_cup != null:
 		track = _track_before_cup
 		_track_before_cup = null
+	if track and track.drawing:
+		mode = Mode.DRAW
+		track = _track_before_drawing
 	cup = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
@@ -356,7 +601,17 @@ func quit_clean(exit_code := 0) -> void:
 		scene.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if exit_code == 0 and DisplayServer.get_name() != "headless":
+		# Godot 4.7 can hang forever at exit while shaders still compile in the background (it waits
+		# for jobs that nobody starts any more). Everything is saved by now, so just end the process.
+		OS.kill(OS.get_process_id())
+		return
 	get_tree().quit(exit_code)
+
+## The window's close button and Alt+F4 take the same way out.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_clean()
 
 # --- Devices -------------------------------------------------------------------------------
 

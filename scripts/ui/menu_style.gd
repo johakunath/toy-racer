@@ -9,6 +9,10 @@ const MODE_COLORS: Array[Color] = [
 ]
 ## The "Entdecken" card (second on the mode page).
 const EXPLORE_COLOR := Color("14a89b")
+## The "Einsatz" card (third).
+const RESCUE_COLOR := Color("e0442e")
+## The "Malen" card (fourth).
+const DRAW_COLOR := Color("ec4f98")
 const SHADOW := Color(0.04, 0.07, 0.2, 0.4)
 const GLOW := Color(1.0, 0.85, 0.2, 0.75)
 const FOCUS_SCALE := 1.08
@@ -106,7 +110,11 @@ static func mode_card(icon_name: String, text: String, color: Color, card_size: 
 	var icon := UiKit.icon_rect(icon_name, 190, Color.WHITE)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon)
-	var label := UiKit.label(text, 46, Color.WHITE, 14, color.darkened(0.55))
+	# "Entdecken" is wider than "Pokal": a long word gets smaller letters, it keeps off the edges.
+	var letters := 46
+	while letters > 30 and UiKit.theme().default_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > card_size.x - 44.0:
+		letters -= 1
+	var label := UiKit.label(text, letters, Color.WHITE, 14, color.darkened(0.55))
 	column.add_child(label)
 	button.add_child(column)
 	return button

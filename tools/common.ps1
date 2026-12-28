@@ -39,3 +39,9 @@ function Get-ScriptErrors {
     param([string]$Text)
     return @($Text -split "`r?`n" | Where-Object { $_ -match 'SCRIPT ERROR|Parse Error|Compile Error|Invalid call|Invalid access|Nonexistent function|null instance' })
 }
+
+# Errors the engine reports about something a script did: the race goes on, but a line did nothing.
+function Get-EngineErrors {
+    param([string]$Text)
+    return @([regex]::Matches($Text, '(?m)^(ERROR: .*?)\r?\n +at: .*\n +GDScript backtrace') | ForEach-Object { $_.Groups[1].Value })
+}

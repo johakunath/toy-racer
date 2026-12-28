@@ -27,6 +27,8 @@ const GIFT_ARC := 2.6           ## metres the present climbs in the middle of it
 ## other window of this many seconds to measure what it does, and dad gets an item to give.
 const SMOKE_GAP := 5.0
 const SMOKE_WINDOW := 8.0
+const SMOKE_ROLL_OUT := 1.2        ## seconds after a boost before his speed says anything about the rope
+const SMOKE_PARTS := 24            ## stretches of the track that are compared with each other
 const SMOKE_GIFT_EVERY := 14.0
 
 ## One kid-mode player and his rope.
@@ -53,10 +55,13 @@ var _rope_ticks := 0
 var _race_ticks := 0
 var _reach_ticks := 0       ## smoke: ticks with dad clearly inside the rope's reach
 var _reach_rope_ticks := 0  ## ... and of those, ticks with the rope tied on
-var _towed_sum := 0.0
-var _towed_n := 0
-var _free_sum := 0.0
-var _free_n := 0
+var _pull_sum := 0.0               ## the pull at work on the kid's kart, and the ticks it was looked at
+var _pull_n := 0.0
+var _smoke_pushed_at := -9.0
+var _towed_sum := PackedFloat64Array()
+var _towed_n := PackedFloat64Array()
+var _free_sum := PackedFloat64Array()
+var _free_n := PackedFloat64Array()
 var _gifts_sent := 0
 var _gifts_got := 0
 var _gifts_back := 0
@@ -73,6 +78,8 @@ func _init(track: Track, humans: Array[Racer], huds: Array[PlayerHud]) -> void:
 	_humans = humans
 	_huds = huds
 	_smoke = Game.smoke and Game.smoke_args.get("coop", "0") == "1"
+	for sums: PackedFloat64Array in [_towed_sum, _towed_n, _free_sum, _free_n]:
+		sums.resize(SMOKE_PARTS)
 
 func _ready() -> void:
 	if _humans.size() < 2:
@@ -372,16 +379,33 @@ func _smoke_sample(link: Link) -> void:
 		_reach_ticks += 1
 		if link.connected:
 			_reach_rope_ticks += 1
-	# Skip the start of each window (the kart needs a moment to change speed) and boosts.
-	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or link.kid.kart.is_boosting():
+	if not _smoke_tow_off() and _dad_in_reach(link.kid) and link.strength >= 0.95:
+		# What the pull adds to the kart's own top speed right now, straight from the kart.
+		var with_pull := link.kid.kart.cruise_speed()
+		var tow := link.kid.kart.tow
+		link.kid.kart.tow = 0.0
+		_pull_sum += with_pull / maxf(link.kid.kart.cruise_speed(), 0.1) - 1.0
+		_pull_n += 1.0
+		link.kid.kart.tow = tow
+	# Skip the start of each window (the kart needs a moment to change speed), boosts and the moment
+	# after them: he still rolls faster then, and with rainbows on the road that is every few seconds.
+	if link.kid.kart.is_boosting() or link.kid.kart.giant.on():
+		_smoke_pushed_at = _time
+	if fmod(_time, SMOKE_WINDOW) < 2.0 or link.strength < 0.95 or _time - _smoke_pushed_at < SMOKE_ROLL_OUT:
 		return
-	var ratio := link.kid.kart.speed() / maxf(link.kid.kart.top_speed(), 0.1)
+	# Measured against what the kart would reach without the rope: bricks, pacing and catch-up help
+	# change all the time and would hide the pull.
+	var kart := link.kid.kart
+	var alone := kart.cruise_speed() * (1.0 + kart.catchup) / (1.0 + kart.catchup + kart.tow)
+	var ratio := kart.speed() / maxf(alone, 0.1)
+	# Kept per stretch of road: bends are slower than straights, with or without the rope.
+	var part := int(fposmod(link.kid.progress.distance(), _track.length) / _track.length * SMOKE_PARTS) % SMOKE_PARTS
 	if _smoke_tow_off():
-		_free_sum += ratio
-		_free_n += 1
+		_free_sum[part] += ratio
+		_free_n[part] += 1.0
 	else:
-		_towed_sum += ratio
-		_towed_n += 1
+		_towed_sum[part] += ratio
+		_towed_n[part] += 1.0
 
 ## Smoke: dad drives clearly inside the rope's window ahead of the kid (with a margin, so the
 ## edges of the window, where the rope may lag a tick, do not count).
@@ -401,22 +425,39 @@ func smoke_report() -> bool:
 	if not _smoke:
 		return true
 	var rope_share := float(_rope_ticks) / maxf(_race_ticks, 1.0)
-	var towed := _towed_sum / maxf(_towed_n, 1.0)
-	var free := _free_sum / maxf(_free_n, 1.0)
+	# Mean speeds over the stretches driven both with and without the pull.
+	var towed := 0.0
+	var free := 0.0
+	var both := 0.0
+	for part in SMOKE_PARTS:
+		var weight := minf(_towed_n[part], _free_n[part])
+		if weight >= 10.0:
+			towed += weight * _towed_sum[part] / _towed_n[part]
+			free += weight * _free_sum[part] / _free_n[part]
+			both += weight
+	towed /= maxf(both, 1.0)
+	free /= maxf(both, 1.0)
 	var reach_share := float(_reach_ticks) / maxf(_race_ticks, 1.0)
 	var tied_in_reach := float(_reach_rope_ticks) / maxf(_reach_ticks, 1.0)
 	print("SMOKE COOP dad_in_reach=%.0f%% rope_tied_in_reach=%.0f%%" % [100.0 * reach_share, 100.0 * tied_in_reach])
-	print("SMOKE COOP rope=%.0f%% kid_speed_towed=%.3f kid_speed_without_pull=%.3f gain=%+.1f%% gifts_sent=%d gifts_arrived=%d gifts_back=%d gifts_used=%d" % [
-		100.0 * rope_share, towed, free, 100.0 * (towed / maxf(free, 0.01) - 1.0), _gifts_sent, _gifts_got, _gifts_back, _gifts_used])
-	# The speed gain is printed but not required: the catch-up help already keeps the kid close,
-	# so the measured gain swings between about -5 and +15 % from run to run (1 Dec 2026: six
-	# runs gave -4.7 to +15.4 %). Required: the rope connects, it does not clearly slow him down
-	# (more than 10 % would be outside that noise), and the gifts arrive.
+	var pull := _pull_sum / maxf(_pull_n, 1.0)
+	print("SMOKE COOP pull=+%.1f%% of top speed over %d ticks" % [100.0 * pull, int(_pull_n)])
+	print("SMOKE COOP rope=%.0f%% kid_speed_towed=%.3f kid_speed_without_pull=%.3f gain=%+.1f%% compared=%.0f gifts_sent=%d gifts_arrived=%d gifts_back=%d gifts_used=%d" % [
+		100.0 * rope_share, towed, free, 100.0 * (towed / maxf(free, 0.01) - 1.0), both, _gifts_sent, _gifts_got, _gifts_back, _gifts_used])
+	# Speed: the same stretches of road with and without the pull. That is only a fair comparison when
+	# nothing else pushes him now and then, so the check gives everybody the same harmless item
+	# ("--item=bubble"; 26 Dec 2026, 16 seeds: +3.0 to +6.4 %, 503 to 2160 samples; with a rope that
+	# does not pull, 13 seeds: at most +1.8 % where 400 samples or more were compared). With all items a
+	# rainbow or a giant outweighs the rope (one seed: -7 % on the very race that has +5 % with
+	# bubbles), there he only may not be slowed down a lot.
 	# The rope is judged where it should work: whenever the test dad is in reach it must be tied on.
 	# How long the test dad manages to stay in reach depends on the run (items, catch-up), so it
 	# only needs to be long enough to measure (1 Dec 2026: one seed in seven had him behind the
 	# kid for most of the race, rope 38 %, under the old 40 % rule).
-	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and _towed_n > 100 and _free_n > 100 and towed > free * 0.9 \
+	var towed_enough := both < 100.0 or towed > free * 0.85
+	if Game.smoke_args.get("item") == "bubble":
+		towed_enough = both >= 400.0 and towed > free * 1.025
+	var ok := reach_share > 0.15 and tied_in_reach > 0.9 and pull > 0.03 and _pull_n > 300.0 and towed_enough \
 		and _gifts_sent >= 2 and _gifts_got + _gifts_back >= _gifts_sent - 1  # every present lands somewhere
 	if not ok:
 		print("SMOKE   co-op help did not work (rope, pull or gifts)")

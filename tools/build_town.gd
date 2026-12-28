@@ -52,7 +52,7 @@ const BLOCK_TOP := 0.6          ## the river's invisible no-drive block: as high
 ## Drive-in buildings: [kind, centre (x, z), yaw (radians; the open side faces +z turned by yaw)].
 const FIRE_STATION := [Vector2(15, 48), 0.17]   ## straddles the south street, open both ends
 const SHOP := [Vector2(-62, 70), -0.45]          ## door toward the west street
-const CAR_WASH := [Vector2(104, -3), 1.12]       ## straddles the east street
+const CAR_WASH := [Vector2(104, -2.3), 1.985]   ## straddles the east street
 const CAR_PARK := [Vector2(-74, 34), 0.0]        ## up the spiral tower west of it onto the roof
 const PAINT_SHOP := [Vector2(6, -42.5), 1.666]   ## straddles the north street: drive through, new colour
 const CAR_PARK_SIZE := 22.0
@@ -82,6 +82,23 @@ const HOUSES := [
 	["kindergarten", Vector2(-100, -88), Vector3(12, 9, 12), 0.6],
 ]
 const POND := [Vector2(98, 98), 10.0]
+## No trees here: the buildings that come as models (TownLandmarks) and the lawn in front of them,
+## where the Kiez-Einsatz's jobs play. [middle, radius]
+const CLEAR := [[Vector2(-86, -7), 14.0], [Vector2(30, -24), 15.0], [Vector2(35, -4), 15.0], [Vector2(-79, -73), 16.0], [Vector2(-60, -71), 15.0],
+	[Vector2(-70, -88), 7.0], [Vector2(74, 76), 9.0], [Vector2(69, 90), 14.0], [Vector2(-12, 50), 8.0], [Vector2(-7, 65), 11.0],
+	# The Kiez-Einsatz: the cat's tree, the ducks' crossing and pond, the T-Rex with toothache.
+	[Vector2(73, 25), 12.0], [Vector2(72, 35), 10.0], [Vector2(-7, 82), 11.0], [Vector2(-28, 85), 7.0], [Vector2(-20, -63), 13.0], [Vector2(-7, -58), 11.0],
+	# The yard's evening: the rockfall at the foot of the hill, the bus in the mud, the hungry bin lorry.
+	[Vector2(47, -64), 15.0], [Vector2(52, -53), 11.0], [Vector2(38, 62), 14.0], [Vector2(32, 66), 9.0], [Vector2(-84, 52), 12.0], [Vector2(-86, 60), 9.0],
+	# The helpers' third evening: the rocket, the brachiosaurus with a cold, the lost teddy.
+	[Vector2(-56, -2), 16.5], [Vector2(-53, 12), 9.0], [Vector2(106, -27), 16.0], [Vector2(-11, 13), 13.0],
+	# Their fourth evening: the traffic light, the foam before the car wash, the pteranodon's rock.
+	[Vector2(12, 36), 11.0], [Vector2(11, 21), 12.0], [Vector2(90, 3), 13.0], [Vector2(78, 9), 11.0], [Vector2(107, -73), 9.0],
+	# The building site on the bank, seen from over the river.
+	[Vector2(-3, -24.5), 15.0], [Vector2(-1, -10), 13.0],
+	# The dinosaurs' evening: the egg's street and its nest, the triceratops on the rails, the brachiosaurus as a slide.
+	[Vector2(-6, 97), 9.0], [Vector2(-33, 49), 9.0], [Vector2(13, 98), 9.0], [Vector2(33, 98), 9.0], [Vector2(23, 84), 9.0], [Vector2(23, 111), 7.0],
+	[Vector2(-71, -10), 17.0], [Vector2(-50, -10), 12.0]]
 ## The castle hill: middle, radius, height, flat top radius (smooth, at most ~28 % steep).
 const HILL := [Vector2(88, -78), 40.0, 5.5, 9.5]
 ## The winding road up the hill (painted on it; the whole hill is drivable).
@@ -92,6 +109,8 @@ const HILL_ROAD := [Vector2(62, -42), Vector2(70, -50), Vector2(90, -47), Vector
 const TUNNEL_Z := Vector2(-93.0, -81.0)
 const PORTAL_X := Vector2(73.0, 103.0)
 const TUNNEL_HEIGHT := 3.6
+## Trees in front of the station's big plain roof, behind the T-Rex with toothache.
+const SCREEN_TREES := [Vector2(-29, -75.5), Vector2(-22, -76.5), Vector2(-15, -75.5), Vector2(-8, -74)]
 ## The toy train's rail: a closed loop round the town and through the tunnel (z = -91 inside).
 const RAIL := [Vector2(52, -91), Vector2(88, -91), Vector2(126, -91), Vector2(133, -82), Vector2(134, -58),
 	Vector2(134, 0), Vector2(134, 60), Vector2(130, 96), Vector2(114, 104), Vector2(40, 104), Vector2(-40, 104),
@@ -121,6 +140,8 @@ const C_GRASS := Color("4cbd4a")
 const C_STREET := Color("5a5d6b")
 const C_LINE := Color("f4f6fb")
 const C_CURB := Color("c9ced8")
+const C_PAVE := Color("d8cdb8")        ## paving stones, two shades
+const C_PAVE_2 := Color("cdc3af")
 const C_WATER := Color("3a9ff0")
 const C_WATER_LIGHT := Color("7cc4ff")
 const C_BANK := Color("e8d39a")
@@ -152,8 +173,8 @@ func _process(_delta: float) -> bool:
 	_root.set_meta("room_lo", LO)
 	_root.set_meta("room_hi", HI)
 	var center := Vector3((LO.x + HI.x) * 0.5, 0, (LO.y + HI.y) * 0.5)
-	TrackBuildCommon.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, center, Vector3(HI.x - LO.x, 0, HI.y - LO.y))
-	TrackBuildCommon.add_ground_collider(_root)
+	TrackKit.add_atmosphere(_root, Atmosphere.Look.SUNNY_DAY, center, Vector3(HI.x - LO.x, 0, HI.y - LO.y))
+	TrackKit.add_ground_collider(_root)
 	(_root.get_node("Ground") as Node).add_to_group(&"drive", true)
 	_parts = ToyParts.new(0.55, 0.3)
 	_ground_st = SurfaceTool.new()
@@ -169,6 +190,8 @@ func _process(_delta: float) -> bool:
 		var line := _smooth(street, 1.0)
 		_street(line)
 		_find_bridges(line, river)
+	for street: Array in STREETS:
+		_pavement(_smooth(street, 1.0))
 	_roundabout()
 	for b in _bridges:
 		_bridge(b)
@@ -184,6 +207,7 @@ func _process(_delta: float) -> bool:
 	_pond()
 	_border()
 	_trees()
+	TownQuarters.add_to(_root, self)
 	var life := TownLife.new()
 	life.name = "TownLife"
 	life.fountain = Vector3(ROUNDABOUT.x, 0.0, ROUNDABOUT.y)
@@ -362,6 +386,18 @@ func _street(line: PackedVector2Array) -> void:
 	_band(line, STREET_HALF, STREET_HALF + 0.4, 0.05, func(_k: int) -> Color: return C_CURB)
 	_band(line, -STREET_HALF, STREET_HALF, 0.04, func(_k: int) -> Color: return C_STREET)
 	_band(line, -0.12, 0.12, 0.045, func(k: int) -> Color: return C_LINE if k % 4 < 2 else Color.TRANSPARENT)
+
+## Paving stones on both sides, but not on the bridges, the castle hill or the way into the tunnel.
+func _pavement(line: PackedVector2Array) -> void:
+	for side: float in [-1.0, 1.0]:
+		_band(line, side * (STREET_HALF + 0.4), side * (STREET_HALF + 2.6), 0.028, func(k: int) -> Color:
+			var p := line[k] + _dir(line, k).orthogonal() * side * 5.0
+			for b in _bridges:
+				if (b["at"] as Vector2).distance_to(line[k]) < BRIDGE_LENGTH * 0.5:
+					return Color.TRANSPARENT
+			if _hill_h(p) > 0.02 or (p.x > 46.0 and p.y < -78.0):
+				return Color.TRANSPARENT
+			return C_PAVE if k % 2 else C_PAVE_2)
 
 ## Where a street line crosses the river: a bridge (centre, direction along the street).
 func _find_bridges(street: PackedVector2Array, river: PackedVector2Array) -> void:
@@ -1045,6 +1081,9 @@ func _castle(c: Vector3) -> void:
 
 ## Is (x, z) clear of streets, the river, buildings and the pond? For trees.
 func _open(p: Vector2, r: float) -> bool:
+	for spot: Array in CLEAR + TownQuarters.CLEAR:
+		if (spot[0] as Vector2).distance_to(p) < float(spot[1]) + r:
+			return false
 	if _hill_h(p) > 0.05:
 		return false
 	for k in RAIL.size():
@@ -1082,29 +1121,33 @@ func _open(p: Vector2, r: float) -> bool:
 	return true
 
 func _trees() -> void:
+	for p: Vector2 in SCREEN_TREES:
+		_tree(p, 2.6, 10.5, C_HEDGE)
 	var placed := 0
 	for attempt in 900:
 		var p := Vector2(_rand(LO.x + 4, HI.x - 4), _rand(LO.y + 4, HI.y - 4))
 		var r := _rand(1.4, 2.2)
 		if not _open(p, r + 1.0):
 			continue
-		var c := Vector3(p.x, 0, p.y)
-		var h := _rand(5.0, 8.0)
-		_parts.cylinder(c + Vector3(0, h * 0.3, 0), 0.4, 0.5, h * 0.6, C_WOOD_DARK)
-		_parts.ball(c + Vector3(0, h * 0.75, 0), Vector3(r * 1.5, r * 1.4, r * 1.5), C_HEDGE if placed % 3 else C_GREEN)
-		_parts.ball(c + Vector3(r * 0.5, h * 0.9, 0.2), Vector3(r, r, r), C_GREEN)
-		var shape := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.6
-		cyl.height = 4.0
-		shape.shape = cyl
-		shape.position = c + Vector3(0, 2.0, 0)
-		_solids.add_child(shape)
-		shape.owner = _root
+		_tree(p, r, _rand(5.0, 8.0), C_HEDGE if placed % 3 else C_GREEN)
 		placed += 1
 		if placed >= 70:
 			break
 	print("trees: %d" % placed)
+
+func _tree(p: Vector2, r: float, h: float, color: Color) -> void:
+	var c := Vector3(p.x, 0, p.y)
+	_parts.cylinder(c + Vector3(0, h * 0.3, 0), 0.4, 0.5, h * 0.6, C_WOOD_DARK)
+	_parts.ball(c + Vector3(0, h * 0.75, 0), Vector3(r * 1.5, r * 1.4, r * 1.5), color)
+	_parts.ball(c + Vector3(r * 0.5, h * 0.9, 0.2), Vector3(r, r, r), C_GREEN)
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.6
+	cyl.height = 4.0
+	shape.shape = cyl
+	shape.position = c + Vector3(0, 2.0, 0)
+	_solids.add_child(shape)
+	shape.owner = _root
 
 # --- Markers, meshes, pads ------------------------------------------------------------------
 

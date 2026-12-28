@@ -39,6 +39,10 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 	# behind the entry, and that must not make it look like it fell back (places, catch-up).
 	if not kart.riding():
 		progress.update(kart.ground_position(), kart.forward())
+	elif kart.ride is TubeRide:
+		# Down a tube slide the place moves on along the road beside it.
+		progress.index = track.index_at((kart.ride as TubeRide).line_s())
+		progress.lateral = 0.0
 	# Over a jump ramp's lip: the kart takes off.
 	var s := progress.s()
 	if racing:
@@ -59,6 +63,14 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 				kart.start_ride(ride)
 				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
 					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
+		# At a tube slide's mouth: whoever drives on its side slides down inside.
+		for tube in track.tubes:
+			var ahead := fposmod(s - float(tube["from"]), track.length)
+			var before := fposmod(_last_s - float(tube["from"]), track.length)
+			if ahead < 5.0 and before > track.length - 5.0 and not kart.riding() and TubeRide.takes(tube, progress.lateral):
+				kart.start_ride(TubeRide.from_tube(tube, progress.lateral))
+				if kart.riding() and not kart.ride_ended.is_connected(_on_ride_ended):
+					kart.ride_ended.connect(_on_ride_ended, CONNECT_ONE_SHOT)
 		if kart.in_ramp_air():
 			# Fly along the road, drifting back toward it when near a wall.
 			var safe := track.half_width - 1.8
@@ -74,12 +86,21 @@ func tick(track: Track, racing: bool, delta: float) -> void:
 func _on_ride_ended() -> void:
 	progress.update(kart.ground_position(), kart.forward())
 
+## How many laps (or parts of the way) the HUD counts.
+func display_laps() -> int:
+	return stages if stages > 0 else laps
+
 ## Laps of this race, set by the race (kept here so test tools can load this script
 ## before the Game autoload exists).
 var laps := 3
+## On a track from A to B the HUD counts parts of the way instead of laps (0: laps).
+var stages := 0
 
 ## Lap shown to the player: 1 on the first lap.
 func display_lap() -> int:
+	if stages > 0:
+		var share := progress.distance() / progress.track.finish_s
+		return stages if progress.laps_done() >= laps else clampi(int(share * stages) + 1, 1, stages)
 	return clampi(progress.lap + 1, 1, laps)
 
 func note_lap(race_time: float) -> void:

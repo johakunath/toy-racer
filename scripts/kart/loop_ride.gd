@@ -90,5 +90,9 @@ func view(u: float) -> Array[Vector3]:
 	var eye := center + (-start.basis.x) * view_side * maxf(radius * 2.6, shift * 0.9) + start.basis.y * 1.2 - start.basis.z * radius * 0.6
 	return [eye, center.lerp(pose(u).origin, 0.35)]
 
+## The share of the ride at which the driver cheers (upside down at the top).
+func cheer_at() -> float:
+	return lead_share() + 0.4 * (1.0 - lead_share())
+
 func exit_transform() -> Transform3D:
 	return Transform3D(start.basis, start.origin + start.basis.z * shift + start.basis.x * side_offset)

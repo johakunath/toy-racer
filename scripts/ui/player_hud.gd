@@ -16,6 +16,9 @@ var _place: Label
 var _lap_box: Control
 var _lap: Label
 var _time: Label
+var ghost: Ghost                  ## time trial: the ghost to beat (Race sets it)
+var _ghost_row: HBoxContainer
+var _ghost_gap: Label
 var _item: TextureRect
 var _item_back: Panel
 var _roulette := 0.0             ## seconds of item roulette left
@@ -75,12 +78,12 @@ func setup(p_racer: Racer, mode: int, total_racers: int, all_racers: Array[Racer
 	_lap_box = HBoxContainer.new()
 	_lap_box.add_theme_constant_override("separation", 10)
 	_lap_box.add_child(UiKit.icon_rect("flag", 72, Color.WHITE))
-	_lap = UiKit.label("1/%d" % Game.race_laps(), 64, Color.WHITE, 16, UiKit.INK)
+	_lap = UiKit.label("1/%d" % racer.display_laps(), 64, Color.WHITE, 16, UiKit.INK)
 	_lap_box.add_child(_lap)
 	if racer.control_mode == Game.ControlMode.KID:
 		# Dots instead of numbers: one dot per lap, filled when he is on it or past it.
 		_lap.visible = false
-		for i in Game.race_laps():
+		for i in racer.display_laps():
 			var dot := Panel.new()
 			dot.custom_minimum_size = Vector2(44, 44)
 			dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -96,6 +99,17 @@ func setup(p_racer: Racer, mode: int, total_racers: int, all_racers: Array[Racer
 	UiKit.pin(_time, Control.PRESET_CENTER_TOP, Vector2(-130, 40), Vector2(260, 0))
 	_time.visible = mode == Game.Mode.TIME_TRIAL or (mode == Game.Mode.RACE and racer.control_mode == Game.ControlMode.FULL)
 	add_child(_time)
+	# Time trial: how far behind or ahead of the ghost, green when ahead.
+	_ghost_row = HBoxContainer.new()
+	_ghost_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ghost_row.add_theme_constant_override("separation", 10)
+	_ghost_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ghost_row.add_child(UiKit.icon_rect("ghost", 52, Color(0.8, 0.94, 1.0)))
+	_ghost_gap = UiKit.label("", 44, Color.WHITE, 12, UiKit.INK)
+	_ghost_row.add_child(_ghost_gap)
+	UiKit.pin(_ghost_row, Control.PRESET_CENTER_TOP, Vector2(-130, 116), Vector2(260, 0))
+	_ghost_row.visible = false
+	add_child(_ghost_row)
 
 	# Race order as a column of faces, left edge under the place.
 	if mode == Game.Mode.RACE and _all.size() > 1:
@@ -198,10 +212,15 @@ func refresh(race_time: float, delta: float) -> void:
 		_lap_shown = lap
 		for i in _lap_dots.size():
 			_lap_dots[i].add_theme_stylebox_override("panel", UiKit.box(UiKit.SUN if i < lap else Color(1, 1, 1, 0.35), 22, UiKit.INK, 4))
-		_lap.text = "%d/%d" % [lap, Game.race_laps()]
+		_lap.text = "%d/%d" % [lap, racer.display_laps()]
 	_place_faces(delta)
 	if _time.visible:
 		_time.text = UiKit.format_time(racer.finish_time if racer.finished else race_time)
+	if ghost and ghost.run and race_time > 2.0:
+		_ghost_row.visible = true
+		if not racer.finished:
+			_ghost_gap.text = "%s%.1f" % ["+" if ghost.gap >= 0.05 else "-" if ghost.gap <= -0.05 else "", absf(ghost.gap)]
+			_ghost_gap.add_theme_color_override("font_color", Color("7dff8a") if ghost.gap < 0.0 else Color.WHITE)
 	if _item_back.visible:
 		if _roulette > 0.0:
 			_roulette -= delta

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KartDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/kart_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/karts/bagger.glb" id="2"]
+[ext_resource type="AudioStream" path="res://assets/kenney_racing/audio/engine.ogg" id="3"]
+
+[resource]
+script = ExtResource("1")
+missions_only = true
+ai_can_use = false
+horn_trick = 7
+id = "bagger"
+display_name = "Bagger"
+sort_order = 50
+model_scene = ExtResource("2")
+seat_position = Vector3(0, 0.51, -0.03)
+seat_scale = 1.05
+engine_sound = ExtResource("3")
+horn_pitch = 0.7

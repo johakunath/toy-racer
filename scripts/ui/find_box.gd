@@ -15,7 +15,11 @@ void fragment() {
 var _icons: Array[TextureRect] = []
 var _slots: Array[Panel] = []
 
-func _init() -> void:
+var _ids: Array[String] = []
+
+## `ids`: this world's lost things, in the order of their slots.
+func _init(ids: Array[String]) -> void:
+	_ids = ids
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var row := HBoxContainer.new()
@@ -38,7 +42,7 @@ func _init() -> void:
 	add_child(panel)
 	var shader := Shader.new()
 	shader.code = _SILHOUETTE
-	for thing_id in LostThing.IDS:
+	for thing_id in _ids:
 		var slot := Panel.new()
 		slot.custom_minimum_size = Vector2(SLOT, SLOT)
 		slot.add_theme_stylebox_override("panel", UiKit.box(Color("fff3dc"), 18))
@@ -58,13 +62,15 @@ func _init() -> void:
 		_icons.append(icon)
 		_slots.append(slot)
 
-## A thing is found: its picture lights up with a bounce.
-func fill(thing_id: String) -> void:
-	var i := LostThing.IDS.find(thing_id)
+## A thing is found: its picture lights up, with a bounce when it is new.
+func fill(thing_id: String, bounce := true) -> void:
+	var i := _ids.find(thing_id)
 	if i < 0:
 		return
 	(_icons[i].material as ShaderMaterial).set_shader_parameter("lit", true)
 	_slots[i].add_theme_stylebox_override("panel", UiKit.box(Color("fff8c8"), 18, Color("ffd23f"), 5))
+	if not bounce:
+		return
 	var tween := create_tween()
 	_icons[i].scale = Vector2.ONE * 0.3
 	tween.tween_property(_icons[i], "scale", Vector2.ONE * 1.35, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -72,7 +78,7 @@ func fill(thing_id: String) -> void:
 
 ## A friend's thing is on its way: its slot wobbles in the carrier's colour.
 func carrying(thing_id: String, color: Color) -> void:
-	var i := LostThing.IDS.find(thing_id)
+	var i := _ids.find(thing_id)
 	if i < 0:
 		return
 	_slots[i].add_theme_stylebox_override("panel", UiKit.box(Color("fff3dc"), 18, color, 6))

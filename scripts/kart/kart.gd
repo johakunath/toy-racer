@@ -9,6 +9,8 @@ signal honked
 signal item_changed(item: int)
 ## The kart used a tickle bubble: the race picks the target and flies the bubble.
 signal tickle_thrown
+## The kart used a rainbow: the race lays it on the road behind it (RainbowRoad).
+signal rainbow_started
 signal bricks_changed(count: int)
 signal spark_tier_changed(tier: int)
 ## A request for controller vibration (only human karts on a pad listen to it).
@@ -18,7 +20,7 @@ signal ride_ended  ## dropped off a looping (LoopRide)
 const BASE_DRIVE := 100.0        ## kit value: ball spin-up per unit of throttle
 const BASE_TOP_SPEED := 12.5     ## m/s reached at speed multiplier 1.0
 const STEER_RATE := 4.0          ## rad/s at full steer
-const SPHERE_OFFSET := 0.65      ## visible kart sits this far below the ball centre
+const BALL := 0.5                ## radius of the rolling ball
 const DRIFT_STEER := 1.45
 const STEER_RESPONSE := 7.0      ## how fast the steering reaches its target (1/s)
 const GRIP := 0.85               ## 1 = drives on rails, 0 = the kit's free-rolling ball
@@ -50,6 +52,7 @@ const SPRING_JUMP := 5.5         ## m/s straight up
 const TRIPLE_TURBO_CHARGES := 3  ## a triple turbo fires three turbos, one per press
 ## Jump ramps: at the lip the kart is thrown up and floats a little, about 1 s in the air at
 ## Kid speed, with a barrel roll of the picture (never the physics ball) and a landing boost.
+const LIP_GRACE := 0.08          ## seconds off the ground at a jump's lip that still count as on it
 const RAMP_LAUNCH_UP := 6.0      ## m/s straight up at the lip (at RAMP_FULL_SPEED or faster)
 const RAMP_FULL_SPEED := 8.0     ## m/s; slower karts get a smaller hop (down to half)
 const RAMP_AIR_GRAVITY := 1.0    ## gravity scale in the air after a ramp (the ball's normal: 1.5)
@@ -85,6 +88,7 @@ var intent := Intent.new()
 var frozen := true               ## true until the countdown ends
 var class_factor := 1.0          ## speed class: Game.SPEED_FACTOR
 var pace := 1.0                  ## AI pacing
+var sits := BALL + 0.15          ## the visible kart is this far below the ball's middle (tracks draw their road 0.15 m low)
 var catchup := 0.0               ## 0..0.3 extra top speed for a kid who is behind
 var tow := 0.0                   ## 0..0.12 extra top speed from the magic rope behind dad (CoopHelp)
 var engine_db_offset := 0.0      ## AI karts are quieter
@@ -94,6 +98,8 @@ var has_item: bool:
 		return item != Items.NONE
 ## Set by the race: returns the item this kart gets from a star (Items.pick with its odds).
 var item_picker := Callable()
+var giant: Giant                 ## the item "Riese": grown to nearly twice its size
+var rainbow_boosts := 0          ## how often a rainbow on the road gave it a push (the checks report it)
 var wobbles := 0                 ## how often the kart was tickled (the checks report it)
 var bricks := 0                  ## held now (0..MAX_BRICKS)
 var bricks_picked := 0           ## picked up this race (for the family jar)
@@ -109,6 +115,7 @@ var auto_trick := false
 var tricks := 0                  ## landed tricks (the checks report them)
 var ramp_jumps := 0              ## launches off a jump ramp (the checks report them)
 var loops_ridden := 0            ## auto loopings ridden (the checks report them)
+var tubes_ridden := 0            ## tube slides ridden (TubeRide)
 var ride: LoopRide               ## riding a looping right now (no physics, no steering)
 var best_air := 0.0              ## longest time in the air, seconds (the checks report it)
 var items_got := 0               ## items picked up from stars (the checks report them)
@@ -137,6 +144,7 @@ var _boost_strength := 0.0
 var _boost_target := 0.0
 var boost_time := 0.0            ## seconds spent boosting (smoke tests report it)
 var _flames: Array[GPUParticles3D] = []  ## one, or one per exhaust pipe
+var _fx: KartFx  ## none in headless runs
 var _rumble: AudioStreamPlayer3D
 var on_kerb := false             ## set by the assist; plays the kerb rumble         ## m/s the kart is pushed to while boosting
 var _drift_time := 0.0
@@ -166,7 +174,11 @@ var _normal := Vector3.UP
 var _marker_time := 0.0
 var _placed := false
 
+var _grip: PhysicsMaterial  ## kept while the ball is slippery (set_slippery)
+
 func _ready() -> void:
+	giant = Giant.new(self)
+	add_child(giant)
 	sphere.body_entered.connect(_on_sphere_body_entered)
 	_ground_gravity = sphere.gravity_scale
 	sparkles.emitting = false
@@ -176,7 +188,7 @@ func _ready() -> void:
 	_build_shield()
 	var high := AudioStreamPlayer3D.new()
 	high.name = "EngineHigh"
-	high.stream = _looped(load("res://assets/sfx/engine_high.wav") as AudioStreamWAV)
+	high.stream = LoopSound.of("engine_high")
 	high.bus = &"Engines"
 	high.volume_db = -60.0
 	high.max_distance = 45.0
@@ -197,15 +209,12 @@ func _ready() -> void:
 	container.add_child(_spark_sound)
 	_rumble = AudioStreamPlayer3D.new()
 	_rumble.name = "RumbleSound"
-	var rumble_stream := load("res://assets/sfx/rumble.wav") as AudioStreamWAV
-	rumble_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	rumble_stream.loop_begin = 0
-	rumble_stream.loop_end = int(rumble_stream.get_length() * rumble_stream.mix_rate)
-	_rumble.stream = rumble_stream
+	_rumble.stream = LoopSound.of("rumble")
 	_rumble.bus = &"Effects"
 	_rumble.volume_db = -80.0
 	_rumble.max_distance = 30.0
 	container.add_child(_rumble)
+	_fx = KartFx.attach(self)
 
 # --- Setup ---------------------------------------------------------------------------------
 
@@ -235,8 +244,15 @@ func set_marker_color(color: Color) -> void:
 	marker.material_override = mat
 	marker.visible = true
 
+## An open world may draw its floor at another height than the tracks: its meta "floor_y", or the
+## town builder's streets. Without this the tyres would stand in the ground. Call before place().
+func stand_in(world: Node3D) -> void:
+	sits = BALL - float(world.get_meta("floor_y", 0.03 if world.has_node("GroundMesh") else -0.15))
+
 ## Put the kart on the ground at a transform (+Z = forward) and stop it.
 func place(xform: Transform3D) -> void:
+	set_slippery(false)
+	giant.stop()
 	if ride:
 		ride = null
 		sphere.freeze = false
@@ -245,7 +261,7 @@ func place(xform: Transform3D) -> void:
 	sphere.angular_velocity = Vector3.ZERO
 	sphere.global_position = xform.origin + Vector3(0, 0.5, 0)
 	container.global_basis = xform.basis.orthonormalized()
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 	_prev_position = container.position
 	linear_speed = 0.0
@@ -287,7 +303,7 @@ func speed() -> float:
 func speed_multiplier() -> float:
 	var stat := kart_def.top_speed if kart_def else 1.0
 	var boost := 0.0 if _boost_capped() else _boost_factor()
-	return class_factor * stat * pace * (1.0 + catchup + tow) * (1.0 + boost) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
+	return class_factor * stat * pace * (1.0 + catchup + tow) * (1.0 + giant.more_speed()) * (1.0 + boost) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
 
 ## Turn rate in rad/s at full steer.
 func steer_rate() -> float:
@@ -300,7 +316,7 @@ func top_speed() -> float:
 ## The speed the kart reaches by itself right now, in m/s: top speed with pacing, catch-up,
 ## the magic rope and bricks, but without a boost. Boost targets and caps are measured from it.
 func cruise_speed() -> float:
-	return top_speed() * pace * (1.0 + catchup + tow) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
+	return top_speed() * pace * (1.0 + catchup + tow) * (1.0 + giant.more_speed()) * (1.0 + (bricks * BRICK_SPEED if brick_bonus else 0.0))
 
 func is_boosting() -> bool:
 	return _boost_left > 0.0
@@ -396,7 +412,7 @@ const FLAMES_AT := Vector3(0, 0.35, -0.55)  ## for models without exhaust marker
 func _build_flames() -> void:
 	var flames := GPUParticles3D.new()
 	flames.name = "BoostFlames"
-	flames.amount = 48
+	flames.amount = 30  # embers round the jets (KartFx)
 	flames.lifetime = 0.35
 	flames.fixed_fps = 60
 	flames.emitting = false
@@ -404,14 +420,14 @@ func _build_flames() -> void:
 	flames.position = FLAMES_AT
 	var process := ParticleProcessMaterial.new()
 	process.direction = Vector3(0, 0.15, -1)
-	process.spread = 12.0
+	process.spread = 16.0
 	process.initial_velocity_min = 3.0
 	process.initial_velocity_max = 5.0
 	process.gravity = Vector3.ZERO
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	process.emission_sphere_radius = 0.12
-	process.scale_min = 0.6
-	process.scale_max = 1.0
+	process.scale_min = 0.25
+	process.scale_max = 0.55
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0.15))
@@ -419,7 +435,7 @@ func _build_flames() -> void:
 	shrink_tex.curve = shrink
 	process.scale_curve = shrink_tex
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.85, 0.2, 1.0))
+	ramp.set_color(0, Color(1.0, 0.7, 0.12, 0.7))
 	ramp.add_point(0.35, Color(1.0, 0.4, 0.05, 0.95))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.5, 1.0, 0.0))
 	var ramp_tex := GradientTexture1D.new()
@@ -444,6 +460,8 @@ func _place_flames() -> void:
 	var pipes := visual.exhausts()
 	if pipes.size() < 2 or _flames.is_empty():
 		return
+	if _fx:
+		_fx.place_jets(pipes)
 	while _flames.size() < pipes.size():
 		var more := _flames[0].duplicate() as GPUParticles3D
 		container.add_child(more)
@@ -451,7 +469,7 @@ func _place_flames() -> void:
 	(_flames[0].process_material as ParticleProcessMaterial).emission_sphere_radius = 0.04
 	(_flames[0].draw_pass_1 as QuadMesh).size = Vector2(0.42, 0.42)
 	for i in _flames.size():
-		_flames[i].amount = 28
+		_flames[i].amount = 18
 		_flames[i].position = pipes[i]
 
 func _set_flames(on: bool) -> void:
@@ -498,9 +516,15 @@ func start_ride(p_ride: LoopRide) -> void:
 	drifting = false
 	_drift_time = 0.0
 	_set_spark_tier(0)
-	loops_ridden += 1
+	if ride is TubeRide:
+		tubes_ridden += 1
+	else:
+		loops_ridden += 1
 	rumble_requested.emit(0.2, 0.4, 0.15)
-	UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
+	if ride is TubeRide and (ride as TubeRide).tube.has("flip"):
+		UiKit.play(self, "boing", -3.0)
+	else:
+		UiKit.play(self, "magic_rope", -6.0)  # the click of the rail
 
 func riding() -> bool:
 	return ride != null
@@ -512,11 +536,11 @@ func _ride_step(delta: float) -> void:
 	var u := minf(ride.time, 1.0)
 	var xform := ride.pose(u)
 	container.global_transform = xform
-	sphere.global_position = xform.origin + xform.basis.y * SPHERE_OFFSET
+	sphere.global_position = xform.origin + xform.basis.y * sits
 	raycast.position = sphere.position
 	linear_velocity = (container.position - _prev_position) / delta
 	_prev_position = container.position
-	var top := ride.lead_share() + 0.4 * (1.0 - ride.lead_share())
+	var top := ride.cheer_at()
 	if visual.driver and u > top and u - delta / ride.seconds <= top:
 		visual.driver.hop(1.2)  # upside down at the top: hooray
 	_effect_engine(delta)
@@ -528,8 +552,8 @@ func _ride_step(delta: float) -> void:
 	ride = null
 	sphere.freeze = false
 	container.global_basis = out.basis
-	sphere.global_position = out.origin + Vector3(0, SPHERE_OFFSET, 0)
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	sphere.global_position = out.origin + Vector3(0, sits, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 	_prev_position = container.position
 	sphere.linear_velocity = out.basis.z * LoopRide.EXIT_SPEED
@@ -543,7 +567,8 @@ func _ride_step(delta: float) -> void:
 
 ## Thrown up at a jump ramp's lip (the racer calls this as the kart crosses it).
 func ramp_launch() -> void:
-	if frozen or not colliding or _ramp_air:
+	# A fast kart can lift off the lip a frame or two before the racer sees it cross: that counts.
+	if frozen or _ramp_air or (not colliding and _air_time > LIP_GRACE):
 		return
 	var up := RAMP_LAUNCH_UP * clampf(speed() / RAMP_FULL_SPEED, 0.5, 1.0)
 	sphere.linear_velocity.y = maxf(sphere.linear_velocity.y, up)
@@ -611,11 +636,25 @@ func use_item() -> void:
 			impact_sound.play()
 		Items.TICKLE:
 			tickle_thrown.emit()
+		Items.GIANT:
+			giant.start()
+		Items.RAINBOW:
+			boost(1.2, 0.3)
+			rainbow_started.emit()
+
+## On a rainbow in the road (the race calls this while the kart is on it).
+func rainbow_push() -> void:
+	if _boost_left > 0.12:
+		return
+	rainbow_boosts += 1
+	boost(0.7, 0.28)
+	_spark_sound.pitch_scale = 1.0 + 0.12 * (rainbow_boosts % 6)
+	_spark_sound.play()
 
 ## Hit by a tickle bubble: a shield pops, a superstar shrugs it off, otherwise the kart spins
-## round twice with a giggle and loses only a little speed.
+## round twice with a giggle and loses only a little speed. A giant does not even notice.
 func wobble() -> void:
-	if _star_left > 0.0:
+	if _star_left > 0.0 or giant.on():
 		return
 	if _shield_left > 0.0:
 		_shield_left = 0.0
@@ -660,15 +699,9 @@ func _build_shield() -> void:
 	var sphere_mesh := SphereMesh.new()
 	sphere_mesh.radius = 1.1
 	sphere_mesh.height = 2.0
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.55, 0.8, 1.0, 0.25)
-	mat.rim_enabled = true
-	mat.rim = 1.0
-	mat.emission_enabled = true
-	mat.emission = Color(0.4, 0.7, 1.0)
-	mat.emission_energy_multiplier = 0.4
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/bubble.gdshader")
+	mat.set_shader_parameter("noise_tex", preload("res://assets/surfaces/noise.webp"))
 	sphere_mesh.material = mat
 	_shield.mesh = sphere_mesh
 	_shield.position = Vector3(0, 0.6, 0)
@@ -697,11 +730,26 @@ func push(velocity_change: Vector3) -> void:
 func nudge(accel: Vector3) -> void:
 	sphere.apply_central_force(accel * sphere.mass)
 
+## The ball without grip, for gliding out of a tight corner: touching two walls and the floor at
+## once, its strong grip holds it so fast that no push moves it.
+func set_slippery(on: bool) -> void:
+	if on == (_grip != null):
+		return
+	if on:
+		_grip = sphere.physics_material_override
+		var smooth := PhysicsMaterial.new()
+		smooth.friction = 0.0
+		sphere.physics_material_override = smooth
+	else:
+		sphere.physics_material_override = _grip
+		_grip = null
+
 # --- Physics -------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	if not _placed:
 		return
+	giant.tick(delta)
 	if ride:
 		_ride_step(delta)
 		return
@@ -772,7 +820,7 @@ func _physics_process(delta: float) -> void:
 
 	# The ball drives; the kart model follows it.
 	sphere.angular_velocity += container.global_basis.x * (linear_speed * BASE_DRIVE * speed_multiplier()) * delta
-	container.position = sphere.position - Vector3(0, SPHERE_OFFSET, 0)
+	container.position = sphere.position - Vector3(0, sits, 0)
 	raycast.position = sphere.position
 
 	linear_velocity = (container.position - _prev_position) / delta
@@ -904,7 +952,7 @@ func _effect_engine(delta: float) -> void:
 		target_pitch += 0.2
 	if _boost_left > 0.0:
 		target_pitch += 0.5
-	_engine_main.pitch_scale = lerpf(_engine_main.pitch_scale, target_pitch, delta * 2.0)
+	_engine_main.pitch_scale = lerpf(_engine_main.pitch_scale, target_pitch * giant.voice(), delta * 2.0)
 	# The whine comes in over the top of the speed range and with every boost.
 	var high := smoothstep(0.55, 1.0, speed_factor) + (0.4 if _boost_left > 0.0 else 0.0)
 	var high_volume := lerpf(-40.0, -11.0, clampf(high, 0.0, 1.0)) + engine_db_offset
@@ -937,12 +985,6 @@ func use_doppler() -> void:
 	engine_sound.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 	(_engine_high as AudioStreamPlayer3D).doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 
-static func _looped(wav: AudioStreamWAV) -> AudioStreamWAV:
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_begin = 0
-	wav.loop_end = int(wav.get_length() * wav.mix_rate)
-	return wav
-
 func _effect_trails(delta: float) -> void:
 	var drift_intensity := absf(linear_speed - acceleration) + (absf(calculated_lean) * 2.0)
 	if drifting:
@@ -960,7 +1002,7 @@ func _effect_marker(delta: float) -> void:
 	if not marker.visible:
 		return
 	_marker_time += delta
-	marker.position.y = 1.75 + sin(_marker_time * 3.0) * 0.08
+	marker.position.y = 1.75 * giant.size + sin(_marker_time * 3.0) * 0.08
 	marker.rotation.y += delta * 2.0
 
 func _align_with_y(xform: Transform3D, new_y: Vector3) -> Transform3D:

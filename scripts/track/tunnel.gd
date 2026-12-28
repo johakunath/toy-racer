@@ -149,6 +149,11 @@ func _dim_camera(cam: Camera3D, depth: float, delta: float) -> void:
 	var outside := world.environment
 	env.ambient_light_energy = outside.ambient_light_energy * lerpf(1.0, DIM, dim)
 	env.tonemap_exposure = outside.tonemap_exposure * lerpf(1.0, 0.85, dim)
+	# The copy follows the world when SmoothPlay switches expensive effects off.
+	env.ssil_enabled = outside.ssil_enabled
+	env.ssr_enabled = outside.ssr_enabled
+	env.ssao_enabled = outside.ssao_enabled
+	env.volumetric_fog_enabled = outside.volumetric_fog_enabled
 	cam.environment = env
 
 func _twinkle() -> void:

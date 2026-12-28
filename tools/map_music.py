@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from imageio_ffmpeg import get_ffmpeg_exe
 import numpy as np
@@ -23,6 +24,82 @@ class Song:
 
 
 RACE_SONGS = {
+    # The painted tracks: a cheeky tune that hops like a crayon, high and low.
+    "gemalt": Song(
+        "Crayon Carnival", 126, 4, "mallet", "reed", "bounce",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 D3 A2 D3",
+        """
+        A4 D5 . F#5 A5 . F#5 D5
+        B4 D5 . G5 B5 ~ A5 G5
+        E5 . C#5 E5 A5 . G5 E5
+        F#5 ~ D5 . A4 ~ . A4
+        B4 D5 F#5 . B5 . A5 F#5
+        G5 . B5 G5 D5 ~ . D5
+        E5 G5 B5 . A5 G5 E5 .
+        A5 . C#6 A5 E5 ~ G5 E5
+        B5 . G5 B5 D6 ~ B5 G5
+        A5 . F#5 A5 D6 ~ A5 .
+        C#6 B5 A5 G5 E5 . C#5 E5
+        D5 F#5 A5 F#5 D5 ~ . .
+        """,
+    ),
+    # The race through the toy town: the tune of its streets (Town Trolley), now in a hurry.
+    "stadtrennen": Song(
+        "Town Grand Prix", 134, 4, "mallet", "reed", "sprint",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 A2 Bm2 A2",
+        """
+        D5 F#5 A5 F#5 D6 ~ A5 F#5
+        B4 D5 G5 D5 B5 ~ G5 D5
+        C#5 E5 A5 E5 C#6 ~ A5 E5
+        D5 F#5 A5 D6 A5 ~ . A5
+        B5 . F#5 B5 D6 . B5 F#5
+        G5 . D5 G5 B5 . G5 D5
+        E5 G5 B5 E6 D6 B5 G5 E5
+        A5 ~ C#6 A5 E5 ~ . A5
+        B5 A5 G5 B5 D6 ~ B5 G5
+        C#6 B5 A5 C#6 E6 ~ C#6 A5
+        D6 C#6 B5 F#5 B5 ~ D6 B5
+        A5 G5 E5 C#5 A4 ~ . .
+        """,
+    ),
+    # Round the living room: big hops up to the sofa, and a long run down again.
+    "sofasprung": Song(
+        "Sofa Safari", 124, 4, "tines", "flute", "bounce",
+        "F2 C3 Dm3 Bb2 F2 Gm2 C3 F2 Bb2 F2 Gm2 C3",
+        """
+        F5 . C5 F5 A5 ~ F5 C5
+        E5 . C5 E5 G5 ~ . E5
+        D5 F5 A5 D6 . A5 F5 D5
+        Bb4 D5 F5 . Bb5 ~ A5 F5
+        C5 F5 A5 C6 . A5 F5 .
+        Bb5 . G5 D5 G5 ~ . Bb5
+        C6 Bb5 G5 E5 C5 . E5 G5
+        A5 ~ F5 . C5 ~ . C5
+        D5 F5 Bb5 D6 ~ Bb5 F5 .
+        C6 . A5 F5 C5 ~ F5 A5
+        Bb5 A5 G5 F5 D5 . G5 Bb5
+        C6 G5 E5 G5 C5 ~ . .
+        """,
+    ),
+    # An alpine polka with yodel leaps; the accordion answers the flute.
+    "bergab": Song(
+        "Downhill Yodel", 128, 4, "flute", "reed", "polka",
+        "C3 C3 F3 C3 G2 G2 C3 G2 F3 C3 G2 C3",
+        """
+        G4 C5 E5 . G5 E5 C5 .
+        G4 E5 G4 E5 C5 ~ . G4
+        A4 C5 F5 . A5 F5 C5 .
+        G5 E5 G5 C6 G5 ~ . E5
+        D5 G5 B5 . A5 G5 D5 .
+        B4 D5 G5 D5 F5 ~ D5 B4
+        C5 E5 G5 C6 E5 C6 G5 .
+        B5 G5 A5 F5 D5 ~ . G5
+        A5 . F5 A5 C6 ~ A5 F5
+        G5 . E5 G5 C6 ~ G5 E5
+        F5 D5 B4 D5 G5 F5 D5 B4
+        C5 G5 E5 G5 C5 ~ . .
+        """,
+    ),
     "waldkurs": Song(
         "Pinecone Parade", 106, 3, "flute", "mallet", "trail",
         "G2 D3 Em2 Bm2 C3 G2 Am2 D3 C3 Am2 D3 G2",
@@ -113,9 +190,138 @@ RACE_SONGS = {
         Bb5 ~ ~ F5 D5 .
         """,
     ),
+    "spielplatz": Song(
+        "Slide and Swing", 134, 4, "mallet", "flute", "skip",
+        "C3 F2 G2 C3 Am2 F2 Dm3 G2 F2 G2 Em2 C3",
+        """
+        G4 . C5 E5 . G5 E5 C5
+        A5 ~ F5 . C5 D5 F5 .
+        G5 F5 D5 . B4 ~ D5 F5
+        E5 ~ C5 . G5 ~ . .
+        C5 E5 A5 . G5 E5 C5 .
+        A5 . C6 A5 F5 ~ C5 .
+        D5 F5 A5 . F5 D5 A4 .
+        B4 D5 G5 . F5 E5 D5 .
+        F5 ~ A5 C6 . A5 F5 .
+        G5 ~ B5 D6 . B5 G5 .
+        G5 B5 E6 . D6 B5 G5 E5
+        C6 ~ G5 . E5 . C5 .
+        """,
+    ),
+    "sandburg_strand": Song(
+        "Sandcastle Samba", 124, 4, "tines", "reed", "calypso",
+        "D3 G2 A2 D3 Bm2 G2 Em3 A2 G2 A2 F#m2 D3",
+        """
+        A4 . D5 F#5 . A5 ~ F#5
+        B5 . G5 D5 . G5 ~ .
+        A5 . E5 C#5 . E5 G5 E5
+        F#5 ~ . D5 ~ . A4 .
+        B4 . D5 F#5 . B5 ~ A5
+        G5 . B5 G5 . D5 ~ .
+        E5 . G5 B5 . A5 G5 E5
+        C#5 ~ . E5 ~ . A5 .
+        G5 . B5 D6 ~ B5 . G5
+        A5 . C#6 E6 ~ C#6 . A5
+        F#5 . A5 C#6 . B5 A5 F#5
+        D6 ~ . A5 ~ . D5 .
+        """,
+    ),
+    "dino_vulkan": Song(
+        "Dinosaur Stomp", 116, 4, "reed", "mallet", "stomp",
+        "Dm3 Dm3 Bb2 C3 F2 Gm2 Bb2 A2 Bb2 C3 Gm2 Dm3",
+        """
+        D5 . D5 F5 . D5 A4 .
+        D5 . F5 A5 ~ G5 F5 .
+        D5 . D5 F5 . Bb5 ~ .
+        G5 E5 C5 . E5 ~ G5 .
+        A5 . A5 C6 . A5 F5 .
+        G5 ~ Bb5 . D6 ~ Bb5 G5
+        F5 . D5 F5 Bb5 ~ A5 G5
+        E5 ~ C#5 . A4 ~ . .
+        D5 F5 Bb5 ~ A5 . F5 .
+        E5 G5 C6 ~ Bb5 . G5 .
+        Bb5 . A5 G5 . F5 E5 G5
+        D5 ~ A5 ~ D6 ~ . .
+        """,
+    ),
+    # Starts with "Twinkle, twinkle, little star" (traditional) and flies off from there.
+    "piratenbad": Song(
+        "Bathtub Buccaneers", 126, 3, "reed", "mallet", "shanty",
+        "Dm2 C2 Dm2 A2 Bb2 F2 Gm2 A2 Dm2 C2 Gm2 Dm2",
+        """
+        D5 ~ D5 D5 E5 F5
+        E5 ~ C5 G4 ~ C5
+        D5 ~ F5 A5 G5 F5
+        E5 C#5 A4 A4 ~ .
+        D5 ~ F5 Bb5 ~ A5
+        A5 ~ F5 C5 ~ F5
+        G5 A5 Bb5 A5 G5 F5
+        E5 ~ C#5 A4 ~ .
+        A5 F5 D5 F5 ~ A5
+        G5 E5 C5 E5 ~ G5
+        Bb5 A5 G5 F5 E5 D5
+        D5 ~ ~ D5 ~ .
+        """,
+    ),
+    "sternenbahn": Song(
+        "Twinkle Rocket", 134, 4, "tines", "flute", "glide",
+        "G2 C3 C3 D3 G2 Em2 C3 D3 Em2 C3 Am2 G2",
+        """
+        G4 . G4 B4 D5 . D5 B4
+        E5 . E5 G5 D5 ~ . B4
+        C5 . C5 E5 B4 . B4 D5
+        A4 . A4 C5 F#4 ~ A4 D5
+        G5 ~ D5 . B4 D5 G5 .
+        B5 ~ G5 . E5 G5 B5 .
+        C6 . B5 G5 E5 . G5 ~
+        A5 ~ F#5 D5 A5 ~ . .
+        B5 . G5 E5 B5 ~ D6 ~
+        C6 . G5 E5 C6 ~ E6 ~
+        E6 D6 C6 A5 E5 . A5 C6
+        B5 ~ D6 ~ G5 ~ . .
+        """,
+    ),
 }
 
 WORLD_SONGS = {
+    # Painting: calm and curious, with room between the notes for the crayon.
+    "malen": Song(
+        "Scribble Stroll", 96, 4, "tines", "flute", "stroll",
+        "G2 Em2 C3 D3 G2 Bm2 Am2 D3 C3 G2 Am2 G2",
+        """
+        D5 . G5 . B5 ~ A5 G5
+        E5 ~ . G5 E5 ~ . .
+        E5 . G5 . C6 ~ B5 G5
+        A5 ~ F#5 . D5 ~ . .
+        B5 . D6 . B5 ~ G5 D5
+        F#5 ~ . B5 F#5 ~ . D5
+        C5 . E5 . A5 ~ G5 E5
+        F#5 ~ A5 . D5 ~ . .
+        G5 . E5 G5 C6 ~ . G5
+        B5 . G5 ~ D5 ~ . .
+        A5 . E5 . C5 ~ E5 A5
+        G5 ~ ~ . D5 ~ G5 .
+        """,
+    ),
+    # Scoop, pat, plop: short notes with room for the bricks, a run up before the clock ends.
+    "sandkasten": Song(
+        "Scoop and Pop", 124, 4, "mallet", "tines", "skip",
+        "F3 Bb3 F3 C3 Dm2 Bb3 Gm2 C3 Bb3 F3 C3 F3",
+        """
+        F4 . A4 C5 . A4 C5 .
+        D5 . Bb4 D5 F5 ~ D5 .
+        C5 . A4 F4 . A4 C5 F5
+        E5 . C5 E5 G5 ~ . .
+        F5 . F5 D5 A4 . D5 F5
+        D5 . F5 Bb5 . A5 F5 .
+        G5 . Bb5 G5 D5 . G5 A5
+        G5 E5 C5 E5 G5 ~ C6 .
+        Bb5 . F5 D5 . F5 Bb5 .
+        A5 . C6 A5 F5 ~ C5 .
+        E5 F5 G5 A5 Bb5 G5 E5 C5
+        F5 . A5 . F5 ~ . .
+        """,
+    ),
     "wohnzimmer": Song(
         "Little Things", 77, 3, "tines", "flute", "waltz",
         "F2 C3 Dm3 Am2 Bb2 F2 Gm2 C3 Bb2 Gm2 C3 F2",
@@ -152,6 +358,43 @@ WORLD_SONGS = {
         F#5 ~ E5 F#5 D5 ~ . .
         """,
     ),
+    # Toy piano and marbles: small steps, like the first song on a real piano.
+    "kinderzimmer": Song(
+        "Rainy Day Rug", 104, 4, "tines", "mallet", "stroll",
+        "C3 Am2 F2 G2 C3 Em3 F2 G2 Am2 F2 Dm3 G2",
+        """
+        C5 . E5 . G5 ~ E5 C5
+        A4 . C5 E5 A5 ~ . G5
+        F5 . A5 F5 C5 . D5 E5
+        D5 ~ B4 G4 D5 ~ . .
+        E5 . G5 . C6 ~ B5 G5
+        E5 . B4 E5 G5 ~ . F#5
+        F5 . C5 F5 A5 . G5 F5
+        G5 E5 D5 B4 G4 ~ . G4
+        A4 C5 E5 . A5 G5 E5 .
+        F5 . A5 C6 A5 ~ F5 .
+        D5 F5 A5 . F5 E5 D5 .
+        B4 D5 G5 F5 D5 ~ B4 .
+        """,
+    ),
+    "garten": Song(
+        "Under the Oak", 92, 4, "flute", "tines", "skip",
+        "G2 C3 G2 D3 Em3 C3 Am2 D3 C3 G2 D3 G2",
+        """
+        D5 . G5 B5 ~ A5 G5 .
+        E5 G5 ~ C6 B5 ~ G5 .
+        D5 . G5 A5 B5 ~ D6 B5
+        A5 ~ F#5 . D5 E5 F#5 .
+        G5 ~ B5 . E5 F#5 G5 .
+        A5 G5 E5 ~ C5 . E5 G5
+        A5 . C6 ~ B5 A5 E5 .
+        F#5 A5 ~ D6 . C6 A5 F#5
+        G5 . E5 G5 C6 ~ . B5
+        D6 ~ B5 G5 . D5 G5 B5
+        A5 . C6 A5 F#5 ~ D5 E5
+        G5 ~ . B5 G5 ~ ~ .
+        """,
+    ),
 }
 
 NOTES = dict(zip("CDEFGAB", (0, 2, 4, 5, 7, 9, 11)))
@@ -163,7 +406,12 @@ GROOVES = {
     "skip": ((0, 4, 7), (1, 3, 6), (2, 6), .82),
     "sprint": ((0, 2, 4, 6), (1, 3, 5, 7), (2, 6), .88),
     "tinsel": ((0, 3), (1, 4), (2, 5), .62),
+    "shanty": ((0, 3), (1, 2, 4, 5), (3,), .95),
     "waltz": ((0,), (2, 4), (4,), .20),
+    "calypso": ((0, 3, 6), (1, 2, 5), (3, 6), .72),
+    "stomp": ((0, 2, 4, 6), (3, 7), (2, 6), 1.15),
+    "glide": ((0, 3, 4, 6), (1, 2, 5, 6), (2, 6), .8),
+    "polka": ((0, 4), (2, 3, 6), (2, 6), .9),
     "stroll": ((0, 4, 7), (1, 3, 5), (2, 6), .48),
 }
 
@@ -239,10 +487,10 @@ def render(song, bpm):
                     color = toys.tines if song.feel == "tinsel" else toys.string
                     add(color(toys.hz(note), toys.clock(.25)), step + .05 * i, .064, .33 - .09 * i)
             add(toys.kick(toys.clock(.22)), 0, .18 * drums)
-            if song.feel == "sprint":
+            if song.feel in {"sprint", "stomp", "glide"}:
                 add(toys.kick(toys.clock(.19)), 4, .14 * drums)
             for step in backbeat:
-                hit = toys.hand_drum if song.feel == "trail" else toys.rim
+                hit = toys.hand_drum if song.feel in {"trail", "stomp"} else toys.rim
                 add(hit(toys.clock(.14)), step + .03, .107 * drums, -.24)
             for step in range(1, meter, 2):
                 texture = sleigh if song.feel == "tinsel" else toys.brush
@@ -267,8 +515,11 @@ def save_ogg(path, signal, title, peak_db):
     )
 
 
-def write_tracks(out: Path):
+def write_tracks(out: Path, only=""):
+    """All themes, or only the race themes of one track."""
     for track_id, song in RACE_SONGS.items():
+        if only and only != track_id:
+            continue
         name = f"race_{track_id}"
         save_ogg(out / f"{name}.ogg", render(song, song.bpm), song.title, -3.5)
         save_ogg(
@@ -277,9 +528,13 @@ def write_tracks(out: Path):
         )
         print(f"{track_id}: {song.title} + final lap", flush=True)
     for world_id, song in WORLD_SONGS.items():
+        if only and only != world_id:
+            continue
         save_ogg(out / f"explore_{world_id}.ogg", render(song, song.bpm), song.title, -6.0)
         print(f"{world_id}: {song.title}", flush=True)
 
 
 if __name__ == "__main__":
-    write_tracks(Path(__file__).resolve().parents[1] / "assets" / "music")
+    # `python tools/map_music.py <track id>` writes only that track's two files
+    # (or that world's one).
+    write_tracks(Path(__file__).resolve().parents[1] / "assets" / "music", "".join(sys.argv[1:2]))

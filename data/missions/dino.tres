@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/mission_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dino"
+display_name = "Das Dino-Baby ist weg"
+sort_order = 30
+phone = "110"
+vehicle = "paper_polizei"
+caller = "trex"
+caller_height = 9.0
+guest = "baby_green"
+guest_height = 2.6
+job = "follow"
+place = Vector2(-11, 50)
+place_yaw = 0.3
+arrive_distance = 11.0
+second_place = "museum"
+second_arrive = 17.0
+home = Vector2(77, 2)
+home_yaw = 0.0
