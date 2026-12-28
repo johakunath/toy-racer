@@ -6,6 +6,8 @@ class_name RescueSmoke extends Node
 ##   --shots=<folder>   the pictures of SHOTS for the mission picked with --mission=, from one run; --from=N skips the first N, --to=N stops there
 ##   --mission=<id>     (Game) only this mission
 
+const VIEW_FREE := 4.0       ## metres before the big stage's camera without a wall
+
 const SHOTS := {
 	"hose": [["call", 1.0], ["tell", 1.2], ["garage", 2.5], ["drive", 2.0], ["drive", 7.0], ["fire", 0.6], ["fire", 3.4], ["fire", 6.5],
 		["rainbow", 3.0], ["bricks", 4.5], ["party", 2.2], ["home", 3.0], ["park", 2.6], ["evening", 3.4], ["night", 2.5]],
@@ -44,6 +46,7 @@ var _night := 0.0
 var _perf_frames: Array[float] = []
 var _seen := {}              ## moment -> seconds since it began
 var _next := 0
+var _blocked := {}           ## "mission moment: wall" -> seconds the camera looked at a wall
 
 func _init(p_rescue: Rescue) -> void:
 	rescue = p_rescue
@@ -69,11 +72,25 @@ func _process(delta: float) -> void:
 	if Game.smoke_args.has("perf"):
 		_perf_frames.append(delta)
 
+## A house that was moved or built anew can stand where a job has its camera.
+func _look_from_the_stage(delta: float, now: Array[String]) -> void:
+	var stage := rescue.jobs[rescue.current].stage
+	if stage == null or not stage.visible or rescue.phase != Rescue.Phase.JOB:
+		return
+	var eye := stage.camera.global_position
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye - stage.camera.global_basis.z * VIEW_FREE, 1)
+	ray.hit_from_inside = true
+	var hit := rescue.world.get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit and hit["collider"] is StaticBody3D:
+		var key := "%s %s: %s at %s" % [rescue.mission().id, now[-1], (hit["collider"] as Node).name, str((hit["position"] as Vector3).round())]
+		_blocked[key] = float(_blocked.get(key, 0.0)) + delta
+
 func _physics_process(delta: float) -> void:
 	var args := Game.smoke_args
 	var now := _moments()
 	for key: String in now:
 		_seen[key] = float(_seen.get(key, 0.0)) + delta
+	_look_from_the_stage(delta, now)
 	var shots: Array = SHOTS[rescue.mission().job]
 	if args.has("shots") and _next < shots.size():
 		var spec: Array = shots[_next]
@@ -136,6 +153,10 @@ func _report() -> void:
 	if str(Game.smoke_args.get("finish", "0")) == "1" and rescue.state != Explore.State.NIGHT:
 		print("SMOKE   not all missions were done")
 		ok = false
+	for key: String in _blocked:
+		if _blocked[key] > 0.2:
+			print("SMOKE   the stage's camera looked at a wall for %.1f s, %s" % [_blocked[key], key])
+			ok = false
 	var follow := rescue.jobs.filter(func(j: RescueJob) -> bool: return j is FollowJob)
 	if not follow.is_empty():
 		print("SMOKE   the baby dinosaur was left behind %d times" % (follow[0] as FollowJob).lost_count)

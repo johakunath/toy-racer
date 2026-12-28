@@ -1,4 +1,4 @@
-"""Build the open toy vehicles a driver sits in: motorrad, kart, oldtimer, buggy, feuerwehr,
+"""Build the open toy vehicles a driver sits in: motorrad, oldtimer, buggy, feuerwehr,
 rakete, badewanne, rennwagen, krankenwagen, zug.
 
     blender -b --python tools/blender/build_open_karts.py -- --out assets/models/karts [--only buggy]
@@ -67,6 +67,15 @@ def G(p):
     return Vector((p[0], -p[2], p[1]))
 
 
+def sharp(me, angle):
+    """Edges steeper than this many degrees stay edges (Blender 4.1 dropped auto smooth)."""
+    if hasattr(me, "use_auto_smooth"):
+        me.use_auto_smooth = True
+        me.auto_smooth_angle = math.radians(angle)
+    else:
+        me.set_sharp_from_angle(angle=math.radians(angle))
+
+
 def add(verts, faces, colour, bevel=0.0, smooth=True, angle=38.0, steps=3):
     me = bpy.data.meshes.new("part")
     me.from_pydata([G(v) for v in verts], [], faces)
@@ -83,10 +92,9 @@ def add(verts, faces, colour, bevel=0.0, smooth=True, angle=38.0, steps=3):
     bpy.ops.mesh.normals_make_consistent(inside=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     me.materials.append(mat(colour))
-    me.use_auto_smooth = True
-    me.auto_smooth_angle = math.radians(angle)
     for p in me.polygons:
         p.use_smooth = smooth
+    sharp(me, angle)
     if bevel > 0.0:
         b = o.modifiers.new("Bevel", "BEVEL")
         b.width = bevel
@@ -253,7 +261,8 @@ def join(name, origin=(0, 0, 0)):
     """Everything built since the last join becomes one object."""
     for o in PARTS:
         apply(o)
-        o.data.calc_normals_split()
+        if hasattr(o.data, "calc_normals_split"):
+            o.data.calc_normals_split()
     for o in bpy.context.selected_objects:
         o.select_set(False)
     for o in PARTS:
@@ -1090,7 +1099,10 @@ def zug():
             join("wheel-%s-%s" % (name, label), tuple(at))
 
 
-VEHICLES = {"motorrad": motorrad, "kart": kart, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne,
+# The Kart itself comes from build_kart.py. The flat go-kart of 23 Dec 2026 is kept as "gokart" and is
+# only built when asked for (--only gokart): the big toys do not fit into its seat.
+SPARE = {"gokart": kart}
+VEHICLES = {"motorrad": motorrad, "oldtimer": oldtimer, "buggy": buggy, "feuerwehr": feuerwehr, "rakete": rakete, "badewanne": badewanne,
             "rennwagen": rennwagen, "krankenwagen": krankenwagen, "zug": zug}
 
 
@@ -1119,4 +1131,4 @@ def build_all(makers, only, folder):
 
 
 if __name__ == "__main__":  # build_rescue_toys.py borrows the helpers above
-    build_all(VEHICLES, args.only, args.out)
+    build_all(SPARE if args.only in SPARE else VEHICLES, args.only, args.out)

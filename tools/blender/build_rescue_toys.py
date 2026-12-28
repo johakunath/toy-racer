@@ -367,7 +367,11 @@ def front():
         cyl((x, 4.3, t), (x, 4.3, t + 0.3), 0.06, "ink")
         ball((x, 4.1, t + 0.34), 0.2, "warm", 18)
     join("front")
-    # The wall he rebuilds: 4 by 4 toy bricks, each its own object in its place.
+    brick_wall(hx, hy, hw, hh, t)
+
+
+def brick_wall(hx, hy, hw, hh, t):
+    """The wall he rebuilds: 4 by 4 toy bricks, each its own object in its place."""
     cols, rows = 4, 4
     bw, bh = hw / cols, hh / rows
     for r in range(rows):
@@ -378,6 +382,63 @@ def front():
             for s in (-1, 1):     # studs on the front, so it reads as a toy brick from the street
                 lathe((at[0] + s * bw * 0.24, at[1], at[2] + t / 2 + 0.05), F, [(0, 0.16), (0.1, 0.16), (0.12, 0.14), (0.12, 0)], col, 20)
             join("brick-%02d" % (r * cols + c + 1), at)
+
+
+OVEN_X = 10.1                    # beside the bakery (its walls end at x = 7.25)
+
+
+def oven():
+    """The bakery's baking oven, a little brick house: fire and bread in its mouth, over it the wall
+    he rebuilds. Stands beside the town's bakery, whose front is z = 0."""
+    x0, t, w, deep = OVEN_X, 0.6, 5.0, 3.6
+    hx, hy, hw, hh = x0, 2.75, 3.6, 2.8
+    back = -deep + t
+    mid = (back + t) / 2
+    top = hy + hh + 0.45
+    box((x0, 0.25, mid + 0.05), (w + 0.5, 0.5, deep + 0.6), "trim", 0.12)
+    for s in (-1, 1):                                                     # side walls with corner stones
+        box((x0 + s * (w / 2 - 0.35), top / 2, mid), (0.7, top, deep), "wall", 0.07)
+        for q in range(6):
+            box((x0 + s * (w / 2 - (0.22 if q % 2 else 0.32)), 0.95 + q * 0.92, t + 0.02), (0.5 if q % 2 else 0.72, 0.66, 0.16), "trim", 0.06)
+    box((x0, top / 2, back + 0.15), (w - 0.2, top, 0.3), "wall", 0.05)
+    box((x0, (hy + hh + top) / 2, t / 2), (hw + 0.1, top - hy - hh, t), "wall", 0.02)
+    box((x0, hy + hh / 2, 0.02), (hw + 0.1, hh, 0.12), "inside", 0.012)
+    # The mouth: an arch of stones, embers, two loaves.
+    box((x0, 1.4, 0.0), (3.7, 2.7, 0.1), "inside", 0.012)
+    box((x0, 0.62, t / 2), (3.7, 0.36, t), "wall", 0.02)
+    box((x0, hy - 0.1, t / 2), (3.7, 0.22, t), "wood", 0.03)
+    for s in (-1, 1):
+        box((x0 + s * 1.62, 1.6, t / 2), (0.42, 2.2, t), "wall", 0.02)
+    for q in range(9):
+        a = math.radians(180 - q * 22.5)
+        box((x0 + math.cos(a) * 1.36, 1.28 + math.sin(a) * 1.2, t + 0.03), (0.42, 0.5, 0.22), ("brick", "trim")[q % 2], 0.06, turn(rz=math.degrees(a) - 90))
+    for q in range(7):
+        ball((x0 - 1.05 + q * 0.35, 0.92, 0.2 + 0.08 * (q % 2)), (0.24, 0.2 + 0.05 * (q % 3), 0.2), ("fire", "fire2")[q % 2], 14)
+    for s in (-1, 1):
+        ball((x0 + s * 0.52, 1.42, 0.3), (0.46, 0.27, 0.26), "dough", 20)
+        for c in (-1, 0, 1):
+            box((x0 + s * 0.52 + c * 0.2, 1.67, 0.34), (0.06, 0.06, 0.32), "trim", 0.02, turn(ry=20))
+    box((x0, 1.08, 0.3), (2.3, 0.08, 0.5), "ink", 0.02)
+    box((x0, 0.86, t + 0.35), (3.0, 0.16, 0.8), "wood", 0.05)            # the shelf in front
+    # A round tiled roof and the chimney.
+    half, rise = w / 2 + 0.35, 1.55
+    n = 9
+    for q in range(n):
+        a = math.radians(180 - (q + 0.5) * 180 / n)
+        c = "brick" if q % 2 else "red"
+        at = (x0 + math.cos(a) * half * 0.98, top + math.sin(a) * rise, mid + 0.05)
+        way = math.degrees(math.atan2(math.cos(a) * rise, -math.sin(a) * half))
+        box(at, (math.pi * half / n * 0.98, 0.26, deep + 0.7), c, 0.1, turn(rz=way + 180))
+    arc = [math.radians(q * 180 / 24) for q in range(25)]                 # under the roof, front to back
+    loops([[Vector((x0 + math.cos(a) * half * 0.93, top - 0.08 + math.sin(a) * rise * 0.93, z)) for a in arc] for z in (back, t - 0.05)], "cream")
+    pretzel_at((x0, top + 0.78, t + 0.2), 0.62)
+    cyl((x0 + 1.35, top + 0.5, back + 0.9), (x0 + 1.35, top + 3.2, back + 0.9), 0.42, "brick", bevel=0.05)
+    cyl((x0 + 1.35, top + 3.1, back + 0.9), (x0 + 1.35, top + 3.45, back + 0.9), 0.56, "trim", bevel=0.08)
+    # The baker's long shovel leans on the wall.
+    cyl((x0 + w / 2 + 0.55, 0.05, 0.9), (x0 + w / 2 + 0.2, 3.5, 0.3), 0.07, "wood", bevel=0.02)
+    box((x0 + w / 2 + 0.16, 3.85, 0.24), (0.7, 0.9, 0.09), "wood", 0.04, turn(rz=6))
+    join("oven")
+    brick_wall(hx, hy, hw, hh, t)
 
 
 # --- Buildings of the town: hospital, museum, swing (front wall at z = 0, the house behind it) ------
@@ -731,7 +792,7 @@ def lolly():
 
 
 TOYS = {"ladder": ladder, "jumpsheet": jumpsheet, "paddle": paddle, "toothbrush": toothbrush, "paste": paste, "crumb": crumb, "lolly": lolly,
-        "front": front, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
+        "front": front, "oven": oven, "phone": phone, "flame": flame, "steam": steam, "hat": hat, "cannon": cannon, "pretzel": pretzel, "croissant": croissant,
         "roll": roll, "cupcake": cupcake, "hospital": hospital, "museum": museum, "swing": swing, "plaster": plaster, "bed": bed, "balloon": balloon,
         "bay_fire": lambda: bay("bay_red", "112", "red", "fire"), "bay_police": lambda: bay("bay_blue", "110", "blue", "star"),
         "bay_ambulance": lambda: bay("bay_white", "112", "red", "heart"), "bay_digger": lambda: bay("bay_yellow", "", "ink", "helmet"),

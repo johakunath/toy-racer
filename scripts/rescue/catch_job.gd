@@ -113,8 +113,9 @@ func start() -> void:
 			lorry.lo = -SIDE if i == 0 else 1.6
 			lorry.hi = -1.6 if i == 0 else SIDE
 		_lorries.append(lorry)
-	stage.open(to_scene(Vector3(0, 9.0, 27)), to_scene(Vector3(0, 4.4, 0)), 42.0)
-	stage.move(to_scene(Vector3(0, 6.6, 21.5)), to_scene(Vector3(0, 3.9, 0.5)), 46.0, 1.6)
+	# Close and wide: from 20 m on the camera would stand in the toy shop across the street.
+	stage.open(to_scene(Vector3(-5.0, 8.6, 17.0)), to_scene(Vector3(-1.0, 4.4, 0)), 54.0)
+	stage.move(to_scene(Vector3(0, 6.2, 17.6)), to_scene(Vector3(0, 3.9, 0.5)), 54.5, 1.6)
 
 func tick(delta: float) -> void:
 	_part_time += delta
@@ -245,7 +246,7 @@ func _fly(piece: Piece, delta: float) -> void:
 func _surprise() -> void:
 	part = Part.SURPRISE
 	_part_time = 0.0
-	stage.move(to_scene(Vector3(0, 6.0, 19.0)), to_scene(Vector3(0, 3.3, 0.5)), 46.0, 1.2)
+	stage.move(to_scene(Vector3(0, 5.8, 17.0)), to_scene(Vector3(0, 3.3, 0.5)), 50.5, 1.2)
 	get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
 		_hick = 1.6
 		say("boing", 0.0, 0.8)

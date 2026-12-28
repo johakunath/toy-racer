@@ -1,19 +1,19 @@
 class_name HoseJob extends RescueJob
 ## The fire engine's job: little flames with faces sit on the bakery. Each player turns his hose
 ## left and right; the height is found by itself. Water tickles a flame until it giggles and pops
-## into a laughing cloud of steam. When all are clouds a rainbow comes up. Then the broken wall is
-## put back brick by brick, the baker jumps for joy and it rains pretzels.
+## into a laughing cloud of steam. When all are clouds a rainbow comes up. Then the broken wall of the
+## baking oven is put back brick by brick, the baker jumps for joy and the oven throws pretzels.
 ## Nobody has to press anything: a hose left alone drifts to the next flame, bricks come by themselves.
 
 enum Part { FIRE, RAINBOW, BRICKS, PARTY, DONE }
 
 ## Where the flames sit (front of the house, metres) and how big they are.
 const FLAMES := [
-	[Vector3(-4.7, 1.5, 1.1), 1.35], [Vector3(3.1, 0.6, 1.2), 1.6], [Vector3(-4.2, 9.2, 0.9), 1.15],
-	[Vector3(4.3, 9.2, 0.9), 1.15], [Vector3(0.0, 9.1, 0.9), 1.0], [Vector3(6.9, 0.2, 1.8), 1.0],
+	[Vector3(-4.0, 1.3, 1.6), 1.35], [Vector3(10.1, 0.9, 1.3), 1.6], [Vector3(-4.05, 5.9, 0.7), 1.15],
+	[Vector3(4.05, 5.9, 0.7), 1.15], [Vector3(0.0, 5.8, 0.7), 1.0], [Vector3(6.3, 0.2, 1.9), 1.0],
 ]
-const HOLE := Vector3(3.1, 2.35, 0.5)    ## middle of the broken wall
-const REACH := 8.6                       ## how far a hose can be turned to each side
+const OVEN := Vector3(10.1, 3.9, 0.5)    ## the broken wall (tools/blender/build_rescue_toys.py)
+const REACH := 10.8                      ## how far a hose can be turned to each side
 const TURN := 8.5                        ## metres a second across the house
 const WET := 2.1                         ## water this close to a flame counts
 const FLAME_SECONDS := 1.5               ## of water until a flame is a cloud
@@ -92,12 +92,12 @@ func alarm() -> void:
 		f.node = model("flame", f.size, f.at)
 		flames.append(f)
 		_glow(f.node)
-	# The wall is broken: its bricks lie on the pavement.
+	# The oven's wall is broken: its bricks lie on the lawn before it.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for k in _bricks.size():
-		var x := rng.randf_range(0.2, 8.6)
-		var z := rng.randf_range(3.2, 7.2)
+		var x := OVEN.x + rng.randf_range(-3.6, 3.4)
+		var z := rng.randf_range(3.0, 6.6)
 		var turn := Basis.from_euler(Vector3(0, rng.randf_range(-PI, PI), rng.randf_range(-0.2, 0.2)))
 		_bricks[k].transform = Transform3D(turn, Vector3(x, 0.02 + (0.9 if k % 5 == 4 else 0.0), z))
 	bricks_left = _bricks.size()
@@ -141,7 +141,7 @@ func tick(delta: float) -> void:
 		Part.RAINBOW:
 			if _part_time > 3.6:
 				_go(Part.BRICKS)
-				stage.move(to_scene(Vector3(4.6, 4.2, 17.5)), to_scene(Vector3(2.6, 3.1, 0)), 42.0, 1.4)
+				stage.move(to_scene(Vector3(12.6, 5.2, 16.5)), to_scene(Vector3(9.2, 3.6, 0)), 42.0, 1.4)
 		Part.BRICKS:
 			_tick_bricks(delta)
 		Part.PARTY:
@@ -279,10 +279,10 @@ func _party() -> void:
 	rng.seed = 12
 	for k in 44:
 		var id: String = ["pretzel", "roll", "croissant", "cupcake"][k % 4]
-		var node := model(id, rng.randf_range(0.9, 1.25), Vector3(0, 17.0, 0.5))
+		var node := model(id, rng.randf_range(0.9, 1.25), Vector3(OVEN.x, 8.0, 0.0))
 		node.visible = false
-		_snacks.append({"node": node, "wait": k * 0.07, "p": Vector3(rng.randf_range(-1, 1), 17.5, 0.8),
-			"v": Vector3(rng.randf_range(-6.5, 6.5), rng.randf_range(5, 10), rng.randf_range(1.5, 7.5)),
+		_snacks.append({"node": node, "wait": k * 0.07, "p": Vector3(OVEN.x + rng.randf_range(-0.6, 0.6), 8.6, 0.4),
+			"v": Vector3(rng.randf_range(-11.0, 3.0), rng.randf_range(9, 15), rng.randf_range(1.5, 7.5)),
 			"spin": Vector3(rng.randf_range(-6, 6), rng.randf_range(-6, 6), rng.randf_range(-6, 6)), "bounced": 0})
 
 func _rain(delta: float) -> void:
@@ -415,7 +415,7 @@ func _build_smoke() -> void:
 	_smoke.lifetime = 9.0
 	_smoke.preprocess = 9.0
 	_smoke.emitting = false
-	_smoke.position = Vector3(2.5, 15.5, -3.0)
+	_smoke.position = Vector3(-3.6, 14.0, -5.0)
 	_smoke.visibility_aabb = AABB(Vector3(-30, -10, -30), Vector3(80, 80, 60))
 	add_child(_smoke)
 

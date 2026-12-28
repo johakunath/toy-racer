@@ -8,6 +8,7 @@ class_name TownQuartersLife extends ParkLife
 
 enum Kind {LAMP, POST_BOX, HYDRANT, BIN, TUB, FENCE, TULIP_RED, TULIP_YELLOW, TULIP_PINK}
 
+const HOUSE_MODELS := "res://assets/models/town/"
 const GLASS := "9fd6ff"          ## the window panes in tools/build_town.gd
 
 @export var stand_kinds := PackedByteArray()
@@ -158,19 +159,31 @@ func evening_falls() -> void:
 		light.add_to_group(&"street_lamp")
 		light.add_to_group(&"lantern_light")
 		add_child(light)
-	var town := get_parent().get_node_or_null("TownMesh") as MeshInstance3D
-	if town == null:
-		return
 	var warm := StandardMaterial3D.new()
 	warm.albedo_color = Color("ffcf7a")
 	warm.emission_enabled = true
 	warm.emission = Color("ffb84a")
 	warm.emission_energy_multiplier = 1.5
+	for house: Node in get_parent().get_children():
+		if house.scene_file_path.begins_with(HOUSE_MODELS):
+			_light_windows(house, warm)
+	var town := get_parent().get_node_or_null("TownMesh") as MeshInstance3D
+	if town == null:
+		return
 	for k in town.mesh.get_surface_count():
 		var mat := town.mesh.surface_get_material(k)
 		var color := (mat as StandardMaterial3D).albedo_color if mat is StandardMaterial3D else (mat as ShaderMaterial).get_shader_parameter("tint") as Color if mat is ShaderMaterial else Color.BLACK
 		if color.to_html(false) == GLASS:
 			town.set_surface_override_material(k, warm)
+
+## The panes of a house model are its one shiny surface (tools/blender/town_parts.py, KIND).
+func _light_windows(house: Node, warm: Material) -> void:
+	for node: Node in house.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		for k in part.mesh.get_surface_count():
+			var mat := part.mesh.surface_get_material(k)
+			if mat and mat.resource_name == "toy_shiny":
+				part.set_surface_override_material(k, warm)
 
 func _stretch(node: Node3D, a: Vector3, b: Vector3) -> void:
 	var y := (b - a).normalized()

@@ -109,8 +109,6 @@ const HILL_ROAD := [Vector2(62, -42), Vector2(70, -50), Vector2(90, -47), Vector
 const TUNNEL_Z := Vector2(-93.0, -81.0)
 const PORTAL_X := Vector2(73.0, 103.0)
 const TUNNEL_HEIGHT := 3.6
-## Trees in front of the station's big plain roof, behind the T-Rex with toothache.
-const SCREEN_TREES := [Vector2(-29, -75.5), Vector2(-22, -76.5), Vector2(-15, -75.5), Vector2(-8, -74)]
 ## The toy train's rail: a closed loop round the town and through the tunnel (z = -91 inside).
 const RAIL := [Vector2(52, -91), Vector2(88, -91), Vector2(126, -91), Vector2(133, -82), Vector2(134, -58),
 	Vector2(134, 0), Vector2(134, 60), Vector2(130, 96), Vector2(114, 104), Vector2(40, 104), Vector2(-40, 104),
@@ -1121,8 +1119,6 @@ func _open(p: Vector2, r: float) -> bool:
 	return true
 
 func _trees() -> void:
-	for p: Vector2 in SCREEN_TREES:
-		_tree(p, 2.6, 10.5, C_HEDGE)
 	var placed := 0
 	for attempt in 900:
 		var p := Vector2(_rand(LO.x + 4, HI.x - 4), _rand(LO.y + 4, HI.y - 4))

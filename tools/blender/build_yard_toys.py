@@ -217,7 +217,7 @@ def rock(seed, size, colour):
             if over > 0:
                 p -= d * over * 0.92
         v.co = c + p
-    o.data.auto_smooth_angle = math.radians(24)
+    k.sharp(o.data, 24)
     join("rock")
 
 
@@ -433,7 +433,7 @@ def paper():
     c = k.G((0, 0.42, 0))
     for v in o.data.vertices:
         v.co = c + (v.co - c) * rng.uniform(0.80, 1.06)
-    o.data.auto_smooth_angle = math.radians(12)
+    k.sharp(o.data, 12)
     join("paper")
 
 
