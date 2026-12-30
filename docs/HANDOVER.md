@@ -14,6 +14,26 @@ since 28 Dec. Still open, in this order:
    If the rate drops, the game turns effects down by itself (`SmoothPlay`).
 A failed check that prints a seed can be replayed with `--seed=N`.
 
+## 30 Dec 2026: new mode "Baustelle" (Große Baustelle)
+
+![](img/baustelle-2026-12-30.jpg)
+
+- **What it is:** a card of its own in the menu. A muddy field (96 x 96 m) in the toy town becomes a district in seven projects with 25
+  phases: Straße, Haus, Turm, See, Sprungschanze, Brücke, Spielplatz. Bulldozer, roller, digger, tipper, mixer, crane and fire engine;
+  the game puts everybody into the right vehicle. The earth from the pits becomes the hill they jump from. At the end 8 animals are fetched
+  to the playground, then "Freies Baggern": six plates change the vehicle, dig anywhere.
+- **How long:** two perfect bots need about 13 minutes for everything, one alone longer; two kids who only mash keys 5 to 8 minutes per project.
+- **It goes on another evening:** `user://site.dat` (ground, project, phase, crane pieces), written at every phase and on leaving.
+  "Neu anfangen" keeps the old district as `site.dat.old`.
+- **No task does itself:** machines aim by themselves, but nothing moves without a key (`--lazy=1`). One held key is enough to get
+  through (the way takes over after some seconds of circling), and for a kid a tap on left or right counts as a scoop.
+- **Earth** (`Earth`): 129 x 129 heights, drawn by one shader, physics follows. Split screen at 1920x1080: 210 fps on average, slowest 1 % 104.
+- **A new project** is one entry in `SitePlan.PROJECTS` plus its zones; a new kind of work is one file in `scripts/site/works/`.
+  Its sticker: `Album.SITES` and `tools/album_art.gd`.
+- **New vehicles:** Kipper, Raupe, Walze (`tools/blender/build_site_vehicles.py`), only driven here.
+- **Not heard yet:** the sounds are borrowed from other modes; the music is the one of Spielzeugstadt.
+- **Couch test:** does he understand that the lorry must stand near the digger? Which project does he want again? Is any phase too long?
+
 ## 29 Dec 2026: after playing with his son: the car accident, real work in every Einsatz, slower open maps
 
 ![](img/unfall-2026-12-29.jpg)

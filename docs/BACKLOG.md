@@ -198,3 +198,4 @@ builds. What is left:
 | Tech | Save file for unlocks | With unlocks |
 | Tech | Git LFS once model and texture files grow | When the repo grows |
 | Legal | Replace branded toys (Lego, licensed plush, picture-book characters) before a public release | Before sharing |
+| Baustelle | A house of single bricks he lays himself; his own toy vehicles there; sounds and a tune of its own (now borrowed) | After the couch test |
