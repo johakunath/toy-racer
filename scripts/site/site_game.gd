@@ -479,13 +479,23 @@ func _celebrate(delta: float) -> void:
 
 # --- For the works ---------------------------------------------------------------------------------------------
 
-func later(seconds: float, what: Callable) -> void:
+## Something a moment later. If it needs a vehicle, name it as `rig`: he may change into another one before
+## then, which frees this one and everything a lambda holds of it. `without` is called instead in that case.
+func later(seconds: float, what: Callable, rig: SiteRig = null, without := Callable()) -> void:
+	var id := rig.get_instance_id() if rig else 0
 	get_tree().create_timer(seconds, false, true).timeout.connect(func() -> void:
-		if is_inside_tree() and is_instance_valid(site):
-			what.call())
+		if not is_inside_tree() or not is_instance_valid(site):
+			return
+		if id == 0 or _is_there(id):
+			what.call()
+		elif without.is_valid():
+			without.call())
 
-## Some lumps fly from a place to another that may move; then `landed`.
-func throw(from: Vector3, to: Callable, seconds: float, color: Color, landed: Callable) -> void:
+func _is_there(id: int) -> bool:
+	return rigs.any(func(r: SiteRig) -> bool: return r.get_instance_id() == id)
+
+## Some lumps fly from a place to another that may move; then `landed` (`rig` and `without`: see later()).
+func throw(from: Vector3, to: Callable, seconds: float, color: Color, landed: Callable, rig: SiteRig = null, without := Callable()) -> void:
 	if not Surf.unseen():
 		for k in 4:
 			var lump := MeshInstance3D.new()
@@ -500,4 +510,4 @@ func throw(from: Vector3, to: Callable, seconds: float, color: Color, landed: Ca
 					last[0] = to.call()
 				lump.position = from.lerp(last[0], u) + off + Vector3.UP * sin(u * PI) * (1.5 + from.distance_to(last[0]) * 0.18), 0.0, 1.0, seconds + k * 0.03)
 			tween.tween_callback(lump.queue_free)
-	later(seconds, landed)
+	later(seconds, landed, rig, without)

@@ -5,7 +5,6 @@ class_name FreeWork extends SiteWork
 const CARS := ["bagger", "kipper", "raupe", "walze", "betonmischer", "feuerwehr"]
 
 var _plates: Array[Vector3] = []
-var _spray := {}
 
 func begin() -> void:
 	for k in CARS.size():
@@ -33,7 +32,7 @@ func while_driving() -> bool:
 func target(_rig: SiteRig) -> Vector3:
 	return Vector3.INF
 
-func work(rig: SiteRig, delta: float) -> void:
+func work(rig: SiteRig, _delta: float) -> void:
 	var from := rig.kart.ground_position()
 	for k in _plates.size():
 		if rig.kind != CARS[k] and Vector2(_plates[k].x - from.x, _plates[k].z - from.z).length() < 2.2:
@@ -47,11 +46,9 @@ func work(rig: SiteRig, delta: float) -> void:
 				game.later(0.32, func() -> void:
 					var volume := earth.dig(at, 1.9, 0.75)
 					rig.say("rock", -9.0, 1.3)
-					game.later(0.2, func() -> void: _throw(rig, volume)))
+					game.later(0.2, func() -> void: _throw(rig, volume), rig, _drop(at, volume)), rig)
 		"kipper":
 			var at := rig.spot(4.2)
-			if rig.cargo < 1.0 and not rig.bringing:
-				rig.bringing = false
 			if rig.pressed and rig.wait <= 0.0:
 				rig.wait = 0.6
 				if rig.cargo > 8.0 or (rig.cargo > 1.0 and earth.height_at(at) < 0.4):
@@ -63,7 +60,7 @@ func work(rig: SiteRig, delta: float) -> void:
 				elif earth.is_soft(at):
 					var got := earth.dig(at, 1.9, 0.8)
 					rig.say("rock", -10.0, 1.2)
-					game.throw(at, rig.tray_top, 0.45, SiteRig.EARTH, func() -> void: rig.cargo += got)
+					game.throw(at, rig.tray_top, 0.45, SiteRig.EARTH, func() -> void: rig.cargo += got, rig, _drop(at, got))
 		"raupe":
 			if rig.at_it() and rig.kart.speed() > 0.5:
 				var at := rig.spot(PushWork.AHEAD)
@@ -83,16 +80,17 @@ func work(rig: SiteRig, delta: float) -> void:
 				earth.cover(at, 2.0, Earth.Top.SAND)
 		"feuerwehr":
 			rig.stream(rig.spot(8.0) if rig.held else Vector3.INF)
-	_spray.clear()
 	rig.quiet = 0.0
-	if delta < 0.0:
-		return
+
+## The vehicle that should have taken this earth is gone: it falls back to the ground.
+func _drop(at: Vector3, volume: float) -> Callable:
+	return func() -> void: earth.heap(at, 1.9, volume, 6.0)
 
 func _throw(rig: SiteRig, volume: float) -> void:
 	var from := rig.bucket()
 	for other in game.rigs:
 		if other.kind == "kipper" and other.cargo < SiteRig.ROOM and other.kart.ground_position().distance_to(from) < EarthWork.TO_TRUCK:
-			game.throw(from, other.tray_top, 0.55, SiteRig.EARTH, func() -> void: other.cargo += volume)
+			game.throw(from, other.tray_top, 0.55, SiteRig.EARTH, func() -> void: other.cargo += volume, other, _drop(from, volume))
 			return
 	var way := rig._flat_way()
 	var at := rig.spot(1.0) + Vector3(-way.z, 0, way.x) * 6.0

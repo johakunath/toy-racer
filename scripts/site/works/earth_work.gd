@@ -90,7 +90,7 @@ func _dig(rig: SiteRig) -> void:
 		rig.say("rock", -9.0, 1.3)
 		if volume > 0.01:
 			world.burst(at + Vector3.UP * 0.3, SiteRig.EARTH, 7, 0.16, 3.5, 0.6)
-			game.later(0.2, func() -> void: _throw(rig, volume)))
+			game.later(0.2, func() -> void: _throw(rig, volume), rig, _deliver(volume)), rig)
 
 ## The scoop's load flies to the nearest lorry with room, onto the heap, or to where it is needed.
 func _throw(rig: SiteRig, volume: float) -> void:
@@ -100,7 +100,7 @@ func _throw(rig: SiteRig, volume: float) -> void:
 		if other.kind == "kipper" and not other.bringing and other.kart.ground_position().distance_to(from) < TO_TRUCK:
 			truck = other
 	if truck:
-		game.throw(from, truck.tray_top, 0.55, SiteRig.EARTH, func() -> void: _into(truck, volume))
+		game.throw(from, truck.tray_top, 0.55, SiteRig.EARTH, func() -> void: _into(truck, volume), truck, _deliver(volume))
 	elif pile:
 		var at := pile.middle + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
 		game.throw(from, func() -> Vector3: return earth.on_ground(at), 0.8, SiteRig.EARTH, func() -> void: earth.heap(at, 4.5, volume))
@@ -110,9 +110,11 @@ func _throw(rig: SiteRig, volume: float) -> void:
 			at = to.middle
 		game.throw(from, func() -> Vector3: return earth.on_ground(at), 1.1, SiteRig.EARTH, func() -> void: to.raise(at, 3.0, volume))
 
+## The vehicle changed while its earth was in the air: it arrives where it was meant to go anyway.
+func _deliver(volume: float) -> Callable:
+	return func() -> void: to.raise(to.middle, 3.0, volume)
+
 func _into(truck: SiteRig, volume: float) -> void:
-	if not is_instance_valid(truck):
-		return
 	truck.cargo = minf(truck.cargo + volume, SiteRig.ROOM + 2.0)
 	truck.say("rock", -12.0, 0.9)
 	truck.did_something()
@@ -129,7 +131,7 @@ func _haul(rig: SiteRig) -> void:
 			var volume := source.lower(at, 1.8, 0.75)
 			rig.did_something()
 			rig.say("rock", -10.0, 1.2)
-			game.throw(at + Vector3.UP * 0.4, rig.tray_top, 0.45, SiteRig.EARTH, func() -> void: _into(rig, volume))
+			game.throw(at + Vector3.UP * 0.4, rig.tray_top, 0.45, SiteRig.EARTH, func() -> void: _into(rig, volume), rig, _deliver(volume))
 		elif rig.cargo > 0.5 and source.spot(from, false) == Vector3.INF:
 			rig.bringing = true
 		return
@@ -147,4 +149,4 @@ func _haul(rig: SiteRig) -> void:
 		for k in 4:
 			game.later(0.15 + k * 0.13, func() -> void:
 				game.throw(rig.tray_top(), func() -> Vector3: return earth.on_ground(there), 0.5, SiteRig.EARTH, func() -> void:
-					to.raise(there, 3.2, volume * 0.25)))
+					to.raise(there, 3.2, volume * 0.25)), rig, func() -> void: to.raise(there, 3.2, volume * 0.25))
