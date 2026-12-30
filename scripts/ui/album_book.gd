@@ -246,12 +246,16 @@ func _after_turn() -> void:
 
 func _place_tabs() -> void:
 	var x := MIDDLE - PAGE.x + 40.0
+	# As wide as there is room for: with many chapters they get narrower.
+	var each := minf(168.0, (PAGE.x * 2.0 - 62.0) / _tabs.size())
 	for k in _tabs.size():
 		var tab := _tabs[k]
 		tab.position.x = x
+		tab.size.x = each - 18.0
+		(tab.get_child(tab.get_child_count() - 1) as Control).position.x = (tab.size.x - 76.0) * 0.5
 		var tween := tab.create_tween()
 		tween.tween_property(tab, "position:y", TOP - (134.0 if k == _at else 104.0), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		x += 168.0
+		x += each
 
 func _turn_to(k: int) -> void:
 	if _busy > 0.0 or k < 0 or k >= _pages.size() or k == _at:

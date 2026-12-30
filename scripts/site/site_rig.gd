@@ -24,7 +24,7 @@ var piece: SiteBuild.Piece       ## on the hook
 var wait := 0.0                  ## until the next stroke
 var pressed := false             ## a work key went down in this tick ...
 var held := false                ## ... or is still down
-var idle := 0.0                  ## seconds since his last key of any kind
+var idle := 100.0                  ## seconds since his last key of any kind
 var quiet := 0.0                 ## seconds since he last got something done
 var busy := false                ## something to do within reach: a key is wanted here
 var strokes := 0                 ## for the checks
@@ -161,11 +161,19 @@ func _make_jet() -> CPUParticles3D:
 # --- Keys ------------------------------------------------------------------------------------------------
 
 ## Reads what his hands do. In kid mode the gas key works too: small hands do not look for a button.
+var one_way := 0.0               ## seconds the same key left or right has been held
+var _side := 0.0
+
 func listen(delta: float) -> void:
 	var raw := e.source.latest()
 	var gas := e.assist.kid and raw.accelerate > 0.5
-	pressed = raw.use or raw.horn or (gas and not _gas)
-	held = e.source.holding() or gas
+	# A small hand hits whatever key there is: at work a fresh tap on left or right counts too.
+	var side := signf(raw.steer) if absf(raw.steer) > 0.5 else 0.0
+	var tap := e.assist.kid and busy and side != 0.0 and side != _side
+	one_way = one_way + delta if side != 0.0 and side == _side else 0.0
+	_side = side
+	pressed = raw.use or raw.horn or (gas and not _gas) or tap
+	held = e.source.holding() or gas or (e.assist.kid and one_way > 2.5)
 	_gas = gas
 	idle = 0.0 if held or pressed or absf(raw.steer) > 0.2 or raw.accelerate > 0.3 or raw.drift else idle + delta
 	quiet += delta
@@ -182,8 +190,10 @@ func strikes(every: float) -> bool:
 	strokes += 1
 	return true
 
-func did_something() -> void:
-	quiet = 0.0
+## `worth`: seconds of "nothing gets done" it makes up for. Scraping a little while he drives in circles
+## is not much.
+func did_something(worth := 1000.0) -> void:
+	quiet = maxf(0.0, quiet - worth)
 
 func spot(ahead: float) -> Vector3:
 	return kart.ground_position() + _flat_way() * ahead

@@ -42,7 +42,7 @@ func _process(_delta: float) -> bool:
 		_wait -= 1
 		return false
 	_wait = 4
-	if _album_step < 22:
+	if _album_step < 26:
 		_album_step += 1
 		_check_album()
 		return false
@@ -329,10 +329,27 @@ func _check_album() -> void:
 			_action("ui_cancel")
 			_game.set("_settings", ConfigFile.new())
 		18:
+			# "Baustelle": the first time there is nothing to choose; later: go on, or all over again.
+			_game.set("_site", {})
+			(menu.get("_mode_buttons")[6] as Button).grab_focus()
+			_action("ui_accept")
+		19:
+			_expect("the Baustelle card opens its page", menu.get("_page") == 1 and _game.mode == 6)
+			_expect("no weather, no tracks there", not (menu.get("_weather_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
+			_action("ui_cancel")
+			_game.set("_site", {"project": 2, "phase": 1})
+		20:
+			(menu.get("_mode_buttons")[6] as Button).grab_focus()
+			_action("ui_accept")
+		21:
+			_expect("a district begun: go on is picked", (menu.get("_site_block") as Control).visible and (menu.get("_site_buttons")[0] as Button).button_pressed)
+			_action("ui_cancel")
+			_game.set("_site", {})
+		22:
 			# "Entdecken": look for the lost things, or play hide-and-seek in the same worlds.
 			(menu.get("_mode_buttons")[3] as Button).grab_focus()
 			_action("ui_accept")
-		19:
+		23:
 			_expect("the Entdecken card opens its page", menu.get("_page") == 1 and _game.mode == 3)
 			var play: Array = menu.get("_hide_buttons")
 			_expect("it offers hide-and-seek", (menu.get("_hide_block") as Control).visible and play.size() == 3)
@@ -353,18 +370,18 @@ func _check_album() -> void:
 			_game.play = 0
 			_game.world = _game.worlds[0]
 			_action("ui_cancel")
-		20:
+		24:
 			# "Einsatz": always in the vehicle.
 			(menu.get("_mode_buttons")[4] as Button).grab_focus()
 			_action("ui_accept")
-		21:
+		25:
 			_expect("the Einsatz card opens its page", menu.get("_page") == 1 and _game.mode == 4)
 			_expect("it shows its picture and a line", (menu.get("_seat_block") as Control).visible and (menu.get("_options_hint") as Label).text != "" and not (menu.get("_hide_block") as Control).visible)
 			_expect("it means driving", _game.open_scene() == _game.RESCUE_SCENE)
 			_expect("a mission's sticker means driving", _game.play_sticker("mission_beton") and _game.open_scene() == _game.RESCUE_SCENE)
 			_game.set("mission_wish", "")
 			_action("ui_cancel")
-		22:
+		26:
 			_game.mode = 1
 			_game.set("_settings", ConfigFile.new())
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()

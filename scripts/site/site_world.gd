@@ -30,7 +30,7 @@ func _init() -> void:
 	add_child(earth)
 	_add_rim()
 	_add_water()
-	for id: String in ["lamps", "house", "tower", "bridge"]:
+	for id: String in ["lamps", "house", "tower", "bridge", "playground"]:
 		var build := SiteBuild.make(id)
 		builds[id] = build
 		add_child(build)
@@ -123,7 +123,7 @@ func _add_water() -> void:
 	for r in rings:
 		for s in sides:
 			var i := r * (sides + 1) + s
-			for q: int in [i, i + sides + 2, i + sides + 1, i, i + 1, i + sides + 2]:
+			for q: int in [i, i + sides + 1, i + sides + 2, i, i + sides + 2, i + 1]:
 				st.add_index(q)
 	_water.mesh = st.commit()
 	var mat := ShaderMaterial.new()

@@ -13,6 +13,8 @@ const EXPLORE_COLOR := Color("14a89b")
 const RESCUE_COLOR := Color("e0442e")
 ## The "Malen" card (fourth).
 const DRAW_COLOR := Color("ec4f98")
+## The "Baustelle" card (fifth).
+const SITE_COLOR := Color("e8a010")
 const SHADOW := Color(0.04, 0.07, 0.2, 0.4)
 const GLOW := Color(1.0, 0.85, 0.2, 0.75)
 const FOCUS_SCALE := 1.08

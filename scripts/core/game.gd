@@ -33,6 +33,7 @@ const DRAW_SCENE := "res://scenes/draw.tscn"
 ## "Große Baustelle"; how far they have built is kept in its own file (the earth is large).
 const SITE_SCENE := "res://scenes/site.tscn"
 const SITE_PATH := "user://site.dat"
+var site_path := SITE_PATH       ## a check that saves and loads takes another one
 const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
 const SETTINGS_PATH := "user://settings.cfg"
 
@@ -561,10 +562,10 @@ func play_sticker(id: String) -> bool:
 
 ## The Große Baustelle as they left it: {} = nothing built yet.
 func site_state() -> Dictionary:
-	if smoke:
+	if smoke and site_path == SITE_PATH:
 		return _site if not _site.is_empty() else SiteSmoke.start_state()
-	if _site.is_empty() and FileAccess.file_exists(SITE_PATH):
-		var file := FileAccess.open_compressed(SITE_PATH, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if _site.is_empty() and FileAccess.file_exists(site_path):
+		var file := FileAccess.open_compressed(site_path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
 		if file:
 			var data: Variant = file.get_var()
 			if data is Dictionary and data.get("version") == SITE_VERSION and data.has("h") and (data["h"] as PackedFloat32Array).size() == Earth.N * Earth.N:
@@ -574,19 +575,27 @@ func site_state() -> Dictionary:
 func keep_site(state: Dictionary) -> void:
 	_site = state.duplicate()
 	_site["version"] = SITE_VERSION
-	if not save_enabled:
+	if not save_enabled and site_path == SITE_PATH:
 		return
-	var fresh := SITE_PATH + ".new"
+	var fresh := site_path + ".new"
 	var file := FileAccess.open_compressed(fresh, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if file:
 		file.store_var(_site)
 		file.close()
-		DirAccess.rename_absolute(fresh, SITE_PATH)
+		DirAccess.rename_absolute(fresh, site_path)
 
+## How far they are: [project, phase], or [] when nothing is built yet.
+func site_progress() -> Array[int]:
+	var state := _site if smoke else site_state()
+	if state.is_empty() or (int(state.get("project", 0)) == 0 and int(state.get("phase", 0)) == 0):
+		return []
+	return [int(state["project"]), int(state["phase"])]
+
+## All over again. The old district stays as a copy, for the day a child pressed the wrong card.
 func forget_site() -> void:
 	_site = {}
-	if save_enabled and FileAccess.file_exists(SITE_PATH):
-		DirAccess.remove_absolute(SITE_PATH)
+	if save_enabled and FileAccess.file_exists(site_path):
+		DirAccess.rename_absolute(site_path, site_path + ".old")
 
 func start_race() -> void:
 	get_tree().paused = false

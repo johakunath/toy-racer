@@ -42,6 +42,8 @@ def maps() -> list:
         out.append((f"Entdecken {w}, Nacht", ["--mode=explore", f"--world={w}", "--weather=2"]))
     # With the film running (SofaCinema draws the room once more).
     out.append(("Entdecken wohnzimmer, Film", ["--mode=explore", "--world=wohnzimmer", "--start_at=29,13,-1.571,12.65", "--stay=1"]))
+    out.append(("Baustelle, Straße", ["--mode=site", "--input=skilled", "--from=road"]))
+    out.append(("Baustelle, alles gebaut", ["--mode=site", "--input=skilled", "--free=1"]))
     out.append(("Verstecken garten", ["--mode=hide", "--world=garten"]))
     out.append(("Fangen spielzeugstadt", ["--mode=tag", "--world=spielzeugstadt"]))
     out.append(("Einsatz", ["--mode=rescue"]))

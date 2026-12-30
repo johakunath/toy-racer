@@ -22,7 +22,7 @@ func progress() -> float:
 	return float(build.placed) / build.pieces.size()
 
 func _set_reach() -> float:
-	return {"house": 13.0, "tower": 11.5, "bridge": 13.0}.get(build.kind, 7.5)
+	return {"house": 13.0, "tower": 11.5, "bridge": 13.0, "playground": 9.0}.get(build.kind, 7.5)
 
 func target(rig: SiteRig) -> Vector3:
 	if rig.piece:
@@ -45,6 +45,8 @@ func work(rig: SiteRig, delta: float) -> void:
 			rig.did_something()
 			rig.say("select", -4.0, 0.7)
 		return
+	if rig.piece.holder != rig:
+		return                   # it is on its way down
 	_carry(rig, delta)
 	var home := build.home_of(rig.piece)
 	rig.busy = Vector2(home.origin.x - from.x, home.origin.z - from.z).length() < _set_reach()

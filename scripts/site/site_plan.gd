@@ -1,5 +1,5 @@
 class_name SitePlan extends RefCounted
-## What is built on the Große Baustelle and where: six projects, each a row of phases. A phase says
+## What is built on the Große Baustelle and where: seven projects, each a row of phases. A phase says
 ## which work it is (scripts/site/works), who drives what, and one line for whoever can read.
 ## Coordinates in metres, the field is -48 .. 48, the gate is in the south (+z).
 
@@ -25,6 +25,13 @@ const HOUSE_HEAP := Vector3(-27, 0, 30)
 const TOWER_HEAP := Vector3(27, 0, 30)
 const SUPPLY := Vector3(-38, 0, -37)
 const GRAVEL := Vector3(40, 0, -39)
+const PLAY := Vector3(30, 0, 30)     ## the playground, where the heap of the tower was
+const PLAY_NEAR := 8.5
+const SANDPIT := Vector3(23, 0, 30)
+const SANDPIT_R := 5.4
+const PLAY_HILL := Vector3(38, 0, 37)
+## Where the toys play: in the sand, round the pool, on the little hill.
+const SEATS: Array[Vector3] = [Vector3(21, 0, 29), Vector3(24.5, 0, 31.5), Vector3(38, 0, 36.5), Vector3(22, 0, 32.5), Vector3(29.5, 0, 24), Vector3(34, 0, 30), Vector3(25, 0, 28), Vector3(30, 0, 32)]
 const GROUND := -0.1                 ## top of a concrete floor
 
 ## Humps of earth in the way of the road [x, z, radius, m³], and the holes they fit into.
@@ -59,6 +66,11 @@ const PROJECTS := [
 		{"work": "earth", "heap": "gravel", "to": "ramps", "until_full": true, "cars": ["kipper", "kipper"], "line": "Kippt zwei Rampen für die Brücke auf!"},
 		{"work": "crane", "build": "bridge", "cars": ["kran", "kran"], "line": "Setzt die Brücke zusammen!"},
 		{"work": "gates", "gates": "bridge", "cars": ["feuerwehr", "kipper"], "line": "Fahrt als Erste über die Brücke!"}]},
+	{"id": "playground", "icon": "site_playground", "name": "Der Spielplatz", "hello": "Zum Schluss: ein Spielplatz für alle Tiere!", "done": "Der Spielplatz ist fertig. Alle Tiere spielen!", "eye": Vector3(14, 12, 47), "at": Vector3(31, 1.5, 29), "phases": [
+		{"work": "earth", "pit": "sandpit", "to": "play_hill", "cars": ["bagger", "bagger"], "line": "Baggert einen Sandkasten!"},
+		{"work": "spread", "zone": "sandpit", "cars": ["kipper", "kipper"], "line": "Kippt Sand in den Sandkasten!"},
+		{"work": "crane", "build": "playground", "cars": ["kran", "kran"], "line": "Stellt die Spielgeräte auf!"},
+		{"work": "fetch", "cars": ["kipper", "feuerwehr"], "line": "Holt die Tiere ab! Sie winken euch."}]},
 ]
 
 static func project(id: String) -> int:
@@ -123,6 +135,14 @@ static func zones(earth: Earth) -> Dictionary:
 	out["lake"] = SiteZone.new(earth).by_plan(func(x: float, z: float) -> float:
 		var inside := LAKE_R - Vector2(x - LAKE.x, z - LAKE.z).length()
 		return maxf(-LAKE_DEEP, -inside * 0.45) if inside > 0.0 else SiteZone.OUT)
+	out["sandpit"] = SiteZone.new(earth).by_plan(func(x: float, z: float) -> float:
+		var inside := SANDPIT_R - Vector2(x - SANDPIT.x, z - SANDPIT.z).length()
+		return maxf(-0.85, -inside * 0.5) if inside > 0.0 else SiteZone.OUT)
+	var mound := SiteZone.new(earth)
+	mound.only_up = true
+	out["play_hill"] = mound.by_plan(func(x: float, z: float) -> float:
+		var y := (5.4 - Vector2(x - PLAY_HILL.x, z - PLAY_HILL.z).length()) * 0.42
+		return minf(y, 1.7) if y > 0.05 else SiteZone.OUT)
 	out["shore"] = SiteZone.new(earth).by_plan(func(x: float, z: float) -> float:
 		var d := Vector2(x - LAKE.x, z - LAKE.z).length()
 		return 0.0 if d > LAKE_R - 2.4 and d < LAKE_R + 2.0 else SiteZone.OUT)

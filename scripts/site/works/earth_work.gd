@@ -53,11 +53,11 @@ func settling() -> SiteZone:
 func target(rig: SiteRig) -> Vector3:
 	var from := rig.kart.ground_position()
 	if rig.kind == "bagger":
-		return pit.spot(rig.spot(2.0), false)
+		return pit.spot(rig.spot(2.0), false, 1000.0, 0.12, other(rig))
 	if rig.bringing:
 		var there := to.spot(from, true)
 		return there if there != Vector3.INF else to.middle
-	return _source(rig).spot(from, false)
+	return _source(rig).spot(from, false, 1000.0, 0.12, other(rig))
 
 ## Where a lorry loads: the heap while there is one, else straight from the pit.
 func _source(rig: SiteRig) -> SiteZone:

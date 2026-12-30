@@ -16,11 +16,15 @@ const FIND_NAMES := {"sock": "Socke", "remote": "Fernbedienung", "crayon": "Bunt
 	"carrot": "Möhre", "strawberry": "Erdbeere",
 	"slipper": "Hausschuh", "dice": "Würfel", "spinning_top": "Kreisel", "marble": "Murmel", "book": "Buch", "toothbrush": "Zahnbürste", "crown": "Krone", "torch": "Taschenlampe"}
 
+## The projects of the Große Baustelle (SitePlan.PROJECTS; here again, because tools load the album first).
+const SITES := {"road": "Die Straße", "house": "Das Haus", "tower": "Der Turm", "lake": "Der See", "hill": "Die Sprungschanze", "bridge": "Die Brücke", "playground": "Der Spielplatz"}
+
 ## The double pages in order: icon, colour of the tab, stickers. A chapter with more than 18 has two.
 static func pages() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	_chapter(out, "flag", Color("2fb54f"), _game().tracks.map(func(t: TrackDef) -> String: return "track_" + t.id) + ["track_" + PAINTED] + _game().worlds.map(func(w: WorldDef) -> String: return "world_" + w.id) + Cups.ALL.map(func(c: Dictionary) -> String: return "cup_" + c["id"]))
 	_chapter(out, "siren", Color("2f7fee"), _game().missions.map(func(m: MissionDef) -> String: return "mission_" + m.id))
+	_chapter(out, "digger", Color("e8a010"), SITES.keys().map(func(s: String) -> String: return "site_" + s))
 	_chapter(out, "search", Color("14a89b"), FINDS.map(func(f: String) -> String: return "find_" + f))
 	_chapter(out, "wheel", Color("f39c12"), (_game().karts + _game().mission_karts).map(func(k: KartDef) -> String: return "kart_" + k.id))
 	_chapter(out, "team", Color("8e44ef"), _game().drivers.map(func(d: DriverDef) -> String: return "toy_" + d.id))
@@ -55,6 +59,8 @@ static func title(id: String) -> String:
 			return Cups.of(rest)["name"]
 		"mission":
 			return _name_of(_game().missions, rest)
+		"site":
+			return SITES.get(rest, "")
 		"kart":
 			return _name_of(_game().karts + _game().mission_karts, rest)
 		"toy":
@@ -79,7 +85,7 @@ static func sound(id: String) -> Array:
 		"mission_ampel": ["beep_low", 1.0], "mission_unfall": ["horn", 1.2], "mission_wackelei": ["boing", 1.0], "mission_blumen": ["dino", 1.2], "mission_rutsche": ["slide", 1.0],
 		"mission_pumpe": ["squelch", 1.0], "mission_eiswagen": ["munch", 1.0], "mission_baum": ["sleepy", 0.8],
 		"mission_grube": ["sleepy", 1.0], "mission_haus": ["found", 1.0], "find_duck": ["quack", 1.3], "find_dino": ["dino", 1.6], "toy_paper_katze": ["meow", 1.0],
-		"toy_paper_dino": ["dino", 1.4], "kart_feuerwehr": ["siren", 1.0], "kart_krankenwagen": ["siren", 1.15], "toy_paper_polizei": ["whistle", 1.0], "kart_heli": ["rotor", 1.0]}
+		"toy_paper_dino": ["dino", 1.4], "kart_feuerwehr": ["siren", 1.0], "kart_krankenwagen": ["siren", 1.15], "toy_paper_polizei": ["whistle", 1.0], "kart_heli": ["rotor", 1.0], "site_lake": ["splash", 1.0], "site_hill": ["boing", 1.0], "site_house": ["found", 1.0]}
 	if OWN.has(id):
 		return OWN[id]
 	return [{"find": "pop", "kart": "horn", "toy": "friend_happy"}.get(id.get_slice("_", 0), "star"), 1.0]

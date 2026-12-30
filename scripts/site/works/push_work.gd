@@ -36,8 +36,8 @@ func settling() -> SiteZone:
 
 func target(rig: SiteRig) -> Vector3:
 	var from := rig.spot(1.0)
-	var hole := _road.spot(from, true, 1000.0, 0.25)
-	var hump := _road.spot(from, false, 1000.0, 0.2)
+	var hole := _road.spot(from, true, 1000.0, 0.25, other(rig))
+	var hump := _road.spot(from, false, 1000.0, 0.2, other(rig))
 	if rig.cargo > 3.0 and hole != Vector3.INF:
 		return hole
 	return hump if hump != Vector3.INF else hole
@@ -50,6 +50,7 @@ func work(rig: SiteRig, _delta: float) -> void:
 	var at := rig.spot(AHEAD)
 	var rect := earth.around(at, HALF_WIDE + 1.0)
 	var changed := false
+	var done := 0.0
 	for iz in range(rect.position.y, rect.end.y):
 		for ix in range(rect.position.x, rect.end.x):
 			var i := earth.index(ix, iz)
@@ -70,19 +71,19 @@ func work(rig: SiteRig, _delta: float) -> void:
 				earth._mark(i, Earth.Top.FRESH, 0.7)
 				earth._rub(i, 0.5)
 				changed = true
-				if d > 0.15:
-					rig.did_something()
+				done += off
 			elif d < -0.02 and in_road and rig.cargo > 0.0:
 				var up := minf(minf(-d, 0.3), rig.cargo / Earth.AREA)
 				earth.h[i] += up
 				rig.cargo -= up * Earth.AREA
 				earth._mark(i, Earth.Top.FRESH, 0.8)
 				changed = true
-				rig.did_something()
+				done += up
 	if rig.cargo > SiteRig.BLADE_ROOM * 0.94:
 		rig.cargo -= earth.heap(at + way * 2.0, 1.9, rig.cargo * 0.3)
 	elif rig.cargo > 0.4 and not _road.has(at):
 		rig.cargo -= earth.heap(at + way * 0.8, 1.9, rig.cargo)   # beside the road it stays lying
+	rig.did_something(done * Earth.AREA * 1.5)
 	if changed:
 		earth._touched(rect)
 		if fmod(game.play_time, 0.35) < 0.017:

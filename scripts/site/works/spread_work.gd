@@ -1,5 +1,5 @@
 class_name SpreadWork extends SiteWork
-## The lorries tip sand along the shore.
+## The lorries tip sand: along the shore, into the sandpit.
 
 const REACH := 6.5
 const ENOUGH := 0.94
@@ -28,7 +28,7 @@ func finish() -> void:
 		_sand(i)
 
 func target(rig: SiteRig) -> Vector3:
-	return _shore.bare(rig.spot(2.0), Earth.Top.SAND)
+	return _shore.bare(rig.spot(2.0), Earth.Top.SAND, other(rig))
 
 func work(rig: SiteRig, _delta: float) -> void:
 	rig.cargo = move_toward(rig.cargo, SiteRig.ROOM, 0.05)

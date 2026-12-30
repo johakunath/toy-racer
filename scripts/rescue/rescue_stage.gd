@@ -4,6 +4,7 @@ class_name RescueStage extends SubViewportContainer
 
 const FRAMED_FOR := 16.0 / 9.0    ## the jobs' pictures are made for this shape
 
+var line_top := 0.03           ## where the line stands (share of the height)
 var camera := Camera3D.new()
 var fov := 42.0                  ## of a wide picture, top to bottom
 
@@ -95,7 +96,7 @@ func show_line(text: String) -> void:
 		_line.text = text
 		_line.add_theme_font_size_override("font_size", UiKit.fit_font_size(text, size.x * 0.86, 46, 24))
 	_line.reset_size()
-	_line.position = Vector2((size.x - _line.size.x) * 0.5, size.y * 0.03)
+	_line.position = Vector2((size.x - _line.size.x) * 0.5, size.y * line_top)
 
 ## The job waits for a press: each player's left and right key, large, at the bottom.
 func show_keys(on: bool) -> void:

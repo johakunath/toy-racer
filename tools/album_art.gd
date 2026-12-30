@@ -30,6 +30,10 @@ const MODELS := {
 	"world_kinderzimmer": [["kids/teddy", Vector3.ZERO, 1.0, 20.0]],
 	"world_garten": [["garden/sunflower", Vector3.ZERO, 1.0, 10.0]],
 	"world_sandkasten": [["rescue/hide_bucket", Vector3.ZERO, 1.0, 20.0]],
+	"site_house": [["rescue/house", Vector3.ZERO, 1.0, -28.0]],
+	"site_lake": [["farm/duck_mother", Vector3.ZERO, -2.0, 25.0], ["farm/duckling", Vector3(1.5, 0, 0.5), -1.1, 25.0], ["farm/duckling", Vector3(-1.4, 0, 0.6), -1.1, 10.0]],
+	"site_hill": [["karts/raupe", Vector3.ZERO, 1.0, 60.0, 0.0, 24.0]],
+	"site_playground": [["rescue/climbtower", Vector3.ZERO, 1.0, 15.0]],
 	"mission_baeckerei": [["rescue/flame", Vector3.ZERO, 1.0, 10.0]],
 	"mission_schaukel": [["rescue/plaster", Vector3.ZERO, 1.0, 10.0]],
 	"mission_dino": [["dinos/baby_green", Vector3.ZERO, 1.0, 25.0]],
@@ -117,6 +121,16 @@ func _thing(id: String) -> Node3D:
 	var kind := id.get_slice("_", 0)
 	var rest := id.trim_prefix(kind + "_")
 	match kind:
+		"site":
+			var build := SiteBuild.make({"road": "lamps"}.get(rest, rest))
+			build.ready.connect(func() -> void:
+				build.complete()
+				if rest == "road":
+					for k in build.pieces.size():
+						build.pieces[k].node.transform = Transform3D(Basis(Vector3.UP, 0.9 - k * 1.8), Vector3(k * 3.4, 0, 0))
+						build.pieces[k].node.visible = k < 2)
+			root.add_child(build)
+			root.rotation.y = deg_to_rad(50.0 if rest == "bridge" else 25.0)
 		"cup":
 			root.add_child(Trophy.build(rest, Color("ffc62e")))
 			root.rotation.y = deg_to_rad(10.0)

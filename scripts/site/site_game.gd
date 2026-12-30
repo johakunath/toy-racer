@@ -15,7 +15,8 @@ const HELLO_SECONDS := 3.6
 const SETTLE_SECONDS := 1.0
 const PARTY_SECONDS := 5.0
 const PULL := 0.42               ## the way pulls harder than in Entdecken: there is somewhere to go
-const INSIST := Vector2(14.0, 34.0)  ## seconds without anything done: the way wins over a held key
+const INSIST := Vector2(8.0, 22.0)  ## seconds without anything done: the way wins over a held key
+const ONE_WAY := Vector2(2.5, 6.0)   ## ... the same for seconds with one key held: he goes round in circles
 const SLOW := {"bagger": 0.3, "kipper": 0.35, "betonmischer": 0.35, "kran": 0.3, "feuerwehr": 0.35}
 const NEW_WAY := 0.5             ## seconds between two new ways for a player
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	super()
 	Game.mode = Game.Mode.SITE
 	_stage = RescueStage.new(get_node("Screens") as Control)
+	_stage.line_top = 0.155         # under the plank with the pictures
 	add_child(_stage)
 	move_child(_stage, get_node("Screens").get_index() + 1)
 	for k in explorers.size():
@@ -164,7 +166,7 @@ func _begin_phase() -> void:
 	_stage.close()
 	_dream(false)
 	var spec := the_phase()
-	work = ({"push": PushWork, "roll": RollWork, "earth": EarthWork, "pour": PourWork, "crane": CraneWork, "spread": SpreadWork, "water": WaterWork, "gates": GatesWork, "jump": JumpWork}[spec["work"]] as GDScript).new() as SiteWork
+	work = ({"push": PushWork, "roll": RollWork, "earth": EarthWork, "pour": PourWork, "crane": CraneWork, "spread": SpreadWork, "water": WaterWork, "gates": GatesWork, "jump": JumpWork, "fetch": FetchWork}[spec["work"]] as GDScript).new() as SiteWork
 	work.setup(self, spec)
 	_take_seats(spec["cars"])
 	work.whole = float(_state["whole"]) if _state.has("whole") else work.measure()
@@ -288,6 +290,7 @@ func _party() -> void:
 	StickerPop.show_new(self, Game.earn(["site_" + str(p["id"])] as Array[String]), 1.2)
 	_stage.open(p["eye"], p["at"], 44.0)
 	_stage.show_line(p["done"])
+	_hud.show_project(project + 1, 1.0)
 	UiKit.play(self, "fanfare", -3.0)
 	UiKit.play(self, "applause", -8.0)
 	for toy: RescueActor in [site.boss, site.mole]:
@@ -407,7 +410,7 @@ func _drive(delta: float, working: bool) -> void:
 		var e := rig.e
 		var way := _way_for(rig, delta) if working else Vector3.ZERO
 		e.assist.guide = way
-		e.assist.insist = smoothstep(INSIST.x, INSIST.y, rig.quiet) * 0.85 if working and way != Vector3.ZERO and rig.at_it() else 0.0
+		e.assist.insist = maxf(smoothstep(INSIST.x, INSIST.y, rig.quiet), smoothstep(ONE_WAY.x, ONE_WAY.y, rig.one_way)) * 0.9 if working and way != Vector3.ZERO and rig.at_it() else 0.0
 		var bot := e.source as SiteBot
 		if bot:
 			bot.guide = way

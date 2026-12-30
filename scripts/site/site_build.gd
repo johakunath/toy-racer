@@ -43,6 +43,7 @@ func _ready() -> void:
 		"house": _house()
 		"tower": _tower()
 		"bridge": _bridge()
+		"playground": _playground()
 	for piece in pieces:
 		add_child(piece.node)
 		piece.node.visible = false
@@ -234,6 +235,37 @@ func _bridge() -> void:
 		for side: float in [-1.0, 1.0]:
 			_solid(Vector3(0.3, 1.6, 4.9), Transform3D(Basis.IDENTITY, Vector3(x + side * 2.72, top + 0.8, SitePlan.LAKE.z + (k - 2) * 4.85)))
 	_lay_out(Vector3(39.5, 0, -17.0), 2, 4.4, PI * 0.5)
+
+## Swing, climbing tower with a slide, paddling pool, rocking horses, a tree for shade.
+func _playground() -> void:
+	for spec: Array in [["rescue/climbtower", Vector3(43, 0, 28), -PI * 0.5, 0.52, 0.62, 6.8], ["rescue/swing", Vector3(30, 0, 37.5), PI, 0.55, 0.7, 4.8], ["rescue/pool", Vector3(34, 0, 25), 0.0, 0.62, 0.8, 1.6],
+			["kids/rocking_horse", Vector3(28.5, 0, 26), 2.4, -2.4, 0.8, 2.4], ["rescue/bigtree", Vector3(42, 0, 20), PI, 0.72, 0.5, 8.0], ["kids/rocking_horse", Vector3(33.5, 0, 33.5), 3.6, -2.4, 0.8, 2.4]]:
+		var node := Node3D.new()
+		var model := (load("res://assets/models/%s.glb" % spec[0]) as PackedScene).instantiate() as Node3D
+		var size: float = spec[3]
+		var box := AABB()
+		var first := true
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			var part := _chain(mi, model) * mi.get_aabb()
+			box = part if first else box.merge(part)
+			first = false
+		if size < 0.0:
+			size = -size / box.size.y
+			model.position.y = -box.position.y * size
+		model.scale = Vector3.ONE * size
+		for id: String in ["lids", "blossom"]:
+			var extra := model.find_child(id, true, false) as Node3D
+			if extra:
+				extra.visible = id == "blossom"
+		ToyLook.apply(model, ToyLook.Kind.KART)
+		node.add_child(model)
+		_add(spec[0], node, Transform3D(Basis(Vector3.UP, spec[2]), spec[1]), 0, spec[4], spec[5])
+		if not (spec[0] as String).begins_with("kids"):
+			var wide := box.size * size
+			if spec[0] == "rescue/bigtree":
+				wide = Vector3(1.6, 5, 1.6)
+			_solid(Vector3(wide.x, maxf(wide.y, 2.0), wide.z), Transform3D(Basis(Vector3.UP, spec[2]), (spec[1] as Vector3) + Basis(Vector3.UP, spec[2]) * Vector3((box.get_center().x if spec[0] != "rescue/bigtree" else 0.0) * size, 1.0, 0)))
+	_lay_out(Vector3(13.0, 0, 27.0), 2, 4.8)
 
 # --- While they build --------------------------------------------------------------------------------
 

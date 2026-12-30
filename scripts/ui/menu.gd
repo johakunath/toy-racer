@@ -48,6 +48,8 @@ var _ai_buttons: Array[Button] = []
 var _weather_block: Control
 var _draw_block: Control
 var _draw_row: HBoxContainer
+var _site_block: Control
+var _site_buttons: Array[Button] = []   ## go on, all over again
 var _drawing: Drawing            ## a kept track they painted (null: paint a new one)
 var _weather_buttons: Array[Button] = []
 var _next_button: Button
@@ -102,7 +104,7 @@ func _build_mode_page() -> void:
 	MenuStyle.bob(logo)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 14)
 	column.add_child(row)
 	# Big coloured cards, one colour per mode: [icon, label, colour, mode, team, cup].
 	var cards := [
@@ -110,12 +112,13 @@ func _build_mode_page() -> void:
 		["search", Game.MODE_NAMES[Game.Mode.EXPLORE], MenuStyle.EXPLORE_COLOR, Game.Mode.EXPLORE, false, false],
 		["siren", Game.MODE_NAMES[Game.Mode.RESCUE], MenuStyle.RESCUE_COLOR, Game.Mode.RESCUE, false, false],
 		["crayon", Game.MODE_NAMES[Game.Mode.DRAW], MenuStyle.DRAW_COLOR, Game.Mode.DRAW, false, false],
+		["digger", Game.MODE_NAMES[Game.Mode.SITE], MenuStyle.SITE_COLOR, Game.Mode.SITE, false, false],
 		["flag", Game.MODE_NAMES[Game.Mode.RACE], MenuStyle.MODE_COLORS[1], Game.Mode.RACE, false, false],
 		["team", "Team", MenuStyle.MODE_COLORS[2], Game.Mode.RACE, true, false],
 		["trophy", "Pokal", MenuStyle.MODE_COLORS[3], Game.Mode.RACE, false, true],
 		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
 	]
-	var card_size := Vector2(212, 400)
+	var card_size := Vector2(190, 390)
 	var hint := MenuStyle.shadowed(UiKit.label("", 42, Color.WHITE, 14, UiKit.INK))
 	for spec: Array in cards:
 		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
@@ -234,6 +237,7 @@ static func _mode_hint(mode: int, team: bool, cup: bool) -> String:
 		Game.Mode.EXPLORE: "Frei durch eine Welt fahren: Sachen suchen, Verstecken oder Fangen spielen.",
 		Game.Mode.RESCUE: "Das Telefon klingelt: Fahrt mit Blaulicht hin und helft!",
 		Game.Mode.DRAW: "Malt eine Linie, daraus wird eure eigene Rennstrecke.",
+		Game.Mode.SITE: "Baggern, kippen, walzen, bauen: Aus einem Acker wird ein ganzes Viertel.",
 	}.get(mode, "")
 
 ## The line under the title of the options page.
@@ -329,6 +333,15 @@ func _build_options_page() -> void:
 	# Malen: a new sheet, or a track they have painted before. Filled when the page opens.
 	_draw_row = _option_row(column, "Eure Strecken")
 	_draw_block = _draw_row.get_parent()
+
+	# Baustelle: go on where they stopped, or start with an empty field.
+	var site_group := ButtonGroup.new()
+	var site_row := _option_row(column, "Baustelle")
+	_site_block = site_row.get_parent()
+	for spec: Array in [["digger", "Weiterbauen"], ["restart", "Neu anfangen"]]:
+		var button := _small_option([spec[0]], spec[1], site_group, 420)
+		site_row.add_child(button)
+		_site_buttons.append(button)
 
 	# Spiel (Entdecken only): the lost things, hide-and-seek or tag. The Sandkasten has its own game.
 	var hide_group := ButtonGroup.new()
@@ -823,6 +836,10 @@ func _start_race() -> void:
 	set_process(false)
 	if Game.cup:
 		Game.start_cup()
+	elif Game.mode == Game.Mode.SITE:
+		if _site_block.visible and _site_buttons[1].button_pressed:
+			Game.forget_site()
+		Game.start_race()
 	elif Game.mode == Game.Mode.DRAW and _drawing:
 		Game.race_on(DrawnTrack.def_for(_drawing))
 	else:
@@ -856,7 +873,7 @@ func _show(page: Page) -> void:
 			Game.came_from_cup = false
 		Page.OPTIONS:
 			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
-			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon"][Game.mode])
+			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon", "digger"][Game.mode])
 			# A cup has its own three tracks; Entdecken has no track (it picks a world below).
 			_cup_block.visible = Game.cup
 			for k in Cups.ALL.size():
@@ -866,6 +883,8 @@ func _show(page: Page) -> void:
 			_draw_block.visible = Game.mode == Game.Mode.DRAW
 			if _draw_block.visible:
 				_fill_drawings()
+			_site_block.visible = Game.mode == Game.Mode.SITE and not Game.site_progress().is_empty()
+			_site_buttons[0].button_pressed = true
 			# Entdecken picks a world instead (when there is more than one).
 			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
 			var world_index := Game.worlds.find(Game.world)
@@ -876,7 +895,7 @@ func _show(page: Page) -> void:
 			_seat_block.visible = Game.mode == Game.Mode.RESCUE
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
-			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day
+			_weather_block.visible = not Game.mode in [Game.Mode.RESCUE, Game.Mode.SITE]  # its scenes are lit for the day
 			_weather_buttons[Game.weather].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)
 			if track_index >= 0:
@@ -946,9 +965,11 @@ func _dev_shot() -> void:
 	elif page_name != "mode":
 		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
 		var mode_name: String = Game.smoke_args.get("mode", "race")
-		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW}.get(mode_name, Game.Mode.RACE)
+		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW, "site": Game.Mode.SITE}.get(mode_name, Game.Mode.RACE)
 		Game.team_race = mode_name == "team"
 		Game.play = clampi(int(Game.smoke_args.get("play", "0")), 0, 2) as Game.Play
+		if mode_name == "site":
+			Game.set("_site", {"project": 1, "phase": 2})
 		if mode_name == "draw":  # an album of painted tracks to look at
 			Game.set("_settings", ConfigFile.new())
 			for k in 4:

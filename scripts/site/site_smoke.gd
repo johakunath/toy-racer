@@ -4,9 +4,13 @@ class_name SiteSmoke extends Node
 ##
 ##   --from=<project>[.<phase>]  start there, everything before is built   --upto=<project>  stop after it
 ##   --lazy=1   nobody touches anything for LAZY seconds: then nothing may have got done
+##   --resume=1  after 25 s of work they leave and come back: the ground must be as they left it
 ##   --shots=<folder>  pictures on the way   --free=1  everything is built: dig about
 
 const LAZY := 40.0
+const TEST_FILE := "user://site_test.dat"
+
+static var _left_with := {}      ## what was kept when they left (--resume)
 
 var game: SiteGame
 
@@ -44,6 +48,31 @@ func _ready() -> void:
 			if e.source is SiteBot:
 				(e.source as SiteBot).lazy = true
 
+## They leave in the middle, the file is written, and a new evening reads it.
+func _resume() -> void:
+	if not _left_with.is_empty():
+		var same: bool = game.site.earth.h == _left_with["h"] and game.site.earth.paint == _left_with["paint"]
+		var at: bool = game.project == _left_with["project"] and game.phase == _left_with["phase"]
+		if game.step == SiteGame.Step.WORK and game.play_time > 1.0:
+			var got: float = game.work.progress()
+			var whole := absf(got - float(_left_with["progress"]))
+			DirAccess.remove_absolute(TEST_FILE)
+			Game.site_path = Game.SITE_PATH
+			_report(at and _first_same and whole < 0.08, "came back to %s.%d, the ground is the same: %s, progress %.2f then, %.2f now" % [game.plan()["id"], game.phase, _first_same, _left_with["progress"], got])
+		elif game.ticks == 1:
+			_first_same = same
+		return
+	if game.step == SiteGame.Step.WORK and game.play_time > 25.0:
+		Game.site_path = TEST_FILE
+		game._keep()
+		_left_with = {"h": game.site.earth.h.duplicate(), "paint": game.site.earth.paint.duplicate(), "project": game.project, "phase": game.phase, "progress": game.work.progress()}
+		game.set_physics_process(false)
+		Game.set("_site", {})
+		_done = true
+		get_tree().reload_current_scene.call_deferred()
+
+var _first_same := false
+
 func _lazy() -> bool:
 	return str(Game.smoke_args.get("lazy", "0")) == "1"
 
@@ -72,6 +101,9 @@ func _physics_process(delta: float) -> void:
 			if _since > when and not _taken.has("%s%.0f" % [now, when]):
 				_taken["%s%.0f" % [now, when]] = true
 				get_viewport().get_texture().get_image().save_png("%s/%s_%02d.png" % [_shots, now.replace(".", "_").to_lower(), int(when)])
+	if Game.smoke_args.has("resume"):
+		_resume()
+		return
 	if _lazy():
 		if game.step == SiteGame.Step.WORK and _start_moved == 0.0:
 			_start_moved = game.work.progress() + 0.0001

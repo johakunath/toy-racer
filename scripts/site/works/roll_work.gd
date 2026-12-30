@@ -30,7 +30,7 @@ func finish() -> void:
 	_road.cover_all(Earth.Top.ASPHALT)
 
 func target(rig: SiteRig) -> Vector3:
-	return _road.bare(rig.spot(2.5), Earth.Top.ASPHALT)
+	return _road.bare(rig.spot(2.5), Earth.Top.ASPHALT, other(rig))
 
 func work(rig: SiteRig, _delta: float) -> void:
 	if not rig.at_it() or rig.kart.speed() < 0.4:
@@ -53,6 +53,6 @@ func work(rig: SiteRig, _delta: float) -> void:
 				earth._dirty_heights = true
 				earth._dirty_body = true
 	if fresh > 0:
-		rig.did_something()
+		rig.did_something(fresh * 0.12)
 		if fmod(game.play_time, 0.4) < 0.017:
 			world.burst(at, Color(0.85, 0.87, 0.92), 4, 0.22, 1.8, 0.9, 1.5)   # it steams

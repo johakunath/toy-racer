@@ -38,6 +38,13 @@ func tick(_delta: float) -> void:
 func target(_rig: SiteRig) -> Vector3:
 	return Vector3.INF
 
+## Where the other player works (INF: he is alone).
+func other(rig: SiteRig) -> Vector3:
+	for r: SiteRig in game.rigs:
+		if r != rig:
+			return r.spot(2.0)
+	return Vector3.INF
+
 ## True: no way round anything, straight to the target (up the hill).
 func straight(_rig: SiteRig) -> bool:
 	return false

@@ -23,25 +23,6 @@ vec2 to_map(vec2 p) {
 	return ((p / side + 0.5) * (points - 1.0) + 0.5) / points;
 }
 
-// Four looks with a smoothed offset: soft hills instead of the grid's facets.
-float ground(vec2 p) {
-	vec2 g = (p / side + 0.5) * (points - 1.0);
-	vec2 f = fract(g);
-	vec2 k = floor(g);
-	vec2 w0 = (1.0 - f) * (1.0 - f) * 0.5;
-	vec2 w2 = f * f * 0.5;
-	vec2 w1 = 1.0 - w0 - w2;
-	// Halfway between the smoothed and the true height, so that wheels and ground agree.
-	float soft = 0.0;
-	vec2 a = (k + vec2(0.5) + vec2(-1.0) + w1 / (w0 + w1)) / points;
-	vec2 b = (k + vec2(0.5) + vec2(1.0)) / points;
-	soft += textureLod(heights, vec2(a.x, a.y), 0.0).r * (w0.x + w1.x) * (w0.y + w1.y);
-	soft += textureLod(heights, vec2(b.x, a.y), 0.0).r * w2.x * (w0.y + w1.y);
-	soft += textureLod(heights, vec2(a.x, b.y), 0.0).r * (w0.x + w1.x) * w2.y;
-	soft += textureLod(heights, vec2(b.x, b.y), 0.0).r * w2.x * w2.y;
-	return soft;
-}
-
 void vertex() {
 	at = VERTEX.xz;
 	high = textureLod(heights, to_map(at), 0.0).r;
@@ -69,19 +50,22 @@ void fragment() {
 
 	// Layers of earth, waving a little.
 	float deep = -high + (cloud - 0.5) * 0.5 + (grain - 0.5) * 0.12;
-	vec3 brown = mix(vec3(0.42, 0.215, 0.085), vec3(0.50, 0.275, 0.115), cloud);
-	vec3 dug = vec3(0.27, 0.12, 0.045);
-	vec3 clay = vec3(0.56, 0.17, 0.055);
-	vec3 stone = vec3(0.72, 0.46, 0.15);
+	vec3 brown = mix(vec3(0.27, 0.115, 0.036), vec3(0.36, 0.165, 0.055), cloud);
+	vec3 dug = vec3(0.17, 0.066, 0.022);
+	vec3 clay = vec3(0.40, 0.105, 0.035);
+	vec3 stone = vec3(0.62, 0.35, 0.10);
 	vec3 earth = mix(brown, dug, top.a * 0.65);
 	earth = mix(earth, clay, smoothstep(0.55, 0.75, deep));
 	earth = mix(earth, stone, smoothstep(1.35, 1.55, deep));
 	vec3 detail = texture(soil_detail, at * 0.22).rgb;
-	vec3 color = earth * (0.45 + detail * 1.1);
+	// Only how light the picture is: its own colour would turn the brown grey.
+	float light = dot(detail, vec3(0.333));
+	vec3 color = earth * (0.45 + light * 1.1);
+	color *= 0.82 + 0.36 * grain;
 	vec3 bump = texture(soil_normal, at * 0.22).rgb;
 	float rough = 0.95;
 
-	vec3 green = mix(vec3(0.10, 0.36, 0.03), vec3(0.19, 0.50, 0.05), cloud) * (0.5 + texture(grass_detail, at * 0.3).rgb);
+	vec3 green = mix(vec3(0.055, 0.215, 0.018), vec3(0.11, 0.31, 0.03), cloud) * (0.5 + texture(grass_detail, at * 0.3).rgb);
 	color = mix(color, green, grass);
 	bump = mix(bump, texture(grass_normal, at * 0.3).rgb, grass);
 

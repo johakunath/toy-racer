@@ -4,6 +4,7 @@ class_name SiteZone extends RefCounted
 ## counts, nobody can spoil anything, and the progress is measured from the ground itself.
 
 const OUT := -1000.0
+const APART := 6.0               ## metres between two players at work
 
 var earth: Earth
 var goal := PackedFloat32Array()     ## for every point of the earth; OUT = not in this zone
@@ -55,7 +56,8 @@ func place(i: int) -> Vector3:
 
 ## Where the most is to be done, near ones first: `up` looks for missing earth, else for too much.
 ## `reach` metres round `from` at most. INF when there is nothing.
-func spot(from: Vector3, up: bool, reach := 1000.0, least := 0.12) -> Vector3:
+## Near `other` (the other player) it is worth less: two machines, two places.
+func spot(from: Vector3, up: bool, reach := 1000.0, least := 0.12, other := Vector3.INF) -> Vector3:
 	var best := Vector3.INF
 	var most := 0.0
 	for k in range(0, cells.size(), 2 if cells.size() > 300 else 1):
@@ -68,6 +70,8 @@ func spot(from: Vector3, up: bool, reach := 1000.0, least := 0.12) -> Vector3:
 		if far > reach:
 			continue
 		var worth := minf(d, 1.2) / (3.0 + far)
+		if other != Vector3.INF and Vector2(p.x - other.x, p.z - other.z).length() < APART:
+			worth *= 0.25
 		if worth > most:
 			most = worth
 			best = p
@@ -154,7 +158,7 @@ func covered(top: Earth.Top) -> float:
 	return float(n) / maxi(cells.size(), 1)
 
 ## The nearest place that has no such cover yet.
-func bare(from: Vector3, top: Earth.Top) -> Vector3:
+func bare(from: Vector3, top: Earth.Top, other := Vector3.INF) -> Vector3:
 	var best := Vector3.INF
 	var most := INF
 	for k in range(0, cells.size(), 3):
@@ -163,6 +167,8 @@ func bare(from: Vector3, top: Earth.Top) -> Vector3:
 			continue
 		var p := place(i)
 		var d := Vector2(p.x - from.x, p.z - from.z).length()
+		if other != Vector3.INF and Vector2(p.x - other.x, p.z - other.z).length() < APART:
+			d += 12.0
 		if d > 1.5 and d < most:
 			most = d
 			best = p

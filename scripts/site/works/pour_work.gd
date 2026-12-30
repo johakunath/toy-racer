@@ -34,7 +34,7 @@ func finish() -> void:
 		_grey(i)
 
 func target(rig: SiteRig) -> Vector3:
-	return _floor.spot(rig.spot(2.0), true, 1000.0, 0.04)
+	return _floor.spot(rig.spot(2.0), true, 1000.0, 0.04, other(rig))
 
 func work(rig: SiteRig, delta: float) -> void:
 	var at := _floor.spot(rig.spot(3.0), true, REACH - 3.0, 0.04)
