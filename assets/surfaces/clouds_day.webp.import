@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsmu1qebmwnjs"
-path="res://.godot/imported/clouds_day.webp-2b3097a18490d186e471b079d89b3810.ctex"
+path.bptc="res://.godot/imported/clouds_day.webp-2b3097a18490d186e471b079d89b3810.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/surfaces/clouds_day.webp"
-dest_files=["res://.godot/imported/clouds_day.webp-2b3097a18490d186e471b079d89b3810.ctex"]
+dest_files=["res://.godot/imported/clouds_day.webp-2b3097a18490d186e471b079d89b3810.bptc.ctex"]
 
 [params]
 

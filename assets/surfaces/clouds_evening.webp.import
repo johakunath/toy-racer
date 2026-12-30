@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccc214ikbpdp"
-path="res://.godot/imported/clouds_evening.webp-46c3996168feb41b4ad8ae5a6dfdd0c9.ctex"
+path.bptc="res://.godot/imported/clouds_evening.webp-46c3996168feb41b4ad8ae5a6dfdd0c9.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/surfaces/clouds_evening.webp"
-dest_files=["res://.godot/imported/clouds_evening.webp-46c3996168feb41b4ad8ae5a6dfdd0c9.ctex"]
+dest_files=["res://.godot/imported/clouds_evening.webp-46c3996168feb41b4ad8ae5a6dfdd0c9.bptc.ctex"]
 
 [params]
 
