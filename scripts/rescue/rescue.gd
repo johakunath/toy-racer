@@ -360,15 +360,8 @@ func _physics_process(delta: float) -> void:
 
 func _tick_drive(delta: float) -> void:
 	for e in explorers:
-		var guide := _guide(e)
-		e.assist.guide = guide
 		e.assist.insist = clampf((phase_time - INSIST_AFTER) / INSIST_RAMP, 0.0, 1.0) * INSIST_MAX
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.guide = guide
-		e.tick(delta)
-		if e.assist.wants_reset:
-			_rescue(e)
+		_drive_one(e, _guide(e), delta)
 	if phase == Phase.DRIVE:
 		jobs[current].drive(delta)
 		_watch_lost()

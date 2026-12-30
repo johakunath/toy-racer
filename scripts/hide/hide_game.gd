@@ -239,14 +239,7 @@ func _physics_process(delta: float) -> void:
 		if part == Part.FOUND or hidden or (part == Part.HIDE and e == seeker):
 			_sit(e)
 			continue
-		var guide := _guide(e)
-		e.assist.guide = guide
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.guide = guide
-		e.tick(delta)
-		if e.assist.wants_reset:
-			_rescue(e)
+		_drive_one(e, _guide(e), delta)
 	_soft_bumps()
 	match part:
 		Part.HIDE:

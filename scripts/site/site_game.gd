@@ -423,11 +423,10 @@ func _drive(delta: float, working: bool) -> void:
 	for rig in rigs.duplicate() as Array[SiteRig]:
 		var e := rig.e
 		var way := _way_for(rig, delta) if working else Vector3.ZERO
-		e.assist.guide = way
+		_lead(e, way)
 		e.assist.insist = maxf(smoothstep(INSIST.x, INSIST.y, rig.quiet), smoothstep(ONE_WAY.x, ONE_WAY.y, rig.one_way)) * 0.9 if working and way != Vector3.ZERO and rig.at_it() else 0.0
 		var bot := e.source as SiteBot
 		if bot:
-			bot.guide = way
 			bot.wants = rig.busy and working
 		e.tick(delta)
 		rig.listen(delta)

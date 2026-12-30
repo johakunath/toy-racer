@@ -181,18 +181,11 @@ func _physics_process(delta: float) -> void:
 			e.kart.intent.clear()
 			e.kart.intent.horn = raw.horn
 			continue
-		var guide := _guide(e)
-		e.assist.guide = guide
 		if part == Part.READY:
 			e.assist.insist = _push_off(e)
 		elif e == runner:
 			e.assist.insist = 0.0
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.guide = guide
-		e.tick(delta)
-		if e.assist.wants_reset:
-			_rescue(e)
+		_drive_one(e, _guide(e), delta)
 	_soft_bumps()
 	if buddy:
 		SplitScreen.soft_bump(explorers[0].kart, buddy.kart, explorers[0].assist.kid, false)

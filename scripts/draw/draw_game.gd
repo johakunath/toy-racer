@@ -284,15 +284,9 @@ func _physics_process(delta: float) -> void:
 
 func _paint(delta: float) -> void:
 	for e in explorers:
-		e.assist.guide = _guide(e)
 		if e == painter and e.assist.kid:
 			e.assist.insist = smoothstep(FULL.x, FULL.y, line.length)
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.guide = e.assist.guide
-		e.tick(delta)
-		if e.assist.wants_reset:
-			_rescue(e)
+		_drive_one(e, _guide(e), delta)
 	_soft_bumps()
 	var at := _flat_spot(painter)
 	if line.reach(at):

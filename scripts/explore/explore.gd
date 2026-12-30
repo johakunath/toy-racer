@@ -287,21 +287,29 @@ func _physics_process(delta: float) -> void:
 		return
 	if state == State.PLAYING:
 		for e in explorers:
-			var guide := _guide(e)
-			e.assist.guide = guide
 			e.assist.door = _door_ahead(e)
-			var bot := e.source as ExploreBot
-			if bot:
-				bot.guide = guide
-			e.tick(delta)
-			if e.assist.wants_reset:
-				_rescue(e)
+			_drive_one(e, _guide(e), delta)
 		_check_pickups()
 		_check_gifts()
 		_soft_bumps()
 		_check_doors()
 	else:
 		_tick_ending(delta)
+
+## One player drives for one tick, led towards `guide` (ZERO: nowhere). Every mode's loop drives its
+## players with this, so what concerns steering in the open worlds belongs in here.
+func _drive_one(e: Explorer, guide: Vector3, delta: float) -> void:
+	_lead(e, guide)
+	e.tick(delta)
+	if e.assist.wants_reset:
+		_rescue(e)
+
+## Where the steering help pulls him, and where a bot at his controls wants to go.
+func _lead(e: Explorer, guide: Vector3) -> void:
+	e.assist.guide = guide
+	var bot := e.source as ExploreBot
+	if bot:
+		bot.guide = guide
 
 ## Where no lantern may stand at night (OpenWeather): things, friends, starts and parking places.
 func no_lantern_spots() -> Array[Vector3]:

@@ -199,17 +199,10 @@ func _find_spots() -> void:
 func _drive(delta: float) -> void:
 	var all := everyone()
 	for e in all:
-		var guide := _guide_to_brick(e, delta)
-		e.assist.guide = guide
-		var bot := e.source as ExploreBot
-		if bot:
-			bot.guide = guide
-		e.tick(delta)
-		if e.assist.wants_reset:
-			var before := resets
-			_rescue(e)
-			if helpers.has(e):
-				resets = before  # a helper put back on free sand is nobody's trouble
+		var before := resets
+		_drive_one(e, _guide_to_brick(e, delta), delta)
+		if helpers.has(e):
+			resets = before  # a helper put back on free sand is nobody's trouble
 	for i in all.size():
 		for j in range(i + 1, all.size()):
 			SplitScreen.soft_bump(all[i].kart, all[j].kart, all[i].assist.kid, all[j].assist.kid)
