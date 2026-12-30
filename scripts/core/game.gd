@@ -2,7 +2,7 @@ extends Node
 ## Autoload "Game": what the next race should look like, the driver/kart catalog,
 ## saved settings, and scene switching. Menus write to it, the race scene reads it.
 
-enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW }
+enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW, SITE }
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
 enum Play { SEARCH, HIDE, TAG }
@@ -12,7 +12,7 @@ const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 ## way and turn off by himself (Johannes, 29 Dec 2026). Fast is there what Normal is on a track.
 const OPEN_SPEED := 0.68
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
-const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen"]
+const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen", "Baustelle"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
 const MAX_AI := 3
 
@@ -30,6 +30,9 @@ const HIDE_SCENE := "res://scenes/hide.tscn"
 const TAG_SCENE := "res://scenes/tag.tscn"
 ## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
 const DRAW_SCENE := "res://scenes/draw.tscn"
+## "Große Baustelle"; how far they have built is kept in its own file (the earth is large).
+const SITE_SCENE := "res://scenes/site.tscn"
+const SITE_PATH := "user://site.dat"
 const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
 const SETTINGS_PATH := "user://settings.cfg"
 
@@ -92,6 +95,8 @@ var mission_wish := ""
 var smoke_seed := 0
 
 var _settings := ConfigFile.new()
+var _site := {}
+const SITE_VERSION := 1
 var _track_before_cup: TrackDef
 var _track_before_drawing: TrackDef
 
@@ -554,9 +559,38 @@ func play_sticker(id: String) -> bool:
 			cup_id = what
 	return true
 
+## The Große Baustelle as they left it: {} = nothing built yet.
+func site_state() -> Dictionary:
+	if smoke:
+		return _site if not _site.is_empty() else SiteSmoke.start_state()
+	if _site.is_empty() and FileAccess.file_exists(SITE_PATH):
+		var file := FileAccess.open_compressed(SITE_PATH, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+		if file:
+			var data: Variant = file.get_var()
+			if data is Dictionary and data.get("version") == SITE_VERSION and data.has("h") and (data["h"] as PackedFloat32Array).size() == Earth.N * Earth.N:
+				_site = data
+	return _site.duplicate()
+
+func keep_site(state: Dictionary) -> void:
+	_site = state.duplicate()
+	_site["version"] = SITE_VERSION
+	if not save_enabled:
+		return
+	var fresh := SITE_PATH + ".new"
+	var file := FileAccess.open_compressed(fresh, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if file:
+		file.store_var(_site)
+		file.close()
+		DirAccess.rename_absolute(fresh, SITE_PATH)
+
+func forget_site() -> void:
+	_site = {}
+	if save_enabled and FileAccess.file_exists(SITE_PATH):
+		DirAccess.remove_absolute(SITE_PATH)
+
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(DRAW_SCENE if mode == Mode.DRAW else open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+	get_tree().change_scene_to_file(SITE_SCENE if mode == Mode.SITE else DRAW_SCENE if mode == Mode.DRAW else open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
 
 ## A race on a painted track (DrawnTrack.def_for); the track picked before comes back with the menu.
 func race_on(painted: TrackDef) -> void:

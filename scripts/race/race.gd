@@ -74,7 +74,7 @@ func _ready() -> void:
 		_rng.seed = Game.smoke_seed  # a test run can be replayed ("--seed=N")
 	if Game.players.is_empty():
 		_use_default_setup()
-	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW]:
+	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW, Game.Mode.SITE]:
 		# "--mode=explore" (checks) or a stale setting: the open living room has its own scene.
 		set_physics_process(false)
 		set_process(false)

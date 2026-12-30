@@ -52,6 +52,10 @@ func read(control_mode: int) -> Intent:
 func latest() -> Intent:
 	return _intent
 
+## A button (use or horn) is down right now: the digger of the Baustelle digs on while he holds it.
+func holding() -> bool:
+	return _prev_use or _prev_horn
+
 ## Called once per frame by menus. Returns which menu buttons were pressed this frame.
 func menu_poll() -> Dictionary:
 	var raw := _read_menu_raw()
