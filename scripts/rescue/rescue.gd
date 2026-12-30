@@ -2,7 +2,8 @@ class_name Rescue extends Explore
 ## The "Einsatz" mode (Kiez-Einsatz): rescue missions in Spielzeugstadt. The phone rings, he picks
 ## the vehicle that can help, drives there with blue lights along a glowing trail, does the job with
 ## the two keys he steers with, and drives home. After the last mission the garage closes and the
-## town sleeps. An evening is one mission per vehicle, the next time another one. No timer, no score, no losing; nothing waits for a press.
+## town sleeps. An evening is one mission per vehicle, the next time another one. No timer, no score, no losing. The phone, the
+## garage and the drive go on by themselves; the job itself waits for him (RescueJob).
 ##
 ## Missions are data (data/missions, MissionDef); what there is to do is a RescueJob. The town, the
 ## vehicles, the floor map and the steering help come from Entdecken (Explore).
@@ -15,7 +16,8 @@ const ARRIVE := 11.0             ## metres from the scene's doorstep (flat) that
 const HOME_RADIUS := 10.0
 const SECOND := {"paper_polizei": "paper_motorrad"}   ## what the second player drives with it
 const PULL := 0.6                ## steering of the gentle pull, stick at rest (Entdecken: 0.22)
-const INSIST_AFTER := 24.0       ## seconds of one drive (they take 10 to 25) before the way slowly wins
+const WORD_SECONDS := 7.0
+const INSIST_AFTER := 35.0       ## seconds of one drive (they take 15 to 37) before the way slowly wins
 const INSIST_RAMP := 18.0        ## over a held stick ...
 const INSIST_MAX := 0.75         ## ... but never quite
 const WIPE := 0.28               ## seconds to dark, and back
@@ -29,6 +31,7 @@ var phase_time := 0.0
 var drive_seconds := 0.0
 
 var _stage: RescueStage
+var _word: Label                 ## where to go, at the start of a drive
 var _call: RescueCall
 var _garage: RescueGarage
 var _wipe := ColorRect.new()
@@ -105,6 +108,13 @@ func _build_overlay() -> void:
 	_wipe.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wipe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(_wipe)
+	_word = MenuStyle.shadowed(UiKit.label("", 52, Color.WHITE, 16, UiKit.INK))
+	_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_word.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_word.offset_top = 40
+	_word.theme = UiKit.theme()
+	_word.visible = false
+	overlay.add_child(_word)
 	_night = GoodNight.new()
 	overlay.add_child(_night)
 	_pause = PauseMenu.new()
@@ -142,6 +152,12 @@ func mission() -> MissionDef:
 func _enter(next: Phase) -> void:
 	phase = next
 	phase_time = 0.0
+	_word.visible = next in [Phase.DRIVE, Phase.HOME]
+	if _word.visible:
+		_word.text = "Folgt den Pfeilen zum Einsatz!" if next == Phase.DRIVE else "Geschafft! Folgt den Pfeilen nach Hause!"
+		get_tree().create_timer(WORD_SECONDS, false).timeout.connect(func() -> void:
+			if phase_time > WORD_SECONDS - 0.5:
+				_word.visible = false)
 	if Game.smoke:
 		print("SMOKE   %5.1fs %s %s" % [play_time, Phase.keys()[next], mission().id if current < missions.size() else ""])
 
@@ -207,7 +223,7 @@ func _set_off() -> void:
 	var job := jobs[current]
 	_lost_at = Vector3.INF
 	for e in explorers:
-		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class] * job.speed_share(job.stop)
+		e.kart.class_factor = _drive_speed() * job.speed_share(job.stop)
 		var light := e.kart.visual.get_node_or_null("BlueLight") as BlueLight
 		if light:
 			light.sound(job.siren(job.stop))
@@ -247,8 +263,7 @@ func _arrive() -> void:
 		var siren := e.kart.visual.get_node_or_null("BlueLight") as BlueLight
 		if siren:
 			siren.sound(false)
-	jobs[current].steer.resize(explorers.size())
-	jobs[current].steer.fill(0.0)
+	jobs[current].fresh(explorers.size())
 	jobs[current].start()
 
 ## The job at this place is done: on to the next one, or home.
@@ -269,7 +284,7 @@ func _drive_on() -> void:
 		stickers.append_array(Game.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
 	StickerPop.show_new(self, Game.earn(stickers), 1.2)
 	for e in explorers:
-		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+		e.kart.class_factor = _drive_speed()
 		_turn_to(e, _to_home[current])
 		var siren := e.kart.visual.get_node_or_null("BlueLight")
 		if siren:
@@ -335,11 +350,11 @@ func _physics_process(delta: float) -> void:
 			var job := jobs[current]
 			for i in explorers.size():
 				var held := explorers[i].source.read(explorers[i].control_mode)
-				job.steer[i] = held.steer
+				job.keys[i] = held.steer
 				if held.horn:
 					explorers[i].kart.honk()
 			if not job.finished:
-				job.tick(delta)
+				job.run(delta)
 			elif not _wiping:
 				_change(_drive_on)
 

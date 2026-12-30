@@ -46,7 +46,6 @@ var part := Part.TREE
 
 var _time := 0.0
 var _part_time := 0.0
-var _dry := 0.0
 var _cats: Array[Kitty] = []
 var _ladders: Array[Ladder] = []
 var _sheet: Node3D
@@ -145,7 +144,6 @@ func start() -> void:
 func tick(delta: float) -> void:
 	_part_time += delta
 	if part == Part.TREE:
-		_dry += delta
 		for i in _ladders.size():
 			_tick_ladder(i, _ladders[i], delta)
 		for kitty in _cats:
@@ -172,15 +170,14 @@ func _tick_ladder(i: int, ladder: Ladder, delta: float) -> void:
 			var way := _way_to(ladder, k)
 			# Turning to the right on the screen makes the angle smaller.
 			var off := wrapf(way.x - ladder.yaw, -PI, PI)
-			ladder.yaw = clampf(ladder.yaw - helped(i, -off * 4.0, _dry, delta) * TURN * delta, PI - SWING, PI + SWING)
+			ladder.yaw = clampf(ladder.yaw - helped(i, -off * 4.0) * TURN * delta, PI - SWING, PI + SWING)
 			ladder.pitch = lerpf(ladder.pitch, way.y, 1.0 - exp(-3.0 * delta))
-			ladder.still = ladder.still + delta if absf(off) < ON_TARGET and _part_time > 1.8 else 0.0
+			ladder.still = ladder.still + delta if absf(off) < ON_TARGET and _part_time > 1.8 and busy(i) else 0.0
 			if ladder.still > 0.3:
 				ladder.state = Arm.OUT
 				ladder.goal = k
 				ladder.time = 0.0
 				ladder.still = 0.0
-				_dry = 0.0
 				say("select", -4.0, 0.8)
 				say("garage_door", -10.0, 1.7)
 		Arm.OUT:
@@ -199,7 +196,6 @@ func _tick_ladder(i: int, ladder: Ladder, delta: float) -> void:
 				kitty.actor.hop_to(_on_ladder(ladder, 1.0), 0.9, 0.5)
 				say("meow", -3.0, 1.0 if ladder.goal == 0 else 1.45)
 		Arm.WAIT:
-			_dry = 0.0
 			if _cats[ladder.goal].state >= Cat.FLY:
 				ladder.state = Arm.IN
 				ladder.time = 0.0
@@ -208,7 +204,6 @@ func _tick_ladder(i: int, ladder: Ladder, delta: float) -> void:
 			if ladder.out <= 0.0:
 				ladder.state = Arm.AIM
 				ladder.goal = -1
-				_dry = 0.0
 	_pose(ladder)
 
 ## The nearest cat that is still up there and that no other ladder goes for.

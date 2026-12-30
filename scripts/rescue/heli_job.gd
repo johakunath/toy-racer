@@ -4,7 +4,7 @@ class_name HeliJob extends RescueJob
 ## town. The thief drops what else it has stolen (a sock, a duck, a boot ...); whatever is caught
 ## dangles from the helicopter's rope. At its nest it turns out why it took the flag: its baby was
 ## cold. The baby gets a real blanket, the king gets his flag back.
-## Everybody steers his own helicopter left and right. Left alone it follows by itself; what is
+## Everybody steers his own helicopter left and right. Without a key it flies straight on; what is
 ## missed sails down on its little parachute, nothing is lost.
 
 enum Part { HOP, START, CHASE, NEST, GIFT, CASTLE, PARTY, DONE }
@@ -35,7 +35,6 @@ class Copter:
 	var x := 0.0
 	var speed := 0.0
 	var spin := 0.0
-	var dry := 0.0
 	var yaw := 0.0
 	var tilt := Vector3.ZERO
 	var seat := Vector3.ZERO
@@ -266,7 +265,6 @@ func tick(delta: float) -> void:
 				_go(Part.GIFT)
 				for i in _copters.size():
 					_copters[i].x = -5.0 if i == 0 else 5.0
-					_copters[i].dry = 0.0
 		Part.GIFT:
 			_tick_gift(delta)
 		Part.CASTLE:
@@ -305,14 +303,13 @@ func _weave(t: float) -> float:
 
 func _steer(i: int, delta: float) -> void:
 	var c := _copters[i]
-	c.dry += delta
 	var s := _way(_part_time)
 	var off := (_weave(_part_time) * 0.4 + (0.0 if _copters.size() == 1 else (-3.0 if i == 0 else 3.0))) - c.x
 	for prize in _prizes:
 		if prize.owner == i and not prize.missed and prize.s > s - 1.0:
 			off = prize.x - c.x
 			break
-	var want := helped(i, off * 0.4, maxf(c.dry - 1.5, 0.0), delta)
+	var want := helped(i, off * 0.4)
 	if _part_time < 1.5 or _part_time > FLIGHT - 2.0:
 		want = -c.x * 0.1
 	c.speed = lerpf(c.speed, clampf(want, -1.0, 1.0) * STEER, 1.0 - exp(-4.0 * delta))
@@ -372,7 +369,6 @@ func _catch() -> void:
 				_prizes.erase(prize)
 				c.loot.append(prize.node)
 				c.spots.append(prize.at)
-				c.dry = 0.0
 				caught += 1
 				prize.chute.queue_free()
 				say("star", -3.0, 0.9 + 0.07 * c.loot.size())
@@ -388,13 +384,12 @@ func _sparkle(at: Vector3) -> void:
 func _tick_gift(delta: float) -> void:
 	for i in _copters.size():
 		var c := _copters[i]
-		c.dry += delta
 		var goal := 0.0 if i == 0 else 6.2
 		var off := goal - c.x
-		var want := helped(i, off * 0.45, maxf(c.dry - 1.5, 0.0), delta)
+		var want := helped(i, off * 0.45)
 		c.speed = lerpf(c.speed, clampf(want, -1.0, 1.0) * 5.5, 1.0 - exp(-5.0 * delta))
 		c.x = clampf(c.x + c.speed * delta, -8.0 if i == 0 else 4.4, 8.0 if _copters.size() == 1 else (2.0 if i == 0 else 9.0))
-	if _fall < 0.0 and _part_time > 0.8 and absf(_copters[0].x) < 1.0:
+	if _fall < 0.0 and _part_time > 0.8 and absf(_copters[0].x) < 1.0 and busy(0):
 		_fall = 0.0
 		say("plop", -5.0, 1.3)
 	if _fall >= 0.0 and _fall < 1.0:
@@ -412,7 +407,6 @@ func _tick_gift(delta: float) -> void:
 		for i in _copters.size():
 			_copters[i].x = -9.0 if i == 0 else 9.0
 			_copters[i].speed = 0.0
-			_copters[i].dry = 0.0
 
 func _heart(at: Vector3, wait: float) -> void:
 	var heart := Label3D.new()
@@ -437,14 +431,13 @@ func _heart(at: Vector3, wait: float) -> void:
 func _tick_castle(delta: float) -> void:
 	for i in _copters.size():
 		var c := _copters[i]
-		c.dry += delta
 		var goal := 0.0 if i == 0 else 7.5
-		var want := helped(i, (goal - c.x) * 0.4, maxf(c.dry - 1.5, 0.0), delta)
+		var want := helped(i, (goal - c.x) * 0.4)
 		if _hoist >= 0.0:
 			want = 0.6 if i == 1 else -0.5
 		c.speed = lerpf(c.speed, clampf(want, -1.0, 1.0) * 5.5, 1.0 - exp(-4.0 * delta))
 		c.x = clampf(c.x + c.speed * delta, -12.0 if i == 0 else 4.4, 12.0 if _copters.size() == 1 else (2.0 if i == 0 else 13.0))
-	if _hoist < 0.0 and _part_time > 1.2 and absf(_copters[0].x) < 1.1:
+	if _hoist < 0.0 and _part_time > 1.2 and absf(_copters[0].x) < 1.1 and busy(0):
 		_hoist = 0.0
 		say("click", 0.0, 0.8)
 		say("select", -4.0)

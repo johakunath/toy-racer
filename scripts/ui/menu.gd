@@ -37,8 +37,8 @@ var _world_block: Control
 var _world_buttons: Array[Button] = []
 var _hide_block: Control         ## Entdecken: look for the lost things, or play hide-and-seek
 var _hide_buttons: Array[Button] = []
-var _seat_block: Control         ## Einsatz: drive to the rescue, or send the vehicles (control room)
-var _seat_buttons: Array[Button] = []
+var _seat_block: Control         ## Einsatz: its picture
+var _options_hint: Label         ## one line about the mode
 var _options_title: Label
 var _options_icon: TextureRect
 var _speed_buttons: Array[Button] = []
@@ -92,7 +92,7 @@ func _ready() -> void:
 func _build_mode_page() -> void:
 	var page := _new_page(Page.MODE)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 50)
+	column.add_theme_constant_override("separation", 32)
 	page.add_child(column)
 	# The logo (or the cartoon title) gently bobs; the holder keeps the layout still.
 	var logo := MenuStyle.logo(220)
@@ -116,17 +116,21 @@ func _build_mode_page() -> void:
 		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
 	]
 	var card_size := Vector2(212, 400)
+	var hint := MenuStyle.shadowed(UiKit.label("", 42, Color.WHITE, 14, UiKit.INK))
 	for spec: Array in cards:
 		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
 		button.pressed.connect(_on_mode_picked.bind(spec[3], spec[4], spec[5]))
 		row.add_child(MenuStyle.holder(button))
 		MenuStyle.pop_on_focus(button)
+		button.focus_entered.connect(func() -> void: hint.text = _mode_hint(spec[3], spec[4], spec[5]))
 		if spec[4]:
 			_team_button = button
 		elif spec[5]:
 			_cup_button = button
 		else:
 			_mode_buttons[spec[3]] = button
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
 	# The last row: the sticker album in the middle, "Ende" at the right.
 	var quit_row := HBoxContainer.new()
 	column.add_child(quit_row)
@@ -217,6 +221,32 @@ func _disarm_quit() -> void:
 	_quit_button.text = "Ende"
 	_quit_button.remove_theme_stylebox_override("normal")
 
+## What a mode is, in one line for whoever can read.
+static func _mode_hint(mode: int, team: bool, cup: bool) -> String:
+	if team:
+		return "Ihr zwei zusammen gegen die Spielzeuge."
+	if cup:
+		return "Drei Rennen hintereinander, am Ende gibt es einen Pokal."
+	return {
+		Game.Mode.FREE_DRIVE: "Allein auf der Strecke fahren, ohne Gegner und ohne Ziel.",
+		Game.Mode.RACE: "Ein Rennen gegen die Spielzeuge.",
+		Game.Mode.TIME_TRIAL: "Allein gegen die eigene beste Zeit.",
+		Game.Mode.EXPLORE: "Frei durch eine Welt fahren: Sachen suchen, Verstecken oder Fangen spielen.",
+		Game.Mode.RESCUE: "Das Telefon klingelt: Fahrt mit Blaulicht hin und helft!",
+		Game.Mode.DRAW: "Malt eine Linie, daraus wird eure eigene Rennstrecke.",
+	}.get(mode, "")
+
+## The line under the title of the options page.
+func _refresh_hint() -> void:
+	var text := _mode_hint(Game.mode, Game.team_race, Game.cup)
+	if Game.mode == Game.Mode.EXPLORE:
+		if Game.world and Game.world.mode_scene != "":
+			text = "Im Sandkasten Bausteine sammeln."
+		else:
+			text = ["Fahrt herum und findet acht verlorene Sachen.", "Einer versteckt sich, der andere sucht.", "Einer fängt den anderen, dann wird getauscht."][Game.play]
+	_options_hint.text = text
+	_options_hint.visible = not _track_block.visible
+
 func _on_mode_picked(mode: int, team := false, cup := false) -> void:
 	Game.mode = mode as Game.Mode
 	Game.mission_wish = ""
@@ -230,7 +260,7 @@ func _on_mode_picked(mode: int, team := false, cup := false) -> void:
 func _build_options_page() -> void:
 	var page := _new_page(Page.OPTIONS)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
+	column.add_theme_constant_override("separation", 13)
 	page.add_child(column)
 
 	var title_row := HBoxContainer.new()
@@ -241,6 +271,9 @@ func _build_options_page() -> void:
 	_options_title = MenuStyle.shadowed(UiKit.label("", 84, Color.WHITE, 22, UiKit.INK))
 	title_row.add_child(_options_title)
 	column.add_child(title_row)
+	_options_hint = MenuStyle.shadowed(UiKit.label("", 40, Color.WHITE, 14, UiKit.INK))
+	_options_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_options_hint)
 
 	# Strecke: a picture of each track, in two rows; he picks by what he sees.
 	var track_group := ButtonGroup.new()
@@ -288,7 +321,8 @@ func _build_options_page() -> void:
 				else _option_button([def.icon], def.display_name, world_group, Vector2(520, 150))
 		button.pressed.connect(func() -> void:
 			Game.world = def
-			_hide_block.visible = def.mode_scene == "")
+			_hide_block.visible = def.mode_scene == ""
+			_refresh_hint())
 		world_row.add_child(button)
 		_world_buttons.append(button)
 
@@ -302,20 +336,16 @@ func _build_options_page() -> void:
 	_hide_block = hide_row.get_parent()
 	for i in Game.Play.size():
 		var button := _small_option([["search", "hide", "tag"][i]], ["Suchen", "Verstecken", "Fangen"][i], hide_group, 300)
-		button.pressed.connect(func() -> void: Game.play = i as Game.Play)
+		button.pressed.connect(func() -> void:
+			Game.play = i as Game.Play
+			_refresh_hint())
 		hide_row.add_child(button)
 		_hide_buttons.append(button)
 
-	# Einsatz: in the vehicle, or at the desk of the control room.
-	var seat_group := ButtonGroup.new()
-	var seat_row := _option_row(column, "Spiel")
-	_seat_block = seat_row.get_parent()
-	for i in 2:
-		var picture := load("res://assets/ui/einsatz/%s.jpg" % ["fahren", "leitstelle"][i]) as Texture2D
-		var button := _picture_button(picture, ["Fahren", "Leitstelle"][i], seat_group, 560)
-		button.pressed.connect(func() -> void: Game.control_room = i == 1)
-		seat_row.add_child(button)
-		_seat_buttons.append(button)
+	# Einsatz: always in the vehicle. The control room (Dispatch) is out of the menu since 29 Dec
+	# 2026 (nobody understood it); its code stays until Johannes decides.
+	_seat_block = _picture_card(load("res://assets/ui/einsatz/fahren.jpg") as Texture2D, 620)
+	column.add_child(_seat_block)
 
 	# Tempo, weather and opponents side by side.
 	var settings_row := HBoxContainer.new()
@@ -427,6 +457,16 @@ func _refresh_rumble_button() -> void:
 
 func _refresh_music_button() -> void:
 	_music_button.icon = UiKit.icon("music" if Game.music_on else "music_off")
+
+## A picture to look at, nothing to press.
+func _picture_card(texture: Texture2D, wide: int) -> Control:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.custom_minimum_size = Vector2(wide, wide * 0.5625)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return picture
 
 func _option_row(parent: Control, title: String) -> HBoxContainer:
 	var block := VBoxContainer.new()
@@ -835,7 +875,7 @@ func _show(page: Page) -> void:
 			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
 			_hide_buttons[Game.play].button_pressed = true
 			_seat_block.visible = Game.mode == Game.Mode.RESCUE
-			_seat_buttons[int(Game.control_room)].button_pressed = true
+			Game.control_room = false
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day
@@ -846,6 +886,7 @@ func _show(page: Page) -> void:
 			# Team is "us against the toys": there is always at least one toy (the race adds it).
 			_ai_buttons[0].visible = not Game.team_race
 			_ai_buttons[maxi(Game.ai_count, 1) if Game.team_race else Game.ai_count].button_pressed = true
+			_refresh_hint()
 			_next_button.grab_focus()
 		Page.PLAYERS:
 			_enter_players_page()

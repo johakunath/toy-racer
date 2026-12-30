@@ -212,7 +212,7 @@ func _check_missions() -> void:
 	for n in ceili(_game.missions.size() / 3.0):
 		args["evening"] = str(n)
 		var evening: Array[MissionDef] = _game.evening_missions()
-		_expect("evening %d has one mission for each of three vehicles" % n, evening.size() == 3 and evening.all(func(def: MissionDef) -> bool: return not seen.has(def.id)))
+		_expect("evening %d has one mission for each of three vehicles, at least one of them new" % n, evening.size() == 3 and evening.any(func(def: MissionDef) -> bool: return not seen.has(def.id)))
 		for def in evening:
 			seen[def.id] = true
 	args.erase("evening")
@@ -354,16 +354,13 @@ func _check_album() -> void:
 			_game.world = _game.worlds[0]
 			_action("ui_cancel")
 		20:
-			# "Einsatz": in the vehicle, or at the desk of the control room.
+			# "Einsatz": always in the vehicle.
 			(menu.get("_mode_buttons")[4] as Button).grab_focus()
 			_action("ui_accept")
 		21:
 			_expect("the Einsatz card opens its page", menu.get("_page") == 1 and _game.mode == 4)
-			var seats: Array = menu.get("_seat_buttons")
-			_expect("it offers to drive or to send", (menu.get("_seat_block") as Control).visible and seats.size() == 2 and not (menu.get("_hide_block") as Control).visible)
-			_expect("driving is picked at first", (seats[0] as Button).button_pressed and _game.open_scene() == _game.RESCUE_SCENE)
-			seats[1].pressed.emit()
-			_expect("the Leitstelle starts its own scene", _game.open_scene() == _game.DISPATCH_SCENE)
+			_expect("it shows its picture and a line", (menu.get("_seat_block") as Control).visible and (menu.get("_options_hint") as Label).text != "" and not (menu.get("_hide_block") as Control).visible)
+			_expect("it means driving", _game.open_scene() == _game.RESCUE_SCENE)
 			_expect("a mission's sticker means driving", _game.play_sticker("mission_beton") and _game.open_scene() == _game.RESCUE_SCENE)
 			_game.set("mission_wish", "")
 			_action("ui_cancel")

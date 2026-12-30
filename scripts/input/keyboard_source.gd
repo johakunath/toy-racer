@@ -4,6 +4,7 @@ class_name KeyboardSource extends InputSource
 ## Layout 1: arrows steer/gas/brake, "." or "-" drift, Enter use, "," horn, M gift.
 
 var layout := 0
+var _side := 0.0                 ## the last side that was pressed alone
 
 func _init(p_layout: int) -> void:
 	layout = p_layout
@@ -43,6 +44,10 @@ func _read_raw(control_mode: int) -> Dictionary:
 		horn = _k(KEY_COMMA)
 		gift = _k(KEY_M)
 	var steer := (1.0 if right else 0.0) - (1.0 if left else 0.0)
+	if left != right:
+		_side = steer
+	elif left and last_key_wins and control_mode == Game.ControlMode.KID:
+		steer = -_side   # the other key came on top
 	if control_mode == Game.ControlMode.KID:
 		# Kid mode: left and right steer, up is full gas, every other key of the layout honks.
 		return {"steer": steer, "accelerate": 1.0 if up else 0.0, "horn": down or drift or use or horn}

@@ -8,6 +8,9 @@ var icon := "gamepad"
 ## The "give my item to the kid" button, for the HUD hint: an icon name, or a short key name.
 var gift_icon := ""
 var gift_key := ""
+## Open worlds, kid mode: left and right held together steer to the side pressed last (small hands
+## forget to let go). On a track they still cancel out.
+var last_key_wins := false
 
 var _intent := Intent.new()
 var _prev_use := false

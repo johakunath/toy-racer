@@ -44,6 +44,7 @@ const MODELS := {
 	"mission_teddy": [["rescue/magnifier", Vector3.ZERO, 1.0, 15.0]],
 	"mission_flagge": [["dinos/ptera", Vector3.ZERO, 1.0, 30.0, 48.0]],
 	"mission_ampel": [["rescue/lights", Vector3.ZERO, 1.0, 20.0]],
+	"mission_unfall": [["karts/oldtimer", Vector3(-0.62, 0, 0), 1.0, 75.0], ["karts/buggy", Vector3(0.62, 0, 0), 1.0, -75.0]],
 	"mission_schaum": [["rescue/soap", Vector3.ZERO, 1.0, 15.0]],
 	"mission_grube": [["garden/mole", Vector3.ZERO, 1.0, 15.0]],
 	"mission_beton": [["rescue/helmet", Vector3.ZERO, 1.0, 25.0]],

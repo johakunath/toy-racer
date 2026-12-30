@@ -2,10 +2,15 @@ class_name RescueJob extends Node3D
 ## What there is to do at a mission's scene. The node stands at the scene (x to the right as seen
 ## from the street, z toward the street). Built when the town loads, so smoke and callers can be
 ## seen from afar. The Kiez-Einsatz (Rescue) parks the vehicles, shows the big stage and calls
-## tick() until `finished`. A job never fails and never waits for a press: it always gets done.
+## run() until `finished`. A job never fails, but it is his work: nothing gets done without his keys
+## (since 29 Dec 2026; before, everything went by itself after a moment). While it waits for him,
+## the stage shows which keys to press.
 
 ## job id in MissionDef -> script
-const HOLD_COUNTS := 2.5           ## seconds a held key moves something before it goes by itself
+const BUSY := 1.3                  ## seconds a press keeps the water running, the brush rubbing ...
+const SETTLE := 1.0                ## ... and helps his thing onto the goal, once it is nearly there
+const AWAY := 6.0                  ## a second player who does nothing for so long: the other one's keys move both
+const HINT_AFTER := 4.0            ## seconds without a press until the stage shows the keys
 const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://scripts/rescue/plaster_job.gd", "follow": "res://scripts/rescue/follow_job.gd",
 	"ladder": "res://scripts/rescue/ladder_job.gd", "ducks": "res://scripts/rescue/ducks_job.gd", "brush": "res://scripts/rescue/brush_job.gd",
 	"dig": "res://scripts/rescue/dig_job.gd", "pull": "res://scripts/rescue/pull_job.gd", "catch": "res://scripts/rescue/catch_job.gd",
@@ -13,19 +18,24 @@ const KINDS := {"hose": "res://scripts/rescue/hose_job.gd", "plaster": "res://sc
 	"heli": "res://scripts/rescue/heli_job.gd", "lights": "res://scripts/rescue/lights_job.gd", "foam": "res://scripts/rescue/foam_job.gd",
 	"pit": "res://scripts/rescue/pit_job.gd", "mixer": "res://scripts/rescue/mixer_job.gd", "crane": "res://scripts/rescue/crane_job.gd",
 	"egg": "res://scripts/rescue/egg_job.gd", "flowers": "res://scripts/rescue/flower_job.gd", "neck": "res://scripts/rescue/neck_job.gd",
-	"pump": "res://scripts/rescue/pump_job.gd", "tow": "res://scripts/rescue/tow_job.gd", "tree": "res://scripts/rescue/tree_job.gd"}
+	"pump": "res://scripts/rescue/pump_job.gd", "tow": "res://scripts/rescue/tow_job.gd", "tree": "res://scripts/rescue/tree_job.gd",
+	"crash": "res://scripts/rescue/crash_job.gd"}
 const MODEL := "res://assets/models/rescue/%s.glb"
 
 var mission: MissionDef
 var stage: RescueStage
 var explorers: Array[Explorer] = []
-var steer: Array[float] = []       ## what each player holds right now: -1 left .. +1 right
+var keys: Array[float] = []        ## what each player holds right now: -1 left .. +1 right (set before run())
+var steer: Array[float] = []       ## the same, with the other one's keys for a player who is away
+var idle := 0.0                    ## seconds since anybody pressed anything
+var worked := 0.0                  ## seconds at this place so far
+var asks := false                  ## this tick something waited for a key
+var goals := PackedFloat32Array()  ## how far each player's goal was (helped); NAN = just press (JobBot)
 var finished := false
 var stop := 0                      ## which place we are at, or on the way to (0 = the first)
 var _tints := {}
-var _holding := PackedFloat32Array()   ## seconds each player has held the same direction
-var _holding_way := PackedInt32Array()
-var _resting := PackedFloat32Array()   ## seconds each player has held nothing
+var _away := PackedFloat32Array()      ## seconds each player has pressed nothing himself
+var _resting := PackedFloat32Array()   ## seconds nothing has moved each player's thing
 var _confetti: Array[Dictionary] = []
 var _flutter := 0.0
 var _doubles: Array[KartVisual] = []
@@ -87,6 +97,45 @@ func parking(_index: int, _count: int) -> Transform3D:
 ## The vehicles are parked: opens the stage.
 func start() -> void:
 	finished = false
+
+## One step of the job with `players` pairs of hands; the caller fills `keys` first.
+func run(delta: float) -> void:
+	if Game.smoke:
+		JobBot.play(self, delta)
+	steer.resize(keys.size())
+	_away.resize(keys.size())
+	_resting.resize(keys.size())
+	goals.resize(keys.size())
+	goals.fill(NAN)
+	var awake := -1
+	idle += delta
+	worked += delta
+	for i in keys.size():
+		_away[i] = 0.0 if absf(keys[i]) > 0.15 else _away[i] + delta
+		if _away[i] == 0.0:
+			idle = 0.0
+		if _away[i] < AWAY and (awake < 0 or _away[i] < _away[awake]):
+			awake = i
+	for i in keys.size():
+		steer[i] = keys[awake] if awake >= 0 and _away[i] >= AWAY else keys[i]
+		_resting[i] = 0.0 if absf(steer[i]) > 0.15 else _resting[i] + delta
+	asks = false
+	tick(delta)
+	stage.show_keys(asks and idle > HINT_AFTER and not finished)
+	stage.show_line("" if finished else JobText.line(mission.job, moment()))
+
+## Nobody has pressed anything yet: at the start of the job at each place.
+func fresh(players: int) -> void:
+	keys.resize(players)
+	keys.fill(0.0)
+	steer.resize(players)
+	steer.fill(0.0)
+	_away.resize(players)
+	_away.fill(0.0)
+	_resting.resize(players)
+	_resting.fill(BUSY)
+	idle = 0.0
+	worked = 0.0
 
 func tick(_delta: float) -> void:
 	finished = true
@@ -181,21 +230,19 @@ func actor(id: String, tall: float, at: Vector3, yaw := 0.0, parent: Node3D = nu
 	(parent if parent else self as Node3D).add_child(one)
 	return one
 
-## Player i's left or right for something he moves with it. A key that is simply kept down stops
-## counting after a while: then it goes by itself, as if he had let go (nothing may get stuck).
-func hand(i: int, delta: float) -> float:
-	var held: float = steer[i] if i < steer.size() else 0.0
-	_holding.resize(steer.size())
-	_holding_way.resize(steer.size())
-	var way := int(signf(held)) if absf(held) > 0.15 else 0
-	if i >= steer.size():
-		return 0.0
-	_holding[i] = _holding[i] + delta if way != 0 and way == _holding_way[i] else 0.0
-	_holding_way[i] = way
-	return held * (1.0 - clampf((_holding[i] - HOLD_COUNTS) / 1.0, 0.0, 1.0))
+## Player i's left or right for something he moves with it.
+func hand(i: int) -> float:
+	asks = true
+	return steer[i] if i < steer.size() else 0.0
+
+## Is player i at work? True while he presses and a moment longer, so that tapping is enough.
+func busy(i: int) -> bool:
+	asks = true
+	return i < _resting.size() and _resting[i] < BUSY
 
 ## Did somebody just press left or right? `was` keeps who held it before.
 func press(was: Array[bool]) -> bool:
+	asks = true
 	var pressed := false
 	for i in steer.size():
 		var on := absf(steer[i]) > 0.4
@@ -203,16 +250,17 @@ func press(was: Array[bool]) -> bool:
 		was[i] = on
 	return pressed
 
-## How player i's thing moves (-1 .. +1): his key, and a gentle pull to the goal once he lets go.
-## `off`: how far away the goal is (1 = full pull); `dry`: seconds since anything went right.
-func helped(i: int, off: float, dry: float, delta: float) -> float:
-	var hold := hand(i, delta)
-	_resting.resize(steer.size())
-	_resting[i] = 0.0 if absf(hold) > 0.15 else _resting[i] + delta
-	var help := 0.5 if _resting[i] > 0.6 else 0.0
-	if dry > 3.0:
-		help = minf(1.6, 0.4 + (dry - 3.0) * 0.4)
-	return hold + clampf(off, -1.0, 1.0) * help
+## How player i's thing moves (-1 .. +1): his key. Right after he lets go it settles onto the goal,
+## if it is nearly there. `off`: how far away the goal is (below 1 = nearly there).
+func helped(i: int, off: float) -> float:
+	# The longer it takes him, the further it settles (up to three times): it still needs his key.
+	var reach := lerpf(1.0, 3.0, clampf((worked - 40.0) / 40.0, 0.0, 1.0))
+	if i < goals.size():
+		goals[i] = off
+	var hold := hand(i)
+	if absf(hold) > 0.15:
+		return hold
+	return clampf(off, -1.0, 1.0) * 0.6 if i < _resting.size() and _resting[i] < SETTLE and absf(off) < reach else 0.0
 
 ## Coloured paper falls over the scene; call flutter() every frame.
 func rain_confetti(into: Node3D, count := 90, seed_value := 8) -> void:

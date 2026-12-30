@@ -3,7 +3,7 @@ class_name HoseJob extends RescueJob
 ## left and right; the height is found by itself. Water tickles a flame until it giggles and pops
 ## into a laughing cloud of steam. When all are clouds a rainbow comes up. Then the broken wall of the
 ## baking oven is put back brick by brick, the baker jumps for joy and the oven throws pretzels.
-## Nobody has to press anything: a hose left alone drifts to the next flame, bricks come by themselves.
+## The water runs only while he works the hose, and each brick needs a press.
 
 enum Part { FIRE, RAINBOW, BRICKS, PARTY, DONE }
 
@@ -14,11 +14,9 @@ const FLAMES := [
 ]
 const OVEN := Vector3(10.1, 3.9, 0.5)    ## the broken wall (tools/blender/build_rescue_toys.py)
 const REACH := 10.8                      ## how far a hose can be turned to each side
-const TURN := 8.5                        ## metres a second across the house
+const TURN := 6.5                        ## metres a second across the house
 const WET := 2.1                         ## water this close to a flame counts
 const FLAME_SECONDS := 1.5               ## of water until a flame is a cloud
-const DRY_HELP := 2.5                    ## seconds without a hit: from now on the hose helps, too
-const BRICK_SECONDS := 1.1
 const BAKER := Vector3(-10.4, 0, 4.2)
 const BIG := 1.9                         ## the fire engines are drawn this much bigger on the stage
 
@@ -48,8 +46,6 @@ var bricks_left := 0
 var _clouds: Array[Cloud] = []
 var _jets: Array[WaterJet] = []
 var _aim: Array[Vector3] = []
-var _rest: Array[float] = []
-var _dry := 0.0
 var _front: Node3D
 var _bricks: Array[Node3D] = []
 var _brick_home: Array[Transform3D] = []
@@ -127,7 +123,6 @@ func start() -> void:
 		ToyLook.apply(cannon, ToyLook.Kind.KART)
 		_jets.append(jet)
 		_aim.append(Vector3(side * 2.0, 4.0, 0.9))
-		_rest.append(0.0)
 		_was_steering.append(false)
 		jet.target = _aim[i]
 	stage.open(to_scene(Vector3(0, 7.2, 34)), to_scene(Vector3(0, 7.2, 0)), 40.0)
@@ -156,21 +151,11 @@ func _go(next: Part) -> void:
 # --- The fire --------------------------------------------------------------------------------
 
 func _tick_fire(delta: float) -> void:
-	_dry += delta
 	for i in _jets.size():
-		_jets[i].set_open(_part_time > 0.9)
-		var hold := hand(i, delta)
-		_rest[i] = 0.0 if absf(hold) > 0.15 else _rest[i] + delta
+		_jets[i].set_open(busy(i) and _part_time > 0.9)
 		var aim := _aim[i]
 		var goal := _nearest(aim.x)
-		var pull := 0.0
-		if goal:
-			pull = clampf((goal.at.x - aim.x) * 2.5, -1.0, 1.0)
-		# His hand first; the hose finds its flame alone when he rests, or when nothing got wet for long.
-		var help := 0.4 if _rest[i] > 0.5 else 0.0
-		if _dry > DRY_HELP:
-			help = minf(1.6, 0.4 + (_dry - DRY_HELP) * 0.4)
-		aim.x = clampf(aim.x + (hold + pull * help) * TURN * delta, -REACH, REACH)
+		aim.x = clampf(aim.x + helped(i, goal.at.x - aim.x if goal else 0.0) * TURN * delta, -REACH, REACH)
 		var high := goal.heart().y if goal else 5.0
 		aim.y = lerpf(aim.y, high, 1.0 - exp(-7.0 * delta))
 		aim.z = 1.3
@@ -181,7 +166,6 @@ func _tick_fire(delta: float) -> void:
 		for f in flames:
 			if f.alive() and Vector2(f.at.x - aim.x, f.heart().y - aim.y).length() < WET:
 				f.wet = 0.25
-				_dry = 0.0
 				f.life -= delta / FLAME_SECONDS
 				if _time - f.giggled > 0.8:
 					f.giggled = _time
@@ -230,7 +214,7 @@ func _tick_bricks(delta: float) -> void:
 	var pressed := press(_was_steering)
 	if _part_time < 1.0:
 		return
-	if bricks_left > 0 and ((pressed and _next_brick_wait > 0.12) or _next_brick_wait > BRICK_SECONDS):
+	if bricks_left > 0 and pressed and _next_brick_wait > 0.12:
 		_next_brick_wait = 0.0
 		_lay_brick(_next_brick)
 		_next_brick += 1

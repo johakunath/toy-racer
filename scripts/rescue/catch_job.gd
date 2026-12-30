@@ -47,7 +47,6 @@ var part := Part.CATCH
 
 var _time := 0.0
 var _part_time := 0.0
-var _dry := 0.0
 var _box: Node3D
 var _lids: Array[Node3D] = []
 var _hick := 0.0                 ## the container's jump, 1 .. 0
@@ -121,7 +120,6 @@ func tick(delta: float) -> void:
 	_part_time += delta
 	match part:
 		Part.CATCH:
-			_dry += delta
 			_tick_box(delta)
 			for i in _lorries.size():
 				_steer(i, delta)
@@ -199,8 +197,7 @@ func _steer(i: int, delta: float) -> void:
 		if piece.who == i:
 			off = piece.to.x - _mouth(lorry).x
 			break
-	# Kids get a good share of help: the pull starts at once and grows when nothing was caught.
-	var want := helped(i, off * 0.45, maxf(_dry, 3.6 if explorers[i].assist.kid and absf(off) > 0.8 else 0.0), delta)
+	var want := helped(i, off * 0.45)
 	lorry.speed = lerpf(lorry.speed, clampf(want, -1.0, 1.0) * SPEED, 1.0 - exp(-7.0 * delta))
 	var before := lorry.x
 	lorry.x = clampf(lorry.x + lorry.speed * delta, lorry.lo - MOUTH.z * lorry.facing * 0.0, lorry.hi)
@@ -211,8 +208,6 @@ func _fly(piece: Piece, delta: float) -> void:
 	piece.time += delta
 	var s := clampf(piece.time / piece.flight, 0.0, 1.0)
 	var lorry := _lorries[piece.who]
-	if piece.second:       # it comes to the lorry now, wherever that is
-		piece.to = _mouth(lorry)
 	piece.node.position = piece.from.lerp(piece.to, s) + Vector3.UP * 4.0 * s * (1.0 - s) * piece.high
 	piece.node.rotation += piece.spin * delta
 	if piece.ring:
@@ -222,8 +217,12 @@ func _fly(piece: Piece, delta: float) -> void:
 	if piece.ring:
 		piece.ring.queue_free()
 		piece.ring = null
-	if piece.second or absf(_mouth(lorry).x - piece.to.x) < NEAR:
-		_dry = 0.0
+	if piece.second:
+		# Back in the container: it is thrown again.
+		_thrown -= 1
+		piece.node.queue_free()
+		_pieces.erase(piece)
+	elif absf(_mouth(lorry).x - piece.to.x) < NEAR:
 		lorry.gulp = 1.0
 		lorry.eaten += 1
 		say("munch", 0.0, randf_range(0.9, 1.15))
@@ -232,11 +231,12 @@ func _fly(piece: Piece, delta: float) -> void:
 		piece.node.queue_free()
 		_pieces.erase(piece)
 	else:
-		# Beside it: a bounce on the ground, and in after all.
+		# Beside it: a bounce on the ground, and back into the container.
 		say("boing", -5.0, 1.2)
 		burst(Vector3(piece.to.x, 0.3, LANE), Color("d9cba5"), 6, 0.16, 3.0, 0.5)
 		piece.second = true
 		piece.from = piece.node.position
+		piece.to = BOX + Vector3(0, LID, 0)
 		piece.time = 0.0
 		piece.flight = 0.95
 		piece.high = 3.4

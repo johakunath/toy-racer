@@ -2,14 +2,13 @@ class_name PumpJob extends RescueJob
 ## The flooded tunnel: water stands behind a wall of sandbags, ducks swim on it and a snorkel goes
 ## round. Left and right work the old hand pump; every stroke sends a fat lump through the hose into
 ## a balloon, which gets bigger than the fire engine. The water goes down, the snorkel turns out to
-## be a moose. Then a hedgehog comes along, very curious ... Left alone the pump works by itself.
+## be a moose. Then a hedgehog comes along, very curious ... Every stroke is a press.
 
 enum Part { PUMP, HUSH, SPLASH, PARTY, DONE }
 
 const BIG := 2.5                 ## of the fire engines
 const FULL := 2.05               ## metres of water
 const STROKES := 22              ## to empty it
-const ALONE := 1.15              ## seconds without a press: then it pumps by itself
 const QUICK := 0.17              ## a stroke takes this long at least
 const TRAVEL := 0.95             ## seconds a lump needs through the hose
 const FAT := 3.0                 ## the balloon's radius at the end
@@ -177,7 +176,7 @@ func tick(delta: float) -> void:
 		Part.PUMP:
 			_since += delta
 			var pressed := press(_was)
-			if _part_time > 1.4 and _strokes < STROKES and ((pressed and _since > QUICK) or _since > ALONE):
+			if _part_time > 1.4 and _strokes < STROKES and pressed and _since > QUICK:
 				_stroke()
 			if _arrived >= STROKES:
 				_hush()

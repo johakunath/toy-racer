@@ -162,8 +162,8 @@ func tick(delta: float) -> void:
 				_mother.wiggle(0.8)
 				say("dino", -5.0, 0.9)
 		Part.NEST:
-			# A crack, another one, by themselves or with every press.
-			if _part_time > 1.2 and (_part_time > 1.2 + 0.55 * (_cracks + 1) or press(_held)):
+			# A crack with every press.
+			if press(_held) and _part_time > 1.2:
 				_cracks += 1
 				say("crack", -2.0, 0.9 + 0.1 * _cracks)
 				for v in _vans:
@@ -189,6 +189,8 @@ func _tick_van(i: int, v: Van, delta: float) -> void:
 	var pace := PACE
 	if v.state in [Egg.UP, Egg.BACK]:
 		pace = 1.2                # it waits for its egg, nearly
+	if v.state == Egg.SITS and not busy(i):
+		pace = 0.0                # it drives only while he holds the egg
 	v.speed = lerpf(v.speed, clampf((stop_at - v.s) * 1.2, 0.0, pace), 1.0 - exp(-4.0 * delta))
 	v.s += v.speed * delta
 	if v.next_bump < BUMPS.size() and v.s > float(BUMPS[v.next_bump]) - 1.2:
@@ -201,8 +203,8 @@ func _tick_van(i: int, v: Van, delta: float) -> void:
 		return
 	if v.state != Egg.SITS:
 		return
-	# It wants to fall over; he holds it. Without a key the ambulance does it alone.
-	var hold := hand(i, delta)
+	# It wants to fall over; he holds it. Standing still it calms down.
+	var hold := hand(i)
 	v.resting = 0.0 if absf(hold) > 0.15 else v.resting + delta
 	var pull := v.lean * 5.5 + 0.9 * sin(_time * 1.7 + i) + 0.5 * sin(_time * 2.9)
 	pull += hold * 8.0 - v.lean_speed * 1.9

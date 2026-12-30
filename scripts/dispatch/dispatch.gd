@@ -253,7 +253,9 @@ func _read_players(_delta: float) -> void:
 		if poll["accept"] or poll["up"]:
 			_choose(units[_desk.pointed[i]])
 	if live:
-		live.job.steer[0] = steer
+		live.job.keys[0] = steer
+		if not range(Game.players.size()).any(helps):
+			live.job.idle = 0.0          # his keys pick a vehicle right now
 
 ## Somebody picked this vehicle. It goes to whoever needs it; a wrong pick only honks.
 func _choose(unit: Unit) -> void:
@@ -379,7 +381,7 @@ func _park(unit: Unit) -> void:
 func _tick_live(delta: float) -> void:
 	if live:
 		if not live.job.finished:
-			live.job.tick(delta)
+			live.job.run(delta)
 		else:
 			_job_done()
 		return
@@ -398,8 +400,7 @@ func _go_live(call: Call) -> void:
 	kart.place(call.def.scene_transform(call.job.stop) * call.job.parking(0, 1))
 	kart.frozen = true
 	kart.intent.clear()
-	call.job.steer.resize(1)
-	call.job.steer[0] = 0.0
+	call.job.fresh(1)
 	_desk.cut()
 	call.job.start()
 	_desk.live(call)
@@ -479,6 +480,10 @@ func _tick_evening(delta: float) -> void:
 		state = State.NIGHT
 		_night.open()
 		Music.play("lullaby", 1.5)
+
+## The vehicles drive by themselves here: no need to go slowly.
+func _drive_speed() -> float:
+	return Game.SPEED_FACTOR[Game.speed_class]
 
 func _log(what: String, call: Call) -> void:
 	if Game.smoke:

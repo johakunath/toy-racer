@@ -3,7 +3,7 @@ class_name DucksJob extends RescueJob
 ## their pond. Left puts up the stop paddle on the left, right the one on the right; the cars stop
 ## there and their drivers wave. Then the ducks waddle over. The last one stops in the middle to
 ## look at the audience until somebody calls it. In the pond they dance a water ballet.
-## Paddles left alone go up by themselves.
+## Left holds up one paddle, right the other.
 
 enum Part { WAITING, CROSSING, BALLET, DONE }
 
@@ -20,7 +20,6 @@ const KERB := -7.0                       ## where the ducks wait
 const WADDLE := 2.5                      ## metres a second
 const DUCK_GAP := 1.9
 const LOOK_AT := 0.3                     ## where the last one stops
-const HELP_AFTER := [4.0, 7.0]           ## seconds until a paddle goes up by itself
 const RIDES := [["rennwagen", 0, Color("e3241b")], ["oldtimer", 1, Color("ffb21e")], ["buggy", 2, Color("2fb84a")], ["badewanne", 3, Color("8e44d8")]]
 
 class Car:
@@ -194,8 +193,7 @@ func _tick_paddles(delta: float) -> void:
 		var held := false
 		for s in steer:
 			held = held or (s < -0.4 if side == 0 else s > 0.4)
-		var help: bool = _part_time > float(HELP_AFTER[side])
-		_up[side] = move_toward(_up[side], 1.0 if held or help else 0.0, delta * (3.5 if held or help else 1.2))
+		_up[side] = move_toward(_up[side], 1.0 if held else 0.0, delta * (3.5 if held else 0.35))   # short taps add up
 		if _up[side] >= 1.0:
 			_stopped[side] = true
 			say("found", -6.0, 1.0 + 0.2 * _stopped.count(true))

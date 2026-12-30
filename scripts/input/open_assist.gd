@@ -3,7 +3,8 @@ class_name OpenAssist extends RefCounted
 ## It sits in the same place as Assist: device or bot intent in, the intent the kart gets out.
 ##
 ## Kid mode, lighter than the race helper (he said a strong autopilot felt like no control):
-##   - Auto-accelerate to a cruise; gas gives full speed; it slows down close to furniture.
+##   - Auto-accelerate to a cruise; gas gives full speed; it slows down close to furniture and
+##     while he steers, so a corner is tight.
 ##   - Soft steering away from walls and furniture: five feelers look ahead; only when
 ##     something is close does the helper steer, more the closer it is.
 ##   - A gentle pull toward the next lost thing (`guide`), only while the stick rests. Any
@@ -26,6 +27,7 @@ const LATE_SECONDS := Vector2(5.0, 13.0)  ## with the gentle pull alone a kart c
 const DOOR_HAND := 0.3            ## how much a door's opening helps him in ...
 const DOOR_SECONDS := 0.8         ## ... and for how long after he let go of the stick (never a kid who only watches)
 const STICK_FEEL := 0.9
+const CORNER_GAS := 0.6          ## kid: throttle while he steers hard, so he gets round the corner
 ## A fast kart that turns toward the thing eases off, or it circles round a narrow way in for ever
 ## (Kid speed is never this fast): from this angle on, down to this many m/s, with this much gas.
 const TURN_OFF := 0.7
@@ -134,6 +136,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	var want := lerpf(CRUISE, 1.0, clampf(raw.accelerate, 0.0, 1.0))
 	if ahead > 0.0:
 		want = minf(want, lerpf(CRUISE, SLOW_NEAR, ahead))
+	want = minf(want, lerpf(1.0, CORNER_GAS, smoothstep(0.4, 0.9, absf(raw.steer))))
 	if guide != Vector3.ZERO and kart.speed() > TURN_SPEED:
 		var side := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
 		if absf(side) > TURN_OFF and (_rest > PULL_AFTER or raw.steer * side < -0.15):
@@ -244,7 +247,7 @@ func _watch(raw: Intent, kart: Kart, delta: float) -> void:
 		_no_progress = 0.0
 	elif not trying:
 		_no_progress = 0.0  # a grown-up who parks and watches is not stuck
-	elif kart.speed() < STUCK_SPEED * 2.0:
+	elif kart.speed() < STUCK_SPEED * 2.0 * clampf(kart.class_factor / Game.SPEED_FACTOR[0], 0.35, 1.0):   # a kart made slow is not stuck
 		_no_progress += delta
 	if _no_progress >= RESCUE_SECONDS and trying:
 		wants_reset = true

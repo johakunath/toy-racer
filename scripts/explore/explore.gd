@@ -93,6 +93,8 @@ func _with_doors() -> bool:
 	return true
 
 func _exit_tree() -> void:
+	for e in explorers:
+		e.source.last_key_wins = false
 	Atmosphere.weather = Atmosphere.Weather.OWN  # the menu and the next world have their own light
 
 func _make_world(def: WorldDef) -> Node3D:
@@ -201,6 +203,7 @@ func _spawn_explorers() -> void:
 		var cfg := Game.players[i]
 		var e := Explorer.new()
 		e.source = cfg.source
+		e.source.last_key_wins = true
 		e.control_mode = cfg.control_mode
 		e.player_index = i
 		e.color = cfg.color()
@@ -222,7 +225,7 @@ func _seat(e: Explorer, kart_def: KartDef, driver_def: DriverDef, xform: Transfo
 	var kart := KART_SCENE.instantiate() as Kart
 	_karts.add_child(kart)
 	kart.setup(kart_def, driver_def, e.color)
-	kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+	kart.class_factor = _drive_speed()
 	kart.stand_in(world)
 	kart.place(xform)
 	kart.frozen = false  # no countdown: he never has to wait
@@ -239,6 +242,10 @@ func _seat(e: Explorer, kart_def: KartDef, driver_def: DriverDef, xform: Transfo
 		bot.kart = kart
 	SplitScreen.dress_kart(kart, e.player_index, e.color)  # XRay: he sees his kart under the sofa
 	SplitScreen.wire_rumble(kart, e.source, e.assist.kid, func() -> bool: return state == State.PLAYING)
+
+## How fast everybody drives in this world.
+func _drive_speed() -> float:
+	return Game.SPEED_FACTOR[Game.speed_class] * Game.OPEN_SPEED
 
 func _build_views() -> void:
 	var row := SplitScreen.make_row(self)

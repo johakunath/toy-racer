@@ -1,6 +1,6 @@
 # Handover
 
-Updated 28 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 29 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
 ## Start here
 
@@ -13,6 +13,30 @@ since 28 Dec. Still open, in this order:
    Stadtrennen 116 / 71 fps, Spielzeugstadt 164 / 116, at night 152 / 102. Sofasprung, Weihnachtsrunde and the rest are not measured.
    If the rate drops, the game turns effects down by itself (`SmoothPlay`).
 A failed check that prints a seed can be replayed with `--seed=N`.
+
+## 29 Dec 2026: after playing with his son: the car accident, real work in every Einsatz, slower open maps
+
+![](img/unfall-2026-12-29.jpg)
+
+- **New mission "Der Zusammenstoß"** (`data/missions/unfall.tres`, `CrashJob`): police put up cones, the fire engine sprays the flames,
+  the cars are tugged apart, the ambulance brings plasters. `premiere = true`: the next evening begins with it until it has been done once.
+- **No job does itself any more.** It was never the "Kind" setting: every job had timers that pressed for him and hands that pulled to
+  the goal. Now water, brush, crane and so on work only with his keys. After 4 s without a key the stage shows which keys to press; the
+  longer a job takes, the more easily it settles on the target after he lets go. The garage waits for his pick, too.
+  If one of two players puts the pad down, the other one's keys move both things after 6 s.
+- **`JobBot`** is the checks' pair of hands (only in smoke runs). `--lazy=1`: nobody touches a key for 45 s at each job; fails if it got done.
+- **Text for the grown-up:** a line per mode in the menu, the mission's name on the phone, one line per job step (`JobText`; the checks
+  fail when a step waits without one), "Folgt den Pfeilen" at the start of a drive.
+- **Leitstelle:** out of the menu (Johannes: confusing, not driving). Its code and checks are still there until he decides: delete or not.
+- **Open maps** (Entdecken, Einsatz, Verstecken, Fangen, Sandkasten): a third slower at every Tempo (`Game.OPEN_SPEED`), the kid's kart
+  eases off while he steers, left and right held together steer to the side pressed last. Circle with a key held: 10.1 -> 6.8 m wide at Kid
+  speed. Races and Malen are unchanged. The gentle pull along the arrows in the Einsatz is still there.
+- "Stuck" (`OpenAssist`) is measured against the kart's own speed now: the helicopter fetched tired, slow karts in Fangen that were fine.
+  Runners in Fangen tire sooner, so no chase takes over 90 s at the lower speed.
+- **Checks:** the whole list once (190 of 195), then every open-world, Einsatz, Leitstelle and menu check again after the fixes: all pass.
+  Three runs of the house mission had passed but hung on quitting (killed after 600 s); it did not happen again in 13 more runs. Watch for it.
+  On the PC `check_linux.py --jobs 9` works too (set `GODOT` and `PYTHONUTF8=1`), about 40 minutes for everything.
+- **Couch test:** does he find his way with one key? Is any job too long now? (Mashing alone, the boulders take nearly 4 minutes.)
 
 ## 28 Dec 2026: PC and cloud versions joined (Kart, town houses, bakery mission)
 
@@ -453,7 +477,7 @@ edge strip slows it a little, and it cannot hit the walls hard or turn around.
   free drive, a podium after every race.
 - **Open worlds (Entdecken):** living room, Spielzeugstadt, garden, Kinderzimmer, joined by picture doors. In them also Verstecken
   and Fangen. Sandkasten: everybody fills one jar.
-- **Einsatz:** 24 rescue missions in evenings of three, and the Leitstelle, where he sends the vehicles.
+- **Einsatz:** 25 rescue missions in evenings of three.
 - **Malen:** he scribbles a line and drives on it.
 - **Sticker album** for everything he has seen and done.
 - **Kid mode:** cruises by itself, steers with him, soft walls, no clock, no losing, help when he is behind or stuck.

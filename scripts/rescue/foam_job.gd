@@ -3,7 +3,7 @@ class_name FoamJob extends RescueJob
 ## of its gate. Left and right swing the hoses; wherever the water lands the foam melts away, and in
 ## every heap sits a toy with a foam beard. As soon as it is free a soap bubble lifts it up into the
 ## air. Then every key pops a bubble, and its toy falls into the last soft heap with a squeal.
-## Left alone the hoses find the foam and the bubbles pop by themselves.
+## The water runs only while he works the hose, and each bubble needs a press.
 
 enum Part { FOAM, FLOAT, POP, PARTY, DONE }
 
@@ -11,10 +11,8 @@ const HEAP_SECONDS := 2.5        ## of water until a heap is gone
 const TURN := 11.0               ## metres a second the jet swings
 const REACH := 13.0
 const WET := 3.0                 ## this close to a heap's heart it melts
-const DRY_HELP := 3.5
 const BIG := 1.9
 const BALLS := 30                ## in a heap
-const ALONE := 1.7               ## seconds without a press until a bubble pops by itself
 ## x, z, radius of each heap, who sits in it and how tall.
 const HEAPS := [[-10.4, 2.6, 2.7, "robbe", 2.5], [-6.3, 4.4, 2.9, "frog", 2.1], [-2.1, 3.2, 3.2, "cow", 3.1], [2.3, 4.6, 3.0, "schnecke", 2.2], [6.5, 3.0, 3.1, "loewenjunges", 2.5], [10.5, 4.2, 2.7, "hen", 2.3]]
 const CUSHION := Vector3(0, 0, 4.4)
@@ -56,8 +54,6 @@ var _hiccup := 0.0
 var _pig: RescueActor
 var _jets: Array[WaterJet] = []
 var _aim: Array[Vector3] = []
-var _dry := 0.0
-var _rest: Array[float] = []
 var _was_left: Array[bool] = [false, false]
 var _was_right: Array[bool] = [false, false]
 var _idle := 0.0
@@ -214,7 +210,6 @@ func start() -> void:
 		ToyLook.apply(cannon, ToyLook.Kind.KART)
 		_jets.append(jet)
 		_aim.append(Vector3(side * 5.0, 2.4, 5.0))
-		_rest.append(0.0)
 		jet.target = _aim[i]
 	stage.open(to_scene(Vector3(0, 9.0, 36)), to_scene(Vector3(0, 4.6, 0)), 42.0)
 	stage.move(to_scene(Vector3(0, 9.4, 30)), to_scene(Vector3(0, 4.3, 1.0)), 44.0, 1.7)
@@ -229,7 +224,6 @@ func tick(delta: float) -> void:
 		Part.FLOAT:
 			if _part_time > 2.2:
 				_go(Part.POP)
-				_idle = 0.4
 		Part.POP:
 			_tick_pop(delta)
 		Part.PARTY:
@@ -242,18 +236,11 @@ func _go(next: Part) -> void:
 	_part_time = 0.0
 
 func _tick_foam(delta: float) -> void:
-	_dry += delta
 	for i in _jets.size():
-		_jets[i].set_open(_part_time > 0.9)
-		var hold := hand(i, delta)
-		_rest[i] = 0.0 if absf(hold) > 0.15 else _rest[i] + delta
+		_jets[i].set_open(busy(i) and _part_time > 0.9)
 		var aim := _aim[i]
 		var goal := _nearest(aim.x)
-		var pull := clampf((goal.at.x - aim.x) * 2.5, -1.0, 1.0) if goal else 0.0
-		var help := 0.4 if _rest[i] > 0.5 else 0.0
-		if _dry > DRY_HELP:
-			help = minf(1.6, 0.4 + (_dry - DRY_HELP) * 0.4)
-		aim.x = clampf(aim.x + (hold + pull * help) * TURN * delta, -REACH, REACH)
+		aim.x = clampf(aim.x + helped(i, goal.at.x - aim.x if goal else 0.0) * TURN * delta, -REACH, REACH)
 		var heart := goal.heart() if goal else Vector3(0, 3, 4)
 		aim.y = lerpf(aim.y, heart.y * (goal.life * 0.6 + 0.4 if goal else 1.0), 1.0 - exp(-7.0 * delta))
 		aim.z = lerpf(aim.z, heart.z + 0.6, 1.0 - exp(-7.0 * delta))
@@ -264,7 +251,6 @@ func _tick_foam(delta: float) -> void:
 		for h in _heaps:
 			if h.life > 0.0 and absf(h.at.x - aim.x) < WET:
 				h.wet = 1.0
-				_dry = 0.0
 				h.life -= delta / HEAP_SECONDS
 				if h.life <= 0.0:
 					_release(h)
@@ -299,7 +285,7 @@ func _release(h: Heap) -> void:
 
 ## Every key pops one: left the leftmost, right the rightmost.
 func _tick_pop(delta: float) -> void:
-	_idle += delta
+	asks = true
 	_cushion.life = move_toward(_cushion.life, 1.0, delta * 1.4)
 	var want := 0
 	for i in steer.size():
@@ -311,11 +297,8 @@ func _tick_pop(delta: float) -> void:
 			want = 1
 		_was_left[i] = left
 		_was_right[i] = right
-	if want == 0 and _idle > ALONE:
-		want = -1 if randf() < 0.5 else 1
 	var hanging := _heaps.filter(func(h: Heap) -> bool: return not h.popped)
 	if want != 0 and not hanging.is_empty() and _part_time > 0.6:
-		_idle = 0.0
 		var h: Heap = hanging[0] if want < 0 else hanging[-1]
 		h.popped = true
 		h.fall = 0.0

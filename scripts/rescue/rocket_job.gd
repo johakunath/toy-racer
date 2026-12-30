@@ -3,16 +3,14 @@ class_name RocketJob extends RescueJob
 ## gulp of fuel through the hose and one more lamp on the tower lights up. Then the countdown: ten
 ## fat numbers, each press brings the next one. The rocket takes off, everybody steers his own left
 ## and right through the smiling stars up to the moon, and it comes home on a parachute.
-## Left alone it pumps, counts and flies by itself; a star that was missed just stays where it is.
+## Every gulp and every number is a press; a star that was missed just stays where it is.
 
 enum Part { FUEL, BOARD, COUNT, FLY, MOON, DOWN, PARTY, DONE }
 
 const SIZE := 0.85               ## of the rocket model (13 m)
 const PAD := 0.5                 ## height of the launch pad
 const LAMPS := 8                 ## gulps until the tank is full
-const GULP_ALONE := 1.25         ## seconds without a press: then it pumps by itself
 const COUNT_SOON := 0.5          ## a number stays at least this long ...
-const COUNT_ALONE := 1.35        ## ... and at most
 const TOP := 205.0               ## metres up to the moon
 const FLIGHT := 24.0             ## seconds
 const WIDE := 11.0               ## how far a rocket flies to the side
@@ -42,7 +40,6 @@ class Ship:
 	var crew: RescueActor
 	var stars: Array[Node3D] = []
 	var tail: Array[Node3D] = []      ## stars that come along
-	var dry := 0.0
 	var spin := 0.0
 	var hop := 0.0
 
@@ -294,11 +291,11 @@ func tick(delta: float) -> void:
 		Part.BOARD:
 			if _part_time > 2.3:
 				_go(Part.COUNT)
-				_idle = COUNT_ALONE
+				_count()
 		Part.COUNT:
 			_idle += delta
 			var pressed := press(_was)
-			if (pressed and _idle > COUNT_SOON) or _idle > COUNT_ALONE:
+			if pressed and _idle > COUNT_SOON:
 				_count()
 		Part.FLY:
 			for i in _ships.size():
@@ -331,6 +328,7 @@ func _go(next: Part) -> void:
 
 func _tick_fuel(delta: float) -> void:
 	_idle += delta
+	asks = true
 	var full := true
 	for i in _ships.size():
 		var ship := _ships[i]
@@ -344,7 +342,7 @@ func _tick_fuel(delta: float) -> void:
 				_light(ship)
 		if ship.lit < LAMPS:
 			full = false
-			if ship.gulp_time < 0.0 and (pressed or _part_time - 1.4 > (ship.lit + 1) * GULP_ALONE):
+			if ship.gulp_time < 0.0 and pressed:
 				ship.gulp_time = 0.0
 				say("plop", -13.0, 1.5 + ship.lit * 0.08)
 	if full:
@@ -399,14 +397,13 @@ static func height(t: float) -> float:
 
 func _fly(i: int, delta: float) -> void:
 	var ship := _ships[i]
-	ship.dry += delta
 	var y := height(_part_time)
 	var off := 0.0
 	for star in ship.stars:
 		if star.position.y > ship.at.y + 1.0:
 			off = star.position.x - ship.at.x
 			break
-	var want := helped(i, off * 0.35, maxf(ship.dry - 1.0, 0.0), delta)
+	var want := helped(i, off * 0.35)
 	if y < 12.0:
 		want = 0.0
 	ship.speed = lerpf(ship.speed, clampf(want, -1.0, 1.0) * STEER, 1.0 - exp(-4.0 * delta))
@@ -420,7 +417,6 @@ func _fly(i: int, delta: float) -> void:
 		if star.position.distance_to(heart) < NEAR + 1.6 or (absf(star.position.x - ship.at.x) < NEAR and absf(star.position.y - heart.y) < 5.5):
 			ship.stars.erase(star)
 			ship.tail.append(star)
-			ship.dry = 0.0
 			caught += 1
 			say("star", -3.0, 1.0 + 0.05 * minf(ship.tail.size(), 12.0))
 			burst(star.position, Color("ffe37a"), 12, 0.2, 7.0, 0.7, 0.0)

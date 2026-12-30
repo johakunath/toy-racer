@@ -1,6 +1,7 @@
 class_name RescueCall extends Control
 ## Someone needs help: the big red phone rings over the whole screen. Picked up (any button, or by
-## itself after a while), a bubble shows a live picture of who calls and what is wrong. Nothing to read.
+## itself after a while), a bubble shows a live picture of who calls and what is wrong. The mission's name
+## stands under it.
 ## `answered` comes when everybody is ready to go. Both players look at the same picture.
 
 signal answered
@@ -24,6 +25,7 @@ var _bubble := Control.new()
 var _number: Label
 var _keys := HBoxContainer.new()
 var _go: Label
+var _title: Label                ## the mission's name, for whoever can read
 var _ring := AudioStreamPlayer.new()
 var _waves: Array[Panel] = []
 var _camera := Camera3D.new()
@@ -56,6 +58,13 @@ func _init(world_parent: Node) -> void:
 	_keys.offset_top = -150
 	_keys.offset_bottom = -40
 	add_child(_keys)
+	_title = UiKit.label("", 56, Color.WHITE, 16, UiKit.INK)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.anchor_left = 0.42
+	_title.anchor_right = 0.97
+	_title.anchor_top = 0.785
+	_title.anchor_bottom = 0.86
+	add_child(_title)
 	_ring.stream = LoopSound.of("phone_ring")
 	_ring.bus = &"Effects"
 	_ring.volume_db = -6.0
@@ -74,6 +83,9 @@ func open(mission: MissionDef, job: RescueJob, players: Array[Explorer]) -> void
 	picture.render_target_update_mode = SubViewport.UPDATE_ONCE  # warms up; live once the bubble opens
 	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_bubble.scale = Vector2.ZERO
+	_title.text = mission.display_name
+	_title.add_theme_font_size_override("font_size", UiKit.fit_font_size(_title.text, 1000.0, 56, 30))
+	_title.visible = false
 	_ring.play()
 	for child in _keys.get_children():
 		child.queue_free()
@@ -138,6 +150,7 @@ func _pick_up() -> void:
 	_part = Part.TELLING
 	_time = 0.0
 	_keys.modulate.a = 1.0
+	_title.visible = true
 	picture.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_ring.stop()
 	for w in _waves:
@@ -190,7 +203,7 @@ func _build_bubble() -> void:
 	_bubble.anchor_left = 0.42
 	_bubble.anchor_right = 0.97
 	_bubble.anchor_top = 0.06
-	_bubble.anchor_bottom = 0.84
+	_bubble.anchor_bottom = 0.77
 	add_child(_bubble)
 	var tail := Polygon2D.new()
 	tail.polygon = PackedVector2Array([Vector2(8, 380), Vector2(-110, 560), Vector2(8, 520)])

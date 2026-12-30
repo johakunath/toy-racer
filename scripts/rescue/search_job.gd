@@ -2,7 +2,7 @@ class_name SearchJob extends RescueJob
 ## The police car's job: a teddy is lost, and only his paw prints are left. They lead to barrels,
 ## boxes and bushes. Each player slides a big magnifying glass left and right; what lies under it
 ## gets bigger, shakes, and somebody peeps out: a frog, a hedgehog, a duckling. The teddy is always
-## in the last one, fast asleep. Without a key the glass goes to the next hiding place by itself.
+## in the last one, fast asleep. The glass moves only with his keys.
 
 enum Part { SEARCH, WAKE, HUG, DONE }
 
@@ -31,7 +31,6 @@ class Glass:
 	var node: Node3D
 	var x := 0.0
 	var speed := 0.0
-	var dry := 0.0
 
 var part := Part.SEARCH
 var found := 0
@@ -179,7 +178,6 @@ func _go(next: Part) -> void:
 
 func _search(i: int, delta: float) -> void:
 	var glass := _glasses[i]
-	glass.dry += delta
 	var best: Hide = null
 	var near := INF
 	for hide in _hides:
@@ -196,9 +194,9 @@ func _search(i: int, delta: float) -> void:
 	if best == null:
 		return
 	var off := best.at.x - glass.x
-	var over := absf(off) < NEAR
+	var over := absf(off) < NEAR and (busy(i) or best.seen > 0.15)
 	# Over a hiding place it holds on softly, so he can see who comes.
-	var want := helped(i, off * (0.9 if over else 0.45), maxf(glass.dry - 1.0, 0.0), delta)
+	var want := helped(i, off * (0.9 if over else 0.45))
 	if over and best.seen > 0.15:
 		want = clampf(off * 1.6, -1.0, 1.0) + want * 0.25
 	glass.speed = lerpf(glass.speed, clampf(want, -1.0, 1.0) * SPEED, 1.0 - exp(-7.0 * delta))
@@ -212,7 +210,6 @@ func _search(i: int, delta: float) -> void:
 			_tick = 0.28
 			say("click", -10.0, 0.8 + best.seen * 0.4)
 		if best.seen > LOOK:
-			glass.dry = 0.0
 			_reveal(best)
 
 func _reveal(hide: Hide) -> void:

@@ -3,7 +3,7 @@ class_name FlowerJob extends RescueJob
 ## the train has to wait. A bubble shows which flower she would like. Left and right drive the police
 ## car along three boxes of flowers; where it stops one is picked and flies over. The right one goes
 ## on her frill, the wrong one makes her sneeze and it lands on the car. When the wreath is full she
-## gets up and dances, and the train comes through at last. Left alone the car finds the way itself.
+## gets up and dances, and the train comes through at last. The car moves only with his keys.
 
 enum Part { PICK, UP, TRAIN, DONE }
 
@@ -30,7 +30,6 @@ class Car:
 	var speed := 0.0
 	var still := 0.0
 	var rest := 0.0
-	var dry := 0.0
 	var worn := 0                ## flowers it got back
 
 class Flight:
@@ -204,11 +203,10 @@ func _go(next: Part) -> void:
 	_part_time = 0.0
 
 func _tick_car(i: int, c: Car, delta: float) -> void:
-	c.dry += delta
 	c.rest = maxf(0.0, c.rest - delta)
 	var goal: float = BEDS[_wishes[i]]
 	var full := _wreath.size() + _coming >= WREATH
-	var want := 0.0 if full or _part_time < 1.2 else helped(i, (goal - c.x) * 0.45, maxf(c.dry - 1.5, 0.0), delta)
+	var want := 0.0 if full or _part_time < 1.2 else helped(i, (goal - c.x) * 0.45)
 	c.speed = lerpf(c.speed, clampf(want, -1.0, 1.0) * MOVE, 1.0 - exp(-7.0 * delta))
 	c.x = clampf(c.x + c.speed * delta, -10.4, 10.4)
 	var bed := -1
@@ -216,7 +214,7 @@ func _tick_car(i: int, c: Car, delta: float) -> void:
 		if absf(c.x - BEDS[b]) < NEAR:
 			bed = b
 	c.still = c.still + delta if bed >= 0 else 0.0
-	if bed >= 0 and c.still > DWELL and c.rest <= 0.0 and not full and _part_time > 1.2:
+	if bed >= 0 and c.still > DWELL and busy(i) and c.rest <= 0.0 and not full and _part_time > 1.2:
 		c.rest = AGAIN
 		_pick(i, c, bed)
 
@@ -242,8 +240,6 @@ func _pick(i: int, c: Car, bed: int) -> void:
 	grow.tween_property(from, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var wish := _wishes.find(bed)
 	if wish >= 0:
-		c.dry = 0.0
-		_cars[wish].dry = 0.0
 		_coming += 1
 		_wish(wish)
 	f.back = wish < 0

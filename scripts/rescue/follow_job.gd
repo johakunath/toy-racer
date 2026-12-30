@@ -120,7 +120,7 @@ func tick(delta: float) -> void:
 func _tick_lure(pressed: bool) -> void:
 	if _part_time < 1.6:
 		return
-	if (pressed and _hop_wait > 0.45) or _hop_wait > 1.3:
+	if pressed and _hop_wait > 0.45:
 		_hop_wait = 0.0
 		_hop += 1
 		if _hop <= 3:
@@ -215,7 +215,7 @@ func lost() -> Vector3:
 func _tick_reunion(pressed: bool) -> void:
 	if _part_time < 1.6:
 		return
-	if (pressed and _hop_wait > 0.4) or _hop_wait > 1.0:
+	if pressed and _hop_wait > 0.4:
 		_hop_wait = 0.0
 		_hop += 1
 		if _hop <= 5:

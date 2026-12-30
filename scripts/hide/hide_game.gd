@@ -408,7 +408,7 @@ func _seek(delta: float) -> void:
 		_heart.rotation.y += delta * 1.6
 	var pos := seeker.kart.ground_position()
 	_look_left -= delta
-	seeker.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class] * lerpf(1.0, LOOK_SPEED, smoothstep(0.0, 0.5, _look_left))
+	seeker.kart.class_factor = _drive_speed() * lerpf(1.0, LOOK_SPEED, smoothstep(0.0, 0.5, _look_left))
 	for place in places:
 		if not place.is_shut():
 			place.make_way(pos, delta)
@@ -444,7 +444,7 @@ func _find() -> void:
 		_heart.queue_free()
 		_heart = null
 	_look_left = 0.0
-	seeker.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+	seeker.kart.class_factor = _drive_speed()
 	seeker.kart.frozen = true
 	seeker.kart.intent.clear()
 	spot.reveal()

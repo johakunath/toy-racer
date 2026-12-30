@@ -3,7 +3,7 @@ class_name TreeJob extends RescueJob
 ## apples and sleepyheads tumble out of the crown. First it is planted the wrong way round: the
 ## roots kick in the air. Hau ruck, it pops out like a carrot, turns a somersault and lands on its
 ## feet. That tickles its nose: it sneezes all its leaves away. Then every press makes it blossom.
-## Left and right swing it on the hook. Left alone everything goes by itself.
+## Left and right swing it on the hook. Every pull is a press.
 
 enum Part { HOIST, OVER, WRONG, PULL, FLIP, WAKE, SNEEZE, BLOOM, PARTY, DONE }
 
@@ -19,7 +19,6 @@ const ROOT_END := 5.2            ## from the middle to the roots
 const HOISTS := 6
 const PULLS := 4
 const BLOOMS := 8
-const ALONE := 1.1               ## seconds without a press: then it goes by itself
 const SLEEPERS := {1: ["frog", 1.5, Vector3(5.6, 0, 3.4)], 3: ["duckling", 1.4, Vector3(7.4, 0, 2.4)], 5: ["bee", 1.2, Vector3(3.4, 0, 4.6)]}
 const GUESTS := [["hedgehog", 1.8, Vector3(-6.6, 0, 4.6)], ["sheep", 2.2, Vector3(-9.0, 0, 2.6)]]
 const APPLES := 3                ## per pull
@@ -130,11 +129,11 @@ func tick(delta: float) -> void:
 	_part_time += delta
 	_since += delta
 	var pressed := press(_was)
-	var go := (pressed and _since > 0.2) or _since > ALONE
+	var go := pressed and _since > 0.2
 	# He swings it with left and right.
 	var push := 0.0
 	for i in steer.size():
-		push += hand(i, delta)
+		push += hand(i)
 	_swing_speed += push * 1.9 * delta * (1.0 if part in [Part.HOIST, Part.OVER] else 0.35)
 	match part:
 		Part.HOIST:

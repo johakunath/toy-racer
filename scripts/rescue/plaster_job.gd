@@ -31,7 +31,6 @@ var _spots: Array[Vector3] = []      ## on the patient, in its own space
 var _done: Array[bool] = []
 var _held: Array[Node3D] = []        ## per player: the plaster in his hand
 var _aim: Array[Vector3] = []
-var _rest: Array[float] = []
 var _still: Array[float] = []
 var _was: Array[bool] = []
 var _dry := 0.0
@@ -138,7 +137,6 @@ func start() -> void:
 	for i in explorers.size():
 		var side := 1.0 if i == 0 else -1.0
 		_aim.append(BED + Vector3(side * 3.0, MATTRESS + 2.0, 3.4))
-		_rest.append(0.0)
 		_still.append(0.0)
 		_held.append(null)
 		_take_plaster(i)
@@ -157,13 +155,13 @@ func tick(delta: float) -> void:
 
 # --- In the park -----------------------------------------------------------------------------
 
-## Hop, hop, hop into the ambulance: one hop per press, or by itself.
+## Hop, hop, hop into the ambulance: one hop per press.
 func _tick_boarding(delta: float) -> void:
 	_hop_wait += delta
 	var pressed := press(_was)
 	if _part_time < 1.2:
 		return
-	if (pressed and _hop_wait > 0.4) or _hop_wait > 1.1:
+	if pressed and _hop_wait > 0.4:
 		_hop_wait = 0.0
 		if _hop < HOPS.size():
 			_patient.hop_to(HOPS[_hop], 1.7, 0.42)
@@ -241,19 +239,14 @@ func _tick_plasters(delta: float) -> void:
 	for i in explorers.size():
 		if _held[i] == null:
 			continue
-		var hold := hand(i, delta)
-		_rest[i] = 0.0 if absf(hold) > 0.15 else _rest[i] + delta
 		var k := _goal(i)
 		if k < 0:
 			_held[i].visible = false
 			continue
 		var goal := _spot(k)
-		var help := 0.5 if _rest[i] > 0.6 else 0.0
-		if _dry > 3.0:
-			help = minf(1.6, 0.4 + (_dry - 3.0) * 0.4)
 		var aim := _aim[i]
-		var pull := clampf((goal.x - aim.x) * 2.5, -1.0, 1.0)
-		aim.x = clampf(aim.x + (hold + pull * help) * TURN * delta, -REACH, REACH)
+		var hold := helped(i, goal.x - aim.x)
+		aim.x = clampf(aim.x + hold * TURN * delta, -REACH, REACH)
 		var soft := 1.0 - exp(-6.0 * delta)
 		aim.y = lerpf(aim.y, goal.y, soft)
 		aim.z = lerpf(aim.z, goal.z + 1.5, soft)
@@ -261,7 +254,7 @@ func _tick_plasters(delta: float) -> void:
 		var node := _held[i]
 		node.position = node.position.lerp(aim, 1.0 - exp(-14.0 * delta))
 		node.rotation = Vector3(0, 0, -hold * 0.25 + sin(_time * 5.0) * 0.06)
-		var on := absf(goal.x - aim.x) < 0.42 and absf(goal.y - aim.y) < 0.4 and _part_time > 1.6
+		var on := absf(goal.x - aim.x) < 0.42 and absf(goal.y - aim.y) < 0.4 and _part_time > 1.6 and busy(i)
 		_still[i] = _still[i] + delta if on else 0.0
 		if _still[i] > 0.3:
 			_stick(i, k)

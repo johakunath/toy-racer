@@ -4,7 +4,7 @@ class_name NeckJob extends RescueJob
 ## him along the tower, whoever stands above his head hops on and slides down neck, back and tail,
 ## through the air and into the pool. A second player pushes the pool, otherwise it comes by itself;
 ## whoever misses it bounces off the grass into it. The last one is the T-Rex, and he splashes
-## everybody out again. Left alone the brachiosaurus walks by himself.
+## everybody out again. The brachiosaurus walks only with his keys.
 
 enum Part { FILL, SLIDE, KING, SPLASH, PARTY, DONE }
 enum Rider { WAITS, HOPS, SLIDES, FLIES, BOUNCES, SWIMS, OUT }
@@ -55,7 +55,6 @@ var _x := 0.0
 var _speed := 0.0
 var _bow := 0.0
 var _sag := 0.0
-var _dry := 0.0
 var _rest := 0.0
 var _toys: Array[Toy] = []
 var _king: Toy
@@ -216,10 +215,9 @@ func _next_toy() -> Toy:
 	return best
 
 func _walk(delta: float) -> void:
-	_dry += delta
 	var toy := _next_toy()
 	var off := (toy.x - _x) * 0.6 if toy else 0.0
-	var want := helped(0, off, maxf(_dry - 1.0, 0.0), delta)
+	var want := helped(0, off)
 	_speed = lerpf(_speed, clampf(want, -1.0, 1.0) * MOVE, 1.0 - exp(-6.0 * delta))
 	var before := _x
 	_x = clampf(_x + _speed * delta, -REACH - 0.6, REACH + 0.6)
@@ -232,17 +230,16 @@ func _push(delta: float) -> void:
 	if explorers.size() < 2:
 		_pool_x = lerpf(_pool_x, goal, 1.0 - exp(-4.0 * delta))
 		return
-	var want := helped(1, (goal - _pool_x) * 0.7, 0.0, delta)
+	var want := helped(1, (goal - _pool_x) * 0.7)
 	_pool_speed = lerpf(_pool_speed, clampf(want, -1.0, 1.0) * MOVE * 1.15, 1.0 - exp(-7.0 * delta))
 	_pool_x = clampf(_pool_x + _pool_speed * delta, -REACH - 2.0, REACH + 2.0)
 
 func _invite(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
 	var toy := _next_toy()
-	if toy == null or _rest > 0.0 or absf(toy.x - _x) > (1.2 if toy.king else NEAR):
+	if toy == null or not busy(0) or _rest > 0.0 or absf(toy.x - _x) > (1.2 if toy.king else NEAR):
 		return
 	_rest = EVERY
-	_dry = 0.0
 	toy.state = Rider.HOPS
 	toy.time = 0.0
 	toy.from = toy.actor.position

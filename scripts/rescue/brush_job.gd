@@ -2,7 +2,7 @@ class_name BrushJob extends RescueJob
 ## The ambulance's second job: the T-Rex ate too many sweets, now cheeky crumbs sit on his teeth and
 ## his tooth aches. Each player moves a toothbrush as long as a car left and right; it foams, and the
 ## crumbs fly off giggling. Then he gargles, spits a fountain, his teeth sparkle and he roars for joy.
-## A brush left alone goes on brushing by itself.
+## The brush rubs only while he works it.
 
 enum Part { ACHE, BRUSHING, RINSE, ROAR, DONE }
 
@@ -266,13 +266,13 @@ func _tick_brushing(delta: float) -> void:
 		var crumb := _goal(i)
 		var aim := _aim[i]
 		var goal := _spot(crumb) if crumb else Vector3(aim.x, 6.0, 9.0)
-		var moved := helped(i, (goal.x - aim.x) * 2.5, _dry, delta)
+		var moved := helped(i, goal.x - aim.x if crumb else 0.0)
 		aim.x = clampf(aim.x + moved * TURN * delta, -REACH, REACH)
 		var soft := 1.0 - exp(-5.0 * delta)
 		aim.y = lerpf(aim.y, goal.y, soft)
 		aim.z = lerpf(aim.z, goal.z + 0.62, soft)
 		_aim[i] = aim
-		var on := crumb != null and absf(goal.x - aim.x) < NEAR and absf(goal.y - aim.y) < 0.5 and _part_time > 1.8
+		var on := crumb != null and absf(goal.x - aim.x) < NEAR and absf(goal.y - aim.y) < 0.5 and _part_time > 1.8 and busy(i)
 		var side := 1.0 if i == 0 else -1.0
 		# On a crumb it goes to and fro by itself, small and quick.
 		var rub := sin(_time * 24.0) * (0.24 if on else 0.0)

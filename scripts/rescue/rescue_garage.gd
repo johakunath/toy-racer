@@ -2,7 +2,7 @@ class_name RescueGarage extends Control
 ## The garage, full screen: three bays side by side (police 110, fire engine 112, ambulance 112; or
 ## the yard: digger, tractor, bin lorry) with the real vehicles in them. Left / right picks one, the gas (or OK) drives off.
 ## A wrong pick is no mistake: that vehicle honks hello and the right gate flashes. Left alone, the
-## right one comes forward and goes by itself.
+## right one comes forward and waits for him.
 ## After a mission its vehicle rolls home here and a picture badge lights up. In the evening the
 ## gates close and the lights go out.
 
@@ -56,6 +56,7 @@ var _keys := HBoxContainer.new()
 var _badges := HBoxContainer.new()
 var _badge_cards: Array[Control] = []
 var _touched := false
+var _word: Label                 ## only while he picks
 
 func _init(missions: int, fleet: String) -> void:
 	name = "Garage"
@@ -94,6 +95,13 @@ func _init(missions: int, fleet: String) -> void:
 	_keys.offset_top = -120
 	_keys.offset_bottom = -24
 	add_child(_keys)
+	var word := UiKit.label("Wer kann helfen? Links und rechts wählen, dann Gas!", 44, Color.WHITE, 14, UiKit.INK)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	word.offset_top = -196
+	word.offset_bottom = -126
+	add_child(word)
+	_word = word
 	_badges.add_theme_constant_override("separation", 18)
 	UiKit.pin(_badges, Control.PRESET_TOP_LEFT, Vector2(40, 36), Vector2(500, 150))
 	add_child(_badges)
@@ -221,6 +229,7 @@ func _open(p: Part, vehicle: String, players: Array[Explorer]) -> void:
 	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_bubble.visible = false
 	_keys.visible = p == Part.CHOOSE
+	_word.visible = _keys.visible
 	for k in _bays.size():
 		if _bays[k].vehicle == vehicle:
 			_right = k
@@ -272,7 +281,7 @@ func _tick_choice() -> void:
 			_leave()
 		else:
 			_wrong()
-	elif _time > GO_SECONDS:
+	elif _time > GO_SECONDS and Game.smoke:   # only in the checks: picking is his part
 		chosen = _right
 		_leave()
 	elif _time > SHOW_SECONDS and chosen != _right:

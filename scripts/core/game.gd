@@ -8,6 +8,9 @@ enum ControlMode { KID, FULL }
 enum Play { SEARCH, HIDE, TAG }
 
 const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
+## In the open worlds everybody drives this much slower than on a race track: there he has to find his
+## way and turn off by himself (Johannes, 29 Dec 2026). Fast is there what Normal is on a track.
+const OPEN_SPEED := 0.68
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
 const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
@@ -212,9 +215,13 @@ func evening_missions() -> Array[MissionDef]:
 	if evenings.is_empty():
 		return out
 	# In the order of their missions, so the yard has its turn between the helpers' evenings.
-	var first := func(evening: Array) -> int: return evening.map(func(def: MissionDef) -> int: return def.sort_order).min()
+	var first := func(evening: Array) -> int: return evening.map(func(def: MissionDef) -> int: return def.sort_order).max()
 	evenings.sort_custom(func(a: Array, b: Array) -> bool: return first.call(a) < first.call(b))
 	var wish := str(smoke_args.get("wish", mission_wish))
+	if wish == "" and not smoke_args.has("evening") and (not smoke or smoke_args.has("premiere")):
+		for def in missions:
+			if def.premiere and album_count("mission_" + def.id) == 0:
+				wish = def.id
 	for all: Array in evenings:
 		if wish != "" and all.any(func(def: MissionDef) -> bool: return def.id == wish):
 			out.assign(all)

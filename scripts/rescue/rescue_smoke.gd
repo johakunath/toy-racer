@@ -5,6 +5,7 @@ class_name RescueSmoke extends Node
 ##   --shot=<png> --shot_at=<moment>[+s]   picture s seconds into a moment of SHOTS; or a plain time in seconds
 ##   --shots=<folder>   the pictures of SHOTS for the mission picked with --mission=, from one run; --from=N skips the first N, --to=N stops there
 ##   --mission=<id>     (Game) only this mission
+##   --lazy=1           nobody touches a key for a while at every job: it must not get done by itself (JobBot)
 
 const VIEW_FREE := 4.0       ## metres before the big stage's camera without a wall
 
@@ -37,6 +38,7 @@ const SHOTS := {
 	"pump": [["tell", 1.2], ["pump", 1.6], ["pump", 7.0], ["pump", 14.0], ["hush", 1.6], ["hush", 3.2], ["splash", 0.25], ["splash", 1.1], ["splash", 3.2], ["party", 2.5]],
 	"tow": [["tell", 1.2], ["lift", 2.8], ["fit", 1.6], ["ride", 1.2], ["eat", 1.1], ["fit2", 1.8], ["ride2", 0.9], ["roll", 1.4], ["roll", 2.8], ["ice", 3.0], ["ice", 8.0], ["party", 2.0]],
 	"tree": [["tell", 1.2], ["hoist", 1.5], ["hoist", 4.2], ["hoist", 6.8], ["wrong", 1.6], ["pull", 1.2], ["flip", 0.55], ["wake", 0.9], ["sneeze", 0.35], ["sneeze", 1.9], ["bloom", 3.4], ["party", 2.0]],
+	"crash": [["tell", 1.2], ["drive", 6.0], ["cones", 2.0], ["cones", 4.2], ["water", 2.2], ["water", 4.5], ["pull", 1.6], ["pop", 0.5], ["plasters", 2.4], ["plasters", 5.0], ["party", 1.5], ["party", 4.5], ["home", 3.0]],
 	"brush": [["tell", 1.2], ["drive", 6.0], ["brushing", 1.6], ["brushing", 4.6], ["brushing", 8.0], ["rinse", 1.4], ["rinse", 3.6], ["roar", 1.0], ["roar", 4.0], ["home", 3.0]],
 }
 
@@ -46,6 +48,9 @@ var _night := 0.0
 var _perf_frames: Array[float] = []
 var _seen := {}              ## moment -> seconds since it began
 var _next := 0
+var _mute := 0.0
+var _wordless := {}          ## steps that wait for a press and have no line in JobText
+var _by_itself := {}         ## missions that got done though nobody did anything
 var _blocked := {}           ## "mission moment: wall" -> seconds the camera looked at a wall
 
 func _init(p_rescue: Rescue) -> void:
@@ -91,6 +96,15 @@ func _physics_process(delta: float) -> void:
 	for key: String in now:
 		_seen[key] = float(_seen.get(key, 0.0)) + delta
 	_look_from_the_stage(delta, now)
+	var job := rescue.jobs[rescue.current]
+	if rescue.phase == Rescue.Phase.JOB and job.asks and job.idle > RescueJob.HINT_AFTER and JobText.line(rescue.mission().job, job.moment()) == "":
+		_mute += delta
+		if _mute > 0.5:   # not the one frame between two steps
+			_wordless["%s/%s" % [rescue.mission().job, job.moment()]] = true
+	else:
+		_mute = 0.0
+	if JobBot.lazy() and rescue.phase == Rescue.Phase.JOB and job.finished and job.worked < JobBot.LAZY:
+		_by_itself[rescue.mission().id] = true
 	var shots: Array = SHOTS[rescue.mission().job]
 	if args.has("shots") and _next < shots.size():
 		var spec: Array = shots[_next]
@@ -152,6 +166,12 @@ func _report() -> void:
 		ok = false
 	if str(Game.smoke_args.get("finish", "0")) == "1" and rescue.state != Explore.State.NIGHT:
 		print("SMOKE   not all missions were done")
+		ok = false
+	if not _wordless.is_empty():
+		print("SMOKE   waits without a word (JobText): %s" % ", ".join(_wordless.keys()))
+		ok = false
+	if not _by_itself.is_empty():
+		print("SMOKE   done though nobody did anything: %s" % ", ".join(_by_itself.keys()))
 		ok = false
 	for key: String in _blocked:
 		if _blocked[key] > 0.2:

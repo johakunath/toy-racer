@@ -3,7 +3,7 @@ class_name MixerJob extends RescueJob
 ## swing the chute; where the grey rope lands the concrete rises, until the mould is full. Of course
 ## nobody can wait until it is dry: every key press now sends the next guest through the wet
 ## concrete, plop, and his print stays for ever; the last one is the foreman himself, flat on his
-## belly. Left alone the chute finds the low spots and the guests jump by themselves.
+## belly. The concrete runs only while he works the chute.
 
 enum Part { POUR, WAIT, PRINTS, PARTY, DONE }
 
@@ -13,7 +13,6 @@ const LAND_Z := 0.9              ## where the concrete lands
 const FILL_RATE := 1.05          ## of one column a second, under the middle of the stream
 const WIDTH := 1.25              ## metres the stream spreads
 const REACH := 5.3
-const ALONE := 1.35              ## seconds until the next guest goes by himself
 const DRUM_SPIN := 2.6
 const HINGE := Vector3(0, 2.05, -0.92 * BIG)
 const ASIDE := Vector3(9.4, 0, 6.6)      ## there the first mixer waits when the floor is full
@@ -28,7 +27,6 @@ class Mixer:
 	var hinge := Vector3.ZERO
 	var x := 0.0
 	var speed := 0.0
-	var dry := 0.0
 	var open := 0.0              ## the stream, 0 shut .. 1
 	var fold := 0.0              ## the chute, 1 folded up
 	var from := Vector3.ZERO     ## where it stood while pouring
@@ -148,7 +146,6 @@ func _tick_pour(delta: float) -> void:
 	var n := fill.size()
 	for i in _mixers.size():
 		var m := _mixers[i]
-		m.dry += delta
 		# The lowest place near by; a spot it is already filling is left only when it is full.
 		var goal := m.x
 		var best := INF
@@ -161,20 +158,16 @@ func _tick_pour(delta: float) -> void:
 				if worth < best:
 					best = worth
 					goal = x
-		var want := helped(i, (goal - m.x) * 0.9, maxf(m.dry - 0.8, 0.0), delta)
+		var want := helped(i, (goal - m.x) * 0.9)
 		m.speed = lerpf(m.speed, clampf(want, -1.0, 1.0) * SWING, 1.0 - exp(-6.0 * delta))
 		m.x = clampf(m.x + m.speed * delta, -REACH, REACH)
-		m.open = move_toward(m.open, 1.0 if _part_time > 1.6 else 0.0, delta * 2.0)
-		if m.open < 1.0:
+		m.open = move_toward(m.open, 1.0 if busy(i) and _part_time > 1.6 else 0.0, delta * 2.0)
+		if m.open < 0.6:
 			continue
-		var gave := 0.0
 		for k in n:
 			var d := (_column(k) - m.x) / WIDTH
 			var add := minf(FILL_RATE * exp(-d * d) * delta, maxf(1.0 - fill[k], 0.0))
 			fill[k] += add
-			gave += add
-		if gave > delta * 0.9:
-			m.dry = 0.0
 	# It flows apart, slowly.
 	var before := fill.duplicate()
 	for k in n:
@@ -200,7 +193,7 @@ func _column(k: int) -> float:
 func _tick_prints(delta: float) -> void:
 	_idle += delta
 	var pressed := press(_was)
-	if _next < _guests.size() and _idle > 0.55 and (pressed or _idle > ALONE):
+	if _next < _guests.size() and _idle > 0.55 and pressed:
 		_idle = 0.0
 		var g := _guests[_next]
 		g.state = 1

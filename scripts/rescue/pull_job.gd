@@ -2,7 +2,7 @@ class_name PullJob extends RescueJob
 ## The tractor's job: the bus full of plush animals is stuck in the mud. "Hau ruck": every key press
 ## is a tug at the rope, left and right in turns pulls best. The bus rocks and squelches out of the
 ## hole, then it comes free with a fat plop and mud flies everywhere, on the animals, on the tractors
-## and on the screen. Everybody shakes it off again. Left alone, the tractor tugs by itself.
+## and on the screen. Everybody shakes it off again. Every tug is a press.
 
 enum Part { PULL, POP, SHAKE, PARTY, DONE }
 
@@ -16,7 +16,6 @@ const FREE_Z := -0.4
 const SUNK := -1.3
 const TUG := 0.052               ## share of the way per press; one more for the other side
 const TUG_TURN := 0.03
-const TUG_ALONE := 1.25          ## seconds without a press: then it tugs by itself
 const MUD := Color("4d2f17")
 
 var part := Part.PULL
@@ -27,7 +26,6 @@ var _out := 0.0                  ## 0 = deep in the mud, 1 = free
 var _goal := 0.0
 var _jerk := 0.0                 ## the last tug still shows
 var _roll_side := 1.0
-var _alone := 0.0
 var _was: Array[bool] = [false, false]
 var _last := [0.0, 0.0]
 var _bus: Node3D
@@ -146,7 +144,7 @@ func tick(delta: float) -> void:
 				finished = true
 
 func _tick_pull(delta: float) -> void:
-	_alone += delta
+	asks = true
 	for i in steer.size():
 		var on := absf(steer[i]) > 0.4
 		if on and not _was[i]:
@@ -154,16 +152,11 @@ func _tick_pull(delta: float) -> void:
 			_tug(i, way, TUG + (TUG_TURN if way != _last[i] else 0.0))
 			_last[i] = way
 		_was[i] = on
-	if _alone > TUG_ALONE:
-		var i := randi() % _tractors.size()
-		_last[i] = -1.0 if _last[i] > 0.0 else 1.0
-		_tug(i, _last[i], TUG + TUG_TURN)
 	_out = lerpf(_out, _goal, 1.0 - exp(-7.0 * delta))
 	if _goal >= 1.0 and _out > 0.96:
 		_pop()
 
 func _tug(i: int, way: float, strong: float) -> void:
-	_alone = 0.0
 	_goal = minf(1.0, _goal + strong / sqrt(float(_tractors.size())))
 	_jerk = 1.0
 	_roll_side = way

@@ -1,7 +1,7 @@
 class_name ScarfJob extends RescueJob
 ## The ambulance's job: the brachiosaurus has a cold, and a very long neck. The ambulance drives
 ## round and round him with the end of a knitted scarf; each round is one more turn round the neck.
-## Left or right is full speed (and swerves a little), without a key it goes round by itself, slower.
+## Left or right drives (and swerves a little), without a key it rolls to a stop.
 ## Then his nose tickles: ha ... ha ... HATSCHI! Everybody is blown over and out flies the bee that
 ## was sitting in his nose all the time. He bends down and says thank you with a kiss.
 
@@ -17,7 +17,6 @@ const BIG := 2.9
 const ROUND := Vector2(9.8, 12.0)               ## half the way round: to the side, to the front
 const MID := Vector3(0, 0, -0.6)
 const FAST := 0.23                              ## rounds a second with a key
-const SLOW := 0.12                              ## and without
 
 var part := Part.WRAP
 
@@ -199,10 +198,10 @@ func _go(next: Part) -> void:
 func _tick_wrap(delta: float) -> void:
 	var before := int(_wound * 2.0)
 	for i in _vans.size():
-		var held: float = steer[i] if i < steer.size() else 0.0
-		var want := lerpf(SLOW, FAST, clampf(absf(held) * 1.3, 0.0, 1.0))
+		var held := hand(i)
+		var want := FAST * clampf(absf(held) * 1.3, 0.0, 1.0)
 		_speeds[i] = lerpf(_speeds[i], want, 1.0 - exp(-2.5 * delta))
-		_aside[i] = lerpf(_aside[i], hand(i, delta) * 1.5, 1.0 - exp(-3.0 * delta))
+		_aside[i] = lerpf(_aside[i], held * 1.5, 1.0 - exp(-3.0 * delta))
 		_angles[i] += _speeds[i] * TAU * delta
 		_wound += _speeds[i] * delta / _vans.size()
 	# Two ambulances drive on opposite sides.

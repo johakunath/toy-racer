@@ -4,7 +4,7 @@ class_name LightsJob extends RescueJob
 ## through: left lets the next one from the left go, right the next one from the right (with two
 ## players each has his own side). Everybody honks as he passes the drum, and every horn is the
 ## next note of "Alle meine Entchen". Then the plug goes back in, and the light conducts the whole
-## song: all horns together. Left alone the officers wave by themselves, there is never a crash.
+## song: all horns together. There is never a crash.
 
 enum Part { JAM, DIRECT, PLUG, SONG, DONE }
 
@@ -14,7 +14,6 @@ const FIRST := 8.4                   ## where the first one of a row waits
 const GAP := 7.0
 const CROSS := 11.0                  ## metres a second over the crossing
 const OUT := 38.0                    ## out of sight
-const ALONE := 2.3                   ## seconds without a press: then an officer waves by himself
 const HURRY := 0.75                  ## and never faster than this, one after the other
 const LIGHT := Vector3(-10.6, 0, -6.6)
 const SOCKET := Vector3(-7.2, 0, -6.8)
@@ -56,9 +55,7 @@ var _part_time := 0.0
 var _guests: Array[Guest] = []
 var _rows: Array = [[], []]
 var _gone := 0
-var _idle := 0.0
 var _since := 9.0
-var _next_side := 0
 var _was_left: Array[bool] = [false, false]
 var _was_right: Array[bool] = [false, false]
 var _light: Node3D
@@ -245,7 +242,7 @@ func _go(next: Part) -> void:
 
 ## Left and right wave the next one through.
 func _direct(delta: float) -> void:
-	_idle += delta
+	asks = true
 	_since += delta
 	var want := -1
 	for i in steer.size():
@@ -259,13 +256,9 @@ func _direct(delta: float) -> void:
 		_was_right[i] = right
 	if want >= 0 and _rows[want].is_empty():
 		want = 1 - want
-	if want < 0 and _idle > ALONE:
-		want = _next_side if not _rows[_next_side].is_empty() else 1 - _next_side
 	if want < 0 or _since < HURRY or _rows[want].is_empty():
 		return
-	_idle = 0.0
 	_since = 0.0
-	_next_side = 1 - want
 	var g: Guest = _rows[want].pop_front()
 	for other: Guest in _rows[want]:
 		other.place -= 1

@@ -26,7 +26,6 @@ const ROCKS := [
 	[Vector3(-3.0, 0, 2.2), "rock_b", 1.15, 3.0, -1], [Vector3(3.1, 0, 2.0), "rock_c", 1.05, 0.2, -1],
 ]
 const CRACKS := 6                ## until the shell opens
-const CRACK_EVERY := 0.95        ## by itself
 
 class Rock:
 	var node: Node3D
@@ -59,7 +58,6 @@ var part := Part.DIG
 
 var _time := 0.0
 var _part_time := 0.0
-var _dry := 0.0
 var _rocks: Array[Rock] = []
 var _diggers: Array[Digger] = []
 var _mother: RescueActor
@@ -143,7 +141,6 @@ func tick(delta: float) -> void:
 	_part_time += delta
 	match part:
 		Part.DIG:
-			_dry += delta
 			for i in _diggers.size():
 				_tick_digger(i, _diggers[i], delta)
 			if _rocks.all(func(r: Rock) -> bool: return r.taken) and _diggers.all(func(d: Digger) -> bool: return d.state in [Arm.AIM, Arm.REST]):
@@ -173,13 +170,12 @@ func _tick_digger(i: int, d: Digger, delta: float) -> void:
 				return
 			var way := _way(d, _rocks[d.goal].at)
 			var off := wrapf(way.x - d.yaw, -PI, PI)
-			d.yaw = clampf(d.yaw + helped(i, off * 3.0, _dry, delta) * TURN * delta, -1.75, 1.75)
+			d.yaw = clampf(d.yaw + helped(i, off * 3.0) * TURN * delta, -1.75, 1.75)
 			_glide(d, Vector2(clampf(way.y, 3.4, REACH_MAX), CARRY_Y - 0.6), 0.0, delta)
-			d.still = d.still + delta if absf(off) < ON_ROCK else 0.0
+			d.still = d.still + delta if absf(off) < ON_ROCK and busy(i) else 0.0
 			if d.still > 0.18 and _part_time > 1.2:
 				_begin(d, Arm.DOWN)
 				_rocks[d.goal].taken = true
-				_dry = 0.0
 		Arm.DOWN:
 			var way := _way(d, _rocks[d.goal].at)
 			var s := smoothstep(0.0, 0.75, d.time)
@@ -204,9 +200,9 @@ func _tick_digger(i: int, d: Digger, delta: float) -> void:
 		Arm.CARRY:
 			var way := _way(d, _tray_top(d))
 			var off := wrapf(way.x - d.yaw, -PI, PI)
-			d.yaw = clampf(d.yaw + helped(i, off * 3.0, _dry, delta) * TURN * delta, -1.9, 1.9)
+			d.yaw = clampf(d.yaw + helped(i, off * 3.0) * TURN * delta, -1.9, 1.9)
 			_glide(d, Vector2(way.y, CARRY_Y), 0.0, delta)
-			d.still = d.still + delta if absf(off) < ON_TRAY else 0.0
+			d.still = d.still + delta if absf(off) < ON_TRAY and busy(i) else 0.0
 			if d.still > 0.12:
 				_begin(d, Arm.TIP)
 		Arm.TIP:
@@ -322,7 +318,7 @@ func _tick_egg(delta: float) -> void:
 	if _part_time < 1.6:
 		return
 	_crack_wait += delta
-	if press(_was) or _crack_wait > CRACK_EVERY:
+	if press(_was):
 		if _crack_wait < 0.22:
 			return
 		_crack_wait = 0.0

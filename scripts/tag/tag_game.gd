@@ -16,9 +16,9 @@ const REACH_OVER := 1.0          ## metres: what is lower than this does not sto
 const CAUGHT_SECONDS := 3.4
 const NOT_BEFORE := 1.5          ## seconds: who drives right back into the hand gets a moment
 ## Seconds of a chase after which he who drives away gets slower, and how slow in the end.
-const TIRED := Vector2(10.0, 36.0)
-const TIRED_SPEED := 0.55
-const INSIST := Vector2(18.0, 38.0)   ## the pull wins over a held stick
+const TIRED := Vector2(8.0, 28.0)
+const TIRED_SPEED := 0.5
+const INSIST := Vector2(13.0, 28.0)   ## the pull wins over a held stick
 const PULL := 0.42
 ## A toy lets a kid catch it, and does not catch him at once.
 const TOY_AWAY := 0.84
@@ -156,7 +156,7 @@ func _begin_round() -> void:
 	for e in both:
 		e.kart.intent.clear()
 		e.kart.frozen = e == catcher
-		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+		e.kart.class_factor = _drive_speed()
 		e.assist.clear()
 		e.assist.insist = 0.0
 		e.assist.pull_hand = PULL if e == runner else OpenAssist.PULL_HAND
@@ -231,7 +231,7 @@ func _count_down() -> void:
 # --- The chase ---------------------------------------------------------------------------------
 
 func _chase(delta: float) -> void:
-	var base := Game.SPEED_FACTOR[Game.speed_class]
+	var base := _drive_speed()
 	runner.kart.class_factor = base * _strength(runner, lerpf(1.0, TIRED_SPEED, smoothstep(TIRED.x, TIRED.y, part_time)) * (TOY_AWAY if runner == buddy else 1.0))
 	var kind := lerpf(KIND_START, 1.0, smoothstep(KIND_UNTIL.x, KIND_UNTIL.y, part_time)) if runner.assist.kid and not catcher.assist.kid else 1.0
 	catcher.kart.class_factor = base * _strength(catcher, kind * (TOY_AFTER if catcher == buddy else 1.0))
@@ -329,7 +329,7 @@ func _caught() -> void:
 	UiKit.play(self, "applause", -8.0)
 	UiKit.play(self, "friend_happy", -3.0)
 	for e in everybody():
-		e.kart.class_factor = Game.SPEED_FACTOR[Game.speed_class]
+		e.kart.class_factor = _drive_speed()
 		e.kart.intent.clear()
 		var other := catcher if e == runner else runner
 		_face(e, other.kart.ground_position())

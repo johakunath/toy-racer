@@ -3,7 +3,7 @@ class_name TowJob extends RescueJob
 ## the van. Then wheels are tried on: a doughnut and a pizza first, a biscuit and half a melon next.
 ## The van bumps along on them until the animals have eaten them up. In the end the real wheels
 ## come home all by themselves, and every press throws a scoop of ice cream on somebody's head.
-## Left alone everything goes by itself.
+## Every lift, wheel and scoop is a press.
 
 enum Part { LIFT, FIT, RIDE, EAT, ROLL, ICE, PARTY, DONE }
 
@@ -11,7 +11,6 @@ const BIG := 2.9
 const VAN := 1.5
 const SUNK := -0.46              ## how low the van sits without wheels
 const LIFTS := 3                 ## presses to lift it
-const ALONE := 1.15              ## seconds without a press: then it goes by itself
 const ROUNDS := [["donut", "pizza"], ["cookie", "melon"]]
 const SOUNDS := {"donut": 1.0, "pizza": 0.85, "cookie": 1.2, "melon": 0.7}
 const AXLES := [Vector3(-1.42, 0.62, 1.32), Vector3(1.42, 0.62, 1.32)]   ## front and back, on the near side, van's own size
@@ -126,7 +125,7 @@ func tick(delta: float) -> void:
 	var pressed := press(_was)
 	match part:
 		Part.LIFT:
-			if _part_time > (1.4 if _round == 0 else 0.5) and ((pressed and _since > 0.2) or _since > ALONE):
+			if _part_time > (1.4 if _round == 0 else 0.5) and pressed and _since > 0.2:
 				_since = 0.0
 				_lifted += 1
 				_lift_goal = float(_lifted) / LIFTS
@@ -140,7 +139,7 @@ func tick(delta: float) -> void:
 			if _round == ROUNDS.size():
 				_go(Part.ROLL)
 				_call_wheels()
-			elif _fitted < 2 and _part_time > 0.5 and ((pressed and _since > 0.3) or _since > ALONE):
+			elif _fitted < 2 and _part_time > 0.5 and pressed and _since > 0.3:
 				_since = 0.0
 				_fit(ROUNDS[_round][_fitted], _fitted)
 				_fitted += 1
@@ -166,7 +165,7 @@ func tick(delta: float) -> void:
 				for k in _guests.size():
 					_look_at(_guests[k], Vector3(_guests[k].position.x * 0.5, 0, 24.0))
 		Part.ICE:
-			if _thrown < SCOOPS and _part_time > 0.8 and ((pressed and _since > 0.16) or _since > 0.85):
+			if _thrown < SCOOPS and _part_time > 0.8 and pressed and _since > 0.16:
 				_since = 0.0
 				_throw()
 			if _thrown >= SCOOPS and _scoops.is_empty():

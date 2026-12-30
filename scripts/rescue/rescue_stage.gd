@@ -13,6 +13,8 @@ var _eye := Vector3.ZERO
 var _at := Vector3.FORWARD
 var _tween: Tween
 var _time := 0.0
+var _keys := HBoxContainer.new()   ## which keys to press, while a job waits
+var _line := UiKit.label("", 46, Color.WHITE, 12, UiKit.INK)   ## what to do, for whoever can read
 
 func _init(under: Control) -> void:
 	_under = under
@@ -32,6 +34,20 @@ func _init(under: Control) -> void:
 	for i in XRay.MAX_PLAYERS:
 		camera.cull_mask &= ~XRay.layer(i)  # nothing hides the vehicles here
 	_viewport.add_child(camera)
+	_keys.visible = false
+	_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keys.add_theme_constant_override("separation", 30)
+	add_child(_keys)
+	_line.theme = UiKit.theme()
+	_line.visible = false
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var plate := UiKit.box(Color(UiKit.INK, 0.72), 30)
+	plate.set_content_margin_all(14.0)
+	plate.content_margin_left = 40.0
+	plate.content_margin_right = 40.0
+	_line.add_theme_stylebox_override("normal", plate)
+	add_child(_line)
 
 func open(eye: Vector3, at: Vector3, p_fov: float) -> void:
 	visible = true
@@ -49,6 +65,8 @@ func sleep(on: bool) -> void:
 
 func close() -> void:
 	visible = false
+	_keys.visible = false
+	_line.visible = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	draw_halves(true)
 
@@ -65,6 +83,47 @@ func _process(delta: float) -> void:
 	if visible:
 		_time += delta
 		_aim()
+		if _keys.visible:
+			_beat_keys()
+
+## What to do now, in one line at the top ("" = nothing).
+func show_line(text: String) -> void:
+	_line.visible = text != ""
+	if text == "":
+		return
+	if _line.text != text:
+		_line.text = text
+		_line.add_theme_font_size_override("font_size", UiKit.fit_font_size(text, size.x * 0.86, 46, 24))
+	_line.reset_size()
+	_line.position = Vector2((size.x - _line.size.x) * 0.5, size.y * 0.03)
+
+## The job waits for a press: each player's left and right key, large, at the bottom.
+func show_keys(on: bool) -> void:
+	if on == _keys.visible:
+		return
+	_keys.visible = on
+	if not on:
+		return
+	for child in _keys.get_children():
+		_keys.remove_child(child)
+		child.queue_free()
+	var high := clampf(size.y * 0.13, 60.0, 150.0)
+	for cfg in Game.players:
+		var icons := KeyHints.left_right(cfg.source)
+		if icons.is_empty():
+			icons = ["pad_stick"]
+		for icon in icons:
+			_keys.add_child(KeyHints.key(icon, high))
+	_beat_keys()
+
+## Left, right, left, right: they jump in turns.
+func _beat_keys() -> void:
+	_keys.reset_size()
+	_keys.position = Vector2((size.x - _keys.size.x) * 0.5, size.y * 0.96 - _keys.size.y)
+	for k in _keys.get_child_count():
+		var one := _keys.get_child(k) as Control
+		one.pivot_offset = one.size * 0.5
+		one.scale = Vector2.ONE * (1.0 + 0.16 * maxf(0.0, sin(_time * 6.0 + k * PI)))
 
 ## A slow breath, so the picture is never quite still.
 func _aim() -> void:

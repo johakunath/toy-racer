@@ -5,7 +5,6 @@ class_name PitJob extends DigJob
 ## and from now on he is the foreman of the site.
 
 const HONKS := 5
-const HONK_EVERY := 1.15         ## by itself
 const BED := Vector3(0, 0.14, -0.7)
 ## [where, size, turn]: the heaps of earth in the pit.
 const HEAPS := [[Vector3(-4.0, 0.1, 2.3), 1.0, 0.3], [Vector3(-1.35, 0.1, 2.6), 1.05, 1.4], [Vector3(1.35, 0.1, 2.55), 0.95, 2.2], [Vector3(4.0, 0.1, 2.3), 1.05, 3.1],
@@ -96,7 +95,7 @@ func _tick_egg(delta: float) -> void:
 	if _part_time < 1.4:
 		return
 	_wait += delta
-	if not press(_was) and _wait < HONK_EVERY or _wait < 0.25:
+	if not press(_was) or _wait < 0.25:
 		return
 	_wait = 0.0
 	_woken += 1

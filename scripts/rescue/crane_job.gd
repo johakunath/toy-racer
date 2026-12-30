@@ -2,7 +2,7 @@ class_name CraneJob extends RescueJob
 ## The building site's third job: the crane puts up the house. Every part hangs on the hook and
 ## swings; left and right move it over the place that glows, there it goes down by itself and
 ## clicks in. Once the hook has got hold of a cow. When the chimney is on, the house opens its eyes,
-## yawns, and everybody moves in. Left alone the crane finds the places by itself.
+## yawns, and everybody moves in. The crane moves only with his keys.
 
 enum Part { BUILD, WAKE, PARTY, DONE }
 enum Hook { FETCH, LIFT, CARRY, LOWER, BACK, REST }
@@ -31,7 +31,6 @@ class Crane:
 	var speed := 0.0
 	var swing := 0.0             ## of the load, radians
 	var swing_speed := 0.0
-	var dry := 0.0
 	var still := 0.0
 
 var part := Part.BUILD
@@ -172,19 +171,17 @@ func _tick_crane(i: int, c: Crane, delta: float) -> void:
 			c.at = c.from.lerp(Vector3(c.side * SIDE, HIGH, STORE_Z), s)
 			if c.time > 0.8:
 				_show_place(c, true)
-				c.dry = 0.0
 				c.speed = 0.0
 				_turn(c, Hook.CARRY)
 		Hook.CARRY:
-			c.dry += delta
 			var goal := _place(c)
 			var off := goal.x - c.at.x
-			var want := helped(i, off * 0.7, maxf(c.dry - 1.0, 0.0), delta)
+			var want := helped(i, off * 0.7)
 			c.speed = lerpf(c.speed, clampf(want, -1.0, 1.0) * MOVE, 1.0 - exp(-4.5 * delta))
 			c.at.x = clampf(c.at.x + c.speed * delta, -SIDE - 0.5, SIDE + 0.5)
 			var way := clampf(1.0 - absf(off) / absf(goal.x - c.side * SIDE), 0.0, 1.0)
 			c.at.z = lerpf(c.at.z, lerpf(STORE_Z, goal.z, smoothstep(0.0, 0.8, way)), 1.0 - exp(-6.0 * delta))
-			c.still = c.still + delta if absf(off) < NEAR else 0.0
+			c.still = c.still + delta if absf(off) < NEAR and busy(i) else 0.0
 			if c.still > 0.16:
 				_turn(c, Hook.LOWER)
 				say("whistle", -18.0, 0.7)
