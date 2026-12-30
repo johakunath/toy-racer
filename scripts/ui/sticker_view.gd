@@ -36,7 +36,7 @@ func set_times(times: int) -> void:
 
 ## Lands on the page: from big and high to flat, with a tilt of its own.
 func slap(delay := 0.0, seconds := 0.32) -> void:
-	set_times(maxi(1, Game.album_count(id)))
+	set_times(maxi(1, Game.family.album_count(id)))
 	scale = Vector2.ONE * 2.3
 	modulate.a = 0.0
 	var tilt := rotation

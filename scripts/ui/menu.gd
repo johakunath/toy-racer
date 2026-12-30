@@ -181,7 +181,7 @@ func _make_album_button() -> Button:
 func _show_waiting_stickers() -> void:
 	for old in _album_button.find_children("Waiting*", "", false, false):
 		old.queue_free()
-	var fresh := Game.album_fresh().slice(-3)
+	var fresh := Game.family.album_fresh().slice(-3)
 	for k in fresh.size():
 		var view := StickerView.new(fresh[k], 120.0, 1)
 		view.name = "Waiting%d" % k
@@ -447,7 +447,7 @@ func _fill_drawings() -> void:
 		old.queue_free()
 	_drawing = null
 	var group := ButtonGroup.new()
-	var kept: Array[Drawing] = Game.drawings()
+	var kept: Array[Drawing] = Game.family.drawings()
 	var wide := 330 if kept.size() > 3 else 380
 	for k in kept.size() + 1:
 		var drawing: Drawing = kept[k - 1] if k > 0 else null
@@ -838,7 +838,7 @@ func _start_race() -> void:
 		Game.start_cup()
 	elif Game.mode == Game.Mode.SITE:
 		if _site_block.visible and _site_buttons[1].button_pressed:
-			Game.forget_site()
+			Game.site.forget()
 		Game.start_race()
 	elif Game.mode == Game.Mode.DRAW and _drawing:
 		Game.race_on(DrawnTrack.def_for(_drawing))
@@ -883,7 +883,7 @@ func _show(page: Page) -> void:
 			_draw_block.visible = Game.mode == Game.Mode.DRAW
 			if _draw_block.visible:
 				_fill_drawings()
-			_site_block.visible = Game.mode == Game.Mode.SITE and not Game.site_progress().is_empty()
+			_site_block.visible = Game.mode == Game.Mode.SITE and Game.site.is_begun()
 			_site_buttons[0].button_pressed = true
 			# Entdecken picks a world instead (when there is more than one).
 			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
@@ -945,15 +945,15 @@ func _dev_shot() -> void:
 	if page_name == "album" or Game.smoke_args.has("album"):
 		# "--page=album --album=N": double page N of an album that is about half full, two stickers new.
 		# "--page=mode --album=N": the button with waiting stickers.
-		Game.set("_settings", ConfigFile.new())
+		Game.family.start_blank()
 		var earned: Array[String] = []
 		for page: Dictionary in Album.pages():
 			for id: String in page["stickers"]:
 				for times in [0, 1, 1, 2, 0, 4, 1][hash(id) % 7]:
 					earned.assign([id])
-					Game.earn(earned)
-		var here: Array = Album.pages()[int(Game.smoke_args.get("album", "0"))]["stickers"].filter(func(id: String) -> bool: return Game.album_count(id) > 0)
-		Game.album_seen(Game.album_fresh().filter(func(id: String) -> bool: return not here.slice(1, 4).has(id)))
+					Game.family.earn(earned)
+		var here: Array = Album.pages()[int(Game.smoke_args.get("album", "0"))]["stickers"].filter(func(id: String) -> bool: return Game.family.album_count(id) > 0)
+		Game.family.album_seen(Game.family.album_fresh().filter(func(id: String) -> bool: return not here.slice(1, 4).has(id)))
 		_show_waiting_stickers()
 		if page_name == "album":
 			_open_album()
@@ -969,11 +969,11 @@ func _dev_shot() -> void:
 		Game.team_race = mode_name == "team"
 		Game.play = clampi(int(Game.smoke_args.get("play", "0")), 0, 2) as Game.Play
 		if mode_name == "site":
-			Game.set("_site", {"project": 1, "phase": 2})
+			Game.site.pretend({"project": 1, "phase": 2})
 		if mode_name == "draw":  # an album of painted tracks to look at
-			Game.set("_settings", ConfigFile.new())
+			Game.family.start_blank()
 			for k in 4:
-				Game.keep_drawing(Drawing.sample(3 - k))
+				Game.family.keep_drawing(Drawing.sample(3 - k))
 		Game.cup = mode_name == "cup"
 		_show(Page.OPTIONS)
 	if page_name == "join":
@@ -983,7 +983,7 @@ func _dev_shot() -> void:
 		_show(Page.PLAYERS)
 		# Both on the keyboard, as a new family would see it: W A S D (Profi) left,
 		# arrow keys (Kind) right and ready. "--swap=1" presses the swap button.
-		Game.set("_settings", ConfigFile.new())
+		Game.family.start_blank()
 		# "--pad=1": two (pretend) pads instead of the two keyboard halves, left Profi.
 		var pads: bool = Game.smoke_args.get("pad", "0") == "1"
 		_slots[0].join(PadSource.new(0, 0) if pads else _sources[0], 0)
@@ -1008,7 +1008,7 @@ func _dev_perf() -> void:
 	if page_name == "players":
 		Game.mode = Game.Mode.RACE
 		_show(Page.PLAYERS)
-		Game.set("_settings", ConfigFile.new())
+		Game.family.start_blank()
 		_slots[0].join(_sources[0], 0)
 		_slots[1].join(_sources[1], 1)
 		set_process(false)

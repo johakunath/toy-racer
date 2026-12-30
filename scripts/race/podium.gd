@@ -126,7 +126,7 @@ func _seat(guest: Guest) -> void:
 	add_child(guest.visual)
 	guest.visual.build(racer.kart_def, racer.driver, racer.paint)
 	if racer.is_human:
-		guest.visual.add_stickers(Game.sticker_ids())
+		guest.visual.add_stickers(Game.family.sticker_ids())
 	if guest.visual.driver:
 		guest.visual.driver.set_cheering(true)
 	var box := _whole(guest.visual)

@@ -487,7 +487,7 @@ func _tick_show() -> void:
 			_stand_cards(clampf(step_time / 1.5, 0.0, 1.0))
 			if step_time > STAND_SECONDS:
 				_enter(Step.LEAVE)
-				Game.keep_drawing(drawing)
+				Game.family.keep_drawing(drawing)
 				_hud.turn_page()
 		Step.LEAVE:
 			if step_time > DrawHud.PAGE_SECONDS:

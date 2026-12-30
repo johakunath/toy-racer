@@ -15,6 +15,8 @@ const SILENT := -40.0
 const HUSHED := -15.0
 const MAP_MUSIC_DIR := "res://assets/music/"
 
+## The menu check listens to every tune with saving switched off.
+var play_in_checks := false
 var _players: Array[AudioStreamPlayer] = []
 var _active := 0
 var _current := ""
@@ -97,7 +99,7 @@ func refresh(track_if_on: String) -> void:
 
 func _allowed() -> bool:
 	# Test and screenshot runs (save_enabled off) stay silent.
-	return Game.music_on and Game.save_enabled
+	return Game.music_on and (Game.save_enabled or play_in_checks)
 
 func _fade(index: int, db: float, seconds: float, stop_after := false) -> void:
 	if _tweens[index]:

@@ -72,7 +72,7 @@ func _ready() -> void:
 		if _is_click(event):
 			_press())
 	# It opens where new stickers wait.
-	var fresh := Game.album_fresh()
+	var fresh := Game.family.album_fresh()
 	for k in range(_pages.size() - 1, -1, -1):
 		for id: String in _pages[k]["stickers"]:
 			if fresh.has(id):
@@ -191,16 +191,16 @@ func _make_side(k: int, side: int) -> Control:
 	var rows := _rows_of(k)
 	var side_px := 226.0 if rows == 2 else 208.0
 	var cell := Vector2((PAGE.x - 90.0) / 3.0, (PAGE.y - 90.0) / rows)
-	var fresh := Game.album_fresh()
+	var fresh := Game.family.album_fresh()
 	for i in ids.size():
 		if i / (3 * rows) != side:
 			continue
 		var local := i % (3 * rows)
 		var id: String = ids[i]
 		var waiting := fresh.has(id)
-		var view := StickerView.new(id, side_px, 0 if waiting else Game.album_count(id))
+		var view := StickerView.new(id, side_px, 0 if waiting else Game.family.album_count(id))
 		view.position = Vector2(45, 45) + cell * Vector2(local % 3 + 0.5, local / 3 + 0.5) - view.size * 0.5
-		view.rotation = 0.0 if Game.album_count(id) == 0 else (float(hash(id) % 100) / 100.0 - 0.5) * 0.24
+		view.rotation = 0.0 if Game.family.album_count(id) == 0 else (float(hash(id) % 100) / 100.0 - 0.5) * 0.24
 		view.mouse_filter = Control.MOUSE_FILTER_STOP
 		var spot := Vector2i(local % 3 + 3 * side, local / 3)
 		view.mouse_entered.connect(func() -> void:
@@ -298,7 +298,7 @@ func _turn_to(k: int) -> void:
 
 ## The stickers of this page nobody has seen yet are stuck in, one after the other.
 func _stick_new() -> void:
-	var ids: Array = _pages[_at]["stickers"].filter(func(id: String) -> bool: return Game.album_fresh().has(id))
+	var ids: Array = _pages[_at]["stickers"].filter(func(id: String) -> bool: return Game.family.album_fresh().has(id))
 	if ids.is_empty():
 		return
 	var delay := 0.55
@@ -321,7 +321,7 @@ func _stick_new() -> void:
 			if not _walked:
 				_select(last, false))
 		delay += STICK_EVERY
-	Game.album_seen(ids)
+	Game.family.album_seen(ids)
 
 # --- Cursor ----------------------------------------------------------------------------------
 
@@ -341,14 +341,14 @@ func _select(spot: Vector2i, sound := true) -> void:
 	_ring.scale = Vector2.ONE * 0.86
 	var tween := _ring.create_tween()
 	tween.tween_property(_ring, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_name_label.text = Album.title(view.id) if Game.album_count(view.id) > 0 else "?"
+	_name_label.text = Album.title(view.id) if Game.family.album_count(view.id) > 0 else "?"
 
 func _press() -> void:
 	if not _spots.has(_cursor):
 		return
 	_walked = true
 	var view: StickerView = _spots[_cursor]
-	if Game.album_count(view.id) == 0:
+	if Game.family.album_count(view.id) == 0:
 		UiKit.play(self, "plop", -6.0)
 		view.wobble()
 		return

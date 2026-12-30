@@ -446,7 +446,7 @@ func mark_found(thing: LostThing, e: Explorer) -> void:
 	e.found += 1
 	_box.fill(thing.id)
 	UiKit.play(self, "found")
-	StickerPop.show_new(self, Game.earn(["find_" + thing.id]), 1.0)
+	StickerPop.show_new(self, Game.family.earn(["find_" + thing.id]), 1.0)
 	_hop(e)
 	e.kart.rumble_requested.emit(0.4, 0.2, 0.2)
 	if found >= things.size():
@@ -456,8 +456,8 @@ func mark_found(thing: LostThing, e: Explorer) -> void:
 func earn_world_stickers() -> void:
 	var ids: Array[String] = ["world_" + Game.world.id]
 	for e in explorers:
-		ids.append_array(Game.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
-	StickerPop.show_new(self, Game.earn(ids), 1.5)
+		ids.append_array(Album.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
+	StickerPop.show_new(self, Game.family.earn(ids), 1.5)
 
 func _hop(e: Explorer) -> void:
 	e.fetched_at = play_time

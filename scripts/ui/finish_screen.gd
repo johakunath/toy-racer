@@ -134,7 +134,7 @@ func _make_top(humans: Array[Racer], new_record: bool, team: bool) -> void:
 		UiKit.pin(races, Control.PRESET_TOP_LEFT, Vector2(40, 34))
 		_content.add_child(races)
 	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
-		var best := Game.best_time(Game.speed_class)
+		var best := Game.family.best_time(Game.track, Game.speed_class)
 		var text := "Zeit  %s" % UiKit.format_time(humans[0].finish_time)
 		if new_record:
 			text += "   Neuer Rekord!"
@@ -160,7 +160,7 @@ func _make_bottom(bricks: int) -> void:
 	row.add_theme_constant_override("separation", 34)
 	_content.add_child(row)
 	# A time trial has no bricks on the road, so its screen has no brick jar either.
-	if Game.mode != Game.Mode.TIME_TRIAL and (bricks > 0 or Game.family_bricks() > 0):
+	if Game.mode != Game.Mode.TIME_TRIAL and (bricks > 0 or Game.family.family_bricks() > 0):
 		row.add_child(_jar_row(bricks))
 	if Game.mode != Game.Mode.FREE_DRIVE:
 		row.add_child(_make_present(170.0))
@@ -285,7 +285,7 @@ func _make_present(height: float) -> Control:
 	inside.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	inside.set_anchors_preset(Control.PRESET_FULL_RECT)
 	inside.visible = false
-	inside.texture = Game.sticker_texture(Game.last_sticker) if Game.last_sticker != "" else UiKit.icon("item_superstar")
+	inside.texture = Game.family.sticker_texture(Game.family.last_sticker) if Game.family.last_sticker != "" else UiKit.icon("item_superstar")
 	box.add_child(inside)
 	_present = box
 	return holder
@@ -345,6 +345,6 @@ func _jar_row(bricks: int) -> Control:
 	# The jar: everything the family has collected so far.
 	var jar := PanelContainer.new()
 	jar.add_theme_stylebox_override("panel", UiKit.box(Color(1, 1, 1, 0.85), 30, UiKit.INK, 5))
-	jar.add_child(UiKit.label("%d" % Game.family_bricks(), 54, UiKit.INK))
+	jar.add_child(UiKit.label("%d" % Game.family.family_bricks(), 54, UiKit.INK))
 	row.add_child(jar)
 	return row

@@ -73,6 +73,40 @@ const PROJECTS := [
 		{"work": "fetch", "cars": ["kipper", "feuerwehr"], "line": "Holt die Tiere ab! Sie winken euch."}]},
 ]
 
+## The same place in words, for the saved file: numbers would shift when a project or phase is added.
+static func names_of(p: int, q: int) -> Dictionary:
+	return {
+		"project_id": PROJECTS[p]["id"] if p < PROJECTS.size() else "",
+		"phase_id": _phase_id(PROJECTS[p]["phases"][q]) if p < PROJECTS.size() else "",
+		"last_built": PROJECTS[p - 1]["id"] if p > 0 else "",
+	}
+
+## Where a saved state belongs in today's plan: project and phase as numbers, and whether it is the `same`
+## phase as then. When everything was built and the plan has grown since, the new project comes next.
+static func place_of(state: Dictionary) -> Dictionary:
+	var p := clampi(int(state.get("project", 0)), 0, PROJECTS.size())
+	var q := int(state.get("phase", 0))
+	if not state.has("project_id"):
+		var known := p < PROJECTS.size() and q >= 0 and q < (PROJECTS[p]["phases"] as Array).size()
+		return {"project": p, "phase": q if known else 0, "same": known}
+	var here := project(state["project_id"])
+	if here >= 0:
+		var phases: Array = PROJECTS[here]["phases"]
+		for k in phases.size():
+			if _phase_id(phases[k]) == state.get("phase_id"):
+				return {"project": here, "phase": k, "same": true}
+		return {"project": here, "phase": 0, "same": false}
+	var last := project(str(state.get("last_built", "")))
+	return {"project": last + 1 if last >= 0 else p, "phase": 0, "same": false}
+
+## What is done, and to what: no project does the same work twice in the same place.
+static func _phase_id(spec: Dictionary) -> String:
+	var parts: Array[String] = [spec["work"]]
+	for key: String in ["pit", "heap", "zone", "build", "gates"]:
+		if spec.has(key):
+			parts.append(str(spec[key]))
+	return " ".join(parts)
+
 static func project(id: String) -> int:
 	for k in PROJECTS.size():
 		if PROJECTS[k]["id"] == id:

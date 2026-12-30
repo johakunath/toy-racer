@@ -281,8 +281,8 @@ func _drive_on() -> void:
 	_enter(Phase.HOME)
 	var stickers: Array[String] = ["mission_" + mission().id]
 	for e in explorers:
-		stickers.append_array(Game.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
-	StickerPop.show_new(self, Game.earn(stickers), 1.2)
+		stickers.append_array(Album.seat_stickers(e.kart.visual.kart_def, e.kart.visual.driver_def))
+	StickerPop.show_new(self, Game.family.earn(stickers), 1.2)
 	for e in explorers:
 		e.kart.class_factor = _drive_speed()
 		_turn_to(e, _to_home[current])

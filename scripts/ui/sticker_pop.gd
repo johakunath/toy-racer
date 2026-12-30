@@ -7,7 +7,7 @@ const EVERY := 0.55
 const STAY := 2.4
 const MOST := 4                  ## more at once only say so by the book's bounce
 
-## Shows the stickers in `ids` that are new; call it with what Game.earn() returned.
+## Shows the stickers in `ids` that are new; call it with what Game.family.earn() returned.
 static func show_new(parent: Node, ids: Array, wait := 0.6) -> void:
 	if ids.is_empty() or Surf.unseen():
 		return

@@ -5,7 +5,7 @@ class_name SiteGame extends Explore
 ## hill they jump from in the end.
 ##
 ## No timer, no score, nothing to spoil: the machines aim by themselves, but nothing gets done without
-## a key. Where they stop, they go on the next evening (Game.keep_site). Shares karts, split screen,
+## a key. Where they stop, they go on the next evening (Game.site.keep). Shares karts, split screen,
 ## floor map and steering help with Entdecken. What is built: SitePlan. The kinds of work:
 ## scripts/site/works. Checks and pictures: SiteSmoke.
 
@@ -47,9 +47,10 @@ func _ready() -> void:
 	for cfg in Game.players:
 		if cfg.source is ExploreBot:
 			cfg.source = SiteBot.new(Game.players.find(cfg))
-	_state = Game.site_state()
-	project = clampi(int(_state.get("project", 0)), 0, SitePlan.PROJECTS.size())
-	phase = int(_state.get("phase", 0))
+	_state = Game.site.state()
+	if _state.is_empty() and Game.smoke:
+		_state = SiteSmoke.start_state()
+	_find_place()
 	super()
 	Game.mode = Game.Mode.SITE
 	_stage = RescueStage.new(get_node("Screens") as Control)
@@ -72,6 +73,18 @@ func _ready() -> void:
 	else:
 		_say_hello()
 
+## Where they stopped. Whatever the saved state says about a plan or a ground of other days is dropped.
+func _find_place() -> void:
+	var place := SitePlan.place_of(_state)
+	project = place["project"]
+	phase = place["phase"]
+	if not place["same"]:
+		_state.erase("whole")
+		_state.erase("count")
+	if _state.has("h") and (_state["h"] as PackedFloat32Array).size() != Earth.N * Earth.N:
+		for part: String in ["h", "paint", "whole", "count"]:
+			_state.erase(part)     # built up again as the plan has it (_make_world)
+
 func _weather() -> Atmosphere.Weather:
 	return Atmosphere.Weather.OWN
 
@@ -93,7 +106,7 @@ func _add_smoke() -> void:
 func _make_world(_def: WorldDef) -> Node3D:
 	site = SiteWorld.new()
 	# What they built on other evenings.
-	if _state.has("h") and (_state["h"] as PackedFloat32Array).size() == site.earth.h.size():
+	if _state.has("h"):
 		site.earth.h = _state["h"]
 		site.earth.paint = _state["paint"]
 	var past: Array[Dictionary] = []
@@ -287,7 +300,7 @@ func _party() -> void:
 	_enter(Step.PARTY)
 	built += 1
 	var p := plan()
-	StickerPop.show_new(self, Game.earn(["site_" + str(p["id"])] as Array[String]), 1.2)
+	StickerPop.show_new(self, Game.family.earn(["site_" + str(p["id"])] as Array[String]), 1.2)
 	_stage.open(p["eye"], p["at"], 44.0)
 	_stage.show_line(p["done"])
 	_hud.show_project(project + 1, 1.0)
@@ -313,7 +326,7 @@ func _picked(what: String) -> void:
 	if what == "on":
 		_on_with_it()
 	elif what == "new":
-		Game.forget_site()
+		Game.site.forget()
 		_state = {}
 		project = -1              # nothing to keep on the way out
 		Game.start_race()
@@ -352,11 +365,12 @@ func _keep() -> void:
 		return
 	_state["project"] = project
 	_state["phase"] = phase
+	_state.merge(SitePlan.names_of(project, phase), true)
 	if work and step == Step.WORK and not all_built:
 		_state["count"] = work.count()
 	_state["h"] = site.earth.h
 	_state["paint"] = site.earth.paint
-	Game.keep_site(_state)
+	Game.site.keep(_state)
 
 # --- Every tick --------------------------------------------------------------------------------------------
 

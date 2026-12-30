@@ -108,7 +108,7 @@ static func wire_rumble(kart: Kart, source: InputSource, kid: bool, allowed: Cal
 ## A human's kart: his colour under it, the family's stickers, and seen through walls.
 static func dress_kart(kart: Kart, player_index: int, color: Color) -> void:
 	kart.set_marker_color(color)
-	kart.visual.add_stickers(Game.sticker_ids())
+	kart.visual.add_stickers(Game.family.sticker_ids())
 	if not (Game.smoke and Game.smoke_args.get("xray", "1") == "0"):  # --xray=0: A/B perf runs
 		XRay.apply(kart.visual, player_index, color)
 

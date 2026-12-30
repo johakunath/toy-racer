@@ -32,7 +32,7 @@ func _process(_delta: float) -> bool:
 		_game.save_enabled = false
 		# Start from fresh settings: the family's saved picks (Profi on a keyboard, no AI ...)
 		# must not change what this check expects. Nothing is written back.
-		_game.set("_settings", ConfigFile.new())
+		_game.family.start_blank()
 		_game.set("ai_count", 3)
 		_game.set("speed_class", 0)
 		_game.players.clear()
@@ -237,14 +237,14 @@ func _check_album() -> void:
 					_expect("sticker %s has a sound" % id, ResourceLoader.exists("res://assets/sfx/%s.wav" % album.call("sound", id)[0]))
 					seen[id] = true
 			var ids: Array[String] = [pages[0]["stickers"][1], pages[0]["stickers"][1], "nonsense"]
-			_expect("a first sticker is new once", _game.earn(ids).size() == 1 and _game.album_count(ids[0]) == 2)
-			_expect("a second time it is not new", _game.earn(ids.slice(0, 1)).is_empty() and _game.album_count(ids[0]) == 3)
-			_expect("it waits to be stuck in", _game.album_fresh().size() == 1)
+			_expect("a first sticker is new once", _game.family.earn(ids).size() == 1 and _game.family.album_count(ids[0]) == 2)
+			_expect("a second time it is not new", _game.family.earn(ids.slice(0, 1)).is_empty() and _game.family.album_count(ids[0]) == 3)
+			_expect("it waits to be stuck in", _game.family.album_fresh().size() == 1)
 			(menu.get("_album_button") as Button).grab_focus()
 			_action("ui_accept")
 		2:
 			_expect("the album opens", book != null and book.get("_at") == 0)
-			_expect("the new sticker is stuck in", _game.album_fresh().is_empty())
+			_expect("the new sticker is stuck in", _game.family.album_fresh().is_empty())
 			_action("ui_right")
 		3:
 			_expect("right walks to the next sticker", book.get("_cursor") == Vector2i(1, 0))
@@ -295,7 +295,7 @@ func _check_album() -> void:
 			_game.mission_wish = ""
 			_game.mode = 1
 			_game.track = _game.tracks[0]
-			_game.set("_settings", ConfigFile.new())
+			_game.family.start_blank()
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()
 		14:
 			# "Malen": without a kept drawing only the empty sheet is on offer.
@@ -309,8 +309,8 @@ func _check_album() -> void:
 			# Six painted, four are kept, the newest first.
 			var sample := (load("res://scripts/draw/drawing.gd") as GDScript)
 			for k in 6:
-				_game.keep_drawing(sample.call("sample", k % 4))
-			var kept: Array = _game.drawings()
+				_game.family.keep_drawing(sample.call("sample", k % 4))
+			var kept: Array = _game.family.drawings()
 			_expect("the album keeps four drawings, the newest first", kept.size() == 4 and kept[0].number == 6 and kept[3].number == 3)
 			var before: Object = sample.call("sample", 1)
 			_expect("a kept drawing is the one they painted", kept[0].pictures.size() == before.pictures.size() and kept[0].line[0].distance_to(before.line[0]) < 0.2)
@@ -327,24 +327,24 @@ func _check_album() -> void:
 			last.pressed.emit()
 			_expect("a press picks a kept drawing", menu.get("_drawing") != null and menu.get("_drawing").number == 3)
 			_action("ui_cancel")
-			_game.set("_settings", ConfigFile.new())
+			_game.family.start_blank()
 		18:
 			# "Baustelle": the first time there is nothing to choose; later: go on, or all over again.
-			_game.set("_site", {})
+			_game.site.pretend({})
 			(menu.get("_mode_buttons")[6] as Button).grab_focus()
 			_action("ui_accept")
 		19:
 			_expect("the Baustelle card opens its page", menu.get("_page") == 1 and _game.mode == 6)
 			_expect("no weather, no tracks there", not (menu.get("_weather_block") as Control).visible and not (menu.get("_track_block") as Control).visible)
 			_action("ui_cancel")
-			_game.set("_site", {"project": 2, "phase": 1})
+			_game.site.pretend({"project": 2, "phase": 1})
 		20:
 			(menu.get("_mode_buttons")[6] as Button).grab_focus()
 			_action("ui_accept")
 		21:
 			_expect("a district begun: go on is picked", (menu.get("_site_block") as Control).visible and (menu.get("_site_buttons")[0] as Button).button_pressed)
 			_action("ui_cancel")
-			_game.set("_site", {})
+			_game.site.pretend({})
 		22:
 			# "Entdecken": look for the lost things, or play hide-and-seek in the same worlds.
 			(menu.get("_mode_buttons")[3] as Button).grab_focus()
@@ -383,7 +383,7 @@ func _check_album() -> void:
 			_action("ui_cancel")
 		26:
 			_game.mode = 1
-			_game.set("_settings", ConfigFile.new())
+			_game.family.start_blank()
 			(menu.get("_mode_buttons")[1] as Button).grab_focus()
 
 func _check_soundtracks() -> void:
@@ -392,7 +392,7 @@ func _check_soundtracks() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)
 	var music_was_on: bool = _game.music_on
 	_game.music_on = true
-	_game.save_enabled = true
+	music.set("play_in_checks", true)
 	for track: TrackDef in _game.tracks:
 		music.call("play_race", track.id)
 		var title := "race" if track.id == "kurvenkurs" else "race_" + track.id
@@ -406,7 +406,7 @@ func _check_soundtracks() -> void:
 	_game.music_on = false
 	music.call("refresh", "menu")
 	_expect("the music switch clears the selected soundtrack", music.get("_current") == "")
-	_game.save_enabled = false
+	music.set("play_in_checks", false)
 	_game.music_on = music_was_on
 
 func _expect_music(music: Node, filename: String) -> void:

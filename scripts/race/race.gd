@@ -721,10 +721,10 @@ func _show_finish_screen() -> void:
 		hud.visible = false  # place, laps and the item slot would show through behind the cards
 	var record := false
 	if Game.mode == Game.Mode.TIME_TRIAL and not humans.is_empty():
-		record = Game.submit_time(Game.speed_class, humans[0].finish_time)
+		record = Game.family.submit_time(Game.track, Game.speed_class, humans[0].finish_time)
 		_finish_screen.ghost_beaten = ghost.finish(humans[0].finish_time)
 	var picked := _bank_bricks()
-	Game.unlock_sticker()  # a present after every race (the finish screen opens it)
+	Game.family.unlock_sticker()  # a present after every race (the finish screen opens it)
 	StickerPop.show_new(self, _earn_album_stickers(), FinishScreen.LOCK_SECONDS + 0.6)
 	if Game.cup:
 		var order: Array[Racer] = racers.duplicate()
@@ -782,9 +782,9 @@ func _earn_album_stickers() -> Array[String]:
 	if Game.cup and Game.is_last_cup_race():
 		ids.append("cup_" + Game.cup_id)
 	for racer in humans:
-		ids.append_array(Game.seat_stickers(racer.kart_def, racer.driver))
+		ids.append_array(Album.seat_stickers(racer.kart_def, racer.driver))
 	_album_done = true
-	return Game.earn(ids)
+	return Game.family.earn(ids)
 
 ## Puts this race's bricks into the family jar, once. Also when the race is left through the
 ## pause menu, and in free drive, which has no finish screen.
@@ -793,7 +793,7 @@ func _bank_bricks() -> int:
 	for racer in humans:
 		picked += racer.kart.bricks_picked
 	if picked > 0 and not _bricks_banked:
-		Game.add_family_bricks(picked)
+		Game.family.add_family_bricks(picked)
 	_bricks_banked = true
 	return picked
 

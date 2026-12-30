@@ -2,7 +2,7 @@ class_name KartPreview extends SubViewportContainer
 ## A small live 3D picture of a kart with its driver, slowly turning.
 ## Used on the selection screen. It has its own little 3D world.
 
-## Stickers to show on the kart (players' karts: Game.sticker_ids(); none for the computer's).
+## Stickers to show on the kart (players' karts: Game.family.sticker_ids(); none for the computer's).
 var stickers: Array[String] = []
 var spin_speed := 0.7
 var base_yaw := 0.45   ## the middle of the swing

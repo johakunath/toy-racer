@@ -32,10 +32,6 @@ const TAG_SCENE := "res://scenes/tag.tscn"
 const DRAW_SCENE := "res://scenes/draw.tscn"
 ## "Große Baustelle"; how far they have built is kept in its own file (the earth is large).
 const SITE_SCENE := "res://scenes/site.tscn"
-const SITE_PATH := "user://site.dat"
-var site_path := SITE_PATH       ## a check that saves and loads takes another one
-const DRAWINGS := 4               ## so many painted tracks are kept, the newest first
-const SETTINGS_PATH := "user://settings.cfg"
 
 var mode := Mode.RACE
 var speed_class := SpeedClass.KID
@@ -81,7 +77,16 @@ var smoke := false
 var smoke_args := {}
 
 ## Tests switch this off so they never touch the family's saved colours and best times.
-var save_enabled := true
+var save_enabled := true:
+	set(on):
+		save_enabled = on
+		family.enabled = on
+		site.enabled = on
+
+## What the family has: options, picks, best times, painted tracks, stickers, the album.
+var family := FamilySave.new()
+## The "Große Baustelle" as they left it.
+var site := SiteSave.new()
 
 ## The mouse pointer shows only while the mouse is in use: on the projector, with pads and
 ## keys, it would sit on a menu card (and light it up) or in the middle of the race.
@@ -95,19 +100,14 @@ var mission_wish := ""
 ## Seed of a "--smoke" run ("--seed=N" sets it; printed at the start of the run).
 var smoke_seed := 0
 
-var _settings := ConfigFile.new()
-var _site := {}
-const SITE_VERSION := 1
 var _track_before_cup: TrackDef
 var _track_before_drawing: TrackDef
-
-var _kept_backup := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false  # see _notification
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN  # until the mouse moves (see mouse_active)
-	_load_settings()
+	family.load_file()
 	_parse_cmdline()
 	if smoke or not smoke_args.is_empty():
 		save_enabled = false  # test and screenshot runs
@@ -117,18 +117,18 @@ func _ready() -> void:
 		seed(smoke_seed)
 		print("SMOKE seed=%d (replay with --seed=%d)" % [smoke_seed, smoke_seed])
 	if smoke_args.has("stickers"):
-		_stickers_in_memory = clampi(int(smoke_args["stickers"]), 0, STICKERS.size())  # screenshots
-	speed_class = clampi(_settings.get_value("options", "speed_class", SpeedClass.KID), 0, 2) as SpeedClass
-	ai_count = clampi(_settings.get_value("options", "ai_count", MAX_AI), 0, MAX_AI)
-	weather = clampi(int(smoke_args.get("weather", 0 if smoke else _settings.get_value("options", "weather", 0))), 0, 2) as Atmosphere.Weather
-	music_on = _settings.get_value("options", "music", true)
-	rumble_on = _settings.get_value("options", "rumble", true)
-	play = clampi(int(_settings.get_value("options", "play", 0)), 0, Play.size() - 1) as Play
+		family.show_stickers(int(smoke_args["stickers"]))  # screenshots
+	speed_class = clampi(family.option("speed_class", SpeedClass.KID), 0, 2) as SpeedClass
+	ai_count = clampi(family.option("ai_count", MAX_AI), 0, MAX_AI)
+	weather = clampi(int(smoke_args.get("weather", 0 if smoke else family.option("weather", 0))), 0, 2) as Atmosphere.Weather
+	music_on = family.option("music", true)
+	rumble_on = family.option("rumble", true)
+	play = clampi(int(family.option("play", 0)), 0, Play.size() - 1) as Play
 	_load_catalog()
-	track = track_by_id(smoke_args.get("track", _settings.get_value("options", "track", "")))
+	track = track_by_id(smoke_args.get("track", family.option("track", "")))
 	# Test runs take the living room unless told otherwise (--world=<id>), whatever was saved.
-	cup_id = Cups.of("" if smoke else _settings.get_value("options", "cup", ""))["id"]
-	world = world_by_id(smoke_args.get("world", "" if smoke else _settings.get_value("options", "world", "")))
+	cup_id = Cups.of("" if smoke else family.option("cup", ""))["id"]
+	world = world_by_id(smoke_args.get("world", "" if smoke else family.option("world", "")))
 	if not OS.has_feature("editor") and not smoke and not OS.get_cmdline_user_args().has("--windowed"):
 		# Exclusive fullscreen: lowest input lag and smooth 144 Hz on the monitor.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
@@ -223,7 +223,7 @@ func evening_missions() -> Array[MissionDef]:
 	var wish := str(smoke_args.get("wish", mission_wish))
 	if wish == "" and not smoke_args.has("evening") and (not smoke or smoke_args.has("premiere")):
 		for def in missions:
-			if def.premiere and album_count("mission_" + def.id) == 0:
+			if def.premiere and family.album_count("mission_" + def.id) == 0:
 				wish = def.id
 	for all: Array in evenings:
 		if wish != "" and all.any(func(def: MissionDef) -> bool: return def.id == wish):
@@ -236,7 +236,7 @@ func evening_missions() -> Array[MissionDef]:
 				if earlier.fleet != "site":
 					out.append(earlier)
 			return out
-	var evening := int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "evenings", 0))))
+	var evening := int(smoke_args.get("evening", "0" if smoke else str(family.evenings())))
 	out.assign(evenings[evening % evenings.size()])
 	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
 	return out
@@ -245,8 +245,7 @@ func evening_missions() -> Array[MissionDef]:
 func evening_begun() -> void:
 	if mission_wish != "":
 		return     # an extra evening: the others keep their turn
-	_settings.set_value("family", "evenings", int(_settings.get_value("family", "evenings", 0)) + 1)
-	_save()
+	family.count_evening()
 
 func _load_dir(dir_path: String) -> Array[Resource]:
 	var out: Array[Resource] = []
@@ -296,177 +295,19 @@ func favourite_kart(driver: DriverDef) -> KartDef:
 			return k
 	return null
 
-# --- Saved settings ------------------------------------------------------------------------
+# --- Options ------------------------------------------------------------------------
 
 func save_options() -> void:
-	_settings.set_value("options", "speed_class", speed_class)
-	_settings.set_value("options", "ai_count", ai_count)
-	_settings.set_value("options", "weather", weather)
-	_settings.set_value("options", "music", music_on)
-	_settings.set_value("options", "rumble", rumble_on)
-	_settings.set_value("options", "play", play)
-	_settings.set_value("options", "track", (track if track.drawing == null else _track_before_drawing).id if track else "")
-	_settings.set_value("options", "world", world.id if world else "")
-	_settings.set_value("options", "cup", cup_id)
-	_save()
-
-## Per-device memory: colour, driver, kart, control mode. Returns {} for a device never seen before.
-func device_prefs(device_id: String) -> Dictionary:
-	return _settings.get_value("devices", device_id, {})
-
-## Two pads of the same model are told apart only by the order they were switched on, so a
-## saved "Profi" could land in the kid's hands. True when this pad has such a twin with a
-## different saved control mode: its panel then starts as Kind, the safe one.
-func pad_mode_unsure(device_id: String) -> bool:
-	var cut := device_id.rfind(":")
-	if not device_id.begins_with("pad:") or cut < 0 or not _settings.has_section("devices"):
-		return false
-	var mine: int = device_prefs(device_id).get("control", -1)
-	for other in _settings.get_section_keys("devices"):
-		if other != device_id and other.begins_with(device_id.left(cut + 1)):
-			if int(device_prefs(other).get("control", -1)) != mine:
-				return true
-	return false
-
-func save_device_prefs(device_id: String, prefs: Dictionary) -> void:
-	_settings.set_value("devices", device_id, prefs)
-	_save()
-
-## The tracks the family has painted, the newest first.
-func drawings() -> Array[Drawing]:
-	var out: Array[Drawing] = []
-	for data: Dictionary in _settings.get_value("family", "drawings", []):
-		out.append(Drawing.from_dict(data))
-	return out
-
-func keep_drawing(drawing: Drawing) -> void:
-	var all: Array = _settings.get_value("family", "drawings", []).duplicate()
-	drawing.number = int(_settings.get_value("family", "drawn", 0)) + 1
-	_settings.set_value("family", "drawn", drawing.number)
-	all.push_front(drawing.to_dict())
-	_settings.set_value("family", "drawings", all.slice(0, DRAWINGS))
-	_save()
-
-## Times count for one number of laps. (The section "best_times" holds those of the old, shorter races.)
-const BEST_TIMES := "best_times_2"
-
-func _best_key(speed: int) -> String:
-	return "%s_%d_%d" % [track.id, speed, track.laps]
-
-func best_time(speed: int) -> float:
-	return _settings.get_value(BEST_TIMES, _best_key(speed), 0.0)
-
-## Stores the time if it beats the old one. Returns true for a new record.
-func submit_time(speed: int, seconds: float) -> bool:
-	var old := best_time(speed)
-	if old > 0.0 and seconds >= old:
-		return false
-	_settings.set_value(BEST_TIMES, _best_key(speed), seconds)
-	_save()
-	return true
-
-## Bricks the family has collected in all races together (the jar on the finish screen).
-func family_bricks() -> int:
-	return _settings.get_value("family", "bricks", 0)
-
-func add_family_bricks(count: int) -> void:
-	_settings.set_value("family", "bricks", family_bricks() + count)
-	_save()
-
-## Stickers: after every race the family opens a present with the next sticker (in this
-## order). Collected stickers show on every player's kart. With all of them collected, the
-## present holds a star and confetti.
-const STICKERS: Array[String] = ["star", "heart", "lightning", "flower", "rainbow", "ladybug", "rocket", "moon", "paw", "sun"]
-## The sticker the last present held ("" = all collected already); the finish screen shows it.
-var last_sticker := ""
-var _stickers_in_memory := -1  # test runs never save, but still count up within the run
-
-func sticker_count() -> int:
-	if _stickers_in_memory < 0:
-		_stickers_in_memory = clampi(_settings.get_value("family", "stickers", 0), 0, STICKERS.size())
-	return _stickers_in_memory
-
-func sticker_ids() -> Array[String]:
-	return STICKERS.slice(0, sticker_count())
-
-func sticker_texture(id: String) -> Texture2D:
-	return load(KartVisual.STICKER_PATH % id) as Texture2D
-
-## Opens the next present: returns the new sticker, or "" when all are collected.
-func unlock_sticker() -> String:
-	var count := sticker_count()
-	if count >= STICKERS.size():
-		last_sticker = ""
-		return ""
-	_stickers_in_memory = count + 1
-	_settings.set_value("family", "stickers", _stickers_in_memory)
-	_save()
-	last_sticker = STICKERS[count]
-	return last_sticker
-
-# --- The sticker album (Album) -------------------------------------------------------------
-
-## How often the family earned this sticker (0 = not yet).
-func album_count(id: String) -> int:
-	return _settings.get_value("album", id, 0)
-
-## Something was done: a race driven, a mission finished, a thing found. Returns the stickers
-## the album did not have yet (StickerPop shows them).
-func earn(ids: Array[String]) -> Array[String]:
-	var new_ones: Array[String] = []
-	for id in ids:
-		if Album.picture(id) == null:
-			continue
-		if album_count(id) == 0 and not new_ones.has(id):
-			new_ones.append(id)
-		_settings.set_value("album", id, album_count(id) + 1)
-	if not new_ones.is_empty():
-		var waiting := album_fresh()
-		waiting.append_array(new_ones)
-		_settings.set_value("family", "album_fresh", waiting)
-	_save()
-	return new_ones
-
-## Earned, but nobody has looked at them in the album yet.
-func album_fresh() -> Array[String]:
-	var out: Array[String] = []
-	out.assign(_settings.get_value("family", "album_fresh", []))
-	return out
-
-func album_seen(ids: Array) -> void:
-	_settings.set_value("family", "album_fresh", album_fresh().filter(func(id: String) -> bool: return not ids.has(id)))
-	_save()
-
-## The stickers for what somebody drives: the vehicle, and the toy in it.
-static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
-	var out: Array[String] = []
-	if kart and not (driver and driver.is_vehicle):
-		out.append("kart_" + kart.id)
-	if driver:
-		out.append("toy_" + driver.id)
-	return out
-
-## Written beside the old file first, and the one of the last evening is kept: a power cut in the
-## middle must not cost him his stickers.
-func _save() -> void:
-	if not save_enabled:
-		return
-	if not _kept_backup:
-		_kept_backup = true
-		if FileAccess.file_exists(SETTINGS_PATH):
-			DirAccess.copy_absolute(SETTINGS_PATH, SETTINGS_PATH + ".backup")
-	var fresh := SETTINGS_PATH + ".new"
-	if _settings.save(fresh) != OK or DirAccess.rename_absolute(fresh, SETTINGS_PATH) != OK:
-		_settings.save(SETTINGS_PATH)
-
-func _load_settings() -> void:
-	for ending: String in ["", ".new", ".backup"]:
-		var file := SETTINGS_PATH + ending
-		if FileAccess.file_exists(file) and _settings.load(file) == OK and not _settings.get_sections().is_empty():
-			_kept_backup = ending != ""     # a damaged file must not take the good one's place
-			return
-		_settings.clear()
-	_settings.load(SETTINGS_PATH)           # better the readable half than nothing
+	family.set_option("speed_class", speed_class)
+	family.set_option("ai_count", ai_count)
+	family.set_option("weather", weather)
+	family.set_option("music", music_on)
+	family.set_option("rumble", rumble_on)
+	family.set_option("play", play)
+	family.set_option("track", (track if track.drawing == null else _track_before_drawing).id if track else "")
+	family.set_option("world", world.id if world else "")
+	family.set_option("cup", cup_id)
+	family.save()
 
 # --- Cup ---------------------------------------------------------------------------------
 
@@ -559,43 +400,6 @@ func play_sticker(id: String) -> bool:
 			cup = true
 			cup_id = what
 	return true
-
-## The Große Baustelle as they left it: {} = nothing built yet.
-func site_state() -> Dictionary:
-	if smoke and site_path == SITE_PATH:
-		return _site if not _site.is_empty() else (load("res://scripts/site/site_smoke.gd") as GDScript).call("start_state")  # by path: it names Game itself
-	if _site.is_empty() and FileAccess.file_exists(site_path):
-		var file := FileAccess.open_compressed(site_path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-		if file:
-			var data: Variant = file.get_var()
-			if data is Dictionary and data.get("version") == SITE_VERSION and data.has("h"):
-				_site = data
-	return _site.duplicate()
-
-func keep_site(state: Dictionary) -> void:
-	_site = state.duplicate()
-	_site["version"] = SITE_VERSION
-	if not save_enabled and site_path == SITE_PATH:
-		return
-	var fresh := site_path + ".new"
-	var file := FileAccess.open_compressed(fresh, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	if file:
-		file.store_var(_site)
-		file.close()
-		DirAccess.rename_absolute(fresh, site_path)
-
-## How far they are: [project, phase], or [] when nothing is built yet.
-func site_progress() -> Array[int]:
-	var state := _site if smoke else site_state()
-	if state.is_empty() or (int(state.get("project", 0)) == 0 and int(state.get("phase", 0)) == 0):
-		return []
-	return [int(state["project"]), int(state["phase"])]
-
-## All over again. The old district stays as a copy, for the day a child pressed the wrong card.
-func forget_site() -> void:
-	_site = {}
-	if save_enabled and FileAccess.file_exists(site_path):
-		DirAccess.rename_absolute(site_path, site_path + ".old")
 
 func start_race() -> void:
 	get_tree().paused = false

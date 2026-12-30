@@ -280,7 +280,7 @@ func _report() -> void:
 static func album_has(ids: Array) -> bool:
 	var ok := true
 	for id: String in ids:
-		if Game.album_count(id) == 0:
+		if Game.family.album_count(id) == 0:
 			print("SMOKE   the album has no sticker %s" % id)
 			ok = false
 	return ok

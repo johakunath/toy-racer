@@ -29,7 +29,7 @@ func _init(p_game: SiteGame) -> void:
 	game = p_game
 	name = "SiteSmoke"
 
-## The state the game begins with (Game.site_state asks while a check runs).
+## The state the game begins with (SiteGame asks while a check runs).
 static func start_state() -> Dictionary:
 	if Game.smoke_args.has("free"):
 		return {"project": SitePlan.PROJECTS.size(), "phase": 0, "fast": true}
@@ -57,17 +57,18 @@ func _resume() -> void:
 			var got: float = game.work.progress()
 			var whole := absf(got - float(_left_with["progress"]))
 			DirAccess.remove_absolute(TEST_FILE)
-			Game.site_path = Game.SITE_PATH
+			Game.site = SiteSave.new()
+			Game.site.enabled = false
 			_report(at and _first_same and whole < 0.08, "came back to %s.%d, the ground is the same: %s, progress %.2f then, %.2f now" % [game.plan()["id"], game.phase, _first_same, _left_with["progress"], got])
 		elif game.ticks == 1:
 			_first_same = same
 		return
 	if game.step == SiteGame.Step.WORK and game.play_time > 25.0:
-		Game.site_path = TEST_FILE
+		Game.site = SiteSave.new(TEST_FILE)
 		game._keep()
 		_left_with = {"h": game.site.earth.h.duplicate(), "paint": game.site.earth.paint.duplicate(), "project": game.project, "phase": game.phase, "progress": game.work.progress()}
 		game.set_physics_process(false)
-		Game.set("_site", {})
+		Game.site.pretend({})        # so that it has to come from the file
 		_done = true
 		get_tree().reload_current_scene.call_deferred()
 

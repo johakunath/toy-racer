@@ -120,7 +120,7 @@ func _build() -> void:
 	_joined_view.add_child(_header)
 
 	_preview = KartPreview.new()
-	_preview.stickers = Game.sticker_ids()
+	_preview.stickers = Game.family.sticker_ids()
 	_preview.custom_minimum_size = Vector2(0, PREVIEW_MIN_HEIGHT)
 	_preview.set_view_angle(22.0, 0.55)
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -236,7 +236,7 @@ func _slim(style: StyleBoxFlat, vertical := 6.0) -> StyleBoxFlat:
 func join(p_source: InputSource, slot_number: int) -> void:
 	source = p_source
 	state = SlotState.JOINED
-	var prefs := Game.device_prefs(source.id)
+	var prefs := Game.family.device_prefs(source.id)
 	driver_index = _index_of_driver(prefs.get("driver", ""), slot_number)
 	kart_index = _index_of_kart(prefs.get("kart", ""), slot_number)
 	# The kart to go back to after flipping past a toy with its own kart. A saved kart that was
@@ -250,7 +250,7 @@ func join(p_source: InputSource, slot_number: int) -> void:
 		_own_driver_index = _next_seated_driver(driver_index, 1)
 	row = ROW_ORDER[0]
 	control_mode = clampi(prefs.get("control", _default_control()), 0, 1) as Game.ControlMode
-	if Game.pad_mode_unsure(source.id):
+	if Game.family.pad_mode_unsure(source.id):
 		control_mode = Game.ControlMode.KID  # two pads of one model: never Profi by mistake
 	kept = false
 	silent_for = 0.0
@@ -283,7 +283,7 @@ func config() -> PlayerConfig:
 	return cfg
 
 func save_prefs() -> void:
-	Game.save_device_prefs(source.id, {
+	Game.family.save_device_prefs(source.id, {
 		"driver": Game.drivers[driver_index].id,
 		"kart": Game.karts[kart_index].id,
 		"control": control_mode,

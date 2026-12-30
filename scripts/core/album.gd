@@ -2,7 +2,7 @@ class_name Album extends RefCounted
 ## The family's sticker album: one sticker for every track, every cup, every mission, every lost thing, every
 ## vehicle and every toy. A sticker comes the first time something is done, and from the third time
 ## on it glitters. Pictures: assets/stickers/album/<id>.png (tools/album_art.gd draws them from the
-## models). Where they are earned: Game.earn() (race finish, mission done, thing found).
+## models). Where they are earned: Game.family.earn() (race finish, mission done, thing found).
 
 const PICTURE := "res://assets/stickers/album/%s.png"
 const COVER := Color("c0392f")
@@ -89,3 +89,12 @@ static func sound(id: String) -> Array:
 	if OWN.has(id):
 		return OWN[id]
 	return [{"find": "pop", "kart": "horn", "toy": "friend_happy"}.get(id.get_slice("_", 0), "star"), 1.0]
+
+## The stickers for what somebody drives: the vehicle, and the toy in it.
+static func seat_stickers(kart: KartDef, driver: DriverDef) -> Array[String]:
+	var out: Array[String] = []
+	if kart and not (driver and driver.is_vehicle):
+		out.append("kart_" + kart.id)
+	if driver:
+		out.append("toy_" + driver.id)
+	return out
