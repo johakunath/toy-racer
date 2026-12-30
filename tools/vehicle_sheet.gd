@@ -26,7 +26,7 @@ func _ready() -> void:
 				for color in Game.PLAYER_COLORS:
 					cells.append([kart, color, kart.display_name, driver, 26.0])
 	else:
-		for kart in Game.karts:
+		for kart: KartDef in Game.karts + (Game.mission_karts if not only.is_empty() else ([] as Array[KartDef])):
 			if only.is_empty() or only.has(kart.id):
 				for yaw in yaws:
 					cells.append([kart, Game.PLAYER_COLORS[0], kart.display_name, driver, float(yaw)])
