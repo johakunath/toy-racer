@@ -41,11 +41,11 @@ func _init(p_race: Race) -> void:
 static func setup_players() -> void:
 	var args := Game.smoke_args
 	var count := int(args.get("players", "2"))
-	Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "hide": Game.Mode.EXPLORE, "tag": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW, "site": Game.Mode.SITE}.get(args.get("mode", "race"), Game.Mode.RACE)
-	Game.play = {"hide": Game.Play.HIDE, "tag": Game.Play.TAG}.get(args.get("mode", "race"), Game.Play.SEARCH)
+	Game.mode = Modes.by_id(args.get("mode", "race"))["mode"]
+	Game.play = Modes.play_of(args.get("mode", "race")) as Game.Play
 	if args.has("drawing"):  # "--drawing=0..3": a race on a painted track (Drawing.sample)
 		Game.track = DrawnTrack.def_for(Drawing.sample(int(args["drawing"])))
-	if Game.mode in [Game.Mode.EXPLORE, Game.Mode.RESCUE, Game.Mode.DRAW, Game.Mode.SITE]:
+	if not Modes.on_track(Game.mode):
 		return  # the explore scene reads the rest of the command line itself
 	Game.speed_class = clampi(int(args.get("speed", "0")), 0, 2) as Game.SpeedClass
 	Game.ai_count = clampi(int(args.get("ai", "3")), 0, Game.MAX_AI)
@@ -207,7 +207,7 @@ func _report() -> void:
 	var track := race.track
 	if Game.smoke_args.has("cost"):
 		SceneCost.report(race, race.racers[0].kart.ground_position())
-	print("SMOKE track=%s mode=%s%s speed=%s time=%.1fs resets=%d jump_lips=%s" % [Game.track.id, Game.MODE_NAMES[Game.mode], " (Team)" if Game.team_race else "", Game.SPEED_NAMES[Game.speed_class], _time, race.resets, track.jump_lips])
+	print("SMOKE track=%s mode=%s%s speed=%s time=%.1fs resets=%d jump_lips=%s" % [Game.track.id, Modes.of(Game.mode)["name"], " (Team)" if Game.team_race else "", Game.SPEED_NAMES[Game.speed_class], _time, race.resets, track.jump_lips])
 	for racer in race.racers:
 		print("SMOKE   %-12s human=%s place=%d laps=%d finished=%s time=%.1f dist=%.0fm wall_hits=%d boosted=%.0f%% tricks=%d bricks=%d wobbles=%d lanes=%d items=%d pads=%d jumps=%d air=%.2fs" % [
 			racer.display_name, racer.is_human, racer.place, maxi(racer.progress.lap, 0), racer.finished,

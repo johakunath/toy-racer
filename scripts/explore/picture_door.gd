@@ -127,7 +127,7 @@ func go_through(from: WorldDef, things: Array[String], on_karts: Dictionary) -> 
 	_from = from.id
 	trips += 1
 	Game.world = target
-	get_tree().change_scene_to_file(Game.EXPLORE_SCENE)
+	get_tree().change_scene_to_file(Modes.PLAYS[0]["scene"])
 
 # --- Building ----------------------------------------------------------------------------------
 

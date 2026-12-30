@@ -3,18 +3,6 @@ class_name MenuStyle extends RefCounted
 ## darker lip at the bottom), a cartoon title with a double outline, and focus that pops
 ## (the card grows with a little bounce and glows yellow).
 
-## One strong colour per mode card: Freie Fahrt, Rennen, Team, Pokal, Zeitfahren.
-const MODE_COLORS: Array[Color] = [
-	Color("2fb54f"), Color("e83a3a"), Color("2f7fee"), Color("f39c12"), Color("8e44ef"),
-]
-## The "Entdecken" card (second on the mode page).
-const EXPLORE_COLOR := Color("14a89b")
-## The "Einsatz" card (third).
-const RESCUE_COLOR := Color("e0442e")
-## The "Malen" card (fourth).
-const DRAW_COLOR := Color("ec4f98")
-## The "Baustelle" card (fifth).
-const SITE_COLOR := Color("e8a010")
 const SHADOW := Color(0.04, 0.07, 0.2, 0.4)
 const GLOW := Color(1.0, 0.85, 0.2, 0.75)
 const FOCUS_SCALE := 1.08

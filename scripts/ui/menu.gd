@@ -1,4 +1,4 @@
-extends Control
+class_name Menu extends Control
 ## The menu: three pages, all usable without reading.
 ##   1. Mode:    Freie Fahrt / Rennen / Team (a race: all players against the toys) / Pokal
 ##               (three races in a row, Game.cup) / Zeitfahren
@@ -84,10 +84,8 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void: _refresh_sources())
 	_refresh_sources()
 	_show(Page.MODE)
-	if Game.smoke_args.has("shot"):
-		_dev_shot()
-	elif Game.smoke_args.has("perf"):
-		_dev_perf()
+	if Game.smoke_args.has("shot") or Game.smoke_args.has("perf"):
+		add_child(MenuSmoke.new(self))
 
 # --- Page 1: mode --------------------------------------------------------------------------
 
@@ -106,32 +104,21 @@ func _build_mode_page() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
 	column.add_child(row)
-	# Big coloured cards, one colour per mode: [icon, label, colour, mode, team, cup].
-	var cards := [
-		["wheel", Game.MODE_NAMES[Game.Mode.FREE_DRIVE], MenuStyle.MODE_COLORS[0], Game.Mode.FREE_DRIVE, false, false],
-		["search", Game.MODE_NAMES[Game.Mode.EXPLORE], MenuStyle.EXPLORE_COLOR, Game.Mode.EXPLORE, false, false],
-		["siren", Game.MODE_NAMES[Game.Mode.RESCUE], MenuStyle.RESCUE_COLOR, Game.Mode.RESCUE, false, false],
-		["crayon", Game.MODE_NAMES[Game.Mode.DRAW], MenuStyle.DRAW_COLOR, Game.Mode.DRAW, false, false],
-		["digger", Game.MODE_NAMES[Game.Mode.SITE], MenuStyle.SITE_COLOR, Game.Mode.SITE, false, false],
-		["flag", Game.MODE_NAMES[Game.Mode.RACE], MenuStyle.MODE_COLORS[1], Game.Mode.RACE, false, false],
-		["team", "Team", MenuStyle.MODE_COLORS[2], Game.Mode.RACE, true, false],
-		["trophy", "Pokal", MenuStyle.MODE_COLORS[3], Game.Mode.RACE, false, true],
-		["clock", Game.MODE_NAMES[Game.Mode.TIME_TRIAL], MenuStyle.MODE_COLORS[4], Game.Mode.TIME_TRIAL, false, false],
-	]
+	# Big coloured cards, one colour per mode.
 	var card_size := Vector2(190, 390)
 	var hint := MenuStyle.shadowed(UiKit.label("", 42, Color.WHITE, 14, UiKit.INK))
-	for spec: Array in cards:
-		var button := MenuStyle.mode_card(spec[0], spec[1], spec[2], card_size)
-		button.pressed.connect(_on_mode_picked.bind(spec[3], spec[4], spec[5]))
+	for entry in Modes.ALL:
+		var button := MenuStyle.mode_card(entry["icon"], entry["name"], entry["color"], card_size)
+		button.pressed.connect(_on_mode_picked.bind(entry["mode"], entry.has("team"), entry.has("cup")))
 		row.add_child(MenuStyle.holder(button))
 		MenuStyle.pop_on_focus(button)
-		button.focus_entered.connect(func() -> void: hint.text = _mode_hint(spec[3], spec[4], spec[5]))
-		if spec[4]:
+		button.focus_entered.connect(func() -> void: hint.text = entry["hint"])
+		if entry.has("team"):
 			_team_button = button
-		elif spec[5]:
+		elif entry.has("cup"):
 			_cup_button = button
 		else:
-			_mode_buttons[spec[3]] = button
+			_mode_buttons[entry["mode"]] = button
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	# The last row: the sticker album in the middle, "Ende" at the right.
@@ -224,30 +211,18 @@ func _disarm_quit() -> void:
 	_quit_button.text = "Ende"
 	_quit_button.remove_theme_stylebox_override("normal")
 
-## What a mode is, in one line for whoever can read.
-static func _mode_hint(mode: int, team: bool, cup: bool) -> String:
-	if team:
-		return "Ihr zwei zusammen gegen die Spielzeuge."
-	if cup:
-		return "Drei Rennen hintereinander, am Ende gibt es einen Pokal."
-	return {
-		Game.Mode.FREE_DRIVE: "Allein auf der Strecke fahren, ohne Gegner und ohne Ziel.",
-		Game.Mode.RACE: "Ein Rennen gegen die Spielzeuge.",
-		Game.Mode.TIME_TRIAL: "Allein gegen die eigene beste Zeit.",
-		Game.Mode.EXPLORE: "Frei durch eine Welt fahren: Sachen suchen, Verstecken oder Fangen spielen.",
-		Game.Mode.RESCUE: "Das Telefon klingelt: Fahrt mit Blaulicht hin und helft!",
-		Game.Mode.DRAW: "Malt eine Linie, daraus wird eure eigene Rennstrecke.",
-		Game.Mode.SITE: "Baggern, kippen, walzen, bauen: Aus einem Acker wird ein ganzes Viertel.",
-	}.get(mode, "")
+## The entry in Modes for what is picked.
+static func _picked() -> Dictionary:
+	return Modes.of(Game.mode, Game.team_race, Game.cup)
 
 ## The line under the title of the options page.
 func _refresh_hint() -> void:
-	var text := _mode_hint(Game.mode, Game.team_race, Game.cup)
+	var text: String = _picked()["hint"]
 	if Game.mode == Game.Mode.EXPLORE:
 		if Game.world and Game.world.mode_scene != "":
 			text = "Im Sandkasten Bausteine sammeln."
 		else:
-			text = ["Fahrt herum und findet acht verlorene Sachen.", "Einer versteckt sich, der andere sucht.", "Einer fängt den anderen, dann wird getauscht."][Game.play]
+			text = Modes.PLAYS[Game.play]["hint"]
 	_options_hint.text = text
 	_options_hint.visible = not _track_block.visible
 
@@ -872,30 +847,32 @@ func _show(page: Page) -> void:
 			(_cup_button if Game.cup or Game.came_from_cup else _team_button if Game.team_race else _mode_buttons[Game.mode] as Button).grab_focus()
 			Game.came_from_cup = false
 		Page.OPTIONS:
-			_options_title.text = "Pokal" if Game.cup else "Team-Rennen" if Game.team_race else Game.MODE_NAMES[Game.mode]
-			_options_icon.texture = UiKit.icon("trophy" if Game.cup else "team" if Game.team_race else ["wheel", "flag", "clock", "search", "siren", "crayon", "digger"][Game.mode])
+			var picked := _picked()
+			var asks: Array = picked["options"]
+			_options_title.text = picked.get("title", picked["name"])
+			_options_icon.texture = UiKit.icon(picked["icon"])
 			# A cup has its own three tracks; Entdecken has no track (it picks a world below).
-			_cup_block.visible = Game.cup
+			_cup_block.visible = asks.has("cup")
 			for k in Cups.ALL.size():
 				if Cups.ALL[k]["id"] == Game.cup_id:
 					_cup_buttons[k].button_pressed = true
-			_track_block.visible = not Game.cup and Game.mode in [Game.Mode.FREE_DRIVE, Game.Mode.RACE, Game.Mode.TIME_TRIAL]
-			_draw_block.visible = Game.mode == Game.Mode.DRAW
+			_track_block.visible = asks.has("track")
+			_draw_block.visible = asks.has("drawings")
 			if _draw_block.visible:
 				_fill_drawings()
-			_site_block.visible = Game.mode == Game.Mode.SITE and Game.site.is_begun()
+			_site_block.visible = asks.has("site") and Game.site.is_begun()
 			_site_buttons[0].button_pressed = true
 			# Entdecken picks a world instead (when there is more than one).
-			_world_block.visible = Game.mode == Game.Mode.EXPLORE and Game.worlds.size() > 1
+			_world_block.visible = asks.has("world") and Game.worlds.size() > 1
 			var world_index := Game.worlds.find(Game.world)
 			if world_index >= 0:
 				_world_buttons[world_index].button_pressed = true
-			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
+			_hide_block.visible = asks.has("world") and Game.world != null and Game.world.mode_scene == ""
 			_hide_buttons[Game.play].button_pressed = true
-			_seat_block.visible = Game.mode == Game.Mode.RESCUE
-			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
+			_seat_block.visible = asks.has("seat")
+			_ai_row.visible = asks.has("ai")
 			_speed_buttons[Game.speed_class].button_pressed = true
-			_weather_block.visible = not Game.mode in [Game.Mode.RESCUE, Game.Mode.SITE]  # its scenes are lit for the day
+			_weather_block.visible = asks.has("weather")
 			_weather_buttons[Game.weather].button_pressed = true
 			var track_index := Game.tracks.find(Game.track)
 			if track_index >= 0:
@@ -937,93 +914,3 @@ func _is_swap_press(event: InputEvent) -> bool:
 		return true
 	var button := event as InputEventJoypadButton
 	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
-
-# --- Dev helper: "-- --shot=<png> --page=mode|options|players" saves a picture of a page ---
-
-func _dev_shot() -> void:
-	var page_name: String = Game.smoke_args.get("page", "mode")
-	if page_name == "album" or Game.smoke_args.has("album"):
-		# "--page=album --album=N": double page N of an album that is about half full, two stickers new.
-		# "--page=mode --album=N": the button with waiting stickers.
-		Game.family.start_blank()
-		var earned: Array[String] = []
-		for page: Dictionary in Album.pages():
-			for id: String in page["stickers"]:
-				for times in [0, 1, 1, 2, 0, 4, 1][hash(id) % 7]:
-					earned.assign([id])
-					Game.family.earn(earned)
-		var here: Array = Album.pages()[int(Game.smoke_args.get("album", "0"))]["stickers"].filter(func(id: String) -> bool: return Game.family.album_count(id) > 0)
-		Game.family.album_seen(Game.family.album_fresh().filter(func(id: String) -> bool: return not here.slice(1, 4).has(id)))
-		_show_waiting_stickers()
-		if page_name == "album":
-			_open_album()
-			if Game.smoke_args.has("go"):    # "--go=1": the arrow of a sticker that can be played
-				_album.call_deferred("_press")
-		elif Game.smoke_args.has("pop"):
-			# "--pop=N": N new stickers land at the edge of the picture, as after a race.
-			StickerPop.show_new(self, Album.pages()[0]["stickers"].slice(0, int(Game.smoke_args["pop"])), 0.0)
-	elif page_name != "mode":
-		# "--mode=free|explore|trial|team|cup": the pages as that mode shows them.
-		var mode_name: String = Game.smoke_args.get("mode", "race")
-		Game.mode = {"free": Game.Mode.FREE_DRIVE, "trial": Game.Mode.TIME_TRIAL, "explore": Game.Mode.EXPLORE, "rescue": Game.Mode.RESCUE, "draw": Game.Mode.DRAW, "site": Game.Mode.SITE}.get(mode_name, Game.Mode.RACE)
-		Game.team_race = mode_name == "team"
-		Game.play = clampi(int(Game.smoke_args.get("play", "0")), 0, 2) as Game.Play
-		if mode_name == "site":
-			Game.site.pretend({"project": 1, "phase": 2})
-		if mode_name == "draw":  # an album of painted tracks to look at
-			Game.family.start_blank()
-			for k in 4:
-				Game.family.keep_drawing(Drawing.sample(3 - k))
-		Game.cup = mode_name == "cup"
-		_show(Page.OPTIONS)
-	if page_name == "join":
-		_show(Page.PLAYERS)
-		set_process(false)
-	if page_name == "players":
-		_show(Page.PLAYERS)
-		# Both on the keyboard, as a new family would see it: W A S D (Profi) left,
-		# arrow keys (Kind) right and ready. "--swap=1" presses the swap button.
-		Game.family.start_blank()
-		# "--pad=1": two (pretend) pads instead of the two keyboard halves, left Profi.
-		var pads: bool = Game.smoke_args.get("pad", "0") == "1"
-		_slots[0].join(PadSource.new(0, 0) if pads else _sources[0], 0)
-		_slots[1].join(PadSource.new(1, 1) if pads else _sources[1], 1)
-		if pads:
-			_slots[0].control_mode = Game.ControlMode.FULL
-		_slots[1].handle({"accept": true})
-		# "--driver=N": the left player shows driver N (menu order), to look at a new toy in its kart.
-		if Game.smoke_args.has("driver"):
-			_slots[0].driver_index = posmod(int(Game.smoke_args["driver"]), Game.drivers.size())
-		_slots[0].handle({"down": true})
-		if Game.smoke_args.get("swap", "0") == "1":
-			_swap_sides()
-		set_process(false)
-	await get_tree().create_timer(float(Game.smoke_args.get("shot_at", "1.0"))).timeout
-	get_viewport().get_texture().get_image().save_png(Game.smoke_args["shot"])
-	Game.quit_clean()
-
-## "-- --perf=<page> [--seconds=N]": average frame rate of a menu page (run with --disable-vsync).
-func _dev_perf() -> void:
-	var page_name: String = Game.smoke_args.get("perf", "mode")
-	if page_name == "players":
-		Game.mode = Game.Mode.RACE
-		_show(Page.PLAYERS)
-		Game.family.start_blank()
-		_slots[0].join(_sources[0], 0)
-		_slots[1].join(_sources[1], 1)
-		set_process(false)
-	await get_tree().create_timer(2.0).timeout
-	var seconds := float(Game.smoke_args.get("seconds", "10"))
-	var frames := Engine.get_frames_drawn()
-	var start := Time.get_ticks_usec()
-	var last := start
-	var worst := 0
-	while Time.get_ticks_usec() - start < seconds * 1000000.0:
-		await get_tree().process_frame
-		var now := Time.get_ticks_usec()
-		worst = maxi(worst, now - last)
-		last = now
-	var fps := (Engine.get_frames_drawn() - frames) / ((Time.get_ticks_usec() - start) / 1000000.0)
-	print("MENU PERF page=%s backdrop=%s fps=%.1f worst_frame_ms=%.1f" % [page_name,
-		Game.smoke_args.get("backdrop", "1"), fps, worst / 1000.0])
-	Game.quit_clean()

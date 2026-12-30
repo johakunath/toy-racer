@@ -2,7 +2,7 @@ extends Node
 ## Autoload "Game": what the next race should look like, the driver/kart catalog,
 ## saved settings, and scene switching. Menus write to it, the race scene reads it.
 
-enum Mode { FREE_DRIVE, RACE, TIME_TRIAL, EXPLORE, RESCUE, DRAW, SITE }
+const Mode := Modes.Mode         ## what there is to play: Modes
 enum SpeedClass { KID, NORMAL, FAST }
 enum ControlMode { KID, FULL }
 enum Play { SEARCH, HIDE, TAG }
@@ -12,7 +12,6 @@ const SPEED_FACTOR: Array[float] = [0.92, 1.05, 1.5]
 ## way and turn off by himself (Johannes, 29 Dec 2026). Fast is there what Normal is on a track.
 const OPEN_SPEED := 0.68
 const SPEED_NAMES: Array[String] = ["Kind", "Normal", "Schnell"]
-const MODE_NAMES: Array[String] = ["Freie Fahrt", "Rennen", "Zeitfahren", "Entdecken", "Einsatz", "Malen", "Baustelle"]
 const CONTROL_NAMES: Array[String] = ["Kind", "Profi"]
 const MAX_AI := 3
 
@@ -22,16 +21,6 @@ const PLAYER_COLORS: Array[Color] = [
 ]
 
 const MENU_SCENE := "res://scenes/menu.tscn"
-const RACE_SCENE := "res://scenes/race.tscn"
-## The open living room (mode "Entdecken"): no track, no laps.
-const EXPLORE_SCENE := "res://scenes/explore.tscn"
-const RESCUE_SCENE := "res://scenes/rescue.tscn"
-const HIDE_SCENE := "res://scenes/hide.tscn"
-const TAG_SCENE := "res://scenes/tag.tscn"
-## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
-const DRAW_SCENE := "res://scenes/draw.tscn"
-## "Große Baustelle"; how far they have built is kept in its own file (the earth is large).
-const SITE_SCENE := "res://scenes/site.tscn"
 
 var mode := Mode.RACE
 var speed_class := SpeedClass.KID
@@ -403,7 +392,7 @@ func play_sticker(id: String) -> bool:
 
 func start_race() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(SITE_SCENE if mode == Mode.SITE else DRAW_SCENE if mode == Mode.DRAW else open_scene() if mode == Mode.EXPLORE or mode == Mode.RESCUE else RACE_SCENE)
+	get_tree().change_scene_to_file(open_scene())
 
 ## A race on a painted track (DrawnTrack.def_for); the track picked before comes back with the menu.
 func race_on(painted: TrackDef) -> void:
@@ -415,13 +404,11 @@ func race_on(painted: TrackDef) -> void:
 	cup = false
 	start_race()
 
-## The scene of a mode without a race track (Entdecken's worlds, the Einsatz).
+## The scene of what is picked.
 func open_scene() -> String:
-	if mode == Mode.RESCUE:
-		return RESCUE_SCENE
-	if world and world.mode_scene != "":
-		return world.mode_scene
-	return [EXPLORE_SCENE, HIDE_SCENE, TAG_SCENE][play]
+	if mode != Mode.EXPLORE:
+		return Modes.of(mode)["scene"]
+	return world.mode_scene if world and world.mode_scene != "" else Modes.PLAYS[play]["scene"]
 
 func go_to_menu() -> void:
 	came_from_cup = cup
