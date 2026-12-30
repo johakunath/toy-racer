@@ -65,7 +65,6 @@ const WOBBLE_SECONDS := 0.7
 const MAX_BRICKS := 10           ## bricks held at once; each gives 1 % more top speed
 const BRICK_SPEED := 0.01
 const BOOST_PUSH := 22.0         ## m/s² pushing the kart up to its boost speed
-const BALL_RADIUS := 0.5
 
 @onready var sphere: RigidBody3D = $Sphere
 @onready var raycast: RayCast3D = $Ground
@@ -183,9 +182,15 @@ func _ready() -> void:
 	_ground_gravity = sphere.gravity_scale
 	sparkles.emitting = false
 	marker.visible = false
-	_build_flames()
-	_build_sparks()
-	_build_shield()
+	_flames.append(KartParts.flames())
+	container.add_child(_flames[0])
+	for side: float in [-1.0, 1.0]:
+		_sparks.append(KartParts.sparks(side))
+		container.add_child(_sparks[-1])
+	_shield = KartParts.shield()
+	container.add_child(_shield)
+	_star_light = KartParts.star_light()
+	container.add_child(_star_light)
 	var high := AudioStreamPlayer3D.new()
 	high.name = "EngineHigh"
 	high.stream = LoopSound.of("engine_high")
@@ -357,41 +362,6 @@ func boost(duration := 1.6, strength := 0.5) -> void:
 	rumble_requested.emit(0.5, 0.7, 0.18)
 	boost_started.emit()
 
-## Blue, orange and purple sparks from the back wheels while a drift charges.
-func _build_sparks() -> void:
-	for side in [-1.0, 1.0]:
-		var p := GPUParticles3D.new()
-		p.name = "Sparks%s" % ("L" if side < 0.0 else "R")
-		p.amount = 24
-		p.lifetime = 0.25
-		p.fixed_fps = 60
-		p.emitting = false
-		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		p.position = Vector3(0.38 * side, 0.12, -0.5)
-		var process := ParticleProcessMaterial.new()
-		process.direction = Vector3(0.6 * side, 0.9, -0.6)
-		process.spread = 35.0
-		process.initial_velocity_min = 2.0
-		process.initial_velocity_max = 4.0
-		process.gravity = Vector3(0, -9.0, 0)
-		process.scale_min = 0.25
-		process.scale_max = 0.5
-		process.color = SPARK_COLORS[0]
-		p.process_material = process
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.4, 0.4)
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.vertex_color_use_as_albedo = true
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		mat.albedo_texture = load("res://assets/fx/sparkle.png")
-		quad.material = mat
-		p.draw_pass_1 = quad
-		container.add_child(p)
-		_sparks.append(p)
-
 func _set_spark_tier(tier: int) -> void:
 	if tier == spark_tier:
 		return
@@ -406,54 +376,6 @@ func _set_spark_tier(tier: int) -> void:
 		_spark_sound.play()
 		rumble_requested.emit(0.25 + 0.1 * tier, 0.0, 0.08)
 	spark_tier_changed.emit(tier)
-
-const FLAMES_AT := Vector3(0, 0.35, -0.55)  ## for models without exhaust markers
-## Orange-blue flames out of the back while boosting: the boost must be seen, not only felt.
-func _build_flames() -> void:
-	var flames := GPUParticles3D.new()
-	flames.name = "BoostFlames"
-	flames.amount = 30  # embers round the jets (KartFx)
-	flames.lifetime = 0.35
-	flames.fixed_fps = 60
-	flames.emitting = false
-	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flames.position = FLAMES_AT
-	var process := ParticleProcessMaterial.new()
-	process.direction = Vector3(0, 0.15, -1)
-	process.spread = 16.0
-	process.initial_velocity_min = 3.0
-	process.initial_velocity_max = 5.0
-	process.gravity = Vector3.ZERO
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	process.emission_sphere_radius = 0.12
-	process.scale_min = 0.25
-	process.scale_max = 0.55
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0, 1))
-	shrink.add_point(Vector2(1, 0.15))
-	var shrink_tex := CurveTexture.new()
-	shrink_tex.curve = shrink
-	process.scale_curve = shrink_tex
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.7, 0.12, 0.7))
-	ramp.add_point(0.35, Color(1.0, 0.4, 0.05, 0.95))
-	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.5, 1.0, 0.0))
-	var ramp_tex := GradientTexture1D.new()
-	ramp_tex.gradient = ramp
-	process.color_ramp = ramp_tex
-	flames.process_material = process
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.6, 0.6)
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.albedo_texture = load("res://assets/fx/sparkle.png")
-	quad.material = mat
-	flames.draw_pass_1 = quad
-	container.add_child(flames)
-	_flames.append(flames)
 
 ## A kart with exhaust pipes blows its flames out of them, each a little slimmer.
 func _place_flames() -> void:
@@ -484,7 +406,7 @@ func _push_forward(dv: float) -> void:
 		return
 	fwd = fwd.normalized()
 	sphere.linear_velocity += fwd * dv
-	sphere.angular_velocity += container.global_basis.x * (dv / BALL_RADIUS)
+	sphere.angular_velocity += container.global_basis.x * (dv / BALL)
 
 ## Gets an item from a star. False when the hands are already full.
 func give_item() -> bool:
@@ -691,31 +613,6 @@ func drop_in(height := 2.5, seconds := 0.5) -> void:
 	_pop_sound.pitch_scale = 0.8
 	_pop_sound.play()
 	rumble_requested.emit(0.3, 0.4, 0.15)
-
-## A see-through bubble around the kart (shield) and a warm light (superstar).
-func _build_shield() -> void:
-	_shield = MeshInstance3D.new()
-	_shield.name = "Shield"
-	var sphere_mesh := SphereMesh.new()
-	sphere_mesh.radius = 1.1
-	sphere_mesh.height = 2.0
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://assets/shaders/bubble.gdshader")
-	mat.set_shader_parameter("noise_tex", preload("res://assets/surfaces/noise.webp"))
-	sphere_mesh.material = mat
-	_shield.mesh = sphere_mesh
-	_shield.position = Vector3(0, 0.6, 0)
-	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shield.visible = false
-	container.add_child(_shield)
-	_star_light = OmniLight3D.new()
-	_star_light.name = "StarLight"
-	_star_light.light_color = Color(1.0, 0.8, 0.3)
-	_star_light.light_energy = 3.0
-	_star_light.omni_range = 3.5
-	_star_light.position = Vector3(0, 1.2, 0)
-	_star_light.visible = false
-	container.add_child(_star_light)
 
 func honk() -> void:
 	horn_sound.play()
@@ -1080,7 +977,7 @@ func _glance_off_walls() -> void:
 	var center := sphere.global_position
 	for i in state.get_contact_count():
 		var contact := state.get_contact_local_position(i)
-		if contact.y < center.y - BALL_RADIUS * 0.5:
+		if contact.y < center.y - BALL * 0.5:
 			continue  # the ground
 		var n := center - contact
 		n.y = 0.0
@@ -1094,7 +991,7 @@ func _glance_off_walls() -> void:
 		v -= n * into * (1.0 + WALL_BOUNCE)
 		sphere.linear_velocity = v
 		# Spin the ball to match, so it does not roll back into the wall.
-		sphere.angular_velocity = Vector3(v.z / BALL_RADIUS, sphere.angular_velocity.y, -v.x / BALL_RADIUS)
+		sphere.angular_velocity = Vector3(v.z / BALL, sphere.angular_velocity.y, -v.x / BALL)
 		var along := Vector3(v.x, 0.0, v.z)
 		if along.length() > 1.0:
 			var fwd := container.global_basis.z
