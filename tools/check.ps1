@@ -146,7 +146,7 @@ if (-not $Quick) {
         @{ Name = 'Sandkasten: kid + full-mode driver, Fast speed'; Args = @('--mode=explore', '--world=sandkasten', '--control=mixed', '--input=random', '--speed=2', '--looks=1') },
         @{ Name = 'Verstecken (living room): 1 kid (hands off) finds four toys, Gute Nacht'; Args = @('--mode=hide', '--world=wohnzimmer', '--players=1', '--input=none', '--speed=0') },
         @{ Name = 'Verstecken (living room): kid + Papa take turns, Kid speed'; Args = @('--mode=hide', '--world=wohnzimmer', '--control=mixed', '--input=none', '--speed=0', '--looks=1') },
-        @{ Name = 'Verstecken (toy town): 2 kids holding left, Kid speed'; Args = @('--mode=hide', '--world=spielzeugstadt', '--input=left', '--speed=0') },
+        @{ Name = 'Verstecken (toy town): 2 kids holding left, Kid speed'; Args = @('--mode=hide', '--world=spielzeugstadt', '--input=left', '--speed=0', '--seconds=560') },
         @{ Name = 'Verstecken (toy town): 1 kid (hands off), Kid speed'; Args = @('--mode=hide', '--world=spielzeugstadt', '--players=1', '--input=none', '--speed=0') },
         @{ Name = 'Verstecken (garden) at night: 2 kids mashing buttons, Kid speed'; Args = @('--mode=hide', '--world=garten', '--weather=2', '--input=random', '--speed=0') },
         @{ Name = 'Verstecken (garden): two full-mode drivers, Fast speed'; Args = @('--mode=hide', '--world=garten', '--control=full', '--input=skilled', '--speed=2') },

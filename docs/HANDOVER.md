@@ -32,6 +32,9 @@ A failed check that prints a seed can be replayed with `--seed=N`.
   Its sticker: `Album.SITES` and `tools/album_art.gd`.
 - **New vehicles:** Kipper, Raupe, Walze (`tools/blender/build_site_vehicles.py`), only driven here.
 - **Not heard yet:** the sounds are borrowed from other modes; the music is the one of Spielzeugstadt.
+- **Checks:** the whole list once, 196 of 198. The input check had a loading error (`game.gd` named `SiteSmoke`, fixed, passes). Verstecken in the
+  toy town with left held ran out of its 420 s (it needs 326 to 439 s since the open maps are slower); its limit is 560 s now and the same seed passes.
+  The whole list was not run again after that; the input, menu, resume and hide-and-seek checks were, and the exported game plays the Baustelle.
 - **Couch test:** does he understand that the lorry must stand near the digger? Which project does he want again? Is any phase too long?
 
 ## 29 Dec 2026: after playing with his son: the car accident, real work in every Einsatz, slower open maps
