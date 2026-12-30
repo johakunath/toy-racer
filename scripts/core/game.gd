@@ -26,7 +26,6 @@ const RACE_SCENE := "res://scenes/race.tscn"
 ## The open living room (mode "Entdecken"): no track, no laps.
 const EXPLORE_SCENE := "res://scenes/explore.tscn"
 const RESCUE_SCENE := "res://scenes/rescue.tscn"
-const DISPATCH_SCENE := "res://scenes/dispatch.tscn"
 const HIDE_SCENE := "res://scenes/hide.tscn"
 const TAG_SCENE := "res://scenes/tag.tscn"
 ## "Strecke malen": the sheet to paint on; the race on the painted track is an ordinary one.
@@ -72,8 +71,6 @@ var missions: Array[MissionDef] = []
 var world: WorldDef
 ## What they play in the open worlds: look for the lost things, "Verstecken" or "Fangen".
 var play := Play.SEARCH
-## The Einsatz from the control room (Dispatch), instead of in the vehicle.
-var control_room := false
 
 ## Set by "-- --smoke" on the command line: the race runs itself and quits (used by tools/check.ps1).
 var smoke := false
@@ -237,14 +234,6 @@ func evening_missions() -> Array[MissionDef]:
 	out.assign(evenings[evening % evenings.size()])
 	out.sort_custom(func(a: MissionDef, b: MissionDef) -> bool: return a.sort_order < b.sort_order)
 	return out
-
-## The control room's evening (Dispatch): it counts its own, so the Einsatz skips none.
-func dispatch_number() -> int:
-	return int(smoke_args.get("evening", "0" if smoke else str(_settings.get_value("family", "dispatches", 0))))
-
-func dispatch_begun() -> void:
-	_settings.set_value("family", "dispatches", int(_settings.get_value("family", "dispatches", 0)) + 1)
-	_save()
 
 ## The first mission of an evening is done: next time the others have their turn.
 func evening_begun() -> void:
@@ -559,7 +548,6 @@ func play_sticker(id: String) -> bool:
 		"mission":
 			mode = Mode.RESCUE
 			mission_wish = what
-			control_room = false
 		"cup":
 			mode = Mode.RACE
 			cup = true
@@ -583,7 +571,7 @@ func race_on(painted: TrackDef) -> void:
 ## The scene of a mode without a race track (Entdecken's worlds, the Einsatz).
 func open_scene() -> String:
 	if mode == Mode.RESCUE:
-		return DISPATCH_SCENE if control_room else RESCUE_SCENE
+		return RESCUE_SCENE
 	if world and world.mode_scene != "":
 		return world.mode_scene
 	return [EXPLORE_SCENE, HIDE_SCENE, TAG_SCENE][play]

@@ -129,7 +129,7 @@ func _beat_keys() -> void:
 func _aim() -> void:
 	var sway := Vector3(sin(_time * 0.35) * 0.35, sin(_time * 0.5) * 0.12, 0.0)
 	camera.look_at_from_position(_eye + sway, _at, Vector3.UP)
-	# On a narrower screen (the control room's) it sees more above and below instead of less at the sides.
+	# On a narrower screen it sees more above and below instead of less at the sides.
 	var shape := size.x / maxf(size.y, 1.0)
 	camera.fov = fov if shape >= FRAMED_FOR else rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * FRAMED_FOR / shape))
 

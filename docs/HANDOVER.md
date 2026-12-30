@@ -1,6 +1,6 @@
 # Handover
 
-Updated 29 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
+Updated 30 Dec 2026. What is current comes first; the rounds up to 24 Dec are in [HANDOVER_HISTORY.md](HANDOVER_HISTORY.md).
 
 ## Start here
 
@@ -27,7 +27,7 @@ A failed check that prints a seed can be replayed with `--seed=N`.
 - **`JobBot`** is the checks' pair of hands (only in smoke runs). `--lazy=1`: nobody touches a key for 45 s at each job; fails if it got done.
 - **Text for the grown-up:** a line per mode in the menu, the mission's name on the phone, one line per job step (`JobText`; the checks
   fail when a step waits without one), "Folgt den Pfeilen" at the start of a drive.
-- **Leitstelle:** out of the menu (Johannes: confusing, not driving). Its code and checks are still there until he decides: delete or not.
+- **Leitstelle:** deleted on 30 Dec at Johannes' request (confusing, no driving): code, scene, pictures, checks.
 - **Open maps** (Entdecken, Einsatz, Verstecken, Fangen, Sandkasten): a third slower at every Tempo (`Game.OPEN_SPEED`), the kid's kart
   eases off while he steers, left and right held together steer to the side pressed last. Circle with a key held: 10.1 -> 6.8 m wide at Kid
   speed. Races and Malen are unchanged. The gentle pull along the arrows in the Einsatz is still there.
@@ -36,6 +36,8 @@ A failed check that prints a seed can be replayed with `--seed=N`.
 - **Checks:** the whole list once (190 of 195), then every open-world, Einsatz, Leitstelle and menu check again after the fixes: all pass.
   Three runs of the house mission had passed but hung on quitting (killed after 600 s); it did not happen again in 13 more runs. Watch for it.
   On the PC `check_linux.py --jobs 9` works too (set `GODOT` and `PYTHONUTF8=1`), about 40 minutes for everything.
+- **30 Dec, after deleting the Leitstelle:** the whole list again (186 of 187). The failure led to painting in Malen, which had become slower by
+  mistake; it has its old speed back (`DrawGame._find_the_way`), and every open-map, Malen, Einsatz and menu check passes with that.
 - **Couch test:** does he find his way with one key? Is any job too long now? (Mashing alone, the boulders take nearly 4 minutes.)
 
 ## 28 Dec 2026: PC and cloud versions joined (Kart, town houses, bakery mission)
@@ -157,26 +159,9 @@ of the car park and down a big yellow **wave slide**. 810 m, 4 laps, about 5 min
   floor), `scripts/track/world_track.gd`, `street_crowd.gd`. Five "Stadtrennen" runs in `check.ps1`.
 - **Not tested:** the frame rate on the PC with two players (the whole town, twice).
 
-## 25 Dec 2026: the Leitstelle, the control room of the Einsatz (cloud session)
+## 25 Dec 2026: the Leitstelle
 
-![](img/leitstelle-2026-12-25.jpg)
-
-On the Einsatz page "Spiel" offers **Fahren** (as before) and **Leitstelle**. Sketch: `docs/mockups/leitstelle.png` (B was built).
-
-- **Left:** the real town from above. A call is a bubble with a live picture of who needs help. **Right:** a big live camera.
-  **Below:** the vehicles. Left and right move a frame in the player's colour, the button of the garage sends.
-- The vehicle **drives there by itself** (dotted line on the map) and does its job on the big screen: 20 of the 24 jobs of the Einsatz.
-  A vehicle on its way home can be sent again at once. A wrong pick only honks, and the right vehicle blinks.
-- **Two players:** while somebody calls, the kid goes on helping with the job on the screen (left and right) and the grown-up sends;
-  when nobody calls, both help. The frame shows who moves what.
-- **Six calls an evening**, others every time, two at once with a grown-up at the desk, one at a time for kids alone. Then it is evening
-  and the garage sleeps. About 4 to 6 minutes. An unanswered call: the right vehicle blinks after 9 s and leaves after 15 s (16 and 30 s with
-  a grown-up).
-- Code: `scripts/dispatch/` (`Dispatch` extends `Explore`, `DispatchDesk`, `DispatchMap`, `DispatchSmoke`), `scenes/dispatch.tscn`. Not
-  from the control room: the runaway baby dinosaur and the building site (they need the driver, or one another).
-- **Couch test:** does he look at the map or only at the camera? Does he want to send the vehicles himself? Then give him the desk
-  alone (one player).
-- **Not tested:** the frame rate on the PC (two pictures of the town while a call rings).
+A control room for the Einsatz; deleted on 30 Dec 2026.
 
 ## 25 Dec 2026: up on the sofa, and a film with himself in it (cloud session)
 

@@ -342,8 +342,7 @@ func _build_options_page() -> void:
 		hide_row.add_child(button)
 		_hide_buttons.append(button)
 
-	# Einsatz: always in the vehicle. The control room (Dispatch) is out of the menu since 29 Dec
-	# 2026 (nobody understood it); its code stays until Johannes decides.
+	# Einsatz: its picture.
 	_seat_block = _picture_card(load("res://assets/ui/einsatz/fahren.jpg") as Texture2D, 620)
 	column.add_child(_seat_block)
 
@@ -875,7 +874,6 @@ func _show(page: Page) -> void:
 			_hide_block.visible = Game.mode == Game.Mode.EXPLORE and Game.world != null and Game.world.mode_scene == ""
 			_hide_buttons[Game.play].button_pressed = true
 			_seat_block.visible = Game.mode == Game.Mode.RESCUE
-			Game.control_room = false
 			_ai_row.visible = Game.mode == Game.Mode.RACE or Game.mode == Game.Mode.DRAW
 			_speed_buttons[Game.speed_class].button_pressed = true
 			_weather_block.visible = Game.mode != Game.Mode.RESCUE  # its scenes are lit for the day

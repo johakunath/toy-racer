@@ -30,7 +30,6 @@ Twenty-four missions are built (24 Dec 2026): bakery fire, swing accident, runaw
 | Who | Missions |
 | --- | --- |
 | Personal | Our own toys as callers, places that feel like our neighbourhood (public repo: no real names, address or photos) |
-| For dad | **Built 25 Dec 2026, out of the menu since 29 Dec 2026**: the "Leitstelle" (Einsatz, "Spiel"): six calls an evening, he sends the vehicles, the kid moves the job on the screen |
 
 ## New tracks, 1 Dec 2026 (Johannes; mock-ups in `docs/mockups/tracks-2026-12-01.html`)
 

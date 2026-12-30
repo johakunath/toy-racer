@@ -45,6 +45,7 @@ const ESCAPE_SECONDS := 1.3       ## the glide out of a corner ...
 const ESCAPE_PUSH := 16.0         ## ... with this push (m/s²)
 
 var kid := false
+var corner_gas := CORNER_GAS
 ## How much the pull steers (Kiez-Einsatz pulls harder: there he has somewhere to go).
 var pull_hand := PULL_HAND
 ## 0..1: how much the way wins over a held stick. The Kiez-Einsatz raises it slowly when a drive
@@ -136,7 +137,7 @@ func apply(raw: Intent, kart: Kart, delta: float) -> Intent:
 	var want := lerpf(CRUISE, 1.0, clampf(raw.accelerate, 0.0, 1.0))
 	if ahead > 0.0:
 		want = minf(want, lerpf(CRUISE, SLOW_NEAR, ahead))
-	want = minf(want, lerpf(1.0, CORNER_GAS, smoothstep(0.4, 0.9, absf(raw.steer))))
+	want = minf(want, lerpf(1.0, corner_gas, smoothstep(0.4, 0.9, absf(raw.steer))))
 	if guide != Vector3.ZERO and kart.speed() > TURN_SPEED:
 		var side := _flat(kart.forward()).signed_angle_to(guide, Vector3.UP)
 		if absf(side) > TURN_OFF and (_rest > PULL_AFTER or raw.steer * side < -0.15):

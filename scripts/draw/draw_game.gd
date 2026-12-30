@@ -565,3 +565,7 @@ func _begin_ending() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if step == Step.PAINT:
 		super(event)
+
+## Painting goes at full speed: there is nowhere to get to.
+func _find_the_way() -> bool:
+	return false

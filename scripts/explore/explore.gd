@@ -203,7 +203,10 @@ func _spawn_explorers() -> void:
 		var cfg := Game.players[i]
 		var e := Explorer.new()
 		e.source = cfg.source
-		e.source.last_key_wins = true
+		if _find_the_way():
+			e.source.last_key_wins = true
+		else:
+			e.assist.corner_gas = 1.0
 		e.control_mode = cfg.control_mode
 		e.player_index = i
 		e.color = cfg.color()
@@ -245,7 +248,11 @@ func _seat(e: Explorer, kart_def: KartDef, driver_def: DriverDef, xform: Transfo
 
 ## How fast everybody drives in this world.
 func _drive_speed() -> float:
-	return Game.SPEED_FACTOR[Game.speed_class] * Game.OPEN_SPEED
+	return Game.SPEED_FACTOR[Game.speed_class] * (Game.OPEN_SPEED if _find_the_way() else 1.0)
+
+## He has to steer to places by himself here: slower, tighter corners, the last key wins.
+func _find_the_way() -> bool:
+	return true
 
 func _build_views() -> void:
 	var row := SplitScreen.make_row(self)
