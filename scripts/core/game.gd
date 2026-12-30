@@ -563,12 +563,12 @@ func play_sticker(id: String) -> bool:
 ## The Große Baustelle as they left it: {} = nothing built yet.
 func site_state() -> Dictionary:
 	if smoke and site_path == SITE_PATH:
-		return _site if not _site.is_empty() else SiteSmoke.start_state()
+		return _site if not _site.is_empty() else (load("res://scripts/site/site_smoke.gd") as GDScript).call("start_state")  # by path: it names Game itself
 	if _site.is_empty() and FileAccess.file_exists(site_path):
 		var file := FileAccess.open_compressed(site_path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
 		if file:
 			var data: Variant = file.get_var()
-			if data is Dictionary and data.get("version") == SITE_VERSION and data.has("h") and (data["h"] as PackedFloat32Array).size() == Earth.N * Earth.N:
+			if data is Dictionary and data.get("version") == SITE_VERSION and data.has("h"):
 				_site = data
 	return _site.duplicate()
 

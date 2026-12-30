@@ -93,7 +93,7 @@ func _add_smoke() -> void:
 func _make_world(_def: WorldDef) -> Node3D:
 	site = SiteWorld.new()
 	# What they built on other evenings.
-	if _state.has("h"):
+	if _state.has("h") and (_state["h"] as PackedFloat32Array).size() == site.earth.h.size():
 		site.earth.h = _state["h"]
 		site.earth.paint = _state["paint"]
 	var past: Array[Dictionary] = []
