@@ -58,7 +58,7 @@ A failed check that prints a seed can be replayed with `--seed=N`.
   Runners in Fangen tire sooner, so no chase takes over 90 s at the lower speed.
 - **Checks:** the whole list once (190 of 195), then every open-world, Einsatz, Leitstelle and menu check again after the fixes: all pass.
   Three runs of the house mission had passed but hung on quitting (killed after 600 s); it did not happen again in 13 more runs. Watch for it.
-  On the PC `check_linux.py --jobs 9` works too (set `GODOT` and `PYTHONUTF8=1`), about 40 minutes for everything.
+  On the PC `check.py --jobs 9` works too (set `GODOT` and `PYTHONUTF8=1`), about 40 minutes for everything.
 - **30 Dec, after deleting the Leitstelle:** the whole list again (186 of 187). The failure led to painting in Malen, which had become slower by
   mistake; it has its old speed back (`DrawGame._find_the_way`), and every open-map, Malen, Einsatz and menu check passes with that.
 - **Couch test:** does he find his way with one key? Is any job too long now? (Mashing alone, the boulders take nearly 4 minutes.)
@@ -492,7 +492,7 @@ edge strip slows it a little, and it cannot hit the walls hard or turn around.
 
 ## Checked automatically
 
-`tools\check.ps1` (on the PC) and `tools/check_linux.py` (cloud) run the same list: names, every script and scene loads, pad mapping,
+`tools\check.ps1` (on the PC) and `tools/check.py` (cloud) run the same list: names, every script and scene loads, pad mapping,
 menu walk, and races, worlds and missions with kids who press nothing, hold one key or mash all of them. At Kid speed no kart may
 need a rescue. `tools/export_check_linux.py` plays every track, world and mission in the packed game.
 
