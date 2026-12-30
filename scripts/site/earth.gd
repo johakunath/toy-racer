@@ -372,9 +372,12 @@ func carry(kart: Kart) -> void:
 	var ball := kart.sphere
 	if not inside(ball.global_position):
 		return
-	var least := height_at(ball.global_position) + Kart.BALL * 0.92
+	var ground := height_at(ball.global_position)
+	var least := ground + Kart.BALL * 0.92
 	if ball.global_position.y < least:
-		ball.global_position.y = minf(least, ball.global_position.y + 0.06)
+		# Softly, but with its middle under the ground (a load tipped right in front of it) at once:
+		# from there the physics presses it further down, and it would stay buried.
+		ball.global_position.y = minf(least, maxf(ground, ball.global_position.y) + 0.06)
 		if ball.linear_velocity.y < 0.0:
 			ball.linear_velocity.y = 0.0
 
